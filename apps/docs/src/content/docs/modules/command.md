@@ -68,6 +68,35 @@ step "install" {
 }
 ```
 
+Run a command only when an earlier step left the host needing it. The probe reads after `php`, during the apply when `php` has a change pending, so it sees the package that step installed:
+
+```hcl
+circuit "web" {
+  hosts = { web1 = "203.0.113.10" }
+  ssh {
+    user = "root"
+  }
+
+  step "php" {
+    package {
+      name = "php-cli"
+    }
+  }
+
+  probe "has_gmp" {
+    command = "php -m | grep -qx gmp"
+  }
+
+  step "build_gmp" {
+    only_if = data.conn3x_command.web__has_gmp[each.key].exit_code != 0
+    command {
+      command = "/usr/local/src/php-gmp/build.sh"
+      creates = "/usr/local/lib/php/gmp.so"
+    }
+  }
+}
+```
+
 ## Arguments
 
 | Name | Type | Required | Description |
@@ -88,9 +117,14 @@ Conn3x sets these; reference them as `conn3x_command.<circuit>__<step>["<host>"]
 | --- | --- | --- |
 | `revision` | string | Changes each time Conn3x changes this on the host. Handlers watch it. |
 | `satisfied` | bool | Whether the guards hold on the host. |
+| `skipped` | bool | true while only_if kept the step from running, so it manages nothing on the host; null otherwise. |
 | `stderr` | string | Error output of the last run, truncated to 4 KiB. |
 | `stdin_hmac` | string | HMAC-SHA256 of stdin_wo, keyed by CONN3X_HMAC_KEY or ~/.config/conn3x/hmac.key. Null without stdin_wo. |
 | `stdout` | string | Output of the last run, truncated to 4 KiB. |
+
+## Deciding at apply
+
+A `command` step takes `only_if` beside `when`. Use it when whether the step should run depends on something the plan can't know yet, such as the exit code of a probe that reads the host after an earlier step has changed it. When `only_if` is true the step runs as usual. When it's false the step does nothing on the host, records `skipped = true` and manages nothing until `only_if` is true again. While the answer isn't known, the plan shows the step as one that may change. See [Steps that depend on what an earlier step found](/reference/circuits/steps#steps-that-depend-on-what-an-earlier-step-found).
 
 A step lowers to the `conn3x_command` resource, one instance per host, and connects with its circuit's `ssh` block.
 
@@ -105,6 +139,8 @@ A step lowers to the `conn3x_command` resource, one instance per host, and conne
 **Without guards.** A command with no guard runs when the step is created, and again only when `command` or `triggers` changes.
 
 **Secrets.** A command line is visible to every user on the host for as long as the command runs, in `ps` and in `/proc`. So a secret doesn't belong in `command`. Put it in `stdin_wo` and have the command read it from standard input, which most tools can do: `--password-stdin`, `--from-file=-`, a trailing `-`, or `read -r token` in a shell script. `stdin_wo` is write-only: state records only `stdin_hmac`, a keyed hash that tells Conn3x when the value changed. If the command prints the value back, Conn3x blanks it from `stdout`, `stderr` and the error. `unless` never gets it, since a plan doesn't have write-only values, and `unless` is itself a command line, so keep secrets out of it too.
+
+**With only_if.** A step's [`only_if`](/reference/circuits/steps#only_if) decides at apply whether the command may run. It doesn't make it run: a command that already ran doesn't run again because `only_if` is true again. It runs when a command step always runs, when it's created, when its guards stop holding, or when `command` or `triggers` changes. So if it should run again once what it did is undone, give it a guard that sees that, such as `creates` above. While `only_if` is false it doesn't run at all, guards or not.
 
 **Changes.** Changing `command`, `stdin_wo`, `creates`, `removes`, `unless` or `triggers` runs the command again, subject to its guards.
 
@@ -123,6 +159,10 @@ Deleting a `command` step changes nothing on the host. To undo what a command di
 A `script` task becomes a `command` step as well. The script goes in `stdin_wo`, read with `file()` from the playbook's `files/` (a role's `files/` is copied into the circuit), and the step saves it with `mktemp`, runs it with its arguments and deletes it. Saving it first means a command in the script that reads standard input gets nothing, rather than the rest of the script. The interpreter is `executable` if the task sets it, and otherwise the script's `#!` line, as the kernel would read it. Only `sh` and `bash` convert, since every host has them; a Python or PowerShell script, a script with no `#!` line and one encrypted with Ansible Vault stay TODOs. `chdir`, `creates` and `removes` carry over as for `command`, and a task with neither guard stays a TODO. A changed script plans the step again, through `stdin_hmac`, but `creates` and `removes` still hold it off, as in Ansible.
 
 In a role, a `stat` task with `path` and `register` becomes `data "conn3x_command"`, run on every host at plan time, when every task before it only reads. Its command is `[ -e 'PATH' ] || [ -L 'PATH' ]`, which matches `stat`'s default `follow: false`: a dangling link still exists. A later `when: X.stat.exists` becomes `data.conn3x_command.X[each.key].exit_code == 0`, and `not X.stat.exists` its negation. The data source reads no file contents, so a probe of a private key doesn't copy the key into state, and it works on directories, big files and files the login user can't read. A `when` on any other field, such as `X.stat.isdir` or `X.stat.checksum`, stays a TODO that names the field, as do `follow: true`, any other argument such as `get_checksum`, and a path starting with `~` or holding a template the converter can't fill in.
+
+A probe that runs after tasks that change the host, a `stat` or a `command` with `register` and `changed_when: false`, becomes the circuit's `probe` block instead, at the task's place, so it reads after every step above it. The tasks whose `when` reads it get `only_if` on the probe, such as `only_if = data.conn3x_command.php__php_installed[each.key].exit_code != 0`, and keep the rest of the `when`, on role defaults and facts, as their `when`. A probe with a `when` reads every host, since it only reads. A `command` probe converts this way only with `failed_when: false` or `ignore_errors: true`: Ansible stops the play when it exits non-zero, and a circuit probe hands the exit code over instead. A gated `command` without `creates` or `removes` converts with a TODO(convert) note, since it won't run again when `only_if` turns true again.
+
+`when: x is changed`, where nothing else reads `x`, becomes `triggers = [<x's step>[each.key].revision]` on a `command` step, when the task that registers `x` became one step on every host. It runs on the first apply too, which the step's TODO(convert) note points out. On any other module it stays a TODO: notify a handler from `x` for a restart or a reload.
 
 `community.general.apache2_module` becomes a `command` step too, as circuit-apache writes it: `a2enmod -q NAME` with `unless = "test -e /etc/apache2/mods-enabled/NAME.load"`, or `a2dismod -q NAME` (with `-f` for `force`) when `state: absent`. Like Ansible's module, it works only on Debian and Ubuntu. A loop, a name that isn't a plain module name, and `ignore_configcheck` stay TODOs.
 

@@ -128,7 +128,12 @@ Conn3x sets these; reference them as `conn3x_file.<circuit>__<step>["<host>"].<n
 | `in_sync` | bool | With state "absent", whether the file is already gone. Null otherwise. |
 | `revision` | string | Changes each time Conn3x changes this on the host. Handlers watch it. |
 | `sha256` | string | SHA-256 of the content, hex encoded. Sensitive when content is. |
+| `skipped` | bool | true while only_if kept the step from running, so it manages nothing on the host; null otherwise. |
 | `source_sha256` | string | With source_path, SHA-256 of the source file when it was last read, hex encoded. Null when it was missing, or without source_path. |
+
+## Deciding at apply
+
+A `file` step takes `only_if` beside `when`. Use it when whether the step should run depends on something the plan can't know yet, such as the exit code of a probe that reads the host after an earlier step has changed it. When `only_if` is true the step runs as usual. When it's false the step does nothing on the host, records `skipped = true` and manages nothing until `only_if` is true again. While the answer isn't known, the plan shows the step as one that may change. See [Steps that depend on what an earlier step found](/reference/circuits/steps#steps-that-depend-on-what-an-earlier-step-found).
 
 A step lowers to the `conn3x_file` resource, one instance per host, and connects with its circuit's `ssh` block.
 

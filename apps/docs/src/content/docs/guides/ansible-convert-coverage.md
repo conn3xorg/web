@@ -5,7 +5,7 @@ description: "What conn3x convert ansible turns into steps today, measured on fi
 
 `conn3x convert ansible` converts a task only when it can show the step does what Ansible does. Everything else stays in the output, commented out, with the reason. This page says how much that is on real roles, so you can decide whether converting saves you time before you try it.
 
-The numbers are for Conn3x v0.36.0, measured on 26 November 2026. Across the fifteen roles below it converts 106 tasks and leaves 231 for you. v0.25.0 converted 89 and left 247 on the same role releases; v0.24.0 converted 86, v0.23.0 61, v0.22.0 57, and v0.21.0 38.
+The numbers are for Conn3x v0.39.0, measured on 28 November 2026. Across the fifteen roles below it converts 120 tasks and leaves 217 for you. On the same role releases v0.36.0 converted 106 and left 231, and v0.25.0 converted 89 and left 247; v0.24.0 converted 86, v0.23.0 61, v0.22.0 57, and v0.21.0 38.
 
 ## Fifteen Galaxy roles
 
@@ -13,30 +13,30 @@ We run the converter on fifteen popular roles from Ansible Galaxy, all by geerli
 
 | Role | Version | Converted | Left for you |
 | --- | --- | --- | --- |
-| apache | 4.2.1 | 9 | 18 |
-| certbot | 5.5.0 | 7 | 11 |
-| docker | 8.0.1 | 5 | 27 |
-| firewall | 2.7.0 | 4 | 8 |
-| git | 3.0.1 | 3 | 10 |
+| apache | 4.2.1 | 11 | 16 |
+| certbot | 5.5.0 | 8 | 10 |
+| docker | 8.0.1 | 7 | 25 |
+| firewall | 2.7.0 | 9 | 3 |
+| git | 3.0.1 | 4 | 9 |
 | java | 2.6.1 | 3 | 9 |
 | mysql | 6.5.0 | 11 | 39 |
 | nginx | 3.3.1 | 7 | 13 |
 | nodejs | 7.1.0 | 4 | 11 |
 | ntp | 4.0.1 | 9 | 5 |
-| php | 6.2.1 | 16 | 39 |
+| php | 6.2.1 | 19 | 36 |
 | pip | 3.1.2 | 1 | 2 |
 | postgresql | 4.3.0 | 14 | 22 |
 | redis | 2.0.0 | 5 | 5 |
 | security | 3.1.0 | 8 | 12 |
-| **Total** | | **106** | **231** |
+| **Total** | | **120** | **217** |
 
 "Left for you" counts every task and handler that stayed for review, plus role-level items such as `meta/main.yml` dependencies. So on roles this size, expect the converter to write about one task in three and to explain the rest. The explanation is the useful part: each `TODO(convert)` says what stopped it, which is usually the thing you'd have to think about anyway.
 
-Ten roles convert more than they did at v0.25.0. nodejs converts one fewer: its Red Hat task that installs the NodeSource release package straight from a URL now stays for review, because there's nothing to check the file against. Download it with a `download` step and a `sha256`, then install it with a `package` step's `source`.
+Six roles convert more than they did at v0.36.0, and none convert fewer. Most of the gain is probes that read the host after a change, which v0.39.0 turns into circuit probes and `only_if`: firewall goes from 4 to 9. nodejs's Red Hat task that installs the NodeSource release package straight from a URL still stays for review, because there's nothing to check the file against. Download it with a `download` step and a `sha256`, then install it with a `package` step's `source`.
 
 ### Twenty-one more
 
-v0.36.0's work came from converting 36 of geerlingguy's roles, so here are the other twenty-one, measured the same way. None of them were on this page before. All 21 circuits pass `conn3x validate`.
+v0.36.0's work came from converting 36 of geerlingguy's roles, so here are the other twenty-one, measured the same way. Only kubernetes changed since v0.36.0, from 6 converted to 9. All 21 circuits pass `conn3x validate`.
 
 | Role | Version | Converted | Left for you |
 | --- | --- | --- | --- |
@@ -46,7 +46,7 @@ v0.36.0's work came from converting 36 of geerlingguy's roles, so here are the o
 | go | 1.1.0 | 2 | 3 |
 | haproxy | 1.3.2 | 3 | 3 |
 | jenkins | 5.3.1 | 7 | 35 |
-| kubernetes | 8.3.0 | 6 | 28 |
+| kubernetes | 8.3.0 | 9 | 25 |
 | memcached | 2.2.0 | 5 | 1 |
 | munin | 2.2.1 | 2 | 6 |
 | nfs | 2.1.1 | 6 | 3 |
@@ -61,9 +61,9 @@ v0.36.0's work came from converting 36 of geerlingguy's roles, so here are the o
 | supervisor | 3.3.0 | 4 | 7 |
 | swap | 2.2.0 | 0 | 11 |
 | varnish | 3.3.2 | 7 | 14 |
-| **Total** | | **79** | **189** |
+| **Total** | | **82** | **186** |
 
-All 36 together: 185 converted, 420 left for you.
+All 36 together: 202 converted, 403 left for you, against 185 and 420 at v0.36.0.
 
 ## What stops a task
 
@@ -71,21 +71,31 @@ These are the reasons the fifteen roles hit most, in order:
 
 | Reason | Tasks |
 | --- | --- |
-| A `when` the converter can't translate | 64 |
+| A `when` the converter can't translate | 50 |
 | `no_log` | 16 |
-| A probe that runs after tasks that change the host | 15 |
+| A role default whose value Conn3x would use differently from Ansible for some settings | 16 |
+| A Jinja expression the converter can't translate | 14 |
 | A variable that isn't a role default or a per-OS value | 12 |
-| A Jinja expression the converter can't translate | 12 |
-| A role default whose value Conn3x would use differently from Ansible for some settings | 12 |
 | A task or include only for OS families the converter doesn't write steps for, such as Arch Linux, SUSE or FreeBSD | 11 |
 | `set_fact` | 9 |
-| `register` | 9 |
-| A per-OS value that isn't plain text, such as a list, or text YAML could read as a number | 9 |
+| A per-OS value that isn't plain text, such as a list, or text YAML could read as a number | 7 |
 | `include_vars` the converter can't read | 7 |
+| `register` | 6 |
+| A `command` probe after tasks that change the host, without `failed_when: false` | 4 |
+| A `when` on whether a task changed, where `triggers` can't follow it | 4 |
 
-A `when` on the host's OS family, distribution, major version, release codename or service manager converts, as does one on a true-or-false role default, a role default compared to text, a list's length, whether a package is installed, `ansible_version`, or a read-only probe's result, and any of those combined with `and`, `or` and `not`. The 64 left test things like a registered result from a task that changes the host, `is defined`, `is match`, or a filter such as `default`.
+A `when` on the host's OS family, distribution, major version, release codename or service manager converts, as does one on a true-or-false role default, a role default compared to text, a list's length, whether a package is installed, `ansible_version`, or a read-only probe's result, and any of those combined with `and`, `or` and `not`. Since v0.39.0, so does one on a probe that reads after tasks that change the host, as `only_if`. The 50 left test things like a registered result from a task that changes the host, `is defined`, `is match`, or a filter such as `default`.
 
 The OS-family row is mostly roles' setup files for Arch Linux, SUSE, FreeBSD and OpenBSD. The converter writes steps for Debian and Red Hat family hosts, so on the hosts it targets those tasks would never run. They stay in the output, commented out, so you can see what was left behind.
+
+## What changed in v0.39.0
+
+v0.39.0 lets a step wait for what an earlier step found, and the converter uses it. Between v0.36.0 and v0.39.0 the fifteen roles went from 106 tasks converted to 120.
+
+- A read-only probe after tasks that change the host becomes a circuit `probe`, which reads after the steps before it, instead of staying for review. A `when` on its `rc`, `stdout`, `stat.exists`, or `is succeeded` and `is failed`, becomes `only_if`, decided during the apply. A `command` probe without `failed_when: false` or `ignore_errors: true` still stays, since Ansible stops the play when it fails ([#1500](https://github.com/conn3xorg/conn3x/pull/1500)).
+- `when: x is changed` on a `command` task becomes `triggers` on the earlier step's `revision` ([#1500](https://github.com/conn3xorg/conn3x/pull/1500)).
+- In a loop over a list of maps, `{{ item.x | default(omit) }}` leaves the argument unset for an item without `x`, and `default(true)`, `default(false)` or a number gives the text Ansible would write. A leading-zero number such as `default(0644)` stays for review ([#1498](https://github.com/conn3xorg/conn3x/pull/1498)).
+- `win_path` becomes `windows_path` steps, one per folder in `elements` ([#1508](https://github.com/conn3xorg/conn3x/pull/1508)).
 
 ## What changed in v0.36.0
 

@@ -69,6 +69,11 @@ Conn3x sets these; reference them as `conn3x_windows_ad_group.<circuit>__<step>[
 | `in_sync` | bool | Whether the group matched at the last refresh. |
 | `pending_changes` | list of string | The members the last refresh found an apply would add ("add <DN>") or take out ("remove <DN>"), and those the directory doesn't have ("not found <name>"). A plan to put them right shows them here. Empty when nothing is waiting. |
 | `revision` | string | Changes each time Conn3x changes this on the host. Handlers watch it. |
+| `skipped` | bool | true while only_if kept the step from running, so it manages nothing on the host; null otherwise. |
+
+## Deciding at apply
+
+A `windows_ad_group` step takes `only_if` beside `when`. Use it when whether the step should run depends on something the plan can't know yet, such as the exit code of a probe that reads the host after an earlier step has changed it. When `only_if` is true the step runs as usual. When it's false the step does nothing on the host, records `skipped = true` and manages nothing until `only_if` is true again. While the answer isn't known, the plan shows the step as one that may change. See [Steps that depend on what an earlier step found](/reference/circuits/steps#steps-that-depend-on-what-an-earlier-step-found).
 
 A step lowers to the `conn3x_windows_ad_group` resource, one instance per host, and connects with its circuit's `ssh` block.
 

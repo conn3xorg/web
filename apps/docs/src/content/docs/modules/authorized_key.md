@@ -82,7 +82,12 @@ Conn3x sets these; reference them as `conn3x_authorized_key.<circuit>__<step>["<
 | --- | --- | --- |
 | `in_sync` | bool | Whether authorized_keys already matches. |
 | `revision` | string | Changes each time Conn3x changes this on the host. Handlers watch it. |
+| `skipped` | bool | true while only_if kept the step from running, so it manages nothing on the host; null otherwise. |
 | `unlisted` | list of string | With exclusive, the keys in authorized_keys that key doesn't list, by type and SHA-256 fingerprint, as of the last refresh. Apply removes them. |
+
+## Deciding at apply
+
+A `authorized_key` step takes `only_if` beside `when`. Use it when whether the step should run depends on something the plan can't know yet, such as the exit code of a probe that reads the host after an earlier step has changed it. When `only_if` is true the step runs as usual. When it's false the step does nothing on the host, records `skipped = true` and manages nothing until `only_if` is true again. While the answer isn't known, the plan shows the step as one that may change. See [Steps that depend on what an earlier step found](/reference/circuits/steps#steps-that-depend-on-what-an-earlier-step-found).
 
 A step lowers to the `conn3x_authorized_key` resource, one instance per host, and connects with its circuit's `ssh` block.
 
