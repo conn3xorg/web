@@ -1,7 +1,7 @@
 ---
 title: "Ask the host, then decide: steps that wait for the apply"
 description: "Conn3x v0.39.0 adds only_if and probe, so a step can depend on what an earlier step left on the host, decided during the apply. Here's the problem it solves, what the plan shows, and what it did for converted Ansible roles."
-date: 2026-12-29
+date: 2026-12-01
 author: James Conway
 ---
 
