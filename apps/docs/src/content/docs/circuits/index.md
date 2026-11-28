@@ -141,7 +141,7 @@ These configure a network device through its OpenTofu provider instead of a host
 | [fail2ban](/circuits/fail2ban) | Bans addresses that keep failing SSH logins, through nftables, with room for jails of your own. | v0.3.1 |
 | [Automatic updates](/circuits/auto-updates) | Turns on automatic package updates with unattended-upgrades or dnf-automatic, with security-only updates and a reboot window. | v0.4.0 |
 | [OpenSCAP](/circuits/openscap) | OpenSCAP scans against CIS, STIG and other SCAP Security Guide profiles on a timer, with HTML reports and opt-in remediation. | v0.1.3 |
-| [auditd](/circuits/auditd) | Installs auditd and loads rules: presets like PCI DSS or the STIG, your own watches, and optional immutability | v0.2.1 |
+| [auditd](/circuits/auditd) | Installs auditd and loads rules: presets like PCI DSS or the STIG, your own watches, and optional immutability | v0.3.0 |
 | [Trivy](/circuits/trivy) | Scan hosts for known vulnerabilities with a pinned Trivy on a systemd timer, read-only, with reports on the host. | v0.3.0 |
 | [CISO Assistant](/circuits/ciso-assistant) | Track compliance work with the CISO Assistant community app, in Podman on PostgreSQL. | v0.1.1 |
 | [ZAP](/circuits/zap) | OWASP ZAP baseline scans of URLs you list, on a systemd timer, reports on the host. | v0.2.0 |
