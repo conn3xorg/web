@@ -22,6 +22,8 @@ The circuits go to standard output, or to the file you name with `-out`. A summa
 
 With `-out`, each role a play runs, from its `roles:` list or an `include_role` or `import_role` in its tasks, converts from `roles/` beside the playbook into a circuit directory beside the output file, along with the dependencies in its `meta/main.yml`. The output calls each as a `module`, in the order Ansible runs them. This is new in v0.11.0. [Roles a play runs](/guides/migrate-from-ansible#roles-a-play-runs) shows the output.
 
+Since v0.40.0, a `set_fact` with plain values or role defaults becomes a `local`, `changed_when` is dropped with a note where nothing reads what Ansible reports, and a `command` or `shell` task's `become_user` becomes the step's `user`. A task that still stops names what's in the way. [Migrate from Ansible](/guides/migrate-from-ansible#modules-it-converts) has the detail.
+
 ## Options
 
 | Option | Description |

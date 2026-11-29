@@ -5,7 +5,7 @@ description: "What conn3x convert ansible turns into steps today, measured on fi
 
 `conn3x convert ansible` converts a task only when it can show the step does what Ansible does. Everything else stays in the output, commented out, with the reason. This page says how much that is on real roles, so you can decide whether converting saves you time before you try it.
 
-The numbers are for Conn3x v0.39.0, measured on 28 November 2026. Across the fifteen roles below it converts 120 tasks and leaves 217 for you. On the same role releases v0.36.0 converted 106 and left 231, and v0.25.0 converted 89 and left 247; v0.24.0 converted 86, v0.23.0 61, v0.22.0 57, and v0.21.0 38.
+The numbers are for Conn3x v0.40.0, measured on 29 November 2026. Across the fifteen roles below it converts 125 tasks and leaves 212 for you. On the same role releases v0.39.0 converted 120 and left 217, v0.36.0 converted 106 and left 231, and v0.25.0 converted 89 and left 247; v0.24.0 converted 86, v0.23.0 61, v0.22.0 57, and v0.21.0 38.
 
 ## Fifteen Galaxy roles
 
@@ -19,24 +19,24 @@ We run the converter on fifteen popular roles from Ansible Galaxy, all by geerli
 | firewall | 2.7.0 | 9 | 3 |
 | git | 3.0.1 | 4 | 9 |
 | java | 2.6.1 | 3 | 9 |
-| mysql | 6.5.0 | 11 | 39 |
-| nginx | 3.3.1 | 7 | 13 |
+| mysql | 6.5.0 | 12 | 38 |
+| nginx | 3.3.1 | 8 | 12 |
 | nodejs | 7.1.0 | 4 | 11 |
 | ntp | 4.0.1 | 9 | 5 |
-| php | 6.2.1 | 19 | 36 |
+| php | 6.2.1 | 18 | 37 |
 | pip | 3.1.2 | 1 | 2 |
 | postgresql | 4.3.0 | 14 | 22 |
 | redis | 2.0.0 | 5 | 5 |
-| security | 3.1.0 | 8 | 12 |
-| **Total** | | **120** | **217** |
+| security | 3.1.0 | 12 | 8 |
+| **Total** | | **125** | **212** |
 
 "Left for you" counts every task and handler that stayed for review, plus role-level items such as `meta/main.yml` dependencies. So on roles this size, expect the converter to write about one task in three and to explain the rest. The explanation is the useful part: each `TODO(convert)` says what stopped it, which is usually the thing you'd have to think about anyway.
 
-Six roles convert more than they did at v0.36.0, and none convert fewer. Most of the gain is probes that read the host after a change, which v0.39.0 turns into circuit probes and `only_if`: firewall goes from 4 to 9. nodejs's Red Hat task that installs the NodeSource release package straight from a URL still stays for review, because there's nothing to check the file against. Download it with a `download` step and a `sha256`, then install it with a `package` step's `source`.
+Three roles convert more than they did at v0.39.0, and one converts fewer. security goes from 8 to 12, where `set_fact` with plain values now becomes a `local`. php goes from 19 to 18: a step that reads a name after a `set_fact` that stays for review now stays too, where it used to read the role default without saying so. nodejs's Red Hat task that installs the NodeSource release package straight from a URL still stays for review, because there's nothing to check the file against. Download it with a `download` step and a `sha256`, then install it with a `package` step's `source`.
 
 ### Twenty-one more
 
-v0.36.0's work came from converting 36 of geerlingguy's roles, so here are the other twenty-one, measured the same way. Only kubernetes changed since v0.36.0, from 6 converted to 9. All 21 circuits pass `conn3x validate`.
+v0.36.0's work came from converting 36 of geerlingguy's roles, so here are the other twenty-one, measured the same way. Since v0.39.0, php-versions goes from 2 converted to 3, and ruby from 9 to 10. All 21 circuits pass `conn3x validate`.
 
 | Role | Version | Converted | Left for you |
 | --- | --- | --- | --- |
@@ -50,20 +50,20 @@ v0.36.0's work came from converting 36 of geerlingguy's roles, so here are the o
 | memcached | 2.2.0 | 5 | 1 |
 | munin | 2.2.1 | 2 | 6 |
 | nfs | 2.1.1 | 6 | 3 |
-| php-versions | 7.2.0 | 2 | 15 |
+| php-versions | 7.2.0 | 3 | 14 |
 | postfix | 2.1.0 | 2 | 1 |
 | rabbitmq | 3.0.0 | 6 | 6 |
 | repo-epel | 3.1.1 | 0 | 4 |
 | repo-remi | 2.1.0 | 0 | 2 |
-| ruby | 3.2.1 | 9 | 9 |
+| ruby | 3.2.1 | 10 | 8 |
 | samba | 1.3.0 | 4 | 1 |
 | solr | 7.0.0 | 3 | 13 |
 | supervisor | 3.3.0 | 4 | 7 |
 | swap | 2.2.0 | 0 | 11 |
 | varnish | 3.3.2 | 7 | 14 |
-| **Total** | | **82** | **186** |
+| **Total** | | **84** | **184** |
 
-All 36 together: 202 converted, 403 left for you, against 185 and 420 at v0.36.0.
+All 36 together: 209 converted, 396 left for you, against 202 and 403 at v0.39.0, and 185 and 420 at v0.36.0.
 
 ## What stops a task
 
@@ -71,22 +71,30 @@ These are the reasons the fifteen roles hit most, in order:
 
 | Reason | Tasks |
 | --- | --- |
-| A `when` the converter can't translate | 50 |
+| A `when` the converter can't translate | 33 |
+| A `set_fact` the plan can't work out: under a `when` it can't read, or built from a registered result or a filter | 21 |
 | `no_log` | 16 |
 | A role default whose value Conn3x would use differently from Ansible for some settings | 16 |
 | A Jinja expression the converter can't translate | 14 |
-| A variable that isn't a role default or a per-OS value | 12 |
 | A task or include only for OS families the converter doesn't write steps for, such as Arch Linux, SUSE or FreeBSD | 11 |
-| `set_fact` | 9 |
+| A step that reads a name after a `set_fact` that stays for review | 10 |
 | A per-OS value that isn't plain text, such as a list, or text YAML could read as a number | 7 |
-| `include_vars` the converter can't read | 7 |
+| `include_vars` the converter can't read | 6 |
 | `register` | 6 |
 | A `command` probe after tasks that change the host, without `failed_when: false` | 4 |
 | A `when` on whether a task changed, where `triggers` can't follow it | 4 |
 
-A `when` on the host's OS family, distribution, major version, release codename or service manager converts, as does one on a true-or-false role default, a role default compared to text, a list's length, whether a package is installed, `ansible_version`, or a read-only probe's result, and any of those combined with `and`, `or` and `not`. Since v0.39.0, so does one on a probe that reads after tasks that change the host, as `only_if`. The 50 left test things like a registered result from a task that changes the host, `is defined`, `is match`, or a filter such as `default`.
+A `when` on the host's OS family, distribution, major version, release codename or service manager converts, as does one on a true-or-false role default, a role default compared to text, a list's length, whether a package is installed, `ansible_version`, or a read-only probe's result, and any of those combined with `and`, `or` and `not`. Since v0.39.0, so does one on a probe that reads after tasks that change the host, as `only_if`. The 33 left test things like a registered result from a task that changes the host, `is defined`, `is match`, or a filter such as `default`.
 
 The OS-family row is mostly roles' setup files for Arch Linux, SUSE, FreeBSD and OpenBSD. The converter writes steps for Debian and Red Hat family hosts, so on the hosts it targets those tasks would never run. They stay in the output, commented out, so you can see what was left behind.
+
+## What changed in v0.40.0
+
+v0.40.0 takes three keywords off the list of things that stop a task by themselves. Between v0.39.0 and v0.40.0 the fifteen roles went from 120 tasks converted to 125, and no task says "uses set_fact", "uses changed_when" or "uses become_user" any more: the ones that still stop name the real blocker.
+
+- A `set_fact` whose values are plain text, or built from role defaults, under a `when` the plan can read, becomes a `local` that the steps after it read. A step before it still reads the role default, as in Ansible. The rest stay and say why: a registered result, a filter, a fact read in a looped include, or nothing reading it ([#1511](https://github.com/conn3xorg/conn3x/pull/1511)).
+- `changed_when` is dropped, with a note on the step, where nothing reads what Ansible reports: no `notify` and no `is changed` ([#1512](https://github.com/conn3xorg/conn3x/pull/1512)).
+- A `command` or `shell` task's `become_user`, with `become` on, becomes the step's [`user`](/modules/command). Where the user makes no difference it's dropped, and other modules stay, saying what's missing ([#1513](https://github.com/conn3xorg/conn3x/pull/1513)).
 
 ## What changed in v0.39.0
 

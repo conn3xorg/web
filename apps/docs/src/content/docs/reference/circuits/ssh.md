@@ -32,7 +32,7 @@ Conn3x uses SSH and nothing else. By default, it installs nothing on the hosts. 
 | `private_key_file` | string | The SSH agent | Path to a private key file. When unset, Conn3x uses the keys in the agent at `SSH_AUTH_SOCK`. |
 | `known_hosts_file` | string | `~/.ssh/known_hosts` | The known_hosts file to check host keys against. |
 | `host_key` | string | None | A pinned host public key, in authorized_keys format, such as `"ssh-ed25519 AAAA..."`. When set, Conn3x checks the host against this key instead of `known_hosts_file`. |
-| `become` | bool | `false` | Run every command as root through `sudo`. |
+| `become` | bool | `false` | Run every command as root through `sudo`. A [`command`](/modules/command) step's `user` runs its command as another user from there, through `runuser`. |
 | `become_password_file` | string | None | Path to a file holding the sudo password, for hosts where sudo asks for one. Read only when `become` is `true`. |
 | `timeout` | string | `"3m"` | How long to keep retrying while a host doesn't answer, as a duration such as `"90s"` or `"5m"`. |
 | `confirm_after` | string | `"30s"` | Arista EOS steps only, since v0.9.0. How long to wait after committing a change before logging in again to confirm it, from `"5s"` to under `"4m"`. See [Network devices](/network-devices#why-it-waits-before-confirming). |
