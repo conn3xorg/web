@@ -24,6 +24,8 @@ With `-out`, each role a play runs, from its `roles:` list or an `include_role` 
 
 Since v0.40.0, a `set_fact` with plain values or role defaults becomes a `local`, `changed_when` is dropped with a note where nothing reads what Ansible reports, and a `command` or `shell` task's `become_user` becomes the step's `user`. A task that still stops names what's in the way. [Migrate from Ansible](/guides/migrate-from-ansible#modules-it-converts) has the detail.
 
+Since v0.41.0, a role template with Jinja `if`, `for`, comments or `-` whitespace control becomes a `.tftpl` file, with Ansible's line breaks. `x is defined` reads as it does inside a role, where a role default is always defined. A `stat` on a path from a role default converts, quoted for the shell at plan. A `service` handler with `sleep` converts, and a `systemd` handler with `daemon-reload=true` gets the daemon-reload note, since Conn3x reloads systemd itself. A `$` in a `file`, `copy`, `template`, `lineinfile` or `blockinfile` path stays for review, since Ansible expands it on the host. A template that still stops names the construct, its file and its line. [Migrate from Ansible](/guides/migrate-from-ansible#convert-a-role) has the detail.
+
 ## Options
 
 | Option | Description |
