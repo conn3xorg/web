@@ -34,3 +34,7 @@ step "config" {
 | `reload` | string | No | With `confirm_after`: a command that makes the new file take effect, such as `"systemctl reload sshd"`, run after writing and again after a revert. |
 
 A template step is a [file](/modules/file) step whose content is `templatefile(source, vars)`, so it becomes a `conn3x_file` resource. With `write_only = true`, the rendered file becomes its `content_wo`. `validate` passes straight through to the file step, so a rendered file that fails it never replaces the one on the host. `confirm_after` and `reload` pass through the same way, so a rendered `sshd_config` can be guarded like a file step. It reads the file on the host the same way, so if the login user can't read it, the plan stops with the error described under [Reading](/modules/file#how-it-works).
+
+## Deciding at apply
+
+A `template` step takes `only_if` beside `when`. Use it when whether the step should run depends on something the plan can't know yet, such as the exit code of a probe that reads the host after an earlier step has changed it. When `only_if` is true the step runs as usual. When it's false the step does nothing on the host, records `skipped = true` and manages nothing until `only_if` is true again. While the answer isn't known, the plan shows the step as one that may change. See [Steps that depend on what an earlier step found](/reference/circuits/steps#steps-that-depend-on-what-an-earlier-step-found).

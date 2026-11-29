@@ -102,6 +102,10 @@ Put secrets in `args_wo`, never in `args`. They reach the program in `apply` onl
 
 Don't return them. Whatever a program prints as `state` or `changes` is stored, so Conn3x refuses a result that holds an `args_wo` value, whole or inside a longer string such as `TOKEN=...` or a URL, and the step fails without saving it. Return a hash or a placeholder instead. Conn3x can't spot a secret the program has encoded first, such as in base64, so that's yours to avoid.
 
+## Deciding at apply
+
+A `script` step takes `only_if` beside `when`. Use it when whether the step should run depends on something the plan can't know yet, such as the exit code of a probe that reads the host after an earlier step has changed it. When `only_if` is true the step runs as usual. When it's false the step does nothing on the host, records `skipped = true` and manages nothing until `only_if` is true again. While the answer isn't known, the plan shows the step as one that may change. See [Steps that depend on what an earlier step found](/reference/circuits/steps#steps-that-depend-on-what-an-earlier-step-found).
+
 ## How it works
 
 - The program is copied to `/var/lib/conn3x/modules/<sha256>` on the host, owned by root and mode `0700`, and only when that file isn't already there. Its hash is checked after the copy, before it's used.
