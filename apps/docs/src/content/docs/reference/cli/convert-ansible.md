@@ -30,6 +30,8 @@ Since v0.42.0, a role template converts further: item fields and nested loops in
 
 Since v0.43.0, Ansible's `version` test and `version_compare` convert in role templates and `when`s, compared loosely as Ansible does, with the variable held to numbers and dots. `ansible_facts.system`, a role default in a probe's output and `length | bool` convert in a `when`, and `default([])` over a list default and `include_vars` with `with_fileglob` in a loop. Every `when`, `with_*` loop and `is changed` left for review names what's in the way. [Migrate from Ansible](/guides/migrate-from-ansible#convert-a-role) has the detail.
 
+Since v0.44.0, a `command` task's line is split as Ansible's command module splits it, with `shlex.split`, quoted for `/bin/sh` and run with `exec`, so the program gets the same arguments and isn't a shell builtin. An argument Ansible's `expand_argument_vars` would change, such as `$1` or a leading `~`, stays for review, in `argv` too. `dirname`, `basename` and `lower` translate in a task's arguments, as Python gives them. Text that isn't Unicode NFC stays for review, since OpenTofu would compose it and write different bytes. [Migrate from Ansible](/guides/migrate-from-ansible#what-it-leaves-for-you) has the detail.
+
 ## Options
 
 | Option | Description |
