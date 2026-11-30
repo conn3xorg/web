@@ -2,6 +2,12 @@
   "items": [
     {
       "date": "2026-11-30",
+      "repo": "Velocidex/velociraptor",
+      "summary": "Reported that 0.77.4 dropped ANY_QUERY from the administrator role, so administrator-only API clients are refused; asked whether it was intended",
+      "url": "https://github.com/Velocidex/velociraptor/issues/5181"
+    },
+    {
+      "date": "2026-11-30",
       "repo": "prometheus/prometheus",
       "summary": "Re-checking the fix for huge duration offsets that wrapped negative after rounding, on both sides of the limit.",
       "url": "https://github.com/prometheus/prometheus/pull/20458#issuecomment-7281327099"
