@@ -32,6 +32,8 @@ Since v0.43.0, Ansible's `version` test and `version_compare` convert in role te
 
 Since v0.44.0, a `command` task's line is split as Ansible's command module splits it, with `shlex.split`, quoted for `/bin/sh` and run with `exec`, so the program gets the same arguments and isn't a shell builtin. An argument Ansible's `expand_argument_vars` would change, such as `$1` or a leading `~`, stays for review, in `argv` too. `dirname`, `basename` and `lower` translate in a task's arguments, as Python gives them. Text that isn't Unicode NFC stays for review, since OpenTofu would compose it and write different bytes. [Migrate from Ansible](/guides/migrate-from-ansible#what-it-leaves-for-you) has the detail.
 
+Since v0.45.0, a late `command` probe that Ansible would stop the play on, one without `failed_when: false` or `ignore_errors: true`, becomes a circuit `probe` with a [postcondition](/reference/circuits/steps#stop-the-run-on-a-probe) on its exit code, and the steps after it wait for it. More of geerlingguy's `x: "{{ __x }}"` per-family defaults convert, with your `x` winning on every family.
+
 ## Options
 
 | Option | Description |

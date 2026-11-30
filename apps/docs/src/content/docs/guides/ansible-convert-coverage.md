@@ -5,7 +5,7 @@ description: "What conn3x convert ansible turns into steps today, measured on fi
 
 `conn3x convert ansible` converts a task only when it can show the step does what Ansible does. Everything else stays in the output, commented out, with the reason. This page says how much that is on real roles, so you can decide whether converting saves you time before you try it.
 
-The numbers are for Conn3x v0.44.0, measured on 30 November 2026. Across the fifteen roles below it converts 131 tasks and leaves 206 for you. On the same role releases v0.43.0 converted 129 and left 208, v0.42.0 converted 128 and left 209, v0.41.0 converted 126 and left 211, v0.40.0 converted 125 and left 212, v0.39.0 converted 120 and left 217, v0.36.0 converted 106 and left 231, and v0.25.0 converted 89 and left 247; v0.24.0 converted 86, v0.23.0 61, v0.22.0 57, and v0.21.0 38.
+The numbers are for Conn3x v0.45.0, measured on 30 November 2026. Across the fifteen roles below it converts 134 tasks and leaves 203 for you. On the same role releases v0.44.0 converted 131 and left 206, v0.43.0 converted 129 and left 208, v0.42.0 converted 128 and left 209, v0.41.0 converted 126 and left 211, v0.40.0 converted 125 and left 212, v0.39.0 converted 120 and left 217, v0.36.0 converted 106 and left 231, and v0.25.0 converted 89 and left 247; v0.24.0 converted 86, v0.23.0 61, v0.22.0 57, and v0.21.0 38.
 
 ## Fifteen Galaxy roles
 
@@ -19,24 +19,24 @@ We run the converter on fifteen popular roles from Ansible Galaxy, all by geerli
 | firewall | 2.7.0 | 10 | 2 |
 | git | 3.0.1 | 4 | 9 |
 | java | 2.6.1 | 4 | 8 |
-| mysql | 6.5.0 | 12 | 38 |
+| mysql | 6.5.0 | 13 | 37 |
 | nginx | 3.3.1 | 9 | 11 |
 | nodejs | 7.1.0 | 4 | 11 |
 | ntp | 4.0.1 | 10 | 4 |
-| php | 6.2.1 | 18 | 37 |
+| php | 6.2.1 | 20 | 35 |
 | pip | 3.1.2 | 1 | 2 |
 | postgresql | 4.3.0 | 14 | 22 |
 | redis | 2.0.0 | 5 | 5 |
 | security | 3.1.0 | 13 | 7 |
-| **Total** | | **131** | **206** |
+| **Total** | | **134** | **203** |
 
 "Left for you" counts every task and handler that stayed for review, plus role-level items such as `meta/main.yml` dependencies. So on roles this size, expect the converter to write about one task in three and to explain the rest. The explanation is the useful part: each `TODO(convert)` says what stopped it, which is usually the thing you'd have to think about anyway.
 
-On these fifteen, v0.44.0 moves two tasks. docker's `Check current docker-compose version.` converts, its command line split the way Ansible splits it and run with `exec`, so the program gets the same arguments. firewall's `Copy firewall script into place.` converts, now that `{{ firewall_template | default(firewall_template) }}` does. Several tasks that still stay say more than they did: a Jinja reason names the filter, operator, inline if or fact in the way, such as security's `join(' ')` or php's `php_packages + php_packages_extra`. nodejs's Red Hat task that installs the NodeSource release package straight from a URL still stays for review, because there's nothing to check the file against. Download it with a `download` step and a `sha256`, then install it with a `package` step's `source`.
+On these fifteen, v0.45.0 moves three tasks, all geerlingguy's `x: "{{ __x }}"` defaults. mysql's `Define mysql_log_error.` converts, now that the converter sees no include could load the `vars/Ubuntu.yml` that sets it differently. php's `Define php_apc_conf_filename.` converts, its `20-apcu.ini` read as text, as YAML and Python read it, and so does `Define php_opcache_conf_filename.`. php's two APCu config tasks get past the `set_fact` now, and stop on something else: they'd be different steps on Debian and Red Hat hosts. apache's and mysql's version probes, once held back because Ansible stops the play when they fail, now have a postcondition to do that with, and stop on the next thing: their command reads a value from `vars/<family>.yml`, which a probe can't take yet. nodejs's Red Hat task that installs the NodeSource release package straight from a URL still stays for review, because there's nothing to check the file against. Download it with a `download` step and a `sha256`, then install it with a `package` step's `source`.
 
 ### Twenty-one more
 
-v0.36.0's work came from converting 36 of geerlingguy's roles, so here are the other twenty-one, measured the same way. Since v0.43.0, two of them move. kubernetes' `Create the directory for the kubernetes_config_file` and swap's `Ensure sysctl config directory exists.` convert, their paths read through `dirname` the way Python's `os.path` reads them. All 21 circuits pass `conn3x validate`.
+v0.36.0's work came from converting 36 of geerlingguy's roles, so here are the other twenty-one, measured the same way. In v0.45.0, four tasks in them move. haproxy's `Get HAProxy version.` converts to a probe that stops the run if `haproxy -v` fails, as the play would. ruby's `Define ruby_build_packages`, in a file included under `when: ruby_install_from_source`, converts, and so do the two package installs that read it. kubernetes' join-command probe still stays, now because it has a `when` of its own, and a probe reads, and would stop, every host. All 21 circuits pass `conn3x validate`.
 
 | Role | Version | Converted | Left for you |
 | --- | --- | --- | --- |
@@ -44,7 +44,7 @@ v0.36.0's work came from converting 36 of geerlingguy's roles, so here are the o
 | elasticsearch | 5.2.0 | 4 | 7 |
 | gitlab | 3.2.0 | 6 | 8 |
 | go | 1.1.0 | 3 | 2 |
-| haproxy | 1.3.2 | 3 | 3 |
+| haproxy | 1.3.2 | 4 | 2 |
 | jenkins | 5.3.1 | 9 | 33 |
 | kubernetes | 8.3.0 | 10 | 24 |
 | memcached | 2.2.0 | 5 | 1 |
@@ -55,15 +55,15 @@ v0.36.0's work came from converting 36 of geerlingguy's roles, so here are the o
 | rabbitmq | 3.0.0 | 7 | 5 |
 | repo-epel | 3.1.1 | 1 | 3 |
 | repo-remi | 2.1.0 | 0 | 2 |
-| ruby | 3.2.1 | 10 | 8 |
+| ruby | 3.2.1 | 13 | 5 |
 | samba | 1.3.0 | 4 | 1 |
 | solr | 7.0.0 | 3 | 12 |
 | supervisor | 3.3.0 | 5 | 6 |
 | swap | 2.2.0 | 2 | 9 |
 | varnish | 3.3.2 | 9 | 11 |
-| **Total** | | **98** | **168** |
+| **Total** | | **102** | **164** |
 
-All 36 together: 229 converted, 374 left for you, against 225 and 378 at v0.43.0, 220 and 383 at v0.42.0, 217 and 386 at v0.41.0, 209 and 396 at v0.40.0, 202 and 403 at v0.39.0, and 185 and 420 at v0.36.0.
+All 36 together: 236 converted, 367 left for you, against 229 and 374 at v0.44.0, 225 and 378 at v0.43.0, 220 and 383 at v0.42.0, 217 and 386 at v0.41.0, 209 and 396 at v0.40.0, 202 and 403 at v0.39.0, and 185 and 420 at v0.36.0.
 
 ## What stops a task
 
@@ -71,26 +71,33 @@ These are the reasons the fifteen roles hit most, in order:
 
 | Reason | Tasks |
 | --- | --- |
-| A `set_fact` the plan can't work out: under a `when` it can't read, or built from a registered result, a filter, a lookup or a per-OS value | 21 |
+| A `set_fact` the plan can't work out: under a `when` it can't read, or built from a registered result, a filter, a lookup or a per-OS value | 18 |
 | `no_log` | 16 |
-| A step that reads a name after a `set_fact` that stays for review | 14 |
 | A Jinja expression the converter can't translate, in the task or in the role default it reads | 13 |
 | A role default whose value Conn3x would use differently from Ansible for some settings | 13 |
+| A step that reads a name after a `set_fact` that stays for review | 12 |
 | A task or include only for OS families the converter doesn't write steps for, such as Arch Linux, SUSE or FreeBSD | 11 |
 | A per-OS value that isn't plain text, such as a list, or text YAML could read as a number | 8 |
 | A `when` on a role default the circuit doesn't keep: a map, a list or Jinja | 7 |
 | A `with_*` loop over a register, a list from `vars/`, or items with Jinja in them | 6 |
 | `include_vars` the converter can't read | 6 |
 | A `when` on a host fact with no exact match in `conn3x_host`, such as `pkg_mgr` or `services` | 6 |
+| A probe whose command reads a value from `vars/<family>.yml` | 5 |
 | A `when` on whether a task changed, where the task that registers it stays for review | 4 |
 | A `register` read where its result can't carry over, such as inside a `set_fact` or as a loop's `.results` | 4 |
-| A `command` probe after tasks that change the host, without `failed_when: false` | 4 |
 | A `when` that asks whether a name is defined, or reads it through `default`, where the role sets it as it runs | 4 |
 | A `when` on a probe's result, where the probe itself stays for review | 4 |
 
 A `when` on the host's OS family, distribution, major version, release codename or service manager converts, as does one on a true-or-false role default, a role default compared to text, a list's length, whether a package is installed, `ansible_version`, or a read-only probe's result, and any of those combined with `and`, `or` and `not`. Since v0.39.0, so does one on a probe that reads after tasks that change the host, as `only_if`. Since v0.41.0, so do `is defined` and `is not defined`, `default` on a role default, and `bool` on a text or number default. Since v0.43.0, so do `is version()`, `ansible_facts.system`, a role default looked for in a probe's output, and `list | length | bool`. No `when` left in these roles says only "uses when" any more: each names the probe, default, fact or register it reads.
 
 The OS-family row is mostly roles' setup files for Arch Linux, SUSE, FreeBSD and OpenBSD. The converter writes steps for Debian and Red Hat family hosts, so on the hosts it targets those tasks would never run. They stay in the output, commented out, so you can see what was left behind.
+
+## What changed in v0.45.0
+
+v0.45.0 lets a probe stop the run. Between v0.44.0 and v0.45.0 the 36 roles went from 229 tasks converted to 236, and from 374 things left for you to 367.
+
+- A `probe` takes `lifecycle { postcondition }`, and the steps after a probe wait for it. A late `command` probe without `failed_when: false` or `ignore_errors: true` converts with a postcondition on its exit code, so a non-zero exit stops the apply there, as Ansible stops the play. One with a `when` of its own still stays, since a probe reads every host ([#1556](https://github.com/conn3xorg/conn3x/pull/1556)).
+- More `x: "{{ __x }}"` defaults under `when: x is not defined` convert: in a file included under its own `when`, with text that starts with a digit, such as `20-apcu.ini`, `1g` or `1m`, where no YAML or Python reader would take it for a number or a date, and beside a family file no include can load. Your `x` still wins on every family. A family value that's Jinja, true-or-false, or empty stays for review, and says which ([#1555](https://github.com/conn3xorg/conn3x/pull/1555)).
 
 ## What changed in v0.44.0
 

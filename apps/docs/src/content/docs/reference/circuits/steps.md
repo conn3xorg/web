@@ -412,11 +412,38 @@ probe "has_php" {
 }
 ```
 
-It takes only `command`, and reaches each host through the circuit's `ssh` block. It lowers to `data "conn3x_command" "<circuit>__<name>"`, so a step reads it as `data.conn3x_command.web__has_php[each.key]`, with `exit_code`, `stdout` and `stderr`. `stdout` and `stderr` are sensitive. A non-zero exit code isn't an error; it's the answer.
+It takes `command` and a `lifecycle` block with `postcondition`, and reaches each host through the circuit's `ssh` block. It lowers to `data "conn3x_command" "<circuit>__<name>"`, so a step reads it as `data.conn3x_command.web__has_php[each.key]`, with `exit_code`, `stdout` and `stderr`. `stdout` and `stderr` are sensitive. A non-zero exit code isn't an error; it's the answer.
 
 **When it reads.** A probe depends on every step declared before it in the circuit. If none of them has changes pending, it reads at plan, like any data source. If one does, it reads during the apply, after those steps, so it sees the host they left. You don't write `depends_on` for this. A probe declared before every step always reads at plan.
 
+**What waits for it.** The steps and handlers after a probe wait for it, as they wait for a step: on every host in lockstep, on its own host with [`strategy = "per_host"`](#per-host). Before v0.45.0 they didn't, so they could run alongside the probe, or after it had failed.
+
 A probe must not change the host. Every plan runs it, and so does every refresh.
+
+### Stop the run on a probe
+
+:::note
+A probe takes `lifecycle { postcondition }` since v0.45.0. Earlier releases reject it with "Unsupported block type".
+:::
+
+A non-zero exit code is an answer, not a failure, until you say otherwise. A `postcondition` says otherwise. Here the run stops when the config the steps above wrote doesn't pass `haproxy -c`:
+
+```hcl
+probe "config_ok" {
+  command = "haproxy -c -f /etc/haproxy/haproxy.cfg"
+
+  lifecycle {
+    postcondition {
+      condition     = self.exit_code == 0
+      error_message = "haproxy rejects its config on ${each.key}."
+    }
+  }
+}
+```
+
+`self` is the probe's result on one host, and `each.key` is that host. `condition` and `error_message` are both required, as in a step's [`lifecycle`](#lifecycle).
+
+Where it stops depends on when the probe reads. If a step above it has a change pending, the probe reads during the apply, after that step, and a failed postcondition stops the apply there: the steps that wait for the probe don't run. The plan never runs the probe early, so it can't fail on a host the steps above haven't changed yet. If nothing above it has a change pending, the host already is what the apply would leave, so the probe reads at plan, and a failed postcondition fails the plan.
 
 ### What the plan shows
 
@@ -530,7 +557,7 @@ For a restart or a reload, notify a handler instead. One difference from Ansible
 
 ### From Ansible
 
-`conn3x convert ansible` uses all of this for `register`. A read-only task that registers a result after tasks that change the host, such as a `command` with `changed_when: false` and `failed_when: false`, or a `stat`, becomes a `probe`. A later `when` on that result becomes `only_if`. It reads the exit code, `stdout`, or whether a path exists, and keeps the parts on facts and defaults in `when`. `when: x is changed` on a `command` becomes `triggers` on the step's revision. A registered task before any change still becomes a data source read at plan. A late `command` probe without `failed_when: false` or `ignore_errors: true` stays for review, since Ansible stops the play when it fails and a probe doesn't.
+`conn3x convert ansible` uses all of this for `register`. A read-only task that registers a result after tasks that change the host, such as a `command` with `changed_when: false` and `failed_when: false`, or a `stat`, becomes a `probe`. A later `when` on that result becomes `only_if`. It reads the exit code, `stdout`, or whether a path exists, and keeps the parts on facts and defaults in `when`. `when: x is changed` on a `command` becomes `triggers` on the step's revision. A registered task before any change still becomes a data source read at plan. Since v0.45.0, a late `command` probe without `failed_when: false` or `ignore_errors: true` gets a postcondition on `self.exit_code == 0`, so the run stops where Ansible would stop the play. With a `when` of its own, such a probe stays for review, since it reads, and would stop, every host.
 
 ## run_once
 
