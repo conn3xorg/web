@@ -1,6 +1,48 @@
 {
   "items": [
     {
+      "date": "2026-11-29",
+      "repo": "osquery/osquery",
+      "summary": "Confirming a bare OpenSSH key header no longer crashes the SSH keys table, and spotting that CRLF key files read as encrypted.",
+      "url": "https://github.com/osquery/osquery/pull/9361#pullrequestreview-6105507813"
+    },
+    {
+      "date": "2026-11-29",
+      "repo": "data-privacy-stack/presidio",
+      "summary": "Confirming an operator config no longer eats the caller's dictionary, and naming the one behaviour change that comes with it.",
+      "url": "https://github.com/data-privacy-stack/presidio/pull/2560#pullrequestreview-6105514765"
+    },
+    {
+      "date": "2026-11-29",
+      "repo": "data-privacy-stack/presidio",
+      "summary": "Pointing out an older open fix for the same regex flags bug that also covers IBAN matching.",
+      "url": "https://github.com/data-privacy-stack/presidio/pull/2565#issuecomment-7264889855"
+    },
+    {
+      "date": "2026-11-29",
+      "repo": "prometheus/prometheus",
+      "summary": "Confirming negative rule group limits act as no limit today, and flagging that rejecting them will break configs that load now.",
+      "url": "https://github.com/prometheus/prometheus/pull/20611#pullrequestreview-6105519326"
+    },
+    {
+      "date": "2026-11-29",
+      "repo": "prometheus/prometheus",
+      "summary": "Tracing the storage behind the search API to show the built-in path can't hand it a nil querier.",
+      "url": "https://github.com/prometheus/prometheus/pull/20632#pullrequestreview-6105519401"
+    },
+    {
+      "date": "2026-11-29",
+      "repo": "withastro/astro",
+      "summary": "Confirming a dead typeof check broke the prerender fallback, and how narrow the fix is in practice.",
+      "url": "https://github.com/withastro/astro/pull/18885#pullrequestreview-6105522638"
+    },
+    {
+      "date": "2026-11-29",
+      "repo": "tailscale/tailscale",
+      "summary": "Checking the overflow bounds in the HTTP Range helpers are exact, and that Taildrop already rejected the bad case.",
+      "url": "https://github.com/tailscale/tailscale/pull/22710#pullrequestreview-6105525649"
+    },
+    {
       "date": "2026-11-26",
       "repo": "Infisical/infisical",
       "summary": "Showing that a JWT algorithm pin covers token renewal but not ordinary API requests, and why the new test needs crypto set up first.",
