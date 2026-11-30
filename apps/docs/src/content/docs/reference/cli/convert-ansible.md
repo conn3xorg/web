@@ -26,6 +26,8 @@ Since v0.40.0, a `set_fact` with plain values or role defaults becomes a `local`
 
 Since v0.41.0, a role template with Jinja `if`, `for`, comments or `-` whitespace control becomes a `.tftpl` file, with Ansible's line breaks. `x is defined` reads as it does inside a role, where a role default is always defined. A `stat` on a path from a role default converts, quoted for the shell at plan. A `service` handler with `sleep` converts, and a `systemd` handler with `daemon-reload=true` gets the daemon-reload note, since Conn3x reloads systemd itself. A `$` in a `file`, `copy`, `template`, `lineinfile` or `blockinfile` path stays for review, since Ansible expands it on the host. A template that still stops names the construct, its file and its line. [Migrate from Ansible](/guides/migrate-from-ansible#convert-a-role) has the detail.
 
+Since v0.42.0, a role template converts further: item fields and nested loops in a `for`, `{% block %}`, printed bools, `lower`, `hash('sha1')`, `indent`, values from `vars/<family>.yml`, and `processor_vcpus`, counted on each host at plan as Ansible counts it. A template whose `src` is a role default renders the role's own template and keeps the variable, which takes the path of your own `.tftpl`. A `register` that stops a task names who reads it and why that can't carry over. [Migrate from Ansible](/guides/migrate-from-ansible#convert-a-role) has the detail.
+
 ## Options
 
 | Option | Description |

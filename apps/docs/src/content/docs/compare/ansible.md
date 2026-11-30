@@ -37,7 +37,7 @@ It costs you something too. State is one more thing to look after: somewhere to 
 | Windows | Long established | [Preview](/reference/maturity#preview-and-experimental-together), with experimental modules |
 | Network devices | Collections for many vendors' switches, routers and firewalls | [Arista EOS, Juniper Junos, VyOS and Cisco IOS](/network-devices) over their own CLI, and three circuits through community OpenTofu providers, all experimental |
 | UI and access control | AWX, and Red Hat Ansible Automation Platform | None. Conn3x is a CLI that CI or cron runs |
-| Maturity | In production use for more than a decade | Before 1.0, at v0.41.0 |
+| Maturity | In production use for more than a decade | Before 1.0, at v0.42.0 |
 
 ## The same playbook, both ways
 
@@ -242,7 +242,7 @@ You don't have to choose for every server at once. Converting one playbook and r
 The converter is [stable](/reference/maturity), and it marks what it can't prove instead of guessing. These come across as `TODO(convert)` comments for you to finish:
 
 - Most `include_tasks`, and roles it can't find in `roles/` beside the playbook. Roles it finds convert into circuits of their own, called as modules.
-- Jinja templates and filters. Rewrite them in `templatefile` syntax for a [template](/modules/template) step.
+- Jinja templates and filters it can't translate. A role's templates convert a long way, `if`, `for`, item fields, `block`, `indent` and per-family values among them, matching Ansible's output byte for byte, and what's left names its file and line. Rewrite that part in `templatefile` syntax for a [template](/modules/template) step.
 - Magic variables such as `inventory_hostname`, and anything that isn't one of the play's `vars`.
 - Control flow: a `when` or `register` beyond the ones the [migration guide](/guides/migrate-from-ansible) lists, such as a probe read with `only_if`, plus `with_*`, `until`, `ignore_errors`, and any `loop` other than a plain list.
 - Anything under `no_log`, with its values left out of the comment, unless it's a role's task whose every value is a role default going into a write-only argument.

@@ -27,7 +27,7 @@ It takes the same `ssh` block as a circuit, with `host` set to the server's addr
 | `os_codename` | string | The release codename, such as `trixie` or `noble`: `VERSION_CODENAME` from os-release, or `UBUNTU_CODENAME` when that isn't set. Empty on Rocky Linux, Fedora and Windows. Since v0.36.0. |
 | `service_manager` | string | What starts services, read the way Ansible's `service_mgr` fact is: `systemd` on every Linux distribution Conn3x supports. Empty when it can't tell, and on Windows. Since v0.36.0. |
 | `arch` | string | Machine architecture, such as `x86_64` or `aarch64`. |
-| `cpus` | number | Number of CPUs. |
+| `cpus` | number | Number of CPUs. On Linux it's what `nproc` prints, the CPUs this process may run on, which isn't Ansible's `processor_vcpus`: that fact counts from `/proc/cpuinfo` alone, so it ignores CPU affinity and, in a container, sees every CPU on the machine. A converted role that reads `processor_vcpus` gets Ansible's count from its own plan-time read. |
 | `memory_mb` | number | Total memory in MiB. |
 | `ipv4` | string | Source address of the default IPv4 route, or empty. |
 | `windows` | object | Windows Server only: see below. Null on Linux. |
