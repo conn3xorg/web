@@ -28,6 +28,8 @@ Since v0.41.0, a role template with Jinja `if`, `for`, comments or `-` whitespac
 
 Since v0.42.0, a role template converts further: item fields and nested loops in a `for`, `{% block %}`, printed bools, `lower`, `hash('sha1')`, `indent`, values from `vars/<family>.yml`, and `processor_vcpus`, counted on each host at plan as Ansible counts it. A template whose `src` is a role default renders the role's own template and keeps the variable, which takes the path of your own `.tftpl`. A `register` that stops a task names who reads it and why that can't carry over. [Migrate from Ansible](/guides/migrate-from-ansible#convert-a-role) has the detail.
 
+Since v0.43.0, Ansible's `version` test and `version_compare` convert in role templates and `when`s, compared loosely as Ansible does, with the variable held to numbers and dots. `ansible_facts.system`, a role default in a probe's output and `length | bool` convert in a `when`, and `default([])` over a list default and `include_vars` with `with_fileglob` in a loop. Every `when`, `with_*` loop and `is changed` left for review names what's in the way. [Migrate from Ansible](/guides/migrate-from-ansible#convert-a-role) has the detail.
+
 ## Options
 
 | Option | Description |
