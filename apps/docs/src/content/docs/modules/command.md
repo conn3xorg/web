@@ -33,6 +33,21 @@ step "swap" {
 }
 ```
 
+Try a download up to six times, ten seconds apart, before the apply fails:
+
+```hcl
+step "epel_key" {
+  retry {
+    attempts = 6
+    delay    = "10s"
+  }
+  command {
+    command = "curl -fsSLo /etc/pki/rpm-gpg/RPM-GPG-KEY-EPEL-10 https://dl.fedoraproject.org/pub/epel/RPM-GPG-KEY-EPEL-10"
+    creates = "/etc/pki/rpm-gpg/RPM-GPG-KEY-EPEL-10"
+  }
+}
+```
+
 Run a command again whenever a value changes:
 
 ```hcl
@@ -139,6 +154,17 @@ Conn3x sets these; reference them as `conn3x_command.<circuit>__<step>["<host>"]
 
 A `command` step takes `only_if` beside `when`. Use it when whether the step should run depends on something the plan can't know yet, such as the exit code of a probe that reads the host after an earlier step has changed it. When `only_if` is true the step runs as usual. When it's false the step does nothing on the host, records `skipped = true` and manages nothing until `only_if` is true again. While the answer isn't known, the plan shows the step as one that may change. See [Steps that depend on what an earlier step found](/reference/circuits/steps#steps-that-depend-on-what-an-earlier-step-found).
 
+## Retrying
+
+A `command` step takes a `retry` block beside its module block. When an apply fails, Conn3x tries the step again, up to `attempts` times in all, waiting `delay` (default `"5s"`) between tries; the first success ends it, and the error from the last try fails the apply. Use it for what fails now and then and works on the next try, such as a download from a busy mirror. Plans never retry, and neither does a try that can't connect to the host or log in, as Ansible's `until` doesn't retry a host it can't reach. `attempts` counts the first try, so Ansible's `retries: 5` is `attempts = 6`, and `conn3x convert ansible` writes the block from a task's `until: R is succeeded`, `retries` and `delay`. The plan shows the setting as `retry_attempts` and `retry_delay` in the step's `ssh` block. Only that step retries: the circuit's other steps keep their own setting. Changing `retry` shows in the plan as an in-place update on each step it's on, and changes nothing on the host.
+
+```hcl
+retry {
+  attempts = 6
+  delay    = "10s"
+}
+```
+
 A step lowers to the `conn3x_command` resource, one instance per host, and connects with its circuit's `ssh` block.
 
 ## How it works
@@ -158,6 +184,8 @@ A step lowers to the `conn3x_command` resource, one instance per host, and conne
 **With only_if.** A step's [`only_if`](/reference/circuits/steps#only_if) decides at apply whether the command may run. It doesn't make it run: a command that already ran doesn't run again because `only_if` is true again. It runs when a command step always runs, when it's created, when its guards stop holding, or when `command` or `triggers` changes. So if it should run again once what it did is undone, give it a guard that sees that, such as `creates` above. While `only_if` is false it doesn't run at all, guards or not.
 
 **Changes.** Changing `command`, `user`, `stdin_wo`, `creates`, `removes`, `unless` or `triggers` runs the command again, subject to its guards.
+
+**With retry.** Each try runs the command again, as Ansible's `until` does, after checking the guards once more. A command that did part of its work before it failed starts over, so give it a guard or make it safe to repeat.
 
 **Output.** `stdout` and `stderr` keep the output of the last run, up to 4 KiB each. Both are sensitive, so the plan doesn't print them.
 

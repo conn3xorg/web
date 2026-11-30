@@ -50,4 +50,15 @@ Conn3x sets these; reference them as `conn3x_vyos_interface.<circuit>__<step>["<
 | `in_sync` | bool | Whether the interface had these settings at the last refresh. |
 | `revision` | string | Changes each time Conn3x changes this on the host. Handlers watch it. |
 
+## Retrying
+
+A `vyos_interface` step takes a `retry` block beside its module block. When an apply fails, Conn3x tries the step again, up to `attempts` times in all, waiting `delay` (default `"5s"`) between tries; the first success ends it, and the error from the last try fails the apply. Use it for what fails now and then and works on the next try, such as a download from a busy mirror. Plans never retry, and neither does a try that can't connect to the host or log in, as Ansible's `until` doesn't retry a host it can't reach. `attempts` counts the first try, so Ansible's `retries: 5` is `attempts = 6`, and `conn3x convert ansible` writes the block from a task's `until: R is succeeded`, `retries` and `delay`. The plan shows the setting as `retry_attempts` and `retry_delay` in the step's `ssh` block. Only that step retries: the circuit's other steps keep their own setting. Changing `retry` shows in the plan as an in-place update on each step it's on, and changes nothing on the host.
+
+```hcl
+retry {
+  attempts = 6
+  delay    = "10s"
+}
+```
+
 A step lowers to the `conn3x_vyos_interface` resource, one instance per host, and connects with its circuit's `ssh` block.

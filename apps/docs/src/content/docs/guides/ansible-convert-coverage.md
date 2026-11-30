@@ -5,7 +5,7 @@ description: "What conn3x convert ansible turns into steps today, measured on fi
 
 `conn3x convert ansible` converts a task only when it can show the step does what Ansible does. Everything else stays in the output, commented out, with the reason. This page says how much that is on real roles, so you can decide whether converting saves you time before you try it.
 
-The numbers are for Conn3x v0.45.0, measured on 30 November 2026. Across the fifteen roles below it converts 134 tasks and leaves 203 for you. On the same role releases v0.44.0 converted 131 and left 206, v0.43.0 converted 129 and left 208, v0.42.0 converted 128 and left 209, v0.41.0 converted 126 and left 211, v0.40.0 converted 125 and left 212, v0.39.0 converted 120 and left 217, v0.36.0 converted 106 and left 231, and v0.25.0 converted 89 and left 247; v0.24.0 converted 86, v0.23.0 61, v0.22.0 57, and v0.21.0 38.
+The numbers are for Conn3x v0.46.0, measured on 30 November 2026. Across the fifteen roles below it converts 134 tasks and leaves 203 for you. On the same role releases v0.45.0 converted the same 134 and left 203, v0.44.0 converted 131 and left 206, v0.43.0 converted 129 and left 208, v0.42.0 converted 128 and left 209, v0.41.0 converted 126 and left 211, v0.40.0 converted 125 and left 212, v0.39.0 converted 120 and left 217, v0.36.0 converted 106 and left 231, and v0.25.0 converted 89 and left 247; v0.24.0 converted 86, v0.23.0 61, v0.22.0 57, and v0.21.0 38.
 
 ## Fifteen Galaxy roles
 
@@ -32,11 +32,11 @@ We run the converter on fifteen popular roles from Ansible Galaxy, all by geerli
 
 "Left for you" counts every task and handler that stayed for review, plus role-level items such as `meta/main.yml` dependencies. So on roles this size, expect the converter to write about one task in three and to explain the rest. The explanation is the useful part: each `TODO(convert)` says what stopped it, which is usually the thing you'd have to think about anyway.
 
-On these fifteen, v0.45.0 moves three tasks, all geerlingguy's `x: "{{ __x }}"` defaults. mysql's `Define mysql_log_error.` converts, now that the converter sees no include could load the `vars/Ubuntu.yml` that sets it differently. php's `Define php_apc_conf_filename.` converts, its `20-apcu.ini` read as text, as YAML and Python read it, and so does `Define php_opcache_conf_filename.`. php's two APCu config tasks get past the `set_fact` now, and stop on something else: they'd be different steps on Debian and Red Hat hosts. apache's and mysql's version probes, once held back because Ansible stops the play when they fail, now have a postcondition to do that with, and stop on the next thing: their command reads a value from `vars/<family>.yml`, which a probe can't take yet. nodejs's Red Hat task that installs the NodeSource release package straight from a URL still stays for review, because there's nothing to check the file against. Download it with a `download` step and a `sha256`, then install it with a `package` step's `source`.
+v0.46.0 changes nothing on these fifteen: none of them retries a task with `until`, `retries` or `delay`. In v0.45.0, three tasks moved, all geerlingguy's `x: "{{ __x }}"` defaults. mysql's `Define mysql_log_error.` converts, now that the converter sees no include could load the `vars/Ubuntu.yml` that sets it differently. php's `Define php_apc_conf_filename.` converts, its `20-apcu.ini` read as text, as YAML and Python read it, and so does `Define php_opcache_conf_filename.`. php's two APCu config tasks get past the `set_fact` now, and stop on something else: they'd be different steps on Debian and Red Hat hosts. apache's and mysql's version probes, once held back because Ansible stops the play when they fail, now have a postcondition to do that with, and stop on the next thing: their command reads a value from `vars/<family>.yml`, which a probe can't take yet. nodejs's Red Hat task that installs the NodeSource release package straight from a URL still stays for review, because there's nothing to check the file against. Download it with a `download` step and a `sha256`, then install it with a `package` step's `source`.
 
 ### Twenty-one more
 
-v0.36.0's work came from converting 36 of geerlingguy's roles, so here are the other twenty-one, measured the same way. In v0.45.0, four tasks in them move. haproxy's `Get HAProxy version.` converts to a probe that stops the run if `haproxy -v` fails, as the play would. ruby's `Define ruby_build_packages`, in a file included under `when: ruby_install_from_source`, converts, and so do the two package installs that read it. kubernetes' join-command probe still stays, now because it has a `when` of its own, and a probe reads, and would stop, every host. All 21 circuits pass `conn3x validate`.
+v0.36.0's work came from converting 36 of geerlingguy's roles, so here are the other twenty-one, measured the same way. In v0.46.0, the seven tasks here that retry, in jenkins, kubernetes and repo-epel, get past "uses delay" and stop on another reason further on, such as a download with no checksum or a role default that's a list. So the counts don't change. In v0.45.0, four tasks in them moved. haproxy's `Get HAProxy version.` converts to a probe that stops the run if `haproxy -v` fails, as the play would. ruby's `Define ruby_build_packages`, in a file included under `when: ruby_install_from_source`, converts, and so do the two package installs that read it. kubernetes' join-command probe still stays, now because it has a `when` of its own, and a probe reads, and would stop, every host. All 21 circuits pass `conn3x validate`.
 
 | Role | Version | Converted | Left for you |
 | --- | --- | --- | --- |
@@ -63,7 +63,7 @@ v0.36.0's work came from converting 36 of geerlingguy's roles, so here are the o
 | varnish | 3.3.2 | 9 | 11 |
 | **Total** | | **102** | **164** |
 
-All 36 together: 236 converted, 367 left for you, against 229 and 374 at v0.44.0, 225 and 378 at v0.43.0, 220 and 383 at v0.42.0, 217 and 386 at v0.41.0, 209 and 396 at v0.40.0, 202 and 403 at v0.39.0, and 185 and 420 at v0.36.0.
+All 36 together: 236 converted, 367 left for you, the same as at v0.45.0, against 229 and 374 at v0.44.0, 225 and 378 at v0.43.0, 220 and 383 at v0.42.0, 217 and 386 at v0.41.0, 209 and 396 at v0.40.0, 202 and 403 at v0.39.0, and 185 and 420 at v0.36.0.
 
 ## What stops a task
 
@@ -91,6 +91,13 @@ These are the reasons the fifteen roles hit most, in order:
 A `when` on the host's OS family, distribution, major version, release codename or service manager converts, as does one on a true-or-false role default, a role default compared to text, a list's length, whether a package is installed, `ansible_version`, or a read-only probe's result, and any of those combined with `and`, `or` and `not`. Since v0.39.0, so does one on a probe that reads after tasks that change the host, as `only_if`. Since v0.41.0, so do `is defined` and `is not defined`, `default` on a role default, and `bool` on a text or number default. Since v0.43.0, so do `is version()`, `ansible_facts.system`, a role default looked for in a probe's output, and `list | length | bool`. No `when` left in these roles says only "uses when" any more: each names the probe, default, fact or register it reads.
 
 The OS-family row is mostly roles' setup files for Arch Linux, SUSE, FreeBSD and OpenBSD. The converter writes steps for Debian and Red Hat family hosts, so on the hosts it targets those tasks would never run. They stay in the output, commented out, so you can see what was left behind.
+
+## What changed in v0.46.0
+
+v0.46.0 lets a step retry. The 36 roles stay at 236 tasks converted and 367 things left for you.
+
+- A step takes a [`retry`](/reference/circuits/steps#retry) block, and a task that registers `R` and retries `until: R is succeeded`, or sets `retries` without `until`, converts to one, its tries counted as ansible-core 2.22 counts them. Any other `until` stays for review and names the condition ([#1559](https://github.com/conn3xorg/conn3x/pull/1559), [#1560](https://github.com/conn3xorg/conn3x/pull/1560)).
+- No reason in these roles says "uses delay" any more. The seven tasks that did, two in jenkins, three in kubernetes and two in repo-epel, each stop at a reason further down the task.
 
 ## What changed in v0.45.0
 

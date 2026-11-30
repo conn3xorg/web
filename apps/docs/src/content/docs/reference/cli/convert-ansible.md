@@ -34,6 +34,8 @@ Since v0.44.0, a `command` task's line is split as Ansible's command module spli
 
 Since v0.45.0, a late `command` probe that Ansible would stop the play on, one without `failed_when: false` or `ignore_errors: true`, becomes a circuit `probe` with a [postcondition](/reference/circuits/steps#stop-the-run-on-a-probe) on its exit code, and the steps after it wait for it. More of geerlingguy's `x: "{{ __x }}"` per-family defaults convert, with your `x` winning on every family.
 
+Since v0.46.0, a task that registers `R` and retries `until: R is succeeded`, or sets `retries` without `until`, becomes a step with a [`retry`](/reference/circuits/steps#retry) block, its tries counted as ansible-core 2.22 counts them: `retries: 5` is `attempts = 6`. Any other `until` stays for review and names the condition. [Migrate from Ansible](/guides/migrate-from-ansible#modules-it-converts) has the detail.
+
 ## Options
 
 | Option | Description |

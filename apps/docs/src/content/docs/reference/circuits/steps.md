@@ -1,6 +1,6 @@
 ---
 title: Steps
-description: "The step block, the order steps run in, implicit and explicit dependencies, depends_on, for_each with item.key and item.value, instance keys for repeated steps, when and only_if, probes that read the host after earlier steps, import for adopting what a host already has, and lifecycle: prevent_destroy, ignore_changes, create_before_destroy, replace_triggered_by and conditions."
+description: "The step block, the order steps run in, implicit and explicit dependencies, depends_on, for_each with item.key and item.value, instance keys for repeated steps, when and only_if, probes that read the host after earlier steps, import for adopting what a host already has, retry for failures that pass, and lifecycle: prevent_destroy, ignore_changes, create_before_destroy, replace_triggered_by and conditions."
 ---
 
 A step applies one module, such as a package, a file or a service, to every host in the circuit.
@@ -41,6 +41,11 @@ step "NAME" {
     ...
   }
 
+  retry {                        # optional
+    attempts = NUMBER
+    delay    = DURATION          # optional
+  }
+
   lifecycle {                    # optional
     ...
   }
@@ -59,6 +64,7 @@ A step block takes one label, the step's name, and contains:
 | `depends_on` | No | A list of resources the step waits for, in addition to the step before it. See [depends_on](#depends_on). |
 | `notify` | No | A list of handlers in the same circuit to run when this step changes something on a host. See [Handlers](/reference/circuits/handlers). |
 | `import` | No | `true`, or a list of host names, to adopt the object already on those hosts instead of creating it. See [import](#import). |
+| `retry` | No | One block that tries the step again when its apply fails. See [retry](#retry). |
 | `lifecycle` | No | One block that protects the step from removal, ignores changes made elsewhere, or checks conditions. See [lifecycle](#lifecycle). |
 
 A step accepts nothing else. The resource meta-arguments `count`, `provider`, `provisioner` and `connection` aren't available in a step.
@@ -799,6 +805,57 @@ conn3x import 'conn3x_file.site__motd["web1"]' \
 | `hostname`, `timezone`, `locale` | nothing: a host always has one |
 
 [Adopt servers you already run](/guides/adopt-servers) walks through a whole server.
+
+## retry
+
+:::note
+Steps take a `retry` block since v0.46.0. Earlier releases reject it with "Unsupported block in step".
+:::
+
+A mirror in the middle of a sync, a key server that times out, a URL that answers 502 for a minute: some failures are gone by the next try. A `retry` block gives the step that next try, so the apply doesn't stop and wait for you to run it again:
+
+```hcl
+circuit "try" {
+  hosts = { box = "127.0.0.1" }
+
+  ssh {
+    port             = 2222
+    user             = "root"
+    private_key_file = "./id_ed25519"
+    known_hosts_file = "./known_hosts"
+  }
+
+  step "nginx" {
+    retry {
+      attempts = 4
+      delay    = "15s"
+    }
+
+    package {
+      name = "nginx"
+    }
+  }
+}
+```
+
+| Argument | Required | Description |
+| --- | --- | --- |
+| `attempts` | Yes | How many times an apply tries the step, the first try included, so `attempts = 4` is one try and up to three more. A whole number of at least 1. |
+| `delay` | No | How long to wait after a failed try before the next, as a duration such as `"10s"` or `"1m"`. Defaults to `"5s"`. |
+
+The first try that succeeds ends it. When every try fails, the apply fails with the last try's error, and a warning says how many tries failed and how far apart.
+
+**Applies only.** A plan never retries, and neither does a probe's read. Only the apply of the step does.
+
+**A command runs again.** Each try starts from the same plan. A `command` step checks its guards (`creates`, `removes`, `unless`) again and, if they don't hold, runs its command again, as Ansible's `until` does. A command that did part of its work before it failed starts over, so give it a guard or make it safe to run twice. Other modules converge from wherever the failed try left the host.
+
+**Not a host it can't reach.** A try that can't connect to the host or log in fails the apply straight away, since waiting won't fix that. Ansible's `until` doesn't retry an unreachable host either.
+
+**Only this step.** The other steps in the circuit keep their own setting.
+
+**What the plan shows.** The plan shows the setting as `retry_attempts` and `retry_delay` in the step's `ssh` block. Adding or changing `retry` shows as an in-place update of each step it's on, and applying it changes nothing on the host: a command step doesn't run its command again.
+
+**From Ansible.** `attempts` counts the first try, as ansible-core 2.22 counts `retries`, so `retries: 5` is `attempts = 6`, and `until` without `retries` is `attempts = 4`. `conn3x convert ansible` writes the block for a task that registers a result and retries `until` it succeeded; see [Migrate from Ansible](/guides/migrate-from-ansible).
 
 ## lifecycle
 
