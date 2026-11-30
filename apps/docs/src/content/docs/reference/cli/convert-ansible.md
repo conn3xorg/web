@@ -36,6 +36,8 @@ Since v0.45.0, a late `command` probe that Ansible would stop the play on, one w
 
 Since v0.46.0, a task that registers `R` and retries `until: R is succeeded`, or sets `retries` without `until`, becomes a step with a [`retry`](/reference/circuits/steps#retry) block, its tries counted as ansible-core 2.22 counts them: `retries: 5` is `attempts = 6`. Any other `until` stays for review and names the condition. [Migrate from Ansible](/guides/migrate-from-ansible#modules-it-converts) has the detail.
 
+Since v0.47.0, an `until` written as a list converts when every item is the task's own success test, and `until: []` is one try, as in Ansible. A role's map default of plain values becomes an `object({...})` variable when a `when` reads it as `x.key == 'text'` or `!= 'text'`. Spacing inside a quoted text in a `when`, a probe comparison or a template `if` is kept byte for byte, so `mode == 'a  b'` no longer becomes `"a b"`. [Migrate from Ansible](/guides/migrate-from-ansible#what-a-role-leaves-for-you) has the detail.
+
 ## Options
 
 | Option | Description |

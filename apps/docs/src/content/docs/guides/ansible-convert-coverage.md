@@ -5,7 +5,7 @@ description: "What conn3x convert ansible turns into steps today, measured on fi
 
 `conn3x convert ansible` converts a task only when it can show the step does what Ansible does. Everything else stays in the output, commented out, with the reason. This page says how much that is on real roles, so you can decide whether converting saves you time before you try it.
 
-The numbers are for Conn3x v0.46.0, measured on 30 November 2026. Across the fifteen roles below it converts 134 tasks and leaves 203 for you. On the same role releases v0.45.0 converted the same 134 and left 203, v0.44.0 converted 131 and left 206, v0.43.0 converted 129 and left 208, v0.42.0 converted 128 and left 209, v0.41.0 converted 126 and left 211, v0.40.0 converted 125 and left 212, v0.39.0 converted 120 and left 217, v0.36.0 converted 106 and left 231, and v0.25.0 converted 89 and left 247; v0.24.0 converted 86, v0.23.0 61, v0.22.0 57, and v0.21.0 38.
+The numbers are for Conn3x v0.47.0, measured on 30 November 2026. Across the fifteen roles below it converts 135 tasks and leaves 202 for you. On the same role releases v0.46.0 converted 134 and left 203, v0.45.0 converted the same 134 and left 203, v0.44.0 converted 131 and left 206, v0.43.0 converted 129 and left 208, v0.42.0 converted 128 and left 209, v0.41.0 converted 126 and left 211, v0.40.0 converted 125 and left 212, v0.39.0 converted 120 and left 217, v0.36.0 converted 106 and left 231, and v0.25.0 converted 89 and left 247; v0.24.0 converted 86, v0.23.0 61, v0.22.0 57, and v0.21.0 38.
 
 ## Fifteen Galaxy roles
 
@@ -15,7 +15,7 @@ We run the converter on fifteen popular roles from Ansible Galaxy, all by geerli
 | --- | --- | --- | --- |
 | apache | 4.2.1 | 11 | 16 |
 | certbot | 5.5.0 | 8 | 10 |
-| docker | 8.0.1 | 8 | 24 |
+| docker | 8.0.1 | 9 | 23 |
 | firewall | 2.7.0 | 10 | 2 |
 | git | 3.0.1 | 4 | 9 |
 | java | 2.6.1 | 4 | 8 |
@@ -28,15 +28,17 @@ We run the converter on fifteen popular roles from Ansible Galaxy, all by geerli
 | postgresql | 4.3.0 | 14 | 22 |
 | redis | 2.0.0 | 5 | 5 |
 | security | 3.1.0 | 13 | 7 |
-| **Total** | | **134** | **203** |
+| **Total** | | **135** | **202** |
 
 "Left for you" counts every task and handler that stayed for review, plus role-level items such as `meta/main.yml` dependencies. So on roles this size, expect the converter to write about one task in three and to explain the rest. The explanation is the useful part: each `TODO(convert)` says what stopped it, which is usually the thing you'd have to think about anyway.
 
-v0.46.0 changes nothing on these fifteen: none of them retries a task with `until`, `retries` or `delay`. In v0.45.0, three tasks moved, all geerlingguy's `x: "{{ __x }}"` defaults. mysql's `Define mysql_log_error.` converts, now that the converter sees no include could load the `vars/Ubuntu.yml` that sets it differently. php's `Define php_apc_conf_filename.` converts, its `20-apcu.ini` read as text, as YAML and Python read it, and so does `Define php_opcache_conf_filename.`. php's two APCu config tasks get past the `set_fact` now, and stop on something else: they'd be different steps on Debian and Red Hat hosts. apache's and mysql's version probes, once held back because Ansible stops the play when they fail, now have a postcondition to do that with, and stop on the next thing: their command reads a value from `vars/<family>.yml`, which a probe can't take yet. nodejs's Red Hat task that installs the NodeSource release package straight from a URL still stays for review, because there's nothing to check the file against. Download it with a `download` step and a `sha256`, then install it with a `package` step's `source`.
+In v0.47.0, docker's `Ensure /etc/docker/ directory exists.` converts, now that a `when` can read its map default as `docker_daemon_options.keys() | length > 0`. `Configure Docker daemon options.` gets past the same `when` and stops on `to_nice_json`: Ansible writes that JSON over several lines, indented, with keys sorted and non-ASCII escaped, and HCL's `jsonencode` writes it on one line. postgresql's host-based authentication task still stays, and now says why: its `postgresql_hba_entries` default is a list of maps whose values use Jinja.
+
+v0.46.0 changed nothing on these fifteen: none of them retries a task with `until`, `retries` or `delay`. In v0.45.0, three tasks moved, all geerlingguy's `x: "{{ __x }}"` defaults. mysql's `Define mysql_log_error.` converts, now that the converter sees no include could load the `vars/Ubuntu.yml` that sets it differently. php's `Define php_apc_conf_filename.` converts, its `20-apcu.ini` read as text, as YAML and Python read it, and so does `Define php_opcache_conf_filename.`. php's two APCu config tasks get past the `set_fact` now, and stop on something else: they'd be different steps on Debian and Red Hat hosts. apache's and mysql's version probes, once held back because Ansible stops the play when they fail, now have a postcondition to do that with, and stop on the next thing: their command reads a value from `vars/<family>.yml`, which a probe can't take yet. nodejs's Red Hat task that installs the NodeSource release package straight from a URL still stays for review, because there's nothing to check the file against. Download it with a `download` step and a `sha256`, then install it with a `package` step's `source`.
 
 ### Twenty-one more
 
-v0.36.0's work came from converting 36 of geerlingguy's roles, so here are the other twenty-one, measured the same way. In v0.46.0, the seven tasks here that retry, in jenkins, kubernetes and repo-epel, get past "uses delay" and stop on another reason further on, such as a download with no checksum or a role default that's a list. So the counts don't change. In v0.45.0, four tasks in them moved. haproxy's `Get HAProxy version.` converts to a probe that stops the run if `haproxy -v` fails, as the play would. ruby's `Define ruby_build_packages`, in a file included under `when: ruby_install_from_source`, converts, and so do the two package installs that read it. kubernetes' join-command probe still stays, now because it has a `when` of its own, and a probe reads, and would stop, every host. All 21 circuits pass `conn3x validate`.
+v0.36.0's work came from converting 36 of geerlingguy's roles, so here are the other twenty-one, measured the same way. In v0.47.0, kubernetes' Flannel and Calico tasks get past their `when` on the `kubernetes_pod_network` map default and stop on the next thing: they run on every play, with no guard to say when they're done. So the counts don't change. In v0.46.0, the seven tasks here that retry, in jenkins, kubernetes and repo-epel, get past "uses delay" and stop on another reason further on, such as a download with no checksum or a role default that's a list. So the counts don't change. In v0.45.0, four tasks in them moved. haproxy's `Get HAProxy version.` converts to a probe that stops the run if `haproxy -v` fails, as the play would. ruby's `Define ruby_build_packages`, in a file included under `when: ruby_install_from_source`, converts, and so do the two package installs that read it. kubernetes' join-command probe still stays, now because it has a `when` of its own, and a probe reads, and would stop, every host. All 21 circuits pass `conn3x validate`.
 
 | Role | Version | Converted | Left for you |
 | --- | --- | --- | --- |
@@ -63,7 +65,7 @@ v0.36.0's work came from converting 36 of geerlingguy's roles, so here are the o
 | varnish | 3.3.2 | 9 | 11 |
 | **Total** | | **102** | **164** |
 
-All 36 together: 236 converted, 367 left for you, the same as at v0.45.0, against 229 and 374 at v0.44.0, 225 and 378 at v0.43.0, 220 and 383 at v0.42.0, 217 and 386 at v0.41.0, 209 and 396 at v0.40.0, 202 and 403 at v0.39.0, and 185 and 420 at v0.36.0.
+All 36 together: 237 converted, 366 left for you, against 236 and 367 at v0.46.0 and v0.45.0, 229 and 374 at v0.44.0, 225 and 378 at v0.43.0, 220 and 383 at v0.42.0, 217 and 386 at v0.41.0, 209 and 396 at v0.40.0, 202 and 403 at v0.39.0, and 185 and 420 at v0.36.0.
 
 ## What stops a task
 
@@ -73,24 +75,32 @@ These are the reasons the fifteen roles hit most, in order:
 | --- | --- |
 | A `set_fact` the plan can't work out: under a `when` it can't read, or built from a registered result, a filter, a lookup or a per-OS value | 18 |
 | `no_log` | 16 |
-| A Jinja expression the converter can't translate, in the task or in the role default it reads | 13 |
+| A Jinja expression the converter can't translate, in the task or in the role default it reads | 14 |
 | A role default whose value Conn3x would use differently from Ansible for some settings | 13 |
 | A step that reads a name after a `set_fact` that stays for review | 12 |
 | A task or include only for OS families the converter doesn't write steps for, such as Arch Linux, SUSE or FreeBSD | 11 |
 | A per-OS value that isn't plain text, such as a list, or text YAML could read as a number | 8 |
-| A `when` on a role default the circuit doesn't keep: a map, a list or Jinja | 7 |
 | A `with_*` loop over a register, a list from `vars/`, or items with Jinja in them | 6 |
 | `include_vars` the converter can't read | 6 |
 | A `when` on a host fact with no exact match in `conn3x_host`, such as `pkg_mgr` or `services` | 6 |
 | A probe whose command reads a value from `vars/<family>.yml` | 5 |
+| A `when` on a role default the circuit doesn't keep: a map, a list or Jinja | 5 |
 | A `when` on whether a task changed, where the task that registers it stays for review | 4 |
 | A `register` read where its result can't carry over, such as inside a `set_fact` or as a loop's `.results` | 4 |
 | A `when` that asks whether a name is defined, or reads it through `default`, where the role sets it as it runs | 4 |
 | A `when` on a probe's result, where the probe itself stays for review | 4 |
 
-A `when` on the host's OS family, distribution, major version, release codename or service manager converts, as does one on a true-or-false role default, a role default compared to text, a list's length, whether a package is installed, `ansible_version`, or a read-only probe's result, and any of those combined with `and`, `or` and `not`. Since v0.39.0, so does one on a probe that reads after tasks that change the host, as `only_if`. Since v0.41.0, so do `is defined` and `is not defined`, `default` on a role default, and `bool` on a text or number default. Since v0.43.0, so do `is version()`, `ansible_facts.system`, a role default looked for in a probe's output, and `list | length | bool`. No `when` left in these roles says only "uses when" any more: each names the probe, default, fact or register it reads.
+A `when` on the host's OS family, distribution, major version, release codename or service manager converts, as does one on a true-or-false role default, a role default compared to text, a list's length, whether a package is installed, `ansible_version`, or a read-only probe's result, and any of those combined with `and`, `or` and `not`. Since v0.39.0, so does one on a probe that reads after tasks that change the host, as `only_if`. Since v0.41.0, so do `is defined` and `is not defined`, `default` on a role default, and `bool` on a text or number default. Since v0.43.0, so do `is version()`, `ansible_facts.system`, a role default looked for in a probe's output, and `list | length | bool`. Since v0.47.0, so do a key of a map default compared to text, such as `x.key == 'text'`, and `x.keys() | length` on an empty map default. No `when` left in these roles says only "uses when" any more: each names the probe, default, fact or register it reads.
 
 The OS-family row is mostly roles' setup files for Arch Linux, SUSE, FreeBSD and OpenBSD. The converter writes steps for Debian and Red Hat family hosts, so on the hosts it targets those tasks would never run. They stay in the output, commented out, so you can see what was left behind.
+
+## What changed in v0.47.0
+
+v0.47.0 reads a `when` and an `until` the way Ansible does in three more places. Between v0.46.0 and v0.47.0 the 36 roles went from 236 tasks converted to 237, and from 367 things left for you to 366.
+
+- A role default that's a map of plain values becomes an `object({...})` variable once a `when` reads it as `x.key == 'text'` or `!= 'text'`, with the keys a `when` reads required, since your map replaces the default whole, as in Ansible. `x.keys() | length` on an empty map default reads as `length(keys(var.x))`. Every other read stays for review and names itself, `to_nice_json` among them. docker's `/etc/docker` task converts, and kubernetes' Flannel and Calico tasks get past their `when` ([#1563](https://github.com/conn3xorg/conn3x/pull/1563)).
+- Spacing inside a quoted text in a `when`, a probe comparison or a template `if` stays byte for byte. Before, `when: mode == 'a  b'` became `== "a b"`, and the step was skipped where Ansible runs the task. On the 36 roles it changes no count and no reason ([#1564](https://github.com/conn3xorg/conn3x/issues/1564), [#1565](https://github.com/conn3xorg/conn3x/pull/1565)).
+- An `until` written as a list converts like the scalar when every item is the task's own success test, and `until: []` is one try, as in Ansible. A list with any other condition stays for review and names it ([#1566](https://github.com/conn3xorg/conn3x/pull/1566)).
 
 ## What changed in v0.46.0
 
