@@ -148,6 +148,8 @@ Since v0.45.0, the steps after a probe wait for it, so a probe that fails stops 
 
 Since v0.46.0, a task that retries itself converts. Say a task registers `R` and retries `until: R is succeeded` (or `success`, `successful`, `is not failed`, `is not failure`, which ansible-core treats the same): it becomes a step with a [`retry`](/reference/circuits/steps#retry) block, and the register goes when nothing else reads it. The tries are counted as ansible-core 2.22 counts them, so `retries: 5` is `attempts = 6` and `until` without `retries` is four tries, and `delay` carries over, 5 seconds when the task doesn't set it. `retries` without `until` retries a failure too, as Ansible does. Any other `until` stays for review and names the condition. A `uri` task that waits for a status still becomes a `wait_for` step, as above.
 
+From v0.47.0, `until` can be a list, as ansible-core allows. `[R is succeeded]` converts like the scalar, and so does a list made only of that test, while `until: []` matches Ansible: one try, or a retry on failure when `retries` is set. A list with any other condition stays for review and names it, and one with a nested list or map quotes ansible-core's "Conditional expressions must be strings."
+
 ## What it leaves for you
 
 How much that is on real roles, measured on fifteen from Ansible Galaxy, is on [How much of a role converts](/guides/ansible-convert-coverage).
