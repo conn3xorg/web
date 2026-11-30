@@ -1,6 +1,6 @@
 {
   "name": "conn3x-ui",
-  "version": "v0.1.24",
+  "version": "v0.1.25",
   "hostObjects": true,
   "inputs": [
     {
@@ -27,7 +27,7 @@
     {
       "name": "conn3x_version",
       "type": "string",
-      "default": "0.42.0",
+      "default": "0.43.0",
       "description": "Conn3x release the UI runs plans and applies with, without the leading v. A project can name another binary. Null means the default.",
       "sensitive": false,
       "ephemeral": false,
@@ -37,8 +37,8 @@
       "name": "conn3x_checksums",
       "type": "map(string)",
       "default": {
-        "amd64": "24dfeb3ef731124a2b4745dee0275b910992e688ba5388763c09a4dec9284638",
-        "arm64": "540cdcbbd0b16033ae75b81ed29ed35bdaf7d2425249954890c43812355861cb"
+        "amd64": "29f0b856d426b47b8c70c896acbf5f8377ace6439732e90a4a4e5d98dc847215",
+        "arm64": "7ac4d32543ac5c33ebfe614287f940ba3d95c841b3817219916cf778b26d5d1f"
       },
       "description": "SHA-256 of the conn3x release archive for each architecture, from the release's checksums.txt. Change these with conn3x_version. Null means the default.",
       "sensitive": false,
