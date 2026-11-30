@@ -65,6 +65,11 @@ Conn3x sets these; reference them as `conn3x_sysctl.<circuit>__<step>["<host>"].
 | --- | --- | --- |
 | `in_sync` | bool | Whether the file and the running kernel both have the value. |
 | `revision` | string | Changes each time Conn3x changes this on the host. Handlers watch it. |
+| `skipped` | bool | true while only_if kept the step from running, so it manages nothing on the host; null otherwise. |
+
+## Deciding at apply
+
+A `sysctl` step takes `only_if` beside `when`. Use it when whether the step should run depends on something the plan can't know yet, such as the exit code of a probe that reads the host after an earlier step has changed it. When `only_if` is true the step runs as usual. When it's false the step does nothing on the host, records `skipped = true` and manages nothing until `only_if` is true again. While the answer isn't known, the plan shows the step as one that may change. See [Steps that depend on what an earlier step found](/reference/circuits/steps#steps-that-depend-on-what-an-earlier-step-found).
 
 A step lowers to the `conn3x_sysctl` resource, one instance per host, and connects with its circuit's `ssh` block.
 
@@ -84,4 +89,4 @@ When you delete a `sysctl` step, `on_remove` decides what happens on the host. T
 
 ## From Ansible
 
-`conn3x convert ansible` turns `ansible.posix.sysctl` tasks into `sysctl` steps. `reload` and `sysctl_set` are dropped, since Conn3x always sets the running value. A task with `sysctl_file`, or with a `state` other than `present`, stays a TODO.
+`conn3x convert ansible` turns `ansible.posix.sysctl` tasks into `sysctl` steps. `reload` and `sysctl_set` are dropped, since Conn3x always sets the running value. A task with `sysctl_file` converts too, with a note naming that file: the step keeps the setting in its own `/etc/sysctl.d/90-conn3x-<name>.conf`, so take the line out of the old file, or a file that sorts later wins at boot. A task with a `state` other than `present` stays a TODO.

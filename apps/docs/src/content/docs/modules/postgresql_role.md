@@ -82,6 +82,11 @@ Conn3x sets these; reference them as `conn3x_postgresql_role.<circuit>__<step>["
 | `in_sync` | bool | Whether the role matched at the last refresh. |
 | `password_hmac` | string | HMAC-SHA256 of password_wo, keyed by CONN3X_HMAC_KEY or ~/.config/conn3x/hmac.key. Null without password_wo. |
 | `revision` | string | Changes each time Conn3x changes this on the host. Handlers watch it. |
+| `skipped` | bool | true while only_if kept the step from running, so it manages nothing on the host; null otherwise. |
+
+## Deciding at apply
+
+A `postgresql_role` step takes `only_if` beside `when`. Use it when whether the step should run depends on something the plan can't know yet, such as the exit code of a probe that reads the host after an earlier step has changed it. When `only_if` is true the step runs as usual. When it's false the step does nothing on the host, records `skipped = true` and manages nothing until `only_if` is true again. While the answer isn't known, the plan shows the step as one that may change. See [Steps that depend on what an earlier step found](/reference/circuits/steps#steps-that-depend-on-what-an-earlier-step-found).
 
 A step lowers to the `conn3x_postgresql_role` resource, one instance per host, and connects with its circuit's `ssh` block.
 
@@ -121,4 +126,4 @@ When you delete a `postgresql_role` step, `on_remove` decides what happens on th
 
 ## From Ansible
 
-`conn3x convert ansible` turns `postgresql_user` tasks into `postgresql_role` steps. A `priv` of database privileges with `db`, such as `CONNECT/TEMP`, becomes `database_grants`, with a note that it is now the whole list, where Ansible only added. A `priv` on single tables, `postgresql_privs` tasks and `grant_option` stay for review: a role's grants live on its own step.
+`conn3x convert ansible` turns `postgresql_user` tasks into `postgresql_role` steps. A `priv` of database privileges with `db`, such as `CONNECT/TEMP`, becomes `database_grants`, with a note that it is now the whole list, where Ansible only added. A `priv` on single tables, `postgresql_privs` tasks and `grant_option` stay for review: a role's grants live on its own step. A `password` is never copied: a TODO says to set `password_wo` from an ephemeral variable. In a role, a task with `no_log` whose `password` is one role default and nothing else sets `password_wo` from that variable instead. Such a task converts only when every templated argument it passes is one role default and nothing else, such as `mysql_root_password`, that goes to a write-only argument; the variable is then `sensitive`, and also `ephemeral` when no other step reads it. Any other templated argument, or a secret written into the role, keeps the task a TODO.

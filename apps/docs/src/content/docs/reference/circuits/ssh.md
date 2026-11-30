@@ -32,7 +32,7 @@ Conn3x uses SSH and nothing else. By default, it installs nothing on the hosts. 
 | `private_key_file` | string | The SSH agent | Path to a private key file. When unset, Conn3x uses the keys in the agent at `SSH_AUTH_SOCK`. |
 | `known_hosts_file` | string | `~/.ssh/known_hosts` | The known_hosts file to check host keys against. |
 | `host_key` | string | None | A pinned host public key, in authorized_keys format, such as `"ssh-ed25519 AAAA..."`. When set, Conn3x checks the host against this key instead of `known_hosts_file`. |
-| `become` | bool | `false` | Run every command as root through `sudo`. |
+| `become` | bool | `false` | Run every command as root through `sudo`. A [`command`](/modules/command) step's `user` runs its command as another user from there, through `runuser`. |
 | `become_password_file` | string | None | Path to a file holding the sudo password, for hosts where sudo asks for one. Read only when `become` is `true`. |
 | `timeout` | string | `"3m"` | How long to keep retrying while a host doesn't answer, as a duration such as `"90s"` or `"5m"`. |
 | `confirm_after` | string | `"30s"` | Arista EOS steps only, since v0.9.0. How long to wait after committing a change before logging in again to confirm it, from `"5s"` to under `"4m"`. See [Network devices](/network-devices#why-it-waits-before-confirming). |
@@ -272,7 +272,7 @@ provider "postgresql" {
 - `remote` is what to reach, as the host sees it: `127.0.0.1:5432` for a database on its loopback, or `10.0.2.7:6379` for a cache beside it.
 - The `ssh` block is the same as anywhere else, so jump hosts, host keys and keys all work as they do for steps.
 - `local_host` is always `127.0.0.1`, and `local_port` is a free port, chosen each run, so nothing else on the machine has to give one up.
-- It's ephemeral: none of it lands in state or in a saved plan, and the tunnel closes when the run is done with it.
+- It's ephemeral: none of it lands in state or in a saved plan, and the tunnel closes when the run is done with it. Pass `local_host` and `local_port` to a provider block, a provisioner or another ephemeral resource. An ordinary resource argument refuses them, because a port chosen for one run would be stored in state.
 - As with `ssh -L`, any user on the machine can connect to the port while the run lasts, and reach `remote` as the SSH user. On a shared CI runner, keep that in mind.
 
 A provider that uses it opens the tunnel at plan and again at apply, so the host has to answer at both. If the same configuration creates the host, apply that first, with `-target`, or from a configuration of its own.

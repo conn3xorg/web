@@ -50,6 +50,11 @@ Conn3x sets these; reference them as `conn3x_windows_path.<circuit>__<step>["<ho
 | --- | --- | --- |
 | `in_sync` | bool | Whether Path had the folder, or didn't for state "absent", at the last refresh. |
 | `revision` | string | Changes each time Conn3x changes this on the host. Handlers watch it. |
+| `skipped` | bool | true while only_if kept the step from running, so it manages nothing on the host; null otherwise. |
+
+## Deciding at apply
+
+A `windows_path` step takes `only_if` beside `when`. Use it when whether the step should run depends on something the plan can't know yet, such as the exit code of a probe that reads the host after an earlier step has changed it. When `only_if` is true the step runs as usual. When it's false the step does nothing on the host, records `skipped = true` and manages nothing until `only_if` is true again. While the answer isn't known, the plan shows the step as one that may change. See [Steps that depend on what an earlier step found](/reference/circuits/steps#steps-that-depend-on-what-an-earlier-step-found).
 
 A step lowers to the `conn3x_windows_path` resource, one instance per host, and connects with its circuit's `ssh` block.
 
@@ -59,10 +64,16 @@ A step lowers to the `conn3x_windows_path` resource, one instance per host, and 
 
 **Applying.** To add the folder, Conn3x reads `Path` again and writes it back with the folder at the end. To remove it, every copy of it comes out. The other folders, their order and their `%SystemRoot%`-style names are written back exactly as they were, and `Path` keeps its type, so it still expands.
 
-**When it takes effect.** New logons, and programs they start, see the change. Programs already running, services included, keep the `Path` they started with until they restart.
+**When it takes effect.** After a change, Conn3x broadcasts `WM_SETTINGCHANGE` with `Environment`, as Ansible does, for programs listening in the same session. A hung window or a slow broadcast doesn't fail the step. A desktop session, such as a user logged on at the console or over RDP, is a different session from the one Conn3x works in, so its Explorer keeps the old `Path` until that user logs on again. New logons, and programs they start, see the change. Programs already running, services included, keep the `Path` they started with until they restart.
 
 **Changes.** Changing `state` updates `Path` in place. Changing `element` or `scope` replaces the step.
 
 ## Removal
 
 `on_remove = "forget"`, the default, leaves the folder on `Path`. `on_remove = "delete"` takes it out.
+
+## From Ansible
+
+`conn3x convert ansible` turns `ansible.windows.win_path` tasks into `windows_path` steps, a step for each folder in `elements`, in the same order. `scope` and `state` carry across. A task whose `name` is a variable other than `Path`, or that loops, is left for you, as is a folder with `;` or `"` in it.
+
+Three things differ. Ansible also moves folders already on `Path` so that they follow the order of `elements`, where a step leaves them in place. With `state: absent`, Ansible takes out the first copy of a folder and a step takes out every copy. And Ansible sees through quotes around a folder already on `Path`, where a step treats `"C:\Tools"` in quotes as a different folder from `C:\Tools`.

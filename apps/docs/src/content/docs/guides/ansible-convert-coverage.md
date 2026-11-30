@@ -5,32 +5,65 @@ description: "What conn3x convert ansible turns into steps today, measured on fi
 
 `conn3x convert ansible` converts a task only when it can show the step does what Ansible does. Everything else stays in the output, commented out, with the reason. This page says how much that is on real roles, so you can decide whether converting saves you time before you try it.
 
-The numbers are for Conn3x v0.25.0. v0.24.0 converted 86 tasks of the same roles, v0.23.0 61, v0.22.0 57, and v0.21.0 38.
+The numbers are for Conn3x v0.44.0, measured on 30 November 2026. Across the fifteen roles below it converts 131 tasks and leaves 206 for you. On the same role releases v0.43.0 converted 129 and left 208, v0.42.0 converted 128 and left 209, v0.41.0 converted 126 and left 211, v0.40.0 converted 125 and left 212, v0.39.0 converted 120 and left 217, v0.36.0 converted 106 and left 231, and v0.25.0 converted 89 and left 247; v0.24.0 converted 86, v0.23.0 61, v0.22.0 57, and v0.21.0 38.
 
 ## Fifteen Galaxy roles
 
-We run the converter on fifteen popular roles from Ansible Galaxy, all by geerlingguy, with `conn3x convert ansible -role`. Every circuit it writes passes `conn3x validate`.
+We run the converter on fifteen popular roles from Ansible Galaxy, all by geerlingguy, with `conn3x convert ansible -role geerlingguy.<name>`. That downloads each role's latest release, the version in the table. Every circuit it writes passes `conn3x init -backend=false` and `conn3x validate`.
 
-| Role | Converted | Left for you |
-| --- | --- | --- |
-| apache | 7 | 20 |
-| certbot | 7 | 11 |
-| docker | 3 | 29 |
-| firewall | 1 | 11 |
-| git | 2 | 11 |
-| java | 3 | 9 |
-| mysql | 10 | 40 |
-| nginx | 5 | 13 |
-| nodejs | 5 | 10 |
-| ntp | 9 | 5 |
-| php | 15 | 40 |
-| pip | 1 | 2 |
-| postgresql | 12 | 24 |
-| redis | 3 | 8 |
-| security | 6 | 14 |
-| **Total** | **89** | **247** |
+| Role | Version | Converted | Left for you |
+| --- | --- | --- | --- |
+| apache | 4.2.1 | 11 | 16 |
+| certbot | 5.5.0 | 8 | 10 |
+| docker | 8.0.1 | 8 | 24 |
+| firewall | 2.7.0 | 10 | 2 |
+| git | 3.0.1 | 4 | 9 |
+| java | 2.6.1 | 4 | 8 |
+| mysql | 6.5.0 | 12 | 38 |
+| nginx | 3.3.1 | 9 | 11 |
+| nodejs | 7.1.0 | 4 | 11 |
+| ntp | 4.0.1 | 10 | 4 |
+| php | 6.2.1 | 18 | 37 |
+| pip | 3.1.2 | 1 | 2 |
+| postgresql | 4.3.0 | 14 | 22 |
+| redis | 2.0.0 | 5 | 5 |
+| security | 3.1.0 | 13 | 7 |
+| **Total** | | **131** | **206** |
 
-"Left for you" counts every task and handler that stayed for review, plus role-level items such as `meta/main.yml` dependencies. So on roles this size, expect the converter to write about one task in four and to explain the rest. The explanation is the useful part: each `TODO(convert)` says what stopped it, which is usually the thing you'd have to think about anyway.
+"Left for you" counts every task and handler that stayed for review, plus role-level items such as `meta/main.yml` dependencies. So on roles this size, expect the converter to write about one task in three and to explain the rest. The explanation is the useful part: each `TODO(convert)` says what stopped it, which is usually the thing you'd have to think about anyway.
+
+On these fifteen, v0.44.0 moves two tasks. docker's `Check current docker-compose version.` converts, its command line split the way Ansible splits it and run with `exec`, so the program gets the same arguments. firewall's `Copy firewall script into place.` converts, now that `{{ firewall_template | default(firewall_template) }}` does. Several tasks that still stay say more than they did: a Jinja reason names the filter, operator, inline if or fact in the way, such as security's `join(' ')` or php's `php_packages + php_packages_extra`. nodejs's Red Hat task that installs the NodeSource release package straight from a URL still stays for review, because there's nothing to check the file against. Download it with a `download` step and a `sha256`, then install it with a `package` step's `source`.
+
+### Twenty-one more
+
+v0.36.0's work came from converting 36 of geerlingguy's roles, so here are the other twenty-one, measured the same way. Since v0.43.0, two of them move. kubernetes' `Create the directory for the kubernetes_config_file` and swap's `Ensure sysctl config directory exists.` convert, their paths read through `dirname` the way Python's `os.path` reads them. All 21 circuits pass `conn3x validate`.
+
+| Role | Version | Converted | Left for you |
+| --- | --- | --- | --- |
+| composer | 1.9.2 | 3 | 10 |
+| elasticsearch | 5.2.0 | 4 | 7 |
+| gitlab | 3.2.0 | 6 | 8 |
+| go | 1.1.0 | 3 | 2 |
+| haproxy | 1.3.2 | 3 | 3 |
+| jenkins | 5.3.1 | 9 | 33 |
+| kubernetes | 8.3.0 | 10 | 24 |
+| memcached | 2.2.0 | 5 | 1 |
+| munin | 2.2.1 | 2 | 6 |
+| nfs | 2.1.1 | 6 | 3 |
+| php-versions | 7.2.0 | 4 | 13 |
+| postfix | 2.1.0 | 2 | 1 |
+| rabbitmq | 3.0.0 | 7 | 5 |
+| repo-epel | 3.1.1 | 1 | 3 |
+| repo-remi | 2.1.0 | 0 | 2 |
+| ruby | 3.2.1 | 10 | 8 |
+| samba | 1.3.0 | 4 | 1 |
+| solr | 7.0.0 | 3 | 12 |
+| supervisor | 3.3.0 | 5 | 6 |
+| swap | 2.2.0 | 2 | 9 |
+| varnish | 3.3.2 | 9 | 11 |
+| **Total** | | **98** | **168** |
+
+All 36 together: 229 converted, 374 left for you, against 225 and 378 at v0.43.0, 220 and 383 at v0.42.0, 217 and 386 at v0.41.0, 209 and 396 at v0.40.0, 202 and 403 at v0.39.0, and 185 and 420 at v0.36.0.
 
 ## What stops a task
 
@@ -38,16 +71,111 @@ These are the reasons the fifteen roles hit most, in order:
 
 | Reason | Tasks |
 | --- | --- |
-| A `when` the converter can't translate | 73 |
+| A `set_fact` the plan can't work out: under a `when` it can't read, or built from a registered result, a filter, a lookup or a per-OS value | 21 |
 | `no_log` | 16 |
-| `register` | 13 |
-| A variable that isn't a role default or a per-OS value | 10 |
-| A probe that runs after tasks that change the host | 10 |
-| `include_vars` the converter can't read | 10 |
-| `set_fact` | 9 |
-| A `with_items` loop it can't translate | 4 |
+| A step that reads a name after a `set_fact` that stays for review | 14 |
+| A Jinja expression the converter can't translate, in the task or in the role default it reads | 13 |
+| A role default whose value Conn3x would use differently from Ansible for some settings | 13 |
+| A task or include only for OS families the converter doesn't write steps for, such as Arch Linux, SUSE or FreeBSD | 11 |
+| A per-OS value that isn't plain text, such as a list, or text YAML could read as a number | 8 |
+| A `when` on a role default the circuit doesn't keep: a map, a list or Jinja | 7 |
+| A `with_*` loop over a register, a list from `vars/`, or items with Jinja in them | 6 |
+| `include_vars` the converter can't read | 6 |
+| A `when` on a host fact with no exact match in `conn3x_host`, such as `pkg_mgr` or `services` | 6 |
+| A `when` on whether a task changed, where the task that registers it stays for review | 4 |
+| A `register` read where its result can't carry over, such as inside a `set_fact` or as a loop's `.results` | 4 |
+| A `command` probe after tasks that change the host, without `failed_when: false` | 4 |
+| A `when` that asks whether a name is defined, or reads it through `default`, where the role sets it as it runs | 4 |
+| A `when` on a probe's result, where the probe itself stays for review | 4 |
 
-A `when` on the host's OS family, distribution or major version converts, as does one on a true-or-false role default, a role default compared to text, a list's length, whether a package is installed, or a read-only probe's result, and any of those combined with `and`, `or` and `not`. The 73 left test things like a registered result from a task that changes the host (`.rc`, `.stat.exists`, `is changed`), `is defined`, or a filter such as `default`.
+A `when` on the host's OS family, distribution, major version, release codename or service manager converts, as does one on a true-or-false role default, a role default compared to text, a list's length, whether a package is installed, `ansible_version`, or a read-only probe's result, and any of those combined with `and`, `or` and `not`. Since v0.39.0, so does one on a probe that reads after tasks that change the host, as `only_if`. Since v0.41.0, so do `is defined` and `is not defined`, `default` on a role default, and `bool` on a text or number default. Since v0.43.0, so do `is version()`, `ansible_facts.system`, a role default looked for in a probe's output, and `list | length | bool`. No `when` left in these roles says only "uses when" any more: each names the probe, default, fact or register it reads.
+
+The OS-family row is mostly roles' setup files for Arch Linux, SUSE, FreeBSD and OpenBSD. The converter writes steps for Debian and Red Hat family hosts, so on the hosts it targets those tasks would never run. They stay in the output, commented out, so you can see what was left behind.
+
+## What changed in v0.44.0
+
+v0.44.0 is about bytes. Between v0.43.0 and v0.44.0 the 36 roles went from 225 tasks converted to 229, and from 378 things left for you to 374. All 714 text files in them are already Unicode NFC, so the new NFC check stops none of them.
+
+- A `command` task's line is split the way Ansible's command module splits it, with Python's `shlex.split`, and each piece is quoted for `/bin/sh`, so the program gets the same arguments. A role default in the line stays a variable, with validations that refuse a value Ansible would split, unquote or expand. Anything Ansible's `expand_argument_vars` would change, such as `$NAME` or a leading `~`, stays for review and says why, in `argv:` too ([#1543](https://github.com/conn3xorg/conn3x/pull/1543)).
+- A converted `command` step runs its program with `exec`, so `echo`, `printf`, `test` and the like run from `PATH`, as Ansible runs them, not as the shell's builtins ([#1547](https://github.com/conn3xorg/conn3x/pull/1547)).
+- `dirname`, `basename` and `lower` translate in a task's arguments, giving what Python gives, and so do `{{ x | default(x) }}` and `{{ item.name | default(item) }}`. Checked against ansible-core 2.22.0 on 600 generated values ([#1549](https://github.com/conn3xorg/conn3x/pull/1549)).
+- Text that isn't NFC, in a role default, `content`, `line`, a template or a file under `files/`, stays for review. OpenTofu composes every string to NFC, so it would reach the host as different bytes from the ones Ansible writes ([#1551](https://github.com/conn3xorg/conn3x/pull/1551)).
+
+## What changed in v0.43.0
+
+v0.43.0 is about the reasons. Between v0.42.0 and v0.43.0 the 36 roles went from 220 tasks converted to 225, and from 383 things left for you to 378. More to the point, no review note in them says only "can't translate yet" for a `when` or a loop.
+
+- Ansible's `version` test and `version_compare` convert, in templates and task `when`s, with all 14 operator spellings. Ansible compares versions loosely, part by part as numbers, so `1.2` sorts before `1.2.0`, and Conn3x makes the same compare. The variable is held to numbers and dots, so a caller's `3.12.2-1` is refused at plan. `strict`, `semver` and `pep440` stay for review. Checked against ansible-core 2.22.0 on 506 version pairs ([#1538](https://github.com/conn3xorg/conn3x/pull/1538)).
+- Every `when` the converter leaves names what it reads. `ansible_facts.system == "Linux"`, a role default looked for in a probe's output, held to ASCII because HCL compares text after Unicode normalization and Python doesn't, and `list | length | bool`, true for exactly one item, convert ([#1539](https://github.com/conn3xorg/conn3x/pull/1539)).
+- Every `with_*` loop the converter leaves names its register, inventory read, filter chain or `with_first_found` source. `{{ x | default([]) }}` over a list default converts, and so does `include_vars` with `with_fileglob` over the role's own `vars/` ([#1540](https://github.com/conn3xorg/conn3x/pull/1540)).
+- An `is changed` reader names the source task that stays for review. Where the source converts, `when` and all, a `command` reader follows it through `triggers` and takes the source's `when`, for `command`, `shell` and package sources ([#1542](https://github.com/conn3xorg/conn3x/pull/1542)).
+
+## What changed in v0.42.0
+
+v0.42.0 takes the converter further into role templates. Between v0.41.0 and v0.42.0 the 36 roles went from 217 tasks converted to 220, and from 386 things left for you to 383. Every converted template is checked byte for byte against what ansible-core 2.22.0 writes.
+
+- `ansible_facts.processor_vcpus` in a role default a template prints is counted on each host at plan, the way Ansible counts it from `/proc/cpuinfo`, which isn't what `nproc` says. Set the variable and yours wins. A `for` over a list inside each item converts too, which is what nginx's `nginx.conf.j2` needed ([#1535](https://github.com/conn3xorg/conn3x/pull/1535)).
+- A template reads what `vars/<family>.yml` sets, per family, and `{{ x | indent(...) }}` translates in every form the 36 roles use ([#1531](https://github.com/conn3xorg/conn3x/pull/1531)).
+- Item fields in a `for` over a list of maps, with `default` and `if` on them, `{% block %}` without `extends`, a printed bool as `True` or `False`, `| lower` on a bool and `| hash('sha1')` translate ([#1528](https://github.com/conn3xorg/conn3x/pull/1528)).
+- A template whose `src` is a role default renders the role's own template, converted, and keeps the variable. Set it to your own `.tftpl` to swap it; a Jinja `.j2` there stops `validate` with what to do ([#1525](https://github.com/conn3xorg/conn3x/pull/1525)).
+- A `register` that stops a task names the file and line that read it, what they read and why that can't carry over. A `get_url` result read only as `.dest` converts to the task's own `dest` ([#1529](https://github.com/conn3xorg/conn3x/pull/1529)).
+
+## What changed in v0.41.0
+
+v0.41.0 is about the details Galaxy roles are fussy about. Between v0.40.0 and v0.41.0 the 36 roles went from 209 tasks converted to 217, and from 396 things left for you to 386.
+
+- A role template with `if`, `elif`, `else`, `for` over a list default, `{# comments #}` or `-` whitespace control becomes `templatefile` syntax, with Ansible's line breaks, checked byte for byte against ansible-core 2.22.0. `{% set %}`, a filter in `{{ }}`, `is version()` and the rest still stay, and the reason names the construct with its file and line ([#1523](https://github.com/conn3xorg/conn3x/pull/1523)).
+- `is defined` reads as it does inside a role, where a role default is always defined, and `default` and `bool` on a role default convert ([#1516](https://github.com/conn3xorg/conn3x/pull/1516)).
+- A `stat` on a path from a role default converts, with the `when`s that read `.stat.exists`. The path is quoted for the shell at plan, and the variable can't hold a `$` or a NUL ([#1518](https://github.com/conn3xorg/conn3x/pull/1518)).
+- A `service` handler with `sleep` converts, a `systemd` handler with `daemon-reload=true` gets the daemon-reload note, and a handler that still stays says what it does ([#1519](https://github.com/conn3xorg/conn3x/pull/1519)).
+- A `$` in a `file`, `copy`, `template`, `lineinfile` or `blockinfile` path stays for review, since Ansible expands it on the host, and a role default in one of those paths can't hold one ([#1521](https://github.com/conn3xorg/conn3x/pull/1521)).
+
+## What changed in v0.40.0
+
+v0.40.0 takes three keywords off the list of things that stop a task by themselves. Between v0.39.0 and v0.40.0 the fifteen roles went from 120 tasks converted to 125, and no task says "uses set_fact", "uses changed_when" or "uses become_user" any more: the ones that still stop name the real blocker.
+
+- A `set_fact` whose values are plain text, or built from role defaults, under a `when` the plan can read, becomes a `local` that the steps after it read. A step before it still reads the role default, as in Ansible. The rest stay and say why: a registered result, a filter, a fact read in a looped include, or nothing reading it ([#1511](https://github.com/conn3xorg/conn3x/pull/1511)).
+- `changed_when` is dropped, with a note on the step, where nothing reads what Ansible reports: no `notify` and no `is changed` ([#1512](https://github.com/conn3xorg/conn3x/pull/1512)).
+- A `command` or `shell` task's `become_user`, with `become` on, becomes the step's [`user`](/modules/command). Where the user makes no difference it's dropped, and other modules stay, saying what's missing ([#1513](https://github.com/conn3xorg/conn3x/pull/1513)).
+
+## What changed in v0.39.0
+
+v0.39.0 lets a step wait for what an earlier step found, and the converter uses it. Between v0.36.0 and v0.39.0 the fifteen roles went from 106 tasks converted to 120.
+
+- A read-only probe after tasks that change the host becomes a circuit `probe`, which reads after the steps before it, instead of staying for review. A `when` on its `rc`, `stdout`, `stat.exists`, or `is succeeded` and `is failed`, becomes `only_if`, decided during the apply. A `command` probe without `failed_when: false` or `ignore_errors: true` still stays, since Ansible stops the play when it fails ([#1500](https://github.com/conn3xorg/conn3x/pull/1500)).
+- `when: x is changed` on a `command` task becomes `triggers` on the earlier step's `revision` ([#1500](https://github.com/conn3xorg/conn3x/pull/1500)).
+- In a loop over a list of maps, `{{ item.x | default(omit) }}` leaves the argument unset for an item without `x`, and `default(true)`, `default(false)` or a number gives the text Ansible would write. A leading-zero number such as `default(0644)` stays for review ([#1498](https://github.com/conn3xorg/conn3x/pull/1498)).
+- `win_path` becomes `windows_path` steps, one per folder in `elements` ([#1508](https://github.com/conn3xorg/conn3x/pull/1508)).
+
+## What changed in v0.36.0
+
+v0.36.0 came out of converting 36 of geerlingguy's roles and working down what each one left. Between v0.25.0 and v0.36.0 the fifteen roles above went from 89 tasks converted to 106.
+
+- A role default used as a `service`'s `state` or `enabled`, or a package's `state`, becomes a variable, validated against the values the step takes ([#1436](https://github.com/conn3xorg/conn3x/issues/1436)).
+- `enablerepo: "{{ x | default(omit, true) }}"` becomes `enable_repositories`, unset when the default is empty. A `package` task with `enablerepo` converts only on Red Hat family hosts ([#1437](https://github.com/conn3xorg/conn3x/issues/1437)).
+- A role default built from other defaults with plain `{{ name }}`, such as `docker_packages: ["docker-{{ docker_edition }}"]`, becomes a variable, with a local that builds the value the way the role does. Filters, lookups, facts and conditions in a default still stay for review ([#1465](https://github.com/conn3xorg/conn3x/issues/1465)).
+- A host fact inside an argument, such as `suites: "{{ ansible_facts.distribution_release }}"`, becomes the per-host lookup. `distribution` and `distribution_version`, whose values differ between Ansible and Conn3x, stay for review, and this works in roles, not yet in a play's own tasks ([#1450](https://github.com/conn3xorg/conn3x/issues/1450)).
+- `conn3x_host` reads the release codename and the service manager, so a `when` on either converts.
+- `include_tasks` behind a `when` the converter reads, or behind a read-only probe registered before it, is followed, and its condition is added to each task inside. An include whose own tasks set a name the condition reads stays for review ([#1440](https://github.com/conn3xorg/conn3x/issues/1440), [#1453](https://github.com/conn3xorg/conn3x/issues/1453)).
+- A role default that's also set in vars files for OS families Conn3x doesn't configure, such as `Suse.yml` or `Archlinux.yml`, stays a variable, with a note naming the files it ignored. The converter also follows `include_vars` with a `first_found` lookup over `vars/` ([#1441](https://github.com/conn3xorg/conn3x/issues/1441)).
+- A `when` that tests `ansible_version` is read as ansible-core 2.16 or later, and the circuit's README says so ([#1442](https://github.com/conn3xorg/conn3x/issues/1442)).
+- Free-form arguments split the way Ansible splits them, so `service: name={{ redis_daemon }} state=restarted` converts ([#1433](https://github.com/conn3xorg/conn3x/issues/1433)).
+- A repository key from the role's `files/` is copied into the output, so the circuit plans; before, the `file()` it pointed to was missing ([#1469](https://github.com/conn3xorg/conn3x/issues/1469)).
+- A `path`, `dest` or similar under `~` stays for review, since `~` depends on who the task runs as; before, it converted and then failed `conn3x validate` ([#1445](https://github.com/conn3xorg/conn3x/issues/1445)).
+
+## What changed from v0.26.0 to v0.35.0
+
+These releases mostly taught the converter more modules:
+
+- v0.35.0: a `stat` probe read only as `.stat.exists` becomes a read-only check; `cron` with `cron_file`, `script` running sh or bash, `win_environment`, and `enablerepo` and `default_release` on packages convert; a `raw` task that only installs Python converts to no step. An unquoted `yes`, `1.10` or `0755` in free-form text now stays for review, with what Ansible would pass instead.
+- v0.34.0: `copy` with `remote_src: true`, and more `docker_container` and `podman_container` options.
+- v0.33.0: `git` with `recursive` maps to `submodules`.
+- v0.32.0: a ufw or firewalld port given as a service name, such as `ssh/tcp`, stays for review instead of converting to a step plan refuses.
+- v0.31.0: `iptables` and `pamd`.
+- v0.29.0: `patch`, `archive` and `docker_compose_v2`.
+- v0.28.0: `deb822_repository`, an `apt_key` or `rpm_key` folded into the repository it signs, `git` with `force`, `parted`, `xml`, PostgreSQL schemas and extensions, network config and resource modules, and more `user` and `mount` options.
+- v0.27.0: `seport`, `openssh_keypair`, `win_share`, `lineinfile` with `backrefs`, `blockinfile` markers, and `systemd` with `masked`.
+- v0.26.0: `backup: yes` on `copy`, `template` and the edit modules carries over.
 
 ## What changed in v0.25.0
 
@@ -71,10 +199,10 @@ This page gets new numbers with each release.
 Some tasks stay for review because the converted step would behave differently, not because nobody has got to them:
 
 - **`become` on a task.** In a circuit the `ssh` block decides who runs every step. Take it off the task, and log in as root or set `ssh_become`.
-- **`no_log`.** Converting the task would write its values into the circuit, where anyone reading the file sees them. Move the secret into a write-only argument.
+- **`no_log`.** Converting the task would write its values into the circuit, where anyone reading the file sees them. Since v0.38.0, a role's `no_log` task does convert when every value it passes comes straight from one of the role's defaults and goes into a write-only argument, such as `content_wo` on a `file` step or `password_wo` on `postgresql_role`. A literal secret, a Jinja expression, a loop or a `when` that reads the secret still keeps the task here, and the reason names what stopped it. None of the 18 `no_log` tasks in the 36 roles converts yet: most loop over users or template a name or path.
 - **`force: no` on `copy` or `template`.** Ansible writes the file only when it's missing. A Conn3x step makes the file match on every apply.
 - **A task tagged `never`.** Ansible runs it only when you ask for its tag. A step runs on every apply.
-- **Templates with Jinja statements**, `{% %}` or `{# #}`. Rewrite them in `templatefile` syntax (`${var}`, `%{ if }`).
+- **Templates with Jinja the converter can't translate yet**, such as `{% set %}`, most filters in `{{ }}` or `.items()`. Since v0.41.0, `if`, `for` and comments convert, and since v0.42.0, item fields, nested loops, `{% block %}`, printed bools, `lower`, `hash('sha1')`, `indent` and vars-file values do too, and since v0.43.0, `is version()`. The reason names what's left with its file and line. Rewrite that part in `templatefile` syntax (`${var}`, `%{ if }`).
 
 ## Try it on your own role
 

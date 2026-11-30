@@ -1,6 +1,246 @@
 {
   "items": [
     {
+      "date": "2026-11-29",
+      "repo": "osquery/osquery",
+      "summary": "Confirming a bare OpenSSH key header no longer crashes the SSH keys table, and spotting that CRLF key files read as encrypted.",
+      "url": "https://github.com/osquery/osquery/pull/9361#pullrequestreview-6105507813"
+    },
+    {
+      "date": "2026-11-29",
+      "repo": "data-privacy-stack/presidio",
+      "summary": "Confirming an operator config no longer eats the caller's dictionary, and naming the one behaviour change that comes with it.",
+      "url": "https://github.com/data-privacy-stack/presidio/pull/2560#pullrequestreview-6105514765"
+    },
+    {
+      "date": "2026-11-29",
+      "repo": "data-privacy-stack/presidio",
+      "summary": "Pointing out an older open fix for the same regex flags bug that also covers IBAN matching.",
+      "url": "https://github.com/data-privacy-stack/presidio/pull/2565#issuecomment-7264889855"
+    },
+    {
+      "date": "2026-11-29",
+      "repo": "prometheus/prometheus",
+      "summary": "Confirming negative rule group limits act as no limit today, and flagging that rejecting them will break configs that load now.",
+      "url": "https://github.com/prometheus/prometheus/pull/20611#pullrequestreview-6105519326"
+    },
+    {
+      "date": "2026-11-29",
+      "repo": "prometheus/prometheus",
+      "summary": "Tracing the storage behind the search API to show the built-in path can't hand it a nil querier.",
+      "url": "https://github.com/prometheus/prometheus/pull/20632#pullrequestreview-6105519401"
+    },
+    {
+      "date": "2026-11-29",
+      "repo": "withastro/astro",
+      "summary": "Confirming a dead typeof check broke the prerender fallback, and how narrow the fix is in practice.",
+      "url": "https://github.com/withastro/astro/pull/18885#pullrequestreview-6105522638"
+    },
+    {
+      "date": "2026-11-29",
+      "repo": "tailscale/tailscale",
+      "summary": "Checking the overflow bounds in the HTTP Range helpers are exact, and that Taildrop already rejected the bad case.",
+      "url": "https://github.com/tailscale/tailscale/pull/22710#pullrequestreview-6105525649"
+    },
+    {
+      "date": "2026-11-26",
+      "repo": "Infisical/infisical",
+      "summary": "Showing that a JWT algorithm pin covers token renewal but not ordinary API requests, and why the new test needs crypto set up first.",
+      "url": "https://github.com/Infisical/infisical/pull/9918#pullrequestreview-6069580631"
+    },
+    {
+      "date": "2026-11-26",
+      "repo": "prometheus/prometheus",
+      "summary": "Confirming a promtool flag now describes the right files, and pointing at the generated docs page behind the red tests.",
+      "url": "https://github.com/prometheus/prometheus/pull/20577#pullrequestreview-6069586882"
+    },
+    {
+      "date": "2026-11-26",
+      "repo": "data-privacy-stack/presidio",
+      "summary": "Confirming the empty masking character bug, and finding the same gap one parameter down that still crashes.",
+      "url": "https://github.com/data-privacy-stack/presidio/pull/2556#pullrequestreview-6069591363"
+    },
+    {
+      "date": "2026-11-26",
+      "repo": "tailscale/tailscale",
+      "summary": "Finding the eight-character NextDNS IDs that still take the old path, and how the two open fixes fit together.",
+      "url": "https://github.com/tailscale/tailscale/pull/22625#pullrequestreview-6069599661"
+    },
+    {
+      "date": "2026-11-26",
+      "repo": "tailscale/tailscale",
+      "summary": "Showing that NextDNS's new profile IDs still get no DNS-over-HTTPS addresses, and that the reverse mapping still reads the ID from the IPv6 address.",
+      "url": "https://github.com/tailscale/tailscale/pull/22683#pullrequestreview-6069599794"
+    },
+    {
+      "date": "2026-11-26",
+      "repo": "osquery/osquery",
+      "summary": "Checking that removing a pack clears the files stored under its own source, and suggesting a test for the same name in two sources.",
+      "url": "https://github.com/osquery/osquery/pull/9350#pullrequestreview-6069607259"
+    },
+    {
+      "date": "2026-11-26",
+      "repo": "aquasecurity/trivy",
+      "summary": "Tracing both download paths in the install script, so a failed download names its URL, and suggesting curl print its own reason too.",
+      "url": "https://github.com/aquasecurity/trivy/pull/11734#pullrequestreview-6069619155"
+    },
+    {
+      "date": "2026-11-25",
+      "repo": "prometheus/alertmanager",
+      "summary": "Confirming a one-line fix to how matcher lists split on commas, and showing which new test already passed before it.",
+      "url": "https://github.com/prometheus/alertmanager/pull/5769#pullrequestreview-6051942057"
+    },
+    {
+      "date": "2026-11-25",
+      "repo": "withastro/astro",
+      "summary": "Checking that a session set after logout gets a fresh ID and cookie, not the one just destroyed.",
+      "url": "https://github.com/withastro/astro/pull/18819#pullrequestreview-6051937497"
+    },
+    {
+      "date": "2026-11-25",
+      "repo": "osquery/osquery",
+      "summary": "Recomputing every timestamp in a fix for certificate dates that drifted by the host's time zone on Linux.",
+      "url": "https://github.com/osquery/osquery/pull/9349#pullrequestreview-6051930110"
+    },
+    {
+      "date": "2026-11-25",
+      "repo": "linux-audit/audit-userspace",
+      "summary": "Checking that aulast's failed-login report now filters by user and terminal the same way its normal report does.",
+      "url": "https://github.com/linux-audit/audit-userspace/pull/571#pullrequestreview-6051922184"
+    },
+    {
+      "date": "2026-11-25",
+      "repo": "linux-audit/audit-userspace",
+      "summary": "Tracing the one path in aulast where a new login session could vanish from its list, to size a small fix.",
+      "url": "https://github.com/linux-audit/audit-userspace/pull/566#pullrequestreview-6051922038"
+    },
+    {
+      "date": "2026-11-25",
+      "repo": "aquasecurity/trivy",
+      "summary": "Showing that a slice-aliasing bug in Trivy's version check already fires on ordinary scans, thanks to how Go's JSON decoder sizes slices.",
+      "url": "https://github.com/aquasecurity/trivy/pull/11710#pullrequestreview-6051912098"
+    },
+    {
+      "date": "2026-11-25",
+      "repo": "aquasecurity/trivy",
+      "summary": "Checking a Go build-flag parsing fix against the linker's own code, and finding a false version match the old parser also produced.",
+      "url": "https://github.com/aquasecurity/trivy/pull/11727#pullrequestreview-6051905246"
+    },
+    {
+      "date": "2026-11-24",
+      "repo": "tailscale/tailscale",
+      "summary": "Reading illumos's ping source to confirm the new call's timeout and exit codes, and flagging one environment variable that would make it ping forever.",
+      "url": "https://github.com/tailscale/tailscale/pull/22608#pullrequestreview-6035671469"
+    },
+    {
+      "date": "2026-11-24",
+      "repo": "osquery/osquery",
+      "summary": "Checking the new bounds in the Windows prefetch parser, and finding that its directory list may start each entry after the first two bytes late.",
+      "url": "https://github.com/osquery/osquery/pull/9348#pullrequestreview-6035663287"
+    },
+    {
+      "date": "2026-11-24",
+      "repo": "data-privacy-stack/presidio",
+      "summary": "Matching a stricter Italian VAT number check against python-stdnum, and recomputing every test number's check digit by hand.",
+      "url": "https://github.com/data-privacy-stack/presidio/pull/2533#pullrequestreview-6035646379"
+    },
+    {
+      "date": "2026-11-24",
+      "repo": "data-privacy-stack/presidio",
+      "summary": "Testing the new URL pattern on ports, comma lists and encoded passwords, and naming the credential URLs it still misses.",
+      "url": "https://github.com/data-privacy-stack/presidio/pull/2552#pullrequestreview-6035637444"
+    },
+    {
+      "date": "2026-11-24",
+      "repo": "prometheus/prometheus",
+      "summary": "Pointing out that a failed promtool debug run leaves a broken debug.tar.gz behind, and that the red Windows job came from another test.",
+      "url": "https://github.com/prometheus/prometheus/pull/20546#pullrequestreview-6035625473"
+    },
+    {
+      "date": "2026-11-24",
+      "repo": "prometheus/prometheus",
+      "summary": "Confirming a new label-name check in histogram_quantiles matches its sibling functions, and suggesting one more test case.",
+      "url": "https://github.com/prometheus/prometheus/pull/20545#pullrequestreview-6035614531"
+    },
+    {
+      "date": "2026-11-24",
+      "repo": "prometheus/prometheus",
+      "summary": "Reviewing the follow-up to our own earlier suggestion: remote read now errors on frames with more than one series instead of dropping them.",
+      "url": "https://github.com/prometheus/prometheus/pull/20557#pullrequestreview-6035604201"
+    },
+    {
+      "date": "2026-11-23",
+      "repo": "prometheus/node_exporter",
+      "summary": "Pointing out that a cgo flag for one macOS collector compiles four others as Objective-C too, and suggesting a separate .m file instead.",
+      "url": "https://github.com/prometheus/node_exporter/pull/3919#pullrequestreview-6016217807"
+    },
+    {
+      "date": "2026-11-23",
+      "repo": "withastro/astro",
+      "summary": "Checking every flag the dev command reads against what the background server is given, to confirm --force was the only one lost.",
+      "url": "https://github.com/withastro/astro/pull/18809#pullrequestreview-6016175655"
+    },
+    {
+      "date": "2026-11-23",
+      "repo": "Infisical/infisical",
+      "summary": "Checking that the new lock covers every place that changes a secret import's position, so two imports made at once can't collide.",
+      "url": "https://github.com/Infisical/infisical/pull/9813#pullrequestreview-6016164242"
+    },
+    {
+      "date": "2026-11-23",
+      "repo": "prometheus/node_exporter",
+      "summary": "Checking in the kernel's DRBD code that received bytes are counted in KiB like the rest, so the fix's factor of 1024 is right.",
+      "url": "https://github.com/prometheus/node_exporter/pull/3918#pullrequestreview-6016149049"
+    },
+    {
+      "date": "2026-11-23",
+      "repo": "osquery/osquery",
+      "summary": "Pointing out that a codegen fix stops the build on a misspelled column option, though its description says it only warns and carries on.",
+      "url": "https://github.com/osquery/osquery/pull/9347#pullrequestreview-6016145584"
+    },
+    {
+      "date": "2026-11-23",
+      "repo": "osquery/osquery",
+      "summary": "Confirming the prefix checks classify every descriptor the kernel writes, and suggesting the named-pipe check stat the open descriptor so it also works for processes in containers.",
+      "url": "https://github.com/osquery/osquery/pull/9346#pullrequestreview-6016121026"
+    },
+    {
+      "date": "2026-11-22",
+      "repo": "withastro/astro",
+      "summary": "Showing that a cache test's final HIT holds only because its mocked clock never moves, and suggesting one that checks the stale-while-revalidate refresh itself.",
+      "url": "https://github.com/withastro/astro/pull/18799#pullrequestreview-6011802485"
+    },
+    {
+      "date": "2026-11-22",
+      "repo": "BerriAI/litellm",
+      "summary": "Checking that the Gemini schema fix's test really fails without it, though the function it calls edits its input in place.",
+      "url": "https://github.com/BerriAI/litellm/pull/53523#pullrequestreview-6010970180"
+    },
+    {
+      "date": "2026-11-22",
+      "repo": "osquery/osquery",
+      "summary": "Pointing out that a DMG trailer's checksum size looks like a count of bits, so osquery reads 32 bytes for a 4-byte CRC32.",
+      "url": "https://github.com/osquery/osquery/pull/9337#pullrequestreview-6010956892"
+    },
+    {
+      "date": "2026-11-22",
+      "repo": "osquery/osquery",
+      "summary": "Showing that the fix keeping a stale file hash from being served still misses rewrites inside one second, and doesn't protect Windows, where st_ctime is the creation time.",
+      "url": "https://github.com/osquery/osquery/pull/9345#pullrequestreview-6010717734"
+    },
+    {
+      "date": "2026-11-22",
+      "repo": "Infisical/infisical",
+      "summary": "Noting that skipping SUPABASE_ secrets turns a loud sync failure into a silent skip, and suggesting the sync say which it skipped.",
+      "url": "https://github.com/Infisical/infisical/pull/9794#pullrequestreview-6010560595"
+    },
+    {
+      "date": "2026-11-22",
+      "repo": "withastro/astro",
+      "summary": "Confirming the Node adapter fix stops pages getting another page's security policy, and asking whether non-ASCII paths still get none.",
+      "url": "https://github.com/withastro/astro/pull/18790#pullrequestreview-6010557895"
+    },
+    {
       "date": "2026-11-21",
       "repo": "withastro/roadmap",
       "summary": "Proposing that the Fonts API's optimized sans-serif fallback also match Arimo and Roboto: it matches only Arial, so Android phones and Linux get no size-matched fallback.",

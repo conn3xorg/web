@@ -78,6 +78,11 @@ Conn3x sets these; reference them as `conn3x_service.<circuit>__<step>["<host>"]
 | `is_masked` | bool | Whether the unit is masked. |
 | `revision` | string | Changes each time Conn3x changes this on the host. Handlers watch it. |
 | `running` | bool | Whether the unit is running. |
+| `skipped` | bool | true while only_if kept the step from running, so it manages nothing on the host; null otherwise. |
+
+## Deciding at apply
+
+A `service` step takes `only_if` beside `when`. Use it when whether the step should run depends on something the plan can't know yet, such as the exit code of a probe that reads the host after an earlier step has changed it. When `only_if` is true the step runs as usual. When it's false the step does nothing on the host, records `skipped = true` and manages nothing until `only_if` is true again. While the answer isn't known, the plan shows the step as one that may change. See [Steps that depend on what an earlier step found](/reference/circuits/steps#steps-that-depend-on-what-an-earlier-step-found).
 
 A step lowers to the `conn3x_service` resource, one instance per host, and connects with its circuit's `ssh` block.
 
@@ -95,7 +100,7 @@ A step lowers to the `conn3x_service` resource, one instance per host, and conne
 
 **Missing units.** The unit has to exist on the host, unless the step masks it. Install its package in an earlier step; steps run in the order written.
 
-**Restarts.** A `service` step never restarts a unit that is already running. When a configuration file changes, notify a handler, which runs `systemctl restart`, or `systemctl reload` with `action = "reload"`, after the circuit's steps.
+**Restarts.** A `service` step never restarts a unit that is already running. When a configuration file changes, notify a handler, which runs `systemctl restart`, or `systemctl reload` with `action = "reload"`, after the circuit's steps. A unit that isn't running is started instead of reloaded, since systemd can't reload it, as Ansible's `reloaded` does.
 
 ## Removal
 

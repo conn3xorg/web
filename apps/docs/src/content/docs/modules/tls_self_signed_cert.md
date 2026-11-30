@@ -73,6 +73,11 @@ Conn3x sets these; reference them as `conn3x_tls_self_signed_cert.<circuit>__<st
 | `in_sync` | bool | Whether the file holds a certificate for the key with these names and enough days left. |
 | `not_after` | string | When it expires, in RFC 3339. |
 | `revision` | string | Changes each time Conn3x changes this on the host. Handlers watch it. |
+| `skipped` | bool | true while only_if kept the step from running, so it manages nothing on the host; null otherwise. |
+
+## Deciding at apply
+
+A `tls_self_signed_cert` step takes `only_if` beside `when`. Use it when whether the step should run depends on something the plan can't know yet, such as the exit code of a probe that reads the host after an earlier step has changed it. When `only_if` is true the step runs as usual. When it's false the step does nothing on the host, records `skipped = true` and manages nothing until `only_if` is true again. While the answer isn't known, the plan shows the step as one that may change. See [Steps that depend on what an earlier step found](/reference/circuits/steps#steps-that-depend-on-what-an-earlier-step-found).
 
 A step lowers to the `conn3x_tls_self_signed_cert` resource, one instance per host, and connects with its circuit's `ssh` block.
 
@@ -102,4 +107,4 @@ When you delete a `tls_self_signed_cert` step, `on_remove` decides what happens 
 
 ## From Ansible
 
-This is `community.crypto.x509_certificate` with `provider: selfsigned`. `conn3x convert ansible` doesn't translate it yet.
+This is `community.crypto.x509_certificate` with `provider: selfsigned`. `conn3x convert ansible` translates it, taking `common_name` and the alternative names from the play's `openssl_csr` task that writes the task's `csr_path`, since Ansible reads them from that CSR. Ansible's validity defaults to `+3650d`, so a task without `selfsigned_not_after` gets `days = 3650`, and `+Nd` becomes `days = N`. A task stays a TODO, with the reason, when no `openssl_csr` task in its play writes its CSR, when that task can't convert, or when it uses another `provider`, `force`, a passphrase, a `selfsigned_not_before` other than now, or a digest other than `sha256`.

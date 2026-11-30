@@ -1,7 +1,7 @@
 ---
 title: "Why we test on Rocky Linux, not CentOS"
 description: "CentOS Linux reached end of life on 30 June 2024. Every official Conn3x circuit now stops a CentOS host at plan time and says why, before anything changes on it. Here's what changed, and what CentOS Stream has to do with it."
-date: 2026-12-01
+date: 2026-12-29
 author: James Conway
 ---
 

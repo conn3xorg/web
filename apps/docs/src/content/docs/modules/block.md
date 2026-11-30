@@ -82,12 +82,17 @@ Conn3x sets these; reference them as `conn3x_block.<circuit>__<step>["<host>"].<
 | `backup_file` | string | With backup, the path of the newest copy this step made, such as /etc/app.conf.conn3x-20261118T130501Z.4127~. Null until it makes one, and when backup is off. |
 | `in_sync` | bool | Whether the file already matches. |
 | `revision` | string | Changes each time Conn3x changes this on the host. Handlers watch it. |
+| `skipped` | bool | true while only_if kept the step from running, so it manages nothing on the host; null otherwise. |
+
+## Deciding at apply
+
+A `block` step takes `only_if` beside `when`. Use it when whether the step should run depends on something the plan can't know yet, such as the exit code of a probe that reads the host after an earlier step has changed it. When `only_if` is true the step runs as usual. When it's false the step does nothing on the host, records `skipped = true` and manages nothing until `only_if` is true again. While the answer isn't known, the plan shows the step as one that may change. See [Steps that depend on what an earlier step found](/reference/circuits/steps#steps-that-depend-on-what-an-earlier-step-found).
 
 A step lowers to the `conn3x_block` resource, one instance per host, and connects with its circuit's `ssh` block.
 
 ## How it works
 
-**Markers.** Conn3x finds the block by its marker lines: `marker` with `{mark}` replaced by `marker_begin` and `marker_end`, `BEGIN` and `END` unless you set them. The default marker gives `# BEGIN CONN3X MANAGED BLOCK` and `# END CONN3X MANAGED BLOCK`. Set the words for a file where those don't fit, such as `marker_begin = "start"` and `marker_end = "stop"`. They must differ, or the block's end couldn't be found. Each step in the same file needs its own marker. If the file has a begin line with no matching end line, Conn3x stops with an error, so you can fix the file by hand.
+**Markers.** Conn3x finds the block by its marker lines: `marker` with `{mark}` replaced by `marker_begin` and `marker_end`, `BEGIN` and `END` unless you set them. The default marker gives `# BEGIN CONN3X MANAGED BLOCK` and `# END CONN3X MANAGED BLOCK`. Set the words for a file where those don't fit, such as `marker_begin = "start"` and `marker_end = "stop"`. They must differ, or the block's end couldn't be found. Each step in the same file needs its own marker. Change `marker`, `marker_begin` or `marker_end` on a step that has applied and the next apply finds the block under its old markers and rewrites it with the new ones, rather than leaving the old block beside a new one. If the file already has both, the step stops and asks you to remove one by hand. If the file has a begin line with no matching end line, Conn3x stops with an error, so you can fix the file by hand.
 
 **Reading.** Every plan reads the file on the host and applies the edit to a copy of its content. If the result is the same as the file, the step is in sync and nothing is planned. Otherwise the plan shows an update.
 

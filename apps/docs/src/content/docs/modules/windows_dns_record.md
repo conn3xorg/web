@@ -61,6 +61,11 @@ Conn3x sets these; reference them as `conn3x_windows_dns_record.<circuit>__<step
 | --- | --- | --- |
 | `in_sync` | bool | Whether the name had exactly these values, at this TTL, at the last refresh. |
 | `revision` | string | Changes each time Conn3x changes this on the host. Handlers watch it. |
+| `skipped` | bool | true while only_if kept the step from running, so it manages nothing on the host; null otherwise. |
+
+## Deciding at apply
+
+A `windows_dns_record` step takes `only_if` beside `when`. Use it when whether the step should run depends on something the plan can't know yet, such as the exit code of a probe that reads the host after an earlier step has changed it. When `only_if` is true the step runs as usual. When it's false the step does nothing on the host, records `skipped = true` and manages nothing until `only_if` is true again. While the answer isn't known, the plan shows the step as one that may change. See [Steps that depend on what an earlier step found](/reference/circuits/steps#steps-that-depend-on-what-an-earlier-step-found).
 
 A step lowers to the `conn3x_windows_dns_record` resource, one instance per host, and connects with its circuit's `ssh` block.
 
@@ -77,3 +82,7 @@ A step lowers to the `conn3x_windows_dns_record` resource, one instance per host
 ## Removal
 
 `on_remove = "forget"`, the default, leaves the records. `on_remove = "delete"` removes every record of the step's type that the name has.
+
+## From Ansible
+
+`conn3x convert ansible` turns `win_dns_record` tasks, from `ansible.windows` or `community.windows`, into `windows_dns_record` steps for A, AAAA, CNAME, PTR and TXT records. `value`, or its alias `values`, becomes `values`. In Ansible too it's every record the name has of that type, and any other is removed. `ttl` carries over, and defaults to 3600 in both. A task stays a TODO, with the reason, for another record type, such as SRV or NS, for `state: absent`, which removes every record of the name, and for `computer_name`, `zone_scope`, `aging` or `allow_update_any`.

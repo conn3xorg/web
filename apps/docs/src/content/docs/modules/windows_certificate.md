@@ -58,7 +58,12 @@ Conn3x sets these; reference them as `conn3x_windows_certificate.<circuit>__<ste
 | `file_sha256` | string | The file's SHA-256 at the import. A different file at path, such as a renewed certificate, plans a new import. |
 | `in_sync` | bool | Whether the store had the certificate, and the file was still the one imported, at the last refresh. |
 | `revision` | string | Changes each time Conn3x changes this on the host. Handlers watch it. |
+| `skipped` | bool | true while only_if kept the step from running, so it manages nothing on the host; null otherwise. |
 | `thumbprint` | string | The imported certificate's thumbprint, which a refresh looks for in the store. For a .pfx with its chain, the one with the private key. |
+
+## Deciding at apply
+
+A `windows_certificate` step takes `only_if` beside `when`. Use it when whether the step should run depends on something the plan can't know yet, such as the exit code of a probe that reads the host after an earlier step has changed it. When `only_if` is true the step runs as usual. When it's false the step does nothing on the host, records `skipped = true` and manages nothing until `only_if` is true again. While the answer isn't known, the plan shows the step as one that may change. See [Steps that depend on what an earlier step found](/reference/circuits/steps#steps-that-depend-on-what-an-earlier-step-found).
 
 A step lowers to the `conn3x_windows_certificate` resource, one instance per host, and connects with its circuit's `ssh` block.
 
@@ -77,3 +82,7 @@ A step lowers to the `conn3x_windows_certificate` resource, one instance per hos
 ## Removal
 
 `on_remove = "forget"`, the default, leaves the certificate in the store. `on_remove = "delete"` takes it out by its thumbprint. The file stays either way.
+
+## From Ansible
+
+`conn3x convert ansible` turns `ansible.windows.win_certificate_store` tasks that import a file, or take one out with `state: absent`, into `windows_certificate` steps, with `path`, `store_name` (`My` when unset, as in Ansible) and `store_location`. A task with `password` gets a note to set `password_wo` from an ephemeral variable, and the password itself isn't copied into the output. Ansible marks a PFX's private key exportable unless `key_exportable` is `no`, and this step imports it not exportable, so a converted PFX task says so in a note. A task stays a TODO, with the reason, when it names only a `thumbprint`, has `state: exported`, or uses a `service` store or a `key_storage` other than `default`.

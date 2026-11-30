@@ -54,6 +54,60 @@ step "registry_login" {
   }
 }
 ```
+Give the command, and its `unless`, variables of their own:
+
+```hcl
+step "install" {
+  command {
+    command = "make install"
+    creates = "/usr/local/bin/app"
+    environment = {
+      PREFIX = "/usr/local"
+    }
+  }
+}
+```
+
+Run a command as another user, such as the one that owns an app's files:
+
+```hcl
+step "bundle" {
+  command {
+    command = "cd /srv/app && bundle install --deployment"
+    user    = "app"
+    creates = "/srv/app/vendor/bundle"
+  }
+}
+```
+
+Run a command only when an earlier step left the host needing it. The probe reads after `php`, during the apply when `php` has a change pending, so it sees the package that step installed:
+
+```hcl
+circuit "web" {
+  hosts = { web1 = "203.0.113.10" }
+  ssh {
+    user = "root"
+  }
+
+  step "php" {
+    package {
+      name = "php-cli"
+    }
+  }
+
+  probe "has_gmp" {
+    command = "php -m | grep -qx gmp"
+  }
+
+  step "build_gmp" {
+    only_if = data.conn3x_command.web__has_gmp[each.key].exit_code != 0
+    command {
+      command = "/usr/local/src/php-gmp/build.sh"
+      creates = "/usr/local/lib/php/gmp.so"
+    }
+  }
+}
+```
 
 ## Arguments
 
@@ -61,10 +115,12 @@ step "registry_login" {
 | --- | --- | --- | --- |
 | `command` | string | Yes | Shell command, run with /bin/sh. |
 | `creates` | string | No | Skip the command while this path exists. |
+| `environment` | map of string | No | Variables exported before command and unless run, such as { PREFIX = "/usr/local" }. Kept in state and shown in plans like command, so put secrets in stdin_wo instead. |
 | `removes` | string | No | Skip the command while this path is missing. |
 | `stdin_wo` | string | No | Text the command reads on standard input, kept out of state: state records only stdin_hmac, and the text is blanked from output and errors. Use it for secrets, which a command line would show in the host's process list. |
 | `triggers` | dynamic | No | Any value; the command runs again whenever it changes. |
 | `unless` | string | No | Skip the command while this check command succeeds. It never gets stdin_wo, which a plan doesn't have. |
+| `user` | string | No | Run the command, with its environment and standard input, as this user, through runuser, which needs root: set become in the ssh block, unless the login is this user. The guards are still checked as the login. |
 
 ## Read-only attributes
 
@@ -74,9 +130,14 @@ Conn3x sets these; reference them as `conn3x_command.<circuit>__<step>["<host>"]
 | --- | --- | --- |
 | `revision` | string | Changes each time Conn3x changes this on the host. Handlers watch it. |
 | `satisfied` | bool | Whether the guards hold on the host. |
+| `skipped` | bool | true while only_if kept the step from running, so it manages nothing on the host; null otherwise. |
 | `stderr` | string | Error output of the last run, truncated to 4 KiB. |
 | `stdin_hmac` | string | HMAC-SHA256 of stdin_wo, keyed by CONN3X_HMAC_KEY or ~/.config/conn3x/hmac.key. Null without stdin_wo. |
 | `stdout` | string | Output of the last run, truncated to 4 KiB. |
+
+## Deciding at apply
+
+A `command` step takes `only_if` beside `when`. Use it when whether the step should run depends on something the plan can't know yet, such as the exit code of a probe that reads the host after an earlier step has changed it. When `only_if` is true the step runs as usual. When it's false the step does nothing on the host, records `skipped = true` and manages nothing until `only_if` is true again. While the answer isn't known, the plan shows the step as one that may change. See [Steps that depend on what an earlier step found](/reference/circuits/steps#steps-that-depend-on-what-an-earlier-step-found).
 
 A step lowers to the `conn3x_command` resource, one instance per host, and connects with its circuit's `ssh` block.
 
@@ -88,11 +149,15 @@ A step lowers to the `conn3x_command` resource, one instance per host, and conne
 
 **Running.** The command runs with `/bin/sh`. Before running it, Conn3x checks the guards once more and skips the command if they now hold. A non-zero exit status fails the step, with what the command printed in the error. After a successful run, Conn3x checks the guards again and fails the step if they still don't hold, which usually means a guard doesn't match what the command does.
 
+**As another user.** With `user`, the command, its `environment` and its standard input run as that user through `runuser`, which sets `HOME` and `SHELL` to the user's own, as `sudo -H` does. `runuser` needs root, so set `become` in the `ssh` block, unless you log in as that user, when the command just runs. The guards are still checked as the login, so with `become`, as root: a `creates` path only root can see counts as there, where Ansible, which runs the whole task as the other user, wouldn't see it. `user` must be an account name, such as `app` or `www-data`, or a numeric uid. Two differences from Ansible's default `become_method: sudo`: `runuser` keeps the login's `PATH`, where sudo uses its `secure_path`, and it keeps the login's other environment variables, where sudo's `env_reset` drops them. Set what the command needs in `environment`.
+
 **Without guards.** A command with no guard runs when the step is created, and again only when `command` or `triggers` changes.
 
 **Secrets.** A command line is visible to every user on the host for as long as the command runs, in `ps` and in `/proc`. So a secret doesn't belong in `command`. Put it in `stdin_wo` and have the command read it from standard input, which most tools can do: `--password-stdin`, `--from-file=-`, a trailing `-`, or `read -r token` in a shell script. `stdin_wo` is write-only: state records only `stdin_hmac`, a keyed hash that tells Conn3x when the value changed. If the command prints the value back, Conn3x blanks it from `stdout`, `stderr` and the error. `unless` never gets it, since a plan doesn't have write-only values, and `unless` is itself a command line, so keep secrets out of it too.
 
-**Changes.** Changing `command`, `stdin_wo`, `creates`, `removes`, `unless` or `triggers` runs the command again, subject to its guards.
+**With only_if.** A step's [`only_if`](/reference/circuits/steps#only_if) decides at apply whether the command may run. It doesn't make it run: a command that already ran doesn't run again because `only_if` is true again. It runs when a command step always runs, when it's created, when its guards stop holding, or when `command` or `triggers` changes. So if it should run again once what it did is undone, give it a guard that sees that, such as `creates` above. While `only_if` is false it doesn't run at all, guards or not.
+
+**Changes.** Changing `command`, `user`, `stdin_wo`, `creates`, `removes`, `unless` or `triggers` runs the command again, subject to its guards.
 
 **Output.** `stdout` and `stderr` keep the output of the last run, up to 4 KiB each. Both are sensitive, so the plan doesn't print them.
 
@@ -104,8 +169,22 @@ Deleting a `command` step changes nothing on the host. To undo what a command di
 
 ## From Ansible
 
-`conn3x convert ansible` turns `command` and `shell` tasks into `command` steps, carrying over `creates` and `removes`. `chdir` becomes `cd <dir> && ` in front of the command, and `executable` is dropped. Conn3x tests `creates` and `removes` as plain paths, so one with a glob such as `*` stays a TODO, as does a free-form command with `chdir=` or `creates=` written inline. A task with neither `creates` nor `removes` stays a TODO, since Ansible runs it on every play: add a guard or `triggers` so Conn3x knows when it's done.
+`conn3x convert ansible` turns `command` and `shell` tasks into `command` steps, carrying over `creates` and `removes`. A task's `environment:` mapping becomes the step's `environment`; on another module it stays a TODO. `chdir` becomes `cd <dir> && ` in front of the command. A `shell` task's `executable`, such as `/bin/bash`, runs the command as Ansible's `shell` does, as `'/bin/bash' -c '<command>'`, since a `command` step runs `/bin/sh`, which is dash on Debian and Ubuntu. A `command` task's `executable` is dropped, as Ansible ignores it there. `stdin` becomes `stdin_wo`, with the newline Ansible adds unless `stdin_add_newline` is `false`. It's kept out of state, and `stdin_hmac` plans a change when the text changes. Conn3x tests `creates` and `removes` as plain paths, so one with a glob such as `*` stays a TODO. Written inline, as in `command: make install creates=/usr/local/bin/x chdir=/src`, these options convert as they would under `args:`: like Ansible, the converter takes `creates=`, `removes=`, `chdir=`, `executable=`, `stdin=`, `stdin_add_newline=`, `strip_empty_ends=` and `warn=` out of the line, and every other word stays in the command, `foo=bar` included. A task with neither `creates` nor `removes` stays a TODO, since Ansible runs it on every play: add a guard or `triggers` so Conn3x knows when it's done. A task's `become_user` becomes `user` when `become` is on for it, in the task or its play; in a role, the task's own `become: true` is what switches the user, so it converts too, with a note that switching needs `ssh_become`. Without `become`, `become_user` would switch only if `become` is on somewhere the converter can't see, so it stays a TODO.
 
-Ansible's `command` module runs a program with plain arguments, and a `command` step runs its text through `/bin/sh`. So a `command` task with `;`, `|`, `$`, `*`, `>`, a backslash or other characters a shell reads stays a TODO: `echo one ; echo two` prints one line in Ansible and would run two commands in a step. A `shell` task already means the shell, and converts as it is.
+A `script` task becomes a `command` step as well. The script goes in `stdin_wo`, read with `file()` from the playbook's `files/` (a role's `files/` is copied into the circuit), and the step saves it with `mktemp`, runs it with its arguments and deletes it. Saving it first means a command in the script that reads standard input gets nothing, rather than the rest of the script. The interpreter is `executable` if the task sets it, and otherwise the script's `#!` line, as the kernel would read it. Only `sh` and `bash` convert, since every host has them; a Python or PowerShell script, a script with no `#!` line and one encrypted with Ansible Vault stay TODOs. `chdir`, `creates` and `removes` carry over as for `command`, and a task with neither guard stays a TODO. A changed script plans the step again, through `stdin_hmac`, but `creates` and `removes` still hold it off, as in Ansible.
+
+In a role, a `stat` task with `path` and `register` becomes `data "conn3x_command"`, run on every host at plan time, when every task before it only reads. Its command is `[ -e 'PATH' ] || [ -L 'PATH' ]`, which matches `stat`'s default `follow: false`: a dangling link still exists. A later `when: X.stat.exists` becomes `data.conn3x_command.X[each.key].exit_code == 0`, and `not X.stat.exists` its negation. The data source reads no file contents, so a probe of a private key doesn't copy the key into state, and it works on directories, big files and files the login user can't read. A `when` on any other field, such as `X.stat.isdir` or `X.stat.checksum`, stays a TODO that names the field, as do `follow: true`, any other argument such as `get_checksum`, and a path starting with `~` or holding a template the converter can't fill in. Since v0.41.0, the path can be, or hold, a role default, such as geerlingguy.jenkins's `{{ jenkins_init_folder }}`. The caller's value is quoted for the shell once the plan has it, with `replace(var.x, "'", "'\\''")` inside the single quotes, so a `'` or `;` in it is still one path. The variable gets validations: it can't hold a `$`, because `stat` would expand it from the host's environment and the quoted path wouldn't, or a NUL, and it must be absolute where it starts the path. The role's own value has to pass them too, and a `$` written in the path stays a TODO for the same reason.
+
+A probe that runs after tasks that change the host, a `stat` or a `command` with `register` and `changed_when: false`, becomes the circuit's `probe` block instead, at the task's place, so it reads after every step above it. The tasks whose `when` reads it get `only_if` on the probe, such as `only_if = data.conn3x_command.php__php_installed[each.key].exit_code != 0`, and keep the rest of the `when`, on role defaults and facts, as their `when`. A probe with a `when` reads every host, since it only reads. A `command` probe converts this way only with `failed_when: false` or `ignore_errors: true`: Ansible stops the play when it exits non-zero, and a circuit probe hands the exit code over instead. A gated `command` without `creates` or `removes` converts with a TODO(convert) note, since it won't run again when `only_if` turns true again.
+
+`when: x is changed`, where nothing else reads `x`, becomes `triggers = [<x's step>[each.key].revision]` on a `command` step, when the task that registers `x` became one step on every host. It runs on the first apply too, which the step's TODO(convert) note points out. On any other module it stays a TODO: notify a handler from `x` for a restart or a reload.
+
+`community.general.apache2_module` becomes a `command` step too, as circuit-apache writes it: `a2enmod -q NAME` with `unless = "test -e /etc/apache2/mods-enabled/NAME.load"`, or `a2dismod -q NAME` (with `-f` for `force`) when `state: absent`. Like Ansible's module, it works only on Debian and Ubuntu. A loop, a name that isn't a plain module name, and `ignore_configcheck` stay TODOs.
+
+Ansible's `command` module runs a program with plain arguments, with no shell in between, and a `command` step runs its text through `/bin/sh`. So the converter splits a `command` task's line into words the way Ansible does, with Python's `shlex.split`, and single-quotes every word the shell would otherwise read, so the step's shell hands the program exactly the arguments Ansible would: `echo one ; echo two` becomes `exec echo one ';' echo two`, and prints one line, as in Ansible. The `exec` in front makes the shell run the program from `PATH` rather than its own builtin of the same name, so `echo` and `printf` behave as the binaries Ansible runs. A role default in the line stays a variable, quoted once the plan has its value, with validations that keep Ansible's split of it the same one word. An unclosed quote or a trailing backslash stays a TODO, as Ansible would refuse it. A `shell` task already means the shell, and converts as it is.
+
+Ansible's list form, `argv`, converts as well: `command: {argv: [/usr/bin/touch, /tmp/x]}` becomes `command = "exec '/usr/bin/touch' '/tmp/x'"`, each argument quoted so the step's shell hands the program the words Ansible did, and `exec` in front so the shell runs the program from `PATH` rather than a builtin, as for the line form. A templated argument is filled in the same way `cmd` is. An `argv` that isn't a list of plain values, an empty one, or one beside `cmd`, which Ansible refuses, stays a TODO.
+
+The two modules part company on expansion: `shell` joins a list with `shlex.quote` and expands nothing, which quoting matches exactly, but `command` passes every argument through `expanduser` and `expandvars` first, in both the line and `argv` forms. So an argument starting with `~`, or holding a `$` followed by a letter, digit, `_` or `{`, such as `$HOME`, `${NAME}` or the `$1` in `awk '{print $1}'`, stays a TODO with a reason that names it: Ansible replaces it with the host's value whenever that variable is set, and a quoted word would give the program the text. Add `expand_argument_vars: false` to have `command` mean exactly what quoting does, and the task converts. A `$` followed by anything else is left as it is by Ansible too, so it converts.
 
 A play that sets `become_user`, or `remote_user` without `become`, or that has `ansible.cfg`, `group_vars`, `host_vars` or a `vars_files` file beside it setting who its tasks run as, sends these tasks to review with the reason, because a command does what its user can do. A circuit runs as root under `become` and otherwise as its login user.

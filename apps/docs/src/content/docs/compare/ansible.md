@@ -37,7 +37,7 @@ It costs you something too. State is one more thing to look after: somewhere to 
 | Windows | Long established | [Preview](/reference/maturity#preview-and-experimental-together), with experimental modules |
 | Network devices | Collections for many vendors' switches, routers and firewalls | [Arista EOS, Juniper Junos, VyOS and Cisco IOS](/network-devices) over their own CLI, and three circuits through community OpenTofu providers, all experimental |
 | UI and access control | AWX, and Red Hat Ansible Automation Platform | None. Conn3x is a CLI that CI or cron runs |
-| Maturity | In production use for more than a decade | Before 1.0, at v0.10.0 |
+| Maturity | In production use for more than a decade | Before 1.0, at v0.44.0 |
 
 ## The same playbook, both ways
 
@@ -229,11 +229,11 @@ There are plenty of jobs where Ansible is the right tool, and we'd rather say so
 - Ad-hoc work, at Ansible's breadth. `conn3x run` covers the one-off command or module across a group, from the same inventory, but Ansible has years of habits and modules behind its ad-hoc mode, and `-m` in Conn3x takes only the modules a step can run.
 - Network gear. Ansible's network collections cover switches, routers and firewalls from many vendors, over their CLIs and APIs. Conn3x has three experimental network circuits and seventeen experimental modules that talk to Arista EOS, Juniper Junos, VyOS and Cisco IOS over their own CLI, so it covers far fewer devices.
 - Windows at scale. Ansible's Windows support has years of production use behind it. Windows in Conn3x is a preview, and since v0.19.0 all 25 of its modules are out of experimental. It can build a forest, a child domain or a new tree, join servers, add domain controllers and keep the OUs, groups and users in the domain, and [azure-ad-lab](https://github.com/conn3xorg/conn3x/tree/main/examples/azure-ad-lab) builds a whole domain from one config.
-- The ecosystem. Galaxy has roles and collections for almost anything you'd want to configure. Conn3x has 55 Linux modules and 128 circuits, which cover a lot of ground and are still a much smaller set.
+- The ecosystem. Galaxy has roles and collections for almost anything you'd want to configure. Conn3x's modules and [circuits](/circuits) cover a lot of ground and are still a much smaller set.
 - No state to look after. If you don't want a state file anywhere, Ansible's stateless model is a real advantage, not a gap.
-- A UI, credentials and access control. AWX and Red Hat Ansible Automation Platform give a team job templates, a credential store, RBAC and a web UI. Conn3x has none of that; you run it from CI.
+- A UI, credentials and access control. AWX and Red Hat Ansible Automation Platform give a team job templates, a credential store, RBAC and a web UI. Conn3x's [web UI](/guides/web-ui) does some of that, with approvals, per-project credentials and roles from your OIDC groups, but it's experimental and much younger than AWX. Most teams run Conn3x from CI.
 - Team familiarity. Ansible is widely known, widely taught and well documented. A team that's fluent in it gives up real speed by switching.
-- Maturity. Conn3x is at v0.10.0. Stable parts are tested on every change, but before 1.0 a release can still change how you write something. [Maturity labels](/reference/maturity) says what each label promises.
+- Maturity. Conn3x is at v0.37.0. Stable parts are tested on every change, but before 1.0 a release can still change how you write something. [Maturity labels](/reference/maturity) says what each label promises.
 
 You don't have to choose for every server at once. Converting one playbook and running Conn3x for that group, while Ansible keeps the rest, is a fair way to find out.
 
@@ -242,10 +242,12 @@ You don't have to choose for every server at once. Converting one playbook and r
 The converter is [stable](/reference/maturity), and it marks what it can't prove instead of guessing. These come across as `TODO(convert)` comments for you to finish:
 
 - Most `include_tasks`, and roles it can't find in `roles/` beside the playbook. Roles it finds convert into circuits of their own, called as modules.
-- Jinja templates and filters. Rewrite them in `templatefile` syntax for a [template](/modules/template) step.
+- Jinja templates and filters it can't translate. A role's templates convert a long way, `if`, `for`, item fields, `block`, `indent`, per-family values and `is version()` among them, matching Ansible's output byte for byte, and what's left names its file and line. In a task's arguments, `dirname`, `basename` and `lower` translate as Python gives them. Rewrite that part in `templatefile` syntax for a [template](/modules/template) step.
 - Magic variables such as `inventory_hostname`, and anything that isn't one of the play's `vars`.
-- Control flow: `when`, `register`, `with_*`, `until`, `ignore_errors`, and any `loop` other than a plain list.
-- Anything under `no_log`, with its values left out of the comment.
+- Control flow: a `when` or `register` beyond the ones the [migration guide](/guides/migrate-from-ansible) lists, such as a probe read with `only_if`, plus most `with_*`, `until`, `ignore_errors`, and any `loop` other than a plain list. Each one left says what's in the way.
+- Anything under `no_log`, with its values left out of the comment, unless it's a role's task whose every value is a role default going into a write-only argument.
+- A `command` argument Ansible expands on the host, such as `$1` or a leading `~`. The rest of a `command` line converts as Ansible's `shlex.split` reads it.
+- Text that isn't Unicode NFC, which OpenTofu would compose into different bytes.
 - Commands that ran on every play, until you give them a `creates`, `removes` or `unless` guard, or `triggers`.
 - Modules it doesn't know, and arguments it doesn't know on modules it does.
 
@@ -256,7 +258,7 @@ The converter is [stable](/reference/maturity), and it marks what it can't prove
 - Windows Server is in preview, though since v0.19.0 none of its modules is experimental. A domain can be built, joined, given more controllers and filled with OUs, groups and users. That includes child domains and new trees, and group members from other domains in the forest and across a forest trust, all tested on Azure.
 - Network devices means Arista EOS, Juniper Junos, VyOS and Cisco IOS for now: seventeen experimental modules over the device's own CLI, tested on cEOS-lab, vJunos-switch, a VyOS container, and IOS XE 17.18 and classic IOS 15.9 in Cisco Modeling Labs, and not yet on hardware.
 - macOS hosts are planned, not shipped.
-- There's no web UI and no built-in credential store.
+- The [web UI](/guides/web-ui) and its credential store are experimental.
 - Adopting a running server works for 29 Linux modules, the database, storage and container steps among them, and 21 Windows ones, Active Directory included; [Adopt servers](/guides/adopt-servers) lists them.
 
 The [roadmap](/roadmap) has the order we're building things in.
