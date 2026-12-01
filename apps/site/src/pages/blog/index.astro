@@ -118,5 +118,11 @@ const date = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month:
     img {
       order: -1;
     }
+    /* On a phone only the first post keeps its cover. Lazy covers within
+       Chrome's load-ahead distance (six of them) were fetched before the
+       first post's text painted and cost Lighthouse's mobile run 300 ms. */
+    .posts li:not(.first) picture {
+      display: none;
+    }
   }
 </style>
