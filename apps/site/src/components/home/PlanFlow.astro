@@ -2,8 +2,9 @@
 // Copyright (c) The Conn3x Authors
 // SPDX-License-Identifier: MPL-2.0
 
-// Section 01: one apply creates two droplets, waits for SSH on each, runs
-// their steps, and finishes. The terminal beside it tells the same run.
+// Section 01: one apply creates two EC2 instances, waits for SSH on each,
+// runs their steps, and finishes. The terminal beside it shows lines from a
+// real run of this shape (Conn3x v0.48.1, AWS us-west-2, 1 December 2026).
 
 const hosts = [
   { name: "web1", x: 160, t: 0 },
@@ -17,16 +18,17 @@ const steps = [
 const stepAt = (h: number, i: number) => 4700 + i * 650 + h;
 const log = [
   [0, "dim", "$ conn3x apply"],
-  [1500, "", 'digitalocean_droplet.web["web1"]: Creating...'],
-  [1750, "", 'digitalocean_droplet.web["web2"]: Creating...'],
-  [3900, "add", 'digitalocean_droplet.web["web1"]: Creation complete after 38s'],
-  [4150, "add", 'digitalocean_droplet.web["web2"]: Creation complete after 41s'],
+  [900, "dim", "…"],
+  [1500, "", 'aws_instance.web["web1"]: Creating...'],
+  [1750, "", 'aws_instance.web["web2"]: Creating...'],
+  [3900, "add", 'aws_instance.web["web2"]: Creation complete after 13s'],
+  [4150, "add", 'aws_instance.web["web1"]: Creation complete after 13s'],
   [4700, "", 'conn3x_package.web__nginx["web1"]: Creating...'],
-  [5350, "add", 'conn3x_package.web__nginx["web1"]: Creation complete after 9s'],
-  [6000, "add", 'conn3x_file.web__nginx_conf["web1"]: Creation complete after 1s'],
-  [6650, "add", 'conn3x_service.web__nginx["web1"]: Creation complete after 2s'],
+  [5350, "add", 'conn3x_package.web__nginx["web1"]: Creation complete after 16s'],
+  [6000, "add", 'conn3x_file.web__nginx_conf["web1"]: Creation complete after 0s'],
+  [6650, "add", 'conn3x_service.web__nginx_service["web1"]: Creation complete after 0s'],
   [7100, "dim", "…"],
-  [8300, "ok", "Apply complete! Resources: 8 added, 0 changed, 0 destroyed."],
+  [8300, "ok", "Apply complete! Resources: 11 added, 0 changed, 0 destroyed."],
 ] as const;
 ---
 <div class="planflow" data-play="13500">
@@ -41,13 +43,13 @@ const log = [
     </div>
     <div data-at="8300">
       <h3>One state</h3>
-      <p>The droplet and everything on it live in the same state file.</p>
+      <p>The instance and everything on it live in the same state file.</p>
     </div>
   </div>
 
   <figure class="diagram">
     <svg viewBox="0 0 600 560" role="img" aria-labelledby="pf-title">
-      <title id="pf-title">One conn3x apply creates two droplets, waits for SSH on each, installs nginx, writes its config and starts it on both, then reports 8 resources added.</title>
+      <title id="pf-title">One conn3x apply creates two EC2 instances, waits for SSH on each, installs nginx, writes its config and starts it on both, then reports 11 resources added.</title>
       <defs>
         <pattern id="pf-grid" width="30" height="560" patternUnits="userSpaceOnUse">
           <path d="M0.5 0V560" class="gridline" />
@@ -83,7 +85,7 @@ const log = [
         <>
           <g class="pill" data-at={1500 + h.t}>
             <rect x={h.x - 105} y="170" width="210" height="30" rx="15" />
-            <text x={h.x} y="190">{`droplet.web["${h.name}"]`}</text>
+            <text x={h.x} y="190">{`aws_instance.web["${h.name}"]`}</text>
           </g>
           <g class="tag add" data-at={3900 + h.t}>
             <text x={h.x + 7} y="226">+ created</text>
@@ -109,7 +111,7 @@ const log = [
       <!-- done -->
       <g class="pill done" data-at="8300">
         <rect x="185" y="490" width="230" height="34" rx="17" />
-        <text x="300" y="512">Apply complete · 8 added</text>
+        <text x="300" y="512">Apply complete · 11 added</text>
       </g>
     </svg>
   </figure>
