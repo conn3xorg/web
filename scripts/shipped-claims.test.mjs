@@ -175,6 +175,16 @@ const SHIPPED = [
       /Replace `0\.18\.0` with the version/i,
       /\b50 Linux modules/i,
     ],
+  },
+  {
+    feature: "the Active Directory lab, five network-device families and command handlers (v0.48.0)",
+    stale: [
+      /\b29 host modules/i,
+      /A whole lab from one config is what we're building now/i,
+      /its modules are experimental, so keep it away/i,
+      /the first three network-device circuits/i,
+      /handlers for the restarts your tasks notify/i,
+    ],
   }
 ];
 
