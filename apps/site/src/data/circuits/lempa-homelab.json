@@ -15,5 +15,6 @@
     "debian13"
   ],
   "category": "Platforms",
-  "official": true
+  "official": true,
+  "counted": false
 }

@@ -10,7 +10,7 @@ import builder from "../data/builder.json";
 import { allGrades } from "../lib/grade-data";
 import { blocked as gradeBlocks } from "../lib/grades.js";
 
-type Circuit = { name: string; description: string; version: string; category: string; official: boolean };
+type Circuit = { name: string; description: string; version: string; category: string; official: boolean; counted?: false };
 const files = import.meta.glob<{ default: Circuit }>("../data/circuits/*.json", { eager: true });
 const inputs = import.meta.glob("../data/circuit-inputs/*.json");
 const offered = new Set(Object.keys(inputs).map((p) => p.split("/").pop()!.replace(".json", "")));
@@ -24,7 +24,7 @@ const groups = categoryList
   .map((k) => [k, circuits.filter((c) => c.category === k)] as const)
   .filter(([, cs]) => cs.length);
 const left = Object.entries(excluded).filter(([n]) => all.some((c) => c.name === n));
-const officialCount = all.filter((c) => c.official).length;
+const officialCount = all.filter((c) => c.official && c.counted !== false).length;
 const offeredCount = circuits.length;
 ---
 <Base

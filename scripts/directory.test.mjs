@@ -23,8 +23,9 @@ for (const section of index.split(/^### /m).slice(1)) {
 for (const file of readdirSync(dir).filter((f) => f.endsWith(".json"))) {
   test(`circuit ${file}`, () => {
     const c = JSON.parse(readFileSync(new URL(file, dir), "utf8"));
-    const { device, ...rest } = c;
+    const { device, counted, ...rest } = c;
     assert.deepEqual(Object.keys(rest).sort(), ["category", "description", "name", "official", "repo", "tags", "tested", "version"]);
+    assert.ok(counted === undefined || (counted === false && c.official), "counted is only ever false, on an official circuit");
     assert.equal(file, `${c.name}.json`, "file is named after the circuit");
     assert.match(c.name, /^[a-z0-9][a-z0-9-]*$/);
     assert.match(c.repo, /^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/, "repo is OWNER/NAME on GitHub");
@@ -50,6 +51,22 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith(".json"))) {
     }
   });
 }
+
+// An entry with "counted": false is listed but left out of the public count.
+// One is held out today; if that changes, change the number here on purpose.
+test("public circuit count", () => {
+  const all = readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(new URL(f, dir), "utf8")));
+  assert.equal(all.filter((c) => c.counted === false).length, 1, "entries held out of the count");
+  const n = all.filter((c) => c.official && c.counted !== false).length;
+  // The pages compute the count; the docs write it out, so they must agree.
+  for (const page of ["circuits.astro", "build.astro"]) {
+    assert.match(readFileSync(new URL(`../apps/site/src/pages/${page}`, import.meta.url), "utf8"), /counted !== false/, `${page} counts with the same rule`);
+  }
+  for (const page of ["roadmap.md", "compare/ansible.md", "compare/terraform-and-ansible.md"]) {
+    const md = readFileSync(new URL(`../apps/docs/src/content/docs/${page}`, import.meta.url), "utf8");
+    for (const [, said] of md.matchAll(/(\d+) official circuits/g)) assert.equal(Number(said), n, `${page} says ${said} official circuits`);
+  }
+});
 
 test("providers", () => {
   const ps = JSON.parse(readFileSync(new URL("../apps/site/src/data/providers.json", import.meta.url), "utf8"));
