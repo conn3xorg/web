@@ -21,7 +21,7 @@ const BUDGET_MS = 2000;
 const LIGHTHOUSE = "lighthouse@12.6.1";
 
 const PAGES = {
-  site: ["/", "/community", "/circuits", "/blog", "/blog/circuit-builder", "/blog/why-conn3x"],
+  site: ["/", "/community", "/circuits", "/blog", "/blog/circuit-builder", "/blog/why-conn3x", "/build"],
   docs: ["/", "/install", "/get-started", "/guides/migrate-from-ansible"],
 };
 
