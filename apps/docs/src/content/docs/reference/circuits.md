@@ -71,7 +71,7 @@ circuit "NAME" {
     }
   }
 
-  flush "NAME" {}                        # optional, from v0.48.0
+  flush "NAME" {}                        # optional, since v0.48.0
 
   handler "NAME" {
     service {
@@ -91,8 +91,8 @@ A circuit block takes one label, the circuit's name, and these arguments and blo
 | `max_failures` | No | With `batch_size`, how many hosts may fail before no more batches start: a number, such as `2`, or a percentage of the hosts that change, rounded down, such as `"20%"`. A constant. Defaults to `0`: the first failure stops the rollout. New in v0.15.0; percentages since v0.16.0. |
 | `ssh` | Yes | Exactly one block. How to log in to every host. See [The ssh block](/reference/circuits/ssh). |
 | `step` | No | Any number of blocks. Each holds one module and runs on every host, in the order written. See [Steps](/reference/circuits/steps). |
-| `handler` | No | Any number of blocks. Each restarts or reloads a service, or, from v0.48.0, runs a command, on the hosts where a step that notifies it changed something. From v0.48.0, handlers run in the order written. See [Handlers](/reference/circuits/handlers). |
-| `flush` | No | From v0.48.0. Any number of blocks, between steps. Each runs the handlers notified above it there, before the steps below it. See [Flush](/reference/circuits/handlers#flush). |
+| `handler` | No | Any number of blocks. Each restarts or reloads a service, or, since v0.48.0, runs a command, on the hosts where a step that notifies it changed something. Since v0.48.0, handlers run in the order written. See [Handlers](/reference/circuits/handlers). |
+| `flush` | No | Since v0.48.0. Any number of blocks, between steps. Each runs the handlers notified above it there, before the steps below it. See [Flush](/reference/circuits/handlers#flush). |
 
 A circuit with no steps is valid and does nothing.
 
@@ -123,12 +123,12 @@ Conn3x doesn't add a new kind of object to the plan. When it reads the configura
 | `step "NAME"` using `template` | `conn3x_file.CIRCUIT__NAME` |
 | `step "NAME"` using `ufw` | `conn3x_ufw_rule.CIRCUIT__NAME` |
 | `handler "NAME"` with a `service` block | `conn3x_service_action.CIRCUIT__NAME` |
-| `handler "NAME"` with a `command` block, from v0.48.0 | `conn3x_command_action.CIRCUIT__NAME` |
-| `handler "NAME"`'s run at `flush "FLUSH"`, from v0.48.0 | `conn3x_service_action.CIRCUIT__NAME__FLUSH`, or `conn3x_command_action.CIRCUIT__NAME__FLUSH` |
+| `handler "NAME"` with a `command` block, since v0.48.0 | `conn3x_command_action.CIRCUIT__NAME` |
+| `handler "NAME"`'s run at `flush "FLUSH"`, since v0.48.0 | `conn3x_service_action.CIRCUIT__NAME__FLUSH`, or `conn3x_command_action.CIRCUIT__NAME__FLUSH` |
 
 Each resource has `for_each` set to the circuit's `hosts`, so it has one instance per host, keyed by the host's name. A step with its own [`for_each`](/reference/circuits/steps#for_each) has one instance per host and item instead, keyed `"HOST/ITEM"`.
 
-Each instance gets the circuit's `ssh` block, with the host's address filled in. Each step depends on the step before it, and each handler depends on the last step and watches the steps that notify it. From v0.48.0, each handler also depends on the handler written before it.
+Each instance gets the circuit's `ssh` block, with the host's address filled in. Each step depends on the step before it, and each handler depends on the last step and watches the steps that notify it. Since v0.48.0, each handler also depends on the handler written before it.
 
 For the circuit above, a plan shows these instances:
 

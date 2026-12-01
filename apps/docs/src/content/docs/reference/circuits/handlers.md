@@ -3,7 +3,7 @@ title: Handlers
 description: The handler block, a handler that runs a command, notify, a handler's when, flush, when and in what order handlers run, and the revision attribute they watch.
 ---
 
-A handler restarts or reloads a systemd service on the hosts where a step that notifies it changed something. From v0.48.0, a handler can run a command instead; see [Running a command](#running-a-command).
+A handler restarts or reloads a systemd service on the hosts where a step that notifies it changed something. Since v0.48.0, a handler can run a command instead; see [Running a command](#running-a-command).
 
 ```hcl
 circuit "web" {
@@ -47,7 +47,7 @@ handler "NAME" {
 }
 ```
 
-From v0.48.0, a handler can have a `command` block in place of the `service` block:
+Since v0.48.0, a handler can have a `command` block in place of the `service` block:
 
 ```text
 handler "NAME" {
@@ -60,7 +60,7 @@ handler "NAME" {
 }
 ```
 
-A handler block takes one label, the handler's name, an optional [`when`](#when), and exactly one `service` block, or from v0.48.0 one `command` block. Setting both, or neither, is an error. The `service` block takes:
+A handler block takes one label, the handler's name, an optional [`when`](#when), and exactly one `service` block, or since v0.48.0 one `command` block. Setting both, or neither, is an error. The `service` block takes:
 
 | Argument | Required | Description |
 | --- | --- | --- |
@@ -68,11 +68,11 @@ A handler block takes one label, the handler's name, an optional [`when`](#when)
 | `action` | No | `"restart"` or `"reload"`. Defaults to `"restart"`. |
 | `serial` | No | `true` to act on one host at a time. Defaults to `false`. See [One host at a time](#one-host-at-a-time). |
 
-A handler takes no other arguments or blocks, apart from a [`retry` block](/reference/circuits/steps#retry) from v0.48.0.
+A handler takes no other arguments or blocks, apart from a [`retry` block](/reference/circuits/steps#retry) since v0.48.0.
 
 ## Running a command
 
-From v0.48.0, a handler can run a command, for work that isn't a restart: `exportfs -ra` after `/etc/exports` changes, `newaliases` after `/etc/aliases`, or `update-ca-trust` after a CA lands.
+Since v0.48.0, a handler can run a command, for work that isn't a restart: `exportfs -ra` after `/etc/exports` changes, `newaliases` after `/etc/aliases`, or `update-ca-trust` after a CA lands.
 
 ```hcl
 circuit "nfs" {
@@ -180,7 +180,7 @@ circuit "web" {
 
 ## flush
 
-From v0.48.0, a `flush` block between steps runs, right there, each handler that a step above it notified, as Ansible's `meta: flush_handlers` does. The steps below it wait for those handlers. Use it when a later step needs what the handler does: a repository's package lists refreshed before the install, or a service restarted on its new config before the step that checks its port.
+Since v0.48.0, a `flush` block between steps runs, right there, each handler that a step above it notified, as Ansible's `meta: flush_handlers` does. The steps below it wait for those handlers. Use it when a later step needs what the handler does: a repository's package lists refreshed before the install, or a service restarted on its new config before the step that checks its port.
 
 ```hcl
 circuit "nfs" {
@@ -245,17 +245,17 @@ A handler runs on a host when, during this apply, a step that notifies it change
 - It runs at most once on each host in an apply, however many of its steps changed.
 - Putting back a change someone made by hand counts. If someone edits a file and the apply writes it back, the handler runs, even though the file now matches the previous apply.
 - For a step with `for_each`, it runs on a host when any of that host's items changed.
-- From v0.48.0, an item leaving a step's `for_each` runs it only when the step's `on_remove` is `"delete"`, so the removal took something off the host. With `"forget"`, the default, the host is left as it was, and so is the service. The same goes for a host where a step's `when` turns false. Before v0.48.0, any removal ran it.
+- Since v0.48.0, an item leaving a step's `for_each` runs it only when the step's `on_remove` is `"delete"`, so the removal took something off the host. With `"forget"`, the default, the host is left as it was, and so is the service. The same goes for a host where a step's `when` turns false. Before v0.48.0, any removal ran it.
 
 A step created in an apply counts as a change, even where the host already matched it. So a handler runs when the circuit is first applied, and when a host is added to `hosts`.
 
-From v0.48.0, adding to a circuit that's already applied runs nothing by itself, as in Ansible. A new handler, a `notify` added to a step that didn't change, or a step moved below a [`flush`](#flush) runs nothing until a step it watches changes the host. Removing a `notify` runs nothing either. A brand-new handler runs only if a step it watches changed in the same apply, so if an apply fails before the new handler's turn, it waits for the next change. Before v0.48.0, a handler that nothing notified before ran when it got its first `notify`, and changing which steps notify a handler ran it on the next apply.
+Since v0.48.0, adding to a circuit that's already applied runs nothing by itself, as in Ansible. A new handler, a `notify` added to a step that didn't change, or a step moved below a [`flush`](#flush) runs nothing until a step it watches changes the host. Removing a `notify` runs nothing either. A brand-new handler runs only if a step it watches changed in the same apply, so if an apply fails before the new handler's turn, it waits for the next change. Before v0.48.0, a handler that nothing notified before ran when it got its first `notify`, and changing which steps notify a handler ran it on the next apply.
 
-From v0.48.0, a plan shows a handler that will run as a `conn3x_service_action` instance, or a `conn3x_command_action` one for a command handler, that `will be updated in-place`. The apply runs it only if a notifier changed the host or an item's removal deleted something, so a change that fires nothing, such as a `"forget"` removal, also shows as an update that runs nothing. Before v0.48.0, the plan showed a handler that will run as an instance that `must be replaced`. Changing only a handler's `name` or `action`, or a command handler's `command`, updates the recorded settings and doesn't run it. To run a handler once by hand, apply with `-replace` on its address.
+Since v0.48.0, a plan shows a handler that will run as a `conn3x_service_action` instance, or a `conn3x_command_action` one for a command handler, that `will be updated in-place`. The apply runs it only if a notifier changed the host or an item's removal deleted something, so a change that fires nothing, such as a `"forget"` removal, also shows as an update that runs nothing. The `runs` line tells them apart. `runs = false -> true` means the apply runs the handler: one that failed last time, or an `on_remove = "delete"` item that left. `runs = false -> (known after apply)` means a step it watches is about to change, and the apply runs the handler if that change touches the host. An update with no `runs` line only records what the handler watches, and runs nothing. A brand-new handler always shows `runs = (known after apply)`. If you read plans by script, look for `runs`. Before v0.48.0, the plan showed a handler that will run as an instance that `must be replaced`. Changing only a handler's `name` or `action`, or a command handler's `command`, updates the recorded settings and doesn't run it. To run a handler once by hand, apply with `-replace` on its address.
 
-If a step fails on a host, the handler doesn't run on that host in this apply, so a service isn't restarted onto a half-applied change. In lockstep it doesn't run on any host, because it waits for the last step on every host. With `"per_host"`, it still runs on the hosts that finished. From v0.48.0, a handler keeps what it last ran for until a run succeeds. One that fails, or that a failed handler before it stopped, runs on the next apply, even if nothing it watches changed since.
+If a step fails on a host, the handler doesn't run on that host in this apply, so a service isn't restarted onto a half-applied change. In lockstep it doesn't run on any host, because it waits for the last step on every host. With `"per_host"`, it still runs on the hosts that finished. Since v0.48.0, a handler keeps what it last ran for until a run succeeds. One that fails, or that a failed handler before it stopped, runs on the next apply, even if nothing it watches changed since.
 
-From v0.48.0, a circuit's handlers run in the order they're written. Each one waits for the handler written before it, on every host in lockstep, or on the same host with `"per_host"`. A handler that fails stops the ones after it, as in Ansible, so write a check such as `nginx -t` before the reload it guards. Before v0.48.0, handlers in the same circuit had no order among themselves. A handler doesn't run when you remove it, and removing a handler changes nothing on the host. Refresh doesn't read anything for a handler, so a handler never shows drift.
+Since v0.48.0, a circuit's handlers run in the order they're written. Each one waits for the handler written before it, on every host in lockstep, or on the same host with `"per_host"`. A handler that fails stops the ones after it, as in Ansible, so write a check such as `nginx -t` before the reload it guards. Before v0.48.0, handlers in the same circuit had no order among themselves. A handler doesn't run when you remove it, and removing a handler changes nothing on the host. Refresh doesn't read anything for a handler, so a handler never shows drift.
 
 ## One host at a time
 
@@ -278,15 +278,15 @@ Serial handlers on the same unit wait for each other across every circuit in the
 
 ## How handlers are built
 
-A handler `NAME` in circuit `CIRCUIT` becomes the resource `conn3x_service_action.CIRCUIT__NAME`, or from v0.48.0, for a command handler, `conn3x_command_action.CIRCUIT__NAME`, with one instance per host. Each instance:
+A handler `NAME` in circuit `CIRCUIT` becomes the resource `conn3x_service_action.CIRCUIT__NAME`, or since v0.48.0, for a command handler, `conn3x_command_action.CIRCUIT__NAME`, with one instance per host. Each instance:
 
 - depends on the circuit's last step, so it runs after every step (with `strategy = "per_host"`, only on the same host);
-- from v0.48.0, depends on the handler written before it, in the same way;
-- has a `triggers` argument holding the `revision` of each notifying step's instance on the same host. From v0.48.0, it's keyed by each notifying step's resource address, and for a step with `for_each` or `when` each instance also records its `on_remove`.
+- since v0.48.0, depends on the handler written before it, in the same way;
+- has a `triggers` argument holding the `revision` of each notifying step's instance on the same host. Since v0.48.0, it's keyed by each notifying step's resource address, and for a step with `for_each` or `when` each instance also records its `on_remove`.
 
-From v0.48.0, a handler's run at a [flush](#flush) `FLUSH` is a resource of its own, `conn3x_service_action.CIRCUIT__NAME__FLUSH` or `conn3x_command_action.CIRCUIT__NAME__FLUSH`. It depends on the step above the flush, its `triggers` hold the notifiers above it, and the step below the flush depends on it. The handler's resource at the end then watches only the notifiers below the last flush, and a handler with none has no resource there.
+Since v0.48.0, a handler's run at a [flush](#flush) `FLUSH` is a resource of its own, `conn3x_service_action.CIRCUIT__NAME__FLUSH` or `conn3x_command_action.CIRCUIT__NAME__FLUSH`. It depends on the step above the flush, its `triggers` hold the notifiers above it, and the step below the flush depends on it. The handler's resource at the end then watches only the notifiers below the last flush, and a handler with none has no resource there.
 
-When a notifying step changes something on a host, its `revision` changes, so the handler's `triggers` on that host change. From v0.48.0, Conn3x updates that instance in place, and the update runs the action only if the triggers fired: a notifier that was there before has a new revision, an instance was added, or a removed instance had `on_remove = "delete"`. A notifier that's new to the triggers fires only if its step changed in this apply, and one that left fires only if its removal deleted something. State takes the new triggers only after a successful run, so a failed run, or one a failed handler before it kept from happening, fires again on the next plan. Before v0.48.0, Conn3x replaced the instance, and creating it is what ran the action.
+When a notifying step changes something on a host, its `revision` changes, so the handler's `triggers` on that host change. Since v0.48.0, Conn3x updates that instance in place, and the update runs the action only if the triggers fired: a notifier that was there before has a new revision, an instance was added, or a removed instance had `on_remove = "delete"`. A notifier that's new to the triggers fires only if its step changed in this apply, and one that left fires only if its removal deleted something. State takes the new triggers only after a successful run, so a failed run, or one a failed handler before it kept from happening, fires again on the next plan. Before v0.48.0, Conn3x replaced the instance, and creating it is what ran the action.
 
 ## The revision attribute
 

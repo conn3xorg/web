@@ -52,19 +52,20 @@ For a step with its own `for_each`, the entry is a map of the revisions of that 
 { for k, v in conn3x_package.web__tools : k => v.revision if startswith(k, "${each.key}/") }
 ```
 
-From v0.48.0, `triggers` is an object rather than a list, with one attribute for each notifying step, named by the step's resource address, such as `conn3x_file.web__config`. A step with `for_each` or `when` records each instance as `{ revision = v.revision, on_remove = try(v.on_remove, "forget") }`, so Conn3x can tell a removal that deleted something from one that left the host alone.
+Since v0.48.0, `triggers` is an object rather than a list, with one attribute for each notifying step, named by the step's resource address, such as `conn3x_file.web__config`. A step with `for_each` or `when` records each instance as `{ revision = v.revision, on_remove = try(v.on_remove, "forget") }`, so Conn3x can tell a removal that deleted something from one that left the host alone.
 
 Because every step depends on the step before it, the dependency on the last step means each handler instance waits until every step in the circuit has finished on every host.
 
 ### When a handler instance runs
 
-From v0.48.0, a handler instance is updated in place to run, not replaced:
+Since v0.48.0, a handler instance is updated in place to run, not replaced:
 
 - When the triggers changed, or are unknown at plan time, the plan shows the instance `will be updated in-place`. The update runs `systemctl restart` or `systemctl reload` on that host only if the triggers fired: a notifier that was there before has a new revision, an instance was added, or a removed instance had `on_remove = "delete"`. A notifier that's new to the triggers fires only if its step changed in this apply, and one that left fires only if its removal deleted something. Anything else, such as a `"forget"` removal or a `notify` added to an unchanged step, updates the instance and runs nothing.
 - State takes the new triggers only after a successful run. A run that fails keeps the old ones, and so does one that a failed handler before it kept from running, so the next plan fires again.
 - When the triggers are unchanged, nothing runs. If only `name` or `action` changed, the instance is updated in place, which records the new settings and runs nothing.
 - When there is no instance yet, it's created, and the action runs only if a notifier got a new revision in this apply. A step created in the apply gets one, so a handler runs on the first apply of a circuit, and on a host newly added to `hosts`. A handler added to a circuit that's already applied waits for a change.
 - `-replace` on a handler's address runs it once.
+- The instance's `runs` attribute says in the plan whether the update acts: `true`, `false`, or unknown until the steps it watches have applied. An update that only records new triggers has no `runs` line. After an apply, `runs` says whether that apply acted.
 
 Before v0.48.0, `conn3x_service_action` ran its action only when it was created. When the triggers changed, the plan replaced the instance: the apply deleted the old one, which did nothing on the host, and created the new one, which ran the action. A new instance always ran.
 
