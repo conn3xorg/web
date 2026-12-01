@@ -47,9 +47,17 @@ export default defineConfig({
       lastUpdated: false,
       routeMiddleware: "./src/routeData.ts",
       head: [
-        // The body font is the text a page paints last; fetch it with the HTML,
-        // not after the CSS, so it lands before the first paint on most loads.
-        { tag: "link", attrs: { rel: "preload", href: "/fonts/schibsted-grotesk-latin-wght-normal.woff2", as: "font", type: "font/woff2", crossorigin: "" } },
+        // The fonts are the text a page paints last; fetch them with the HTML,
+        // not after the CSS and layout, so they land before the first paint on
+        // most loads. Nearly every page has code near the top.
+        { tag: "link", attrs: { rel: "preload", href: "/fonts/schibsted-grotesk-docs-wght-normal.woff2", as: "font", type: "font/woff2", crossorigin: "" } },
+        { tag: "link", attrs: { rel: "preload", href: "/fonts/jetbrains-mono-docs-wght-normal.woff2", as: "font", type: "font/woff2", crossorigin: "" } },
+        // Idle work waits for the largest paint. Starlight's search fetches its
+        // 97 KB UI as soon as the browser is idle, which can be just before that
+        // paint, and Lighthouse then charges it to LCP. A browser without LCP
+        // entries or requestIdleCallback is left alone; a background tab, which
+        // gets no LCP entry, runs the work a second after load.
+        { tag: "script", content: 'if(window.requestIdleCallback&&PerformanceObserver.supportedEntryTypes?.includes("largest-contentful-paint")){const ric=requestIdleCallback.bind(window),held=[];let painted=false;const go=()=>{if(painted)return;painted=true;for(const [cb,o] of held)ric(cb,o)};new PerformanceObserver((_,ob)=>{ob.disconnect();go()}).observe({type:"largest-contentful-paint",buffered:true});addEventListener("load",()=>setTimeout(go,1000),{once:true});window.requestIdleCallback=(cb,o)=>painted?ric(cb,o):(held.push([cb,o]),0)}' },
         { tag: "meta", attrs: { property: "og:image", content: "https://docs.conn3x.org/og.png" } },
         { tag: "meta", attrs: { name: "twitter:card", content: "summary_large_image" } },
         { tag: "meta", attrs: { name: "twitter:image", content: "https://docs.conn3x.org/og.png" } },
