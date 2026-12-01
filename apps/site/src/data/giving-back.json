@@ -1,6 +1,54 @@
 {
   "items": [
     {
+      "date": "2026-12-01",
+      "repo": "tailscale/tailscale",
+      "summary": "Re-checked the loong64 file-descriptor count fix after the author split it per architecture, as we'd suggested",
+      "url": "https://github.com/tailscale/tailscale/pull/22386#pullrequestreview-6125952331"
+    },
+    {
+      "date": "2026-12-01",
+      "repo": "prometheus/prometheus",
+      "summary": "Reported that file service discovery sends targets before it starts watching, so a change in that gap waits for the next refresh; it explains two Windows CI flakes",
+      "url": "https://github.com/prometheus/prometheus/issues/20656"
+    },
+    {
+      "date": "2026-12-01",
+      "repo": "prometheus/prometheus",
+      "summary": "Confirmed a contributor's red Windows check was the known file discovery flake, not their change",
+      "url": "https://github.com/prometheus/prometheus/pull/20546#issuecomment-7302451949"
+    },
+    {
+      "date": "2026-12-01",
+      "repo": "Velocidex/velociraptor",
+      "summary": "Closed the loop on the ANY_QUERY report after the maintainers confirmed it was intended and updated the docs",
+      "url": "https://github.com/Velocidex/velociraptor/issues/5181#issuecomment-7302457297"
+    },
+    {
+      "date": "2026-12-01",
+      "repo": "osquery/osquery",
+      "summary": "Checked the fix for a Windows kva_speculative_info column that always came back empty",
+      "url": "https://github.com/osquery/osquery/pull/9362#pullrequestreview-6125984103"
+    },
+    {
+      "date": "2026-12-01",
+      "repo": "prometheus/alertmanager",
+      "summary": "Reviewed the fix for SNS messages cut in the middle of a multi-byte character",
+      "url": "https://github.com/prometheus/alertmanager/pull/5776#pullrequestreview-6125986929"
+    },
+    {
+      "date": "2026-12-01",
+      "repo": "data-privacy-stack/presidio",
+      "summary": "Recomputed every check letter in the new Singapore NRIC/FIN validation by hand",
+      "url": "https://github.com/data-privacy-stack/presidio/pull/2582#pullrequestreview-6125991883"
+    },
+    {
+      "date": "2026-12-01",
+      "repo": "prometheus/prometheus",
+      "summary": "Reviewed the promtool fix for backfilled samples before 1970 being dropped",
+      "url": "https://github.com/prometheus/prometheus/pull/20643#pullrequestreview-6125996448"
+    },
+    {
       "date": "2026-11-30",
       "repo": "Velocidex/velociraptor",
       "summary": "Reported that 0.77.4 dropped ANY_QUERY from the administrator role, so administrator-only API clients are refused; asked whether it was intended",
