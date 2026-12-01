@@ -22,7 +22,7 @@ Some minimal images, Rocky Linux's ubi-init among them, ship without `/etc/sysct
 
 ## file makes the directory it needs
 
-Same images, same `mktemp` error, different step. Writing `/etc/modules-load.d/kubernetes.conf` failed because the directory didn't exist, so circuits needed a `directory` step first. `file` and `template` now create missing parent directories with the host's default mode, and that extra step can go. ([#160](https://github.com/conn3xorg/conn3x/pull/160), fixes [#159](https://github.com/conn3xorg/conn3x/issues/159))
+Same images, same `mktemp` error, different step. Writing `/etc/modules-load.d/kubernetes.conf` failed because the directory didn't exist, so circuits needed a `directory` step first. `file` and `template` now create missing parent directories with the host's default mode, and that extra step can go. (#160, fixes [#159](https://github.com/conn3xorg/conn3x/issues/159))
 
 ## Smaller fixes
 
@@ -47,7 +47,7 @@ Two things behave differently. A `sysctl` step that used to report success while
 ## Thanks
 
 - @coderbhawesh, for the missing `/etc/sysctl.d` fix and its end-to-end test on all four distributions ([#150](https://github.com/conn3xorg/conn3x/pull/150)), and for catching the silent `sysctl -p` success ([#156](https://github.com/conn3xorg/conn3x/pull/156)).
-- @bfs2021, for making `file` create missing parent directories ([#160](https://github.com/conn3xorg/conn3x/pull/160)). Their first Conn3x pull request.
+- @bfs2021, for making `file` create missing parent directories (#160). Their first Conn3x pull request.
 
 ## What's next
 
