@@ -150,6 +150,8 @@ Since v0.46.0, a task that retries itself converts. Say a task registers `R` and
 
 Since v0.47.0, `until` can be a list, as ansible-core allows. `[R is succeeded]` converts like the scalar, and so does a list made only of that test, while `until: []` matches Ansible: one try, or a retry on failure when `retries` is set. A list with any other condition stays for review and names it, and one with a nested list or map quotes ansible-core's "Conditional expressions must be strings."
 
+Since v0.48.0, handlers come across much more as Ansible runs them. A `command` or `shell` handler, such as geerlingguy.nfs's `exportfs -ra`, becomes a handler with a [`command` block](/reference/circuits/handlers#running-a-command), read exactly as a command task is; one with `creates`, `removes` or `stdin` still stays. `meta: flush_handlers` becomes a [`flush`](/reference/circuits/handlers#flush) where it was, and so does the end of `pre_tasks`, or of the roles and tasks, where Ansible flushes too. A flush below a notifier that stays for review stays with it. A role template picked by family, such as `src: memcached-{{ ansible_facts.os_family }}.conf.j2`, converts per family, and `{{ ansible_managed | comment }}` renders ansible-core's own text, with a note to change it if your `ansible.cfg` sets `ansible_managed`. A loop over items with Jinja in them converts when the converter can prove the items differ, and a one-line `apt: "name={{ list }}"` reads its list from `vars/` as the mapping form does.
+
 ## What it leaves for you
 
 How much that is on real roles, measured on fifteen from Ansible Galaxy, is on [How much of a role converts](/guides/ansible-convert-coverage).
@@ -329,6 +331,7 @@ circuit "web_2" {          # tasks, after the role
 ```
 
 - **Order.** Ansible runs `pre_tasks`, then `roles`, then `tasks`, then `post_tasks`. The play splits around each role call, and each part waits for the one before it with `depends_on`.
+- **Handlers across a role call.** Since v0.48.0, a role call stays for review where the circuits would run a handler at a different moment from Ansible: a role whose circuit runs its handlers at its end, with a step after it in the same section and no flush between. Add `meta: flush_handlers` after the role and it converts exactly. A call also stays where one side notifies a handler the other side defines too, or listens for, since Ansible runs the one loaded last, and its listeners, while a circuit can't notify across circuits yet. The reason names the handler Ansible would run.
 - **Vars.** The play's `vars` and the call's own `vars` become module inputs wherever the role's circuit has a variable for them, and the call's value wins, as in Ansible. A var with nowhere to go gets a `TODO(convert)`.
 - **`become`** on the call sets `ssh_become`.
 - **Dependencies.** A role's `meta/main.yml` dependencies convert the same way and run before it, with the vars `meta/` gives them. As in Ansible, a role that already ran with the same vars doesn't run again, while `include_role` always runs. A dependency that can't convert, or a cycle, stays for review.

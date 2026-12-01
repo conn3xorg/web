@@ -37,7 +37,7 @@ It costs you something too. State is one more thing to look after: somewhere to 
 | Windows | Long established | [Preview](/reference/maturity#preview-and-experimental-together), with experimental modules |
 | Network devices | Collections for many vendors' switches, routers and firewalls | [Arista EOS, Juniper Junos, VyOS and Cisco IOS](/network-devices) over their own CLI, and three circuits through community OpenTofu providers, all experimental |
 | UI and access control | AWX, and Red Hat Ansible Automation Platform | None. Conn3x is a CLI that CI or cron runs |
-| Maturity | In production use for more than a decade | Before 1.0, at v0.47.0 |
+| Maturity | In production use for more than a decade | Before 1.0, at v0.48.0 |
 
 ## The same playbook, both ways
 
@@ -180,12 +180,12 @@ changed: [web1]
 
 That's a good answer, and it's worth saying plainly: for a file, Ansible's check mode finds the same edit and shows the same diff. It exited `0`, as it does whenever nothing fails.
 
-`conn3x plan`, with the handler's entry trimmed:
+`conn3x plan`, rerun with v0.48.0 in a Rocky Linux 10 container, with the handler's entry trimmed:
 
 ```text
   # conn3x_file.web__write_the_site_config["web1"] will be updated in-place
   ~ resource "conn3x_file" "web__write_the_site_config" {
-      ~ content    = <<-EOT
+      ~ content   = <<-EOT
             server {
               listen 8080;
           -   access_log off;
@@ -194,22 +194,22 @@ That's a good answer, and it's worth saying plainly: for a file, Ansible's check
               }
             }
         EOT
-      ~ content_wo = (write-only attribute)
-        id         = "127.0.0.1:2299:/etc/nginx/conf.d/app.conf"
-      ~ revision   = "f45d03b2e900beb6" -> (known after apply)
-      ~ sha256     = "87e78eda4bda792140b41a833a7557c84224d0a23ce8831272001228d0b52562" -> "3eb5b493ef0a22f537bc4d4f6fa9151b97161ff194ca2565997fb5bca1adfaa4"
-      ~ validate   = (write-only attribute)
+        id        = "127.0.0.1:37797:/etc/nginx/conf.d/app.conf"
+      ~ revision  = "b04c4b12d8f686a4" -> (known after apply)
+      ~ sha256    = "87e78eda4bda792140b41a833a7557c84224d0a23ce8831272001228d0b52562" -> "3eb5b493ef0a22f537bc4d4f6fa9151b97161ff194ca2565997fb5bca1adfaa4"
         # (3 unchanged attributes hidden)
 
         # (1 unchanged block hidden)
     }
 
-  # conn3x_service_action.web__reload_nginx["web1"] must be replaced
+  # conn3x_service_action.web__reload_nginx["web1"] will be updated in-place
+  ~ resource "conn3x_service_action" "web__reload_nginx" {
+      ~ runs     = false -> (known after apply)
 
-Plan: 1 to add, 1 to change, 1 to destroy.
+Plan: 0 to add, 2 to change, 0 to destroy.
 ```
 
-The `1 to add` and `1 to destroy` are the reload handler being replaced, which is how the plan tells you nginx will reload. And `conn3x drift`, which exited `2`:
+The second change is the reload handler, and `runs = false -> (known after apply)` is how the plan tells you nginx will reload once the file is back. And `conn3x drift`, which exited `2`:
 
 ```text
 Drift found in 1 resource.
@@ -233,7 +233,7 @@ There are plenty of jobs where Ansible is the right tool, and we'd rather say so
 - No state to look after. If you don't want a state file anywhere, Ansible's stateless model is a real advantage, not a gap.
 - A UI, credentials and access control. AWX and Red Hat Ansible Automation Platform give a team job templates, a credential store, RBAC and a web UI. Conn3x's [web UI](/guides/web-ui) does some of that, with approvals, per-project credentials and roles from your OIDC groups, but it's experimental and much younger than AWX. Most teams run Conn3x from CI.
 - Team familiarity. Ansible is widely known, widely taught and well documented. A team that's fluent in it gives up real speed by switching.
-- Maturity. Conn3x is at v0.37.0. Stable parts are tested on every change, but before 1.0 a release can still change how you write something. [Maturity labels](/reference/maturity) says what each label promises.
+- Maturity. Conn3x is at v0.48.0. Stable parts are tested on every change, but before 1.0 a release can still change how you write something. [Maturity labels](/reference/maturity) says what each label promises.
 
 You don't have to choose for every server at once. Converting one playbook and running Conn3x for that group, while Ansible keeps the rest, is a fair way to find out.
 
