@@ -6,6 +6,7 @@ import SiteHeader from "../components/SiteHeader.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import PageHero from "../components/PageHero.astro";
 import providers from "../data/providers.json";
+import nginx from "../data/circuits/nginx.json";
 
 const search = "https://search.opentofu.org/providers";
 const tested = providers.filter((p) => p.tutorial);
@@ -20,7 +21,7 @@ const example = `resource "digitalocean_droplet" "web" {
 }
 
 module "web" {
-  source = "github.com/conn3xorg/circuit-nginx?ref=v0.1.1"
+  source = "github.com/${nginx.repo}?ref=${nginx.version}"
   hosts = {
     web1 = {
       address  = digitalocean_droplet.web.ipv4_address
@@ -92,7 +93,7 @@ module "web" {
       <p>
         The <a href="https://docs.conn3x.org/tutorials/digitalocean">DigitalOcean tutorial</a> walks
         through it end to end. Using a provider that isn't listed here? It works the same way, and
-        a <a href="https://github.com/conn3xorg/web/tree/main/apps/site/src/data/providers.json">pull request</a>
+        a <a href="https://github.com/conn3xorg/web/blob/main/apps/site/src/data/providers.json">pull request</a>
         adding it is welcome.
       </p>
     </section>
