@@ -1,6 +1,6 @@
 ---
 title: Handlers
-description: The handler block, a handler that runs a command, notify, a handler's when, when and in what order handlers run, and the revision attribute they watch.
+description: The handler block, a handler that runs a command, notify, a handler's when, flush, when and in what order handlers run, and the revision attribute they watch.
 ---
 
 A handler restarts or reloads a systemd service on the hosts where a step that notifies it changed something. From v0.48.0, a handler can run a command instead; see [Running a command](#running-a-command).
@@ -178,6 +178,62 @@ circuit "web" {
 - A handler can only be notified by steps in its own circuit. Naming a handler the circuit doesn't have is an error.
 - A handler that no step notifies is a warning. It never runs, and Conn3x creates no resource for it.
 
+## flush
+
+From v0.48.0, a `flush` block between steps runs, right there, each handler that a step above it notified, as Ansible's `meta: flush_handlers` does. The steps below it wait for those handlers. Use it when a later step needs what the handler does: a repository's package lists refreshed before the install, or a service restarted on its new config before the step that checks its port.
+
+```hcl
+circuit "nfs" {
+  hosts = {
+    files1 = "203.0.113.20"
+  }
+
+  ssh {
+    user   = "deploy"
+    become = true
+  }
+
+  step "exports" {
+    file {
+      path    = "/etc/exports"
+      content = "/srv/share 127.0.0.1(rw,sync)\n"
+    }
+    notify = [handler.reexport]
+  }
+
+  flush "exported" {}
+
+  step "mount" {
+    command {
+      command = "mount -t nfs 127.0.0.1:/srv/share /mnt"
+      unless  = "mountpoint -q /mnt"
+    }
+  }
+
+  handler "reexport" {
+    command {
+      command = "exportfs -ra"
+    }
+  }
+}
+```
+
+```text
+flush "NAME" {
+  when = EXPRESSION   # optional
+}
+```
+
+A flush takes one label, its name, and an optional `when`. Its name has to be unique among the circuit's flushes.
+
+- It runs each handler notified since the flush before it, or since the top of the circuit, once, in the order the handlers are written. A handler nothing above it notified doesn't run there.
+- Each of those runs follows the rules in [When handlers run](#when-handlers-run): only on the hosts where a notifier changed something, only once per host, and in order, so a failed check stops the reload after it.
+- A step below the flush that notifies the same handler runs it again, at the next flush or at the end of the circuit. So a handler can run twice in one apply, once for the steps above the flush and once for those below, as in Ansible.
+- If a handler fails at a flush, the steps below it don't run on that host, and the next apply runs the handler again.
+- `when` picks the hosts it runs on, as a [step's `when`](/reference/circuits/steps#when) does, with `each.key` and `each.value` for the host. Where it's false, the handlers notified above it wait for the next flush or the end, as Ansible keeps their notifications.
+
+A flush with nothing notified above it does nothing. `conn3x convert ansible` writes a flush for `meta: flush_handlers`, and at the end of `pre_tasks`, or of a play's roles and tasks, where Ansible flushes too.
+
 ## When handlers run
 
 A handler runs on a host when, during this apply, a step that notifies it changed something on that host:
@@ -185,7 +241,7 @@ A handler runs on a host when, during this apply, a step that notifies it change
 - It runs only on the hosts that changed. If a notifying step changed `web1` but not `web2`, the handler runs on `web1` only.
 - A step whose [`when`](/reference/circuits/steps#when) is false on a host doesn't run there, so it never notifies there. A handler's own [`when`](#when) can keep it from running on a host too.
 - A step with [`run_once`](/reference/circuits/steps#run_once) notifies only the host it ran on, as in Ansible. To restart every host after it, use a step that runs everywhere.
-- It runs after every step in the circuit has finished on every host, not straight after the step that notified it. In a circuit with [`strategy = "per_host"`](/reference/circuits/steps#per-host), it runs on a host once every step has finished on that host, so a slow host doesn't hold up the restarts on the others. That setting is in Conn3x since v0.9.0.
+- It runs after every step in the circuit has finished on every host, not straight after the step that notified it, unless a [`flush`](#flush) between them runs it there. In a circuit with [`strategy = "per_host"`](/reference/circuits/steps#per-host), it runs on a host once every step has finished on that host, so a slow host doesn't hold up the restarts on the others. That setting is in Conn3x since v0.9.0.
 - It runs at most once on each host in an apply, however many of its steps changed.
 - Putting back a change someone made by hand counts. If someone edits a file and the apply writes it back, the handler runs, even though the file now matches the previous apply.
 - For a step with `for_each`, it runs on a host when any of that host's items changed.
@@ -224,6 +280,8 @@ A handler `NAME` in circuit `CIRCUIT` becomes the resource `conn3x_service_actio
 - depends on the circuit's last step, so it runs after every step (with `strategy = "per_host"`, only on the same host);
 - from v0.48.0, depends on the handler written before it, in the same way;
 - has a `triggers` argument holding the `revision` of each notifying step's instance on the same host.
+
+From v0.48.0, a handler's run at a [flush](#flush) `FLUSH` is a resource of its own, `conn3x_service_action.CIRCUIT__NAME__FLUSH` or `conn3x_command_action.CIRCUIT__NAME__FLUSH`. It depends on the step above the flush, its `triggers` hold the notifiers above it, and the step below the flush depends on it. The handler's resource at the end then watches only the notifiers below the last flush, and a handler with none has no resource there.
 
 When a notifying step changes something on a host, its `revision` changes, so the handler's `triggers` on that host change and Conn3x replaces that instance. Creating the instance is what runs the action.
 

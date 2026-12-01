@@ -71,6 +71,8 @@ circuit "NAME" {
     }
   }
 
+  flush "NAME" {}                        # optional, from v0.48.0
+
   handler "NAME" {
     service {
       name = EXPRESSION
@@ -90,14 +92,15 @@ A circuit block takes one label, the circuit's name, and these arguments and blo
 | `ssh` | Yes | Exactly one block. How to log in to every host. See [The ssh block](/reference/circuits/ssh). |
 | `step` | No | Any number of blocks. Each holds one module and runs on every host, in the order written. See [Steps](/reference/circuits/steps). |
 | `handler` | No | Any number of blocks. Each restarts or reloads a service, or, from v0.48.0, runs a command, on the hosts where a step that notifies it changed something. From v0.48.0, handlers run in the order written. See [Handlers](/reference/circuits/handlers). |
+| `flush` | No | From v0.48.0. Any number of blocks, between steps. Each runs the handlers notified above it there, before the steps below it. See [Flush](/reference/circuits/handlers#flush). |
 
 A circuit with no steps is valid and does nothing.
 
 ## Names
 
-Circuit, step and handler names must be valid identifiers: letters, digits, underscores and hyphens, not starting with a digit. They can't contain a double underscore (`__`), because Conn3x uses it to join circuit and step names.
+Circuit, step, handler and flush names must be valid identifiers: letters, digits, underscores and hyphens, not starting with a digit. They can't contain a double underscore (`__`), because Conn3x uses it to join circuit and step names.
 
-Step names must be unique within a circuit, and so must handler names. Two circuits can use the same step and handler names. Circuit names must be unique within a module, across all its files: a circuit declared in two files is an error that names both.
+Step names must be unique within a circuit, and so must handler names and flush names. Two circuits can use the same step and handler names. Circuit names must be unique within a module, across all its files: a circuit declared in two files is an error that names both.
 
 ## Files
 
@@ -121,6 +124,7 @@ Conn3x doesn't add a new kind of object to the plan. When it reads the configura
 | `step "NAME"` using `ufw` | `conn3x_ufw_rule.CIRCUIT__NAME` |
 | `handler "NAME"` with a `service` block | `conn3x_service_action.CIRCUIT__NAME` |
 | `handler "NAME"` with a `command` block, from v0.48.0 | `conn3x_command_action.CIRCUIT__NAME` |
+| `handler "NAME"`'s run at `flush "FLUSH"`, from v0.48.0 | `conn3x_service_action.CIRCUIT__NAME__FLUSH`, or `conn3x_command_action.CIRCUIT__NAME__FLUSH` |
 
 Each resource has `for_each` set to the circuit's `hosts`, so it has one instance per host, keyed by the host's name. A step with its own [`for_each`](/reference/circuits/steps#for_each) has one instance per host and item instead, keyed `"HOST/ITEM"`.
 
