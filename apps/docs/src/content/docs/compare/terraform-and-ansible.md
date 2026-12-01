@@ -35,7 +35,7 @@ Conn3x puts both halves in one configuration. The server's address goes straight
 | Windows | Ansible's Windows support is long established | [Preview](/reference/maturity#preview-and-experimental-together), with experimental modules |
 | Network devices | Ansible collections for many vendors' gear | [Arista EOS, Juniper Junos, VyOS and Cisco IOS](/network-devices) over their own CLI, and three circuits through community OpenTofu providers, all experimental |
 | Ecosystem | The Terraform and OpenTofu registries, plus Ansible Galaxy | The same registries, plus [128 official circuits](/circuits) |
-| Maturity | Ansible and Terraform have been in production use for more than a decade, and OpenTofu carries Terraform's codebase forward | Before 1.0, at v0.47.0 |
+| Maturity | Ansible and Terraform have been in production use for more than a decade, and OpenTofu carries Terraform's codebase forward | Before 1.0, at v0.48.0 |
 
 ## The same job, both ways
 
@@ -360,12 +360,12 @@ That took 51 seconds and worked on the first try. The package step is the first 
 
 ### A hand edit
 
-Then we logged in to the instance and added `access_log off;` to the config by hand. The next `conn3x plan`:
+Then we logged in to the instance and added `access_log off;` to the config by hand. The next `conn3x plan`, rerun with v0.48.0 against a Rocky Linux 10 container with the same circuit, so the address is the container's:
 
 ```text
   # conn3x_file.web__site["web1"] will be updated in-place
   ~ resource "conn3x_file" "web__site" {
-      ~ content    = <<-EOT
+      ~ content   = <<-EOT
             server {
               listen 8080;
           -   access_log off;
@@ -374,34 +374,32 @@ Then we logged in to the instance and added `access_log off;` to the config by h
               }
             }
         EOT
-      ~ content_wo = (write-only attribute)
-        id         = "35.86.128.103:/etc/nginx/conf.d/app.conf"
-      ~ revision   = "831568a96f7ef583" -> (known after apply)
-      ~ sha256     = "87e78eda4bda792140b41a833a7557c84224d0a23ce8831272001228d0b52562" -> "3eb5b493ef0a22f537bc4d4f6fa9151b97161ff194ca2565997fb5bca1adfaa4"
-      ~ validate   = (write-only attribute)
+        id        = "127.0.0.1:38853:/etc/nginx/conf.d/app.conf"
+      ~ revision  = "7680e9de75e95b34" -> (known after apply)
+      ~ sha256    = "87e78eda4bda792140b41a833a7557c84224d0a23ce8831272001228d0b52562" -> "3eb5b493ef0a22f537bc4d4f6fa9151b97161ff194ca2565997fb5bca1adfaa4"
         # (3 unchanged attributes hidden)
 
         # (1 unchanged block hidden)
     }
 
-  # conn3x_service_action.web__reload["web1"] must be replaced
--/+ resource "conn3x_service_action" "web__reload" {
-        id       = "35.86.128.103:service-action:nginx.service"
+  # conn3x_service_action.web__reload["web1"] will be updated in-place
+  ~ resource "conn3x_service_action" "web__reload" {
+        id       = "127.0.0.1:38853:service-action:nginx.service"
         name     = "nginx"
-      ~ revision = "12c74e451fb34ca5" -> (known after apply)
-      ~ triggers = [
-          - "831568a96f7ef583",
-          + (known after apply),
-        ]
+      ~ revision = "5095aa8b8b3e3ea8" -> (known after apply)
+      ~ runs     = false -> (known after apply)
+      ~ triggers = {
+          ~ "conn3x_file.web__site" = "7680e9de75e95b34" -> (known after apply)
+        }
         # (1 unchanged attribute hidden)
 
         # (1 unchanged block hidden)
     }
 
-Plan: 1 to add, 1 to change, 1 to destroy.
+Plan: 0 to add, 2 to change, 0 to destroy.
 ```
 
-Two things in there are worth a second look. The diff is line by line, read from the server, not from a cache. And the reload shows up in the plan too, as the handler being replaced, so you can see that putting the file back will reload nginx before you agree to it. Had someone also changed the security group, it would have been in the same plan.
+Two things in there are worth a second look. The diff is line by line, read from the server, not from a cache. And the reload shows up in the plan too: `runs = false -> (known after apply)` on the handler says that putting the file back will reload nginx, before you agree to it. Had someone also changed the security group, it would have been in the same plan.
 
 `conn3x drift` answered the narrower question, what's moved since the last apply, and exited with code `2`:
 
@@ -430,7 +428,7 @@ We'd rather you pick the right tool than ours. Stay with the pair, or keep part 
 - You configure network gear. Ansible's network collections cover switches, routers and firewalls from many vendors, over their own CLIs and APIs. Conn3x has three experimental network circuits and seventeen experimental modules that talk to Arista EOS, Juniper Junos, VyOS and Cisco IOS over their own CLI, so it covers far fewer devices.
 - You manage Windows at scale. Ansible's Windows support has been in use for years. Windows in Conn3x is a preview, though since v0.19.0 all 25 of its modules are out of experimental, so their arguments hold between releases.
 - You need a UI, RBAC and scheduling built in. AWX and Red Hat Ansible Automation Platform give you job templates, credentials, access control and a web UI. HCP Terraform and other platforms do the same for Terraform runs. Conn3x is a CLI first. Its [web UI](/guides/web-ui) plans and applies from a browser with an approval in between and keeps credentials and roles per project, but it's experimental and much younger than AWX.
-- You can't take on a pre-1.0 tool. Conn3x is at v0.37.0. Stable parts are tested on every change, but "stable" before 1.0 means tested, not frozen, and a release can change how you write something. [Maturity labels](/reference/maturity) says what each label promises.
+- You can't take on a pre-1.0 tool. Conn3x is at v0.48.0. Stable parts are tested on every change, but "stable" before 1.0 means tested, not frozen, and a release can change how you write something. [Maturity labels](/reference/maturity) says what each label promises.
 
 None of that has to be all or nothing. Because Conn3x runs your existing configuration unchanged, you can move one group of servers into a circuit and keep running Ansible for the rest.
 

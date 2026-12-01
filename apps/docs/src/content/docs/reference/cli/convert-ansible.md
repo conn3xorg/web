@@ -38,6 +38,8 @@ Since v0.46.0, a task that registers `R` and retries `until: R is succeeded`, or
 
 Since v0.47.0, an `until` written as a list converts when every item is the task's own success test, and `until: []` is one try, as in Ansible. A role's map default of plain values becomes an `object({...})` variable when a `when` reads it as `x.key == 'text'` or `!= 'text'`. Spacing inside a quoted text in a `when`, a probe comparison or a template `if` is kept byte for byte, so `mode == 'a  b'` no longer becomes `"a b"`. [Migrate from Ansible](/guides/migrate-from-ansible#what-a-role-leaves-for-you) has the detail.
 
+Since v0.48.0, a `command` or `shell` handler becomes a handler with a `command` block, and `meta: flush_handlers` becomes a `flush`, as does the end of `pre_tasks` or of the roles and tasks. With `-out`, a role call stays for review where Conn3x would run a handler at a different moment from Ansible, or run a different handler: the reason names the handler and says to add `meta: flush_handlers` after the role where that keeps the order. A template picked by OS family, `{{ ansible_managed | comment }}`, a loop over templated items the converter can prove distinct, and a one-line `apt` with a list from `vars/` convert too. [Migrate from Ansible](/guides/migrate-from-ansible#modules-it-converts) has the detail.
+
 ## Options
 
 | Option | Description |

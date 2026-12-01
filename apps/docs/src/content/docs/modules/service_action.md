@@ -7,7 +7,7 @@ description: "Restarts, reloads, starts or stops a systemd unit when its trigger
 
 Restarts, reloads, starts or stops a systemd unit when its triggers change.
 
-Use `service_action` to restart, reload, start or stop a systemd unit at a set point in a circuit, whenever something it reads changes. A [handler](/concepts#handlers) does the same after all of a circuit's steps; a `service_action` step does it where it's written, so the steps after it find the unit running with the new settings.
+Use `service_action` to restart, reload, start or stop a systemd unit at a set point in a circuit, whenever something it reads changes. A [handler](/concepts#handlers) does the same after all of a circuit's steps, or at a `flush` written between them; a `service_action` step does it where it's written, so the steps after it find the unit running with the new settings.
 
 ## Example usage
 
@@ -111,6 +111,7 @@ step "migrate" {
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | `action` | string | No | "restart" (default), "start", "stop", "reload", "try-restart", "try-reload" or "daemon-reload". start runs a oneshot unit, even one RemainAfterExit keeps active, and waits for it to finish; stop leaves a unit that isn't installed alone. A reload of a unit that isn't running starts it; the try- actions leave a stopped unit stopped. |
+| `handler` | string | No | Set by the circuit to the handler's name, so leave it unset. When the handler is first created, it runs only if a step it watches changed the host in the same apply. |
 | `name` | string | No | Unit name. Required, except with action = "daemon-reload", which takes none. |
 | `reset_failed` | bool | No | With action = "restart" or "start": clear the unit's failed state and start limit first, so a unit that systemd refuses with "start request repeated too quickly" starts. |
 | `serial` | bool | No | Act on one host at a time, waiting for systemctl to return before the next. |
@@ -123,6 +124,7 @@ Conn3x sets these; reference them as `conn3x_service_action.<circuit>__<step>["<
 | Name | Type | Description |
 | --- | --- | --- |
 | `revision` | string | Changes each time Conn3x changes this on the host. Handlers watch it. |
+| `runs` | bool | Whether applying the plan runs the action: true, false, or unknown until the steps it watches have applied. After an apply, whether that apply ran it. |
 | `skipped` | bool | true while only_if kept the step from running, so it manages nothing on the host; null otherwise. |
 
 ## Deciding at apply
@@ -145,6 +147,10 @@ A step lowers to the `conn3x_service_action` resource, one instance per host, an
 ## How it works
 
 **When it runs.** The step runs its action when it's created, and again whenever `triggers` changes, which replaces it. A plan that changes nothing else leaves it alone. Refresh never finds drift: an action leaves nothing on the host to compare.
+
+**Handlers and removal.** A [handler](/concepts#handlers) runs when a step that notifies it changes the host, and removing part of a step counts only when the removal does. A handler you add to a circuit that's already applied, or a `notify` you add to one, runs nothing until a notifier changes, as in Ansible, though the plan shows it created. A notifier that's new in the same apply counts as a change, even where the host already matched it, so a circuit's first apply runs its handlers. If an apply fails before a new handler's turn, it waits for the next change too. A `service_action` step isn't a handler: it runs when it's created. A handler isn't replaced when it runs: the plan shows it updated in place whenever what it watches changes, and the apply acts only if a notifier changed the host. State keeps what it last acted for until it succeeds, so one that fails, or that a failed handler before it stopped, acts on the next apply. `-replace` on a handler's address acts once. If an item leaves a looping step's `for_each`, or a step's `when` turns false on a host, the handler runs for an `on_remove = "delete"` step, which removes something, and not for a `"forget"` one, which leaves the host as it was. A handler with a [`command` block](/modules/command#how-it-works) instead of a `service` block runs a command, such as `exportfs -ra`, by the same rules. Handlers run in the order they're written, each after the one before it on the same host, so one that fails stops the ones after it there. A `flush "name" {}` between steps runs the handlers notified above it there, as Ansible's `meta: flush_handlers` does, and the steps below wait for it; a notify below runs the handler again at the next flush or at the end. Its run is a resource of its own, `CIRCUIT__NAME__FLUSH`, under the same rules. If it fails, the steps below the flush don't run on that host.
+
+**Reading the plan.** A handler's update says in `runs` whether the apply acts. `runs = false -> true` means it will: a step it watches changed in an earlier apply that failed before the handler succeeded, or an `on_remove = "delete"` item left. `runs = false -> (known after apply)` means a step it watches has a change planned, and the apply acts if that change touches the host. An update with no `runs` line only records what the handler watches, such as a `"forget"` item leaving or a notifier moving behind a flush, and acts on nothing. A new handler, or a new run at a flush, always shows `runs = (known after apply)`: the apply decides it, as above. After an apply, `runs` says whether that apply acted, and the next refresh sets it back to `false`.
 
 **Applying.** `action = "restart"`, the default, runs `systemctl restart`. `"start"` runs `systemctl start`, which leaves a running service alone. A oneshot unit runs every time, and the step waits until it finishes and fails if it fails: the way to run a scan or a converge whenever its script changes. One that `RemainAfterExit=yes` keeps active after its last run is restarted instead, since `systemctl start` would do nothing to it. `"stop"` runs `systemctl stop`, for a service that has to be down while a later step works on its data, such as a database migration; a unit that isn't installed yet is left alone. `"reload"` runs `systemctl reload`, and starts the unit instead when it isn't running, since a reload asks for the new configuration to be in use. `"try-restart"` and `"try-reload"` act only on a unit that's running, and leave a stopped one, or one that isn't installed, alone: they run `systemctl try-restart` and `systemctl try-reload-or-restart`, which restarts a unit that can't reload. If the unit file changed since systemd last loaded it, Conn3x runs `systemctl daemon-reload` first. `"daemon-reload"` runs only that, with no `name`, for a unit file or drop-in a unit picks up at its next start. `reset_failed = true`, with `"restart"` or `"start"`, runs `systemctl reset-failed` first. Use it for a unit whose start limit a few applies in a row can reach, which systemd then refuses with "start request repeated too quickly". `serial = true` acts on one host at a time.
 
