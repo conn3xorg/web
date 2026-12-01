@@ -1,9 +1,9 @@
 ---
 title: Handlers
-description: The handler block, notify, a handler's when, when handlers run and on which hosts, and the revision attribute they watch.
+description: The handler block, a handler that runs a command, notify, a handler's when, when and in what order handlers run, and the revision attribute they watch.
 ---
 
-A handler restarts or reloads a systemd service on the hosts where a step that notifies it changed something.
+A handler restarts or reloads a systemd service on the hosts where a step that notifies it changed something. From v0.48.0, a handler can run a command instead; see [Running a command](#running-a-command).
 
 ```hcl
 circuit "web" {
@@ -47,7 +47,20 @@ handler "NAME" {
 }
 ```
 
-A handler block takes one label, the handler's name, an optional [`when`](#when), and exactly one `service` block:
+From v0.48.0, a handler can have a `command` block in place of the `service` block:
+
+```text
+handler "NAME" {
+  when = EXPRESSION                 # optional
+  command {
+    command     = EXPRESSION
+    user        = EXPRESSION        # optional
+    environment = { NAME = VALUE }  # optional
+  }
+}
+```
+
+A handler block takes one label, the handler's name, an optional [`when`](#when), and exactly one `service` block, or from v0.48.0 one `command` block. Setting both, or neither, is an error. The `service` block takes:
 
 | Argument | Required | Description |
 | --- | --- | --- |
@@ -55,7 +68,46 @@ A handler block takes one label, the handler's name, an optional [`when`](#when)
 | `action` | No | `"restart"` or `"reload"`. Defaults to `"restart"`. |
 | `serial` | No | `true` to act on one host at a time. Defaults to `false`. See [One host at a time](#one-host-at-a-time). |
 
-A handler takes no other arguments or blocks.
+A handler takes no other arguments or blocks, apart from a [`retry` block](/reference/circuits/steps#retry) from v0.48.0.
+
+## Running a command
+
+From v0.48.0, a handler can run a command, for work that isn't a restart: `exportfs -ra` after `/etc/exports` changes, `newaliases` after `/etc/aliases`, or `update-ca-trust` after a CA lands.
+
+```hcl
+circuit "nfs" {
+  hosts = {
+    files1 = "203.0.113.20"
+  }
+
+  ssh {
+    user   = "deploy"
+    become = true
+  }
+
+  step "exports" {
+    file {
+      path    = "/etc/exports"
+      content = "/srv/share 192.0.2.0/24(rw,sync)\n"
+    }
+    notify = [handler.reexport]
+  }
+
+  handler "reexport" {
+    command {
+      command = "exportfs -ra"
+    }
+  }
+}
+```
+
+| Argument | Required | Description |
+| --- | --- | --- |
+| `command` | Yes | The shell command, run with `/bin/sh`, as a [command step](/modules/command) runs it. |
+| `user` | No | Run the command as this user, as on a command step. |
+| `environment` | No | Variables exported before the command runs, as on a command step. |
+
+It runs by the same rules as a service handler, below. It has no `creates`, `removes`, `unless`, `stdin_wo` or `triggers`, because the steps that notify it decide when it runs. Editing the command alone runs nothing; the new command runs the next time a notifier changes something. If the command fails, the apply fails with the last lines it printed, and the next apply runs the handler again, even if nothing it watches changed. A failed service handler does the same.
 
 ## when
 
@@ -140,11 +192,11 @@ A handler runs on a host when, during this apply, a step that notifies it change
 
 A handler also runs on a host the first time Conn3x applies it there: when the circuit is first applied, when a host is added to `hosts`, and when a handler that nothing notified before gets its first `notify`. Changing which steps notify a handler runs it on the next apply too.
 
-A plan shows a handler that will run as a `conn3x_service_action` instance to be replaced. Changing only a handler's `name` or `action` updates the recorded settings and doesn't run it.
+A plan shows a handler that will run as a `conn3x_service_action` instance to be replaced, or from v0.48.0 a `conn3x_command_action` one for a command handler. Changing only a handler's `name` or `action`, or a command handler's `command`, updates the recorded settings and doesn't run it.
 
 If a step fails on a host, the handler doesn't run on that host in this apply, so a service isn't restarted onto a half-applied change. In lockstep it doesn't run on any host, because it waits for the last step on every host. With `"per_host"`, it still runs on the hosts that finished.
 
-Handlers in the same circuit have no order among themselves. A handler doesn't run when you remove it, and removing a handler changes nothing on the host. Refresh doesn't read anything for a handler, so a handler never shows drift.
+From v0.48.0, a circuit's handlers run in the order they're written. Each one waits for the handler written before it, on every host in lockstep, or on the same host with `"per_host"`. A handler that fails stops the ones after it, as in Ansible, so write a check such as `nginx -t` before the reload it guards. Before v0.48.0, handlers in the same circuit had no order among themselves. A handler doesn't run when you remove it, and removing a handler changes nothing on the host. Refresh doesn't read anything for a handler, so a handler never shows drift.
 
 ## One host at a time
 
@@ -167,9 +219,10 @@ Serial handlers on the same unit wait for each other across every circuit in the
 
 ## How handlers are built
 
-A handler `NAME` in circuit `CIRCUIT` becomes the resource `conn3x_service_action.CIRCUIT__NAME`, with one instance per host. Each instance:
+A handler `NAME` in circuit `CIRCUIT` becomes the resource `conn3x_service_action.CIRCUIT__NAME`, or from v0.48.0, for a command handler, `conn3x_command_action.CIRCUIT__NAME`, with one instance per host. Each instance:
 
 - depends on the circuit's last step, so it runs after every step (with `strategy = "per_host"`, only on the same host);
+- from v0.48.0, depends on the handler written before it, in the same way;
 - has a `triggers` argument holding the `revision` of each notifying step's instance on the same host.
 
 When a notifying step changes something on a host, its `revision` changes, so the handler's `triggers` on that host change and Conn3x replaces that instance. Creating the instance is what runs the action.
