@@ -42,6 +42,8 @@ const distro: Record<string, string> = {
 };
 const guide = "https://docs.conn3x.org/guides/share-a-circuit";
 const form = "https://github.com/conn3xorg/web/issues/new?template=share-a-circuit.yml";
+// The "Use one" example pins whatever nginx release the directory lists.
+const nginx = circuits.find((c) => c.name === "nginx")!;
 const source = (c: Circuit) => `source = "github.com/${c.repo}?ref=${c.version}"`;
 ---
 <Base
@@ -124,7 +126,7 @@ const source = (c: Circuit) => `source = "github.com/${c.repo}?ref=${c.version}"
         your own.
       </p>
       <pre><code>{`module "web" {
-  source = "github.com/conn3xorg/circuit-nginx?ref=v0.1.1"
+  source = "github.com/${nginx.repo}?ref=${nginx.version}"
   hosts  = { web1 = "203.0.113.10" }
 }`}</code></pre>
       <p>
