@@ -48,16 +48,17 @@ const categories = [
           Everyone with a merged pull request in Conn3x, this website or a circuit, A to Z.
         </p>
         <ul class="people">
-          {people.map((p) => (
+          {people.map((p) => { const Card = p.gone ? "div" : "a"; return (
             <li>
-              <a href={`https://github.com/${p.login}`}>
+              {/* A deleted account keeps its place, without a link that 404s. */}
+              <Card class="card" href={p.gone ? undefined : `https://github.com/${p.login}`}>
                 {p.file
                   ? <img src={`/avatars/${p.file}`} alt="" width="48" height="48" loading="lazy" decoding="async" />
                   : <span class="initial" aria-hidden="true">{p.login[0].toUpperCase()}</span>}
                 <span class="handle">{p.login}</span>
-              </a>
+              </Card>
             </li>
-          ))}
+          ); })}
         </ul>
       </section>
 
@@ -161,7 +162,7 @@ const categories = [
     grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
     gap: 0.75rem;
   }
-  .people a {
+  .people .card {
     display: flex;
     align-items: center;
     gap: 0.75rem;

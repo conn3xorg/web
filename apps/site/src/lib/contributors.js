@@ -50,10 +50,15 @@ export function coAuthors(items) {
 }
 
 // One entry per person across every repository, bots dropped, A to Z.
+// "gone": true, set by hand, marks someone whose GitHub account no longer
+// exists: they stay on the page, without a link to a profile that 404s.
 export function merge(lists) {
   const people = new Map();
   for (const c of lists.flat()) {
-    if (!isBot(c)) people.set(c.login.toLowerCase(), { login: c.login, avatar: c.avatar_url ?? c.avatar });
+    if (isBot(c)) continue;
+    const key = c.login.toLowerCase();
+    const gone = c.gone || people.get(key)?.gone;
+    people.set(key, { login: c.login, avatar: c.avatar_url ?? c.avatar, ...(gone && { gone: true }) });
   }
   return [...people.values()].sort((a, b) => a.login.localeCompare(b.login, "en", { sensitivity: "base" }));
 }

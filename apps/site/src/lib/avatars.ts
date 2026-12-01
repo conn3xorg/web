@@ -4,7 +4,7 @@ import contributors from "../data/contributors.json";
 
 const ext: Record<string, string> = { "image/png": "png", "image/jpeg": "jpg", "image/gif": "gif", "image/webp": "webp" };
 
-export type Person = { login: string; avatar: string; file: string | null; type?: string; body?: Buffer };
+export type Person = { login: string; avatar: string; gone?: boolean; file: string | null; type?: string; body?: Buffer };
 
 let loaded: Promise<Person[]> | undefined;
 

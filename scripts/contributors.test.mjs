@@ -17,6 +17,11 @@ test("contributors are merged across repositories, bots dropped, A to Z", () => 
   assert.equal(people[0].avatar, "https://avatars.example/amy");
 });
 
+test("someone whose account is gone stays listed, still marked, after a refresh", () => {
+  const people = merge([[{ login: "amy", avatar: "a", gone: true }, { login: "bob", avatar: "b" }], [user("Amy"), user("bob")]]);
+  assert.deepEqual(people.map((p) => [p.login, p.gone]), [["Amy", true], ["bob", undefined]]);
+});
+
 test("bots and AI tools never count, even as ordinary users", () => {
   const notPeople = ["claude", "Claude", "claude-code", "anthropic-bot", "copilot", "Copilot-swe-agent", "chatgpt-codex", "openai-agent", "cursoragent", "devin-ai-integration", "goreleaserbot", "github-actions", "some-bot", "x[bot]"];
   assert.deepEqual(merge([notPeople.map((l) => user(l))]), []);
