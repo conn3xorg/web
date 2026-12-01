@@ -68,6 +68,22 @@ test("public circuit count", () => {
   }
 });
 
+// The built directory (CI builds after this runs, so locally only after
+// pnpm build): one card per entry, and each held-out one says so.
+test("directory page labels held-out entries", (t) => {
+  const page = new URL("../apps/site/dist/circuits.html", import.meta.url);
+  if (!existsSync(page)) return t.skip("apps/site isn't built");
+  const all = readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(new URL(f, dir), "utf8")));
+  const held = all.filter((c) => c.counted === false);
+  const cards = readFileSync(page, "utf8").split(/<li class="card[ "]/).slice(1);
+  assert.equal(cards.length, all.filter((c) => c.counted !== false).length + held.length, "cards = counted + held out");
+  for (const c of all) {
+    const card = cards.find((h) => h.includes(`href="https://github.com/${c.repo}"`));
+    assert.ok(card, `${c.name} has a card`);
+    assert.equal(card.includes("Not in the official count"), c.counted === false, `${c.name} is labelled only if held out`);
+  }
+});
+
 test("providers", () => {
   const ps = JSON.parse(readFileSync(new URL("../apps/site/src/data/providers.json", import.meta.url), "utf8"));
   const seen = new Set();
