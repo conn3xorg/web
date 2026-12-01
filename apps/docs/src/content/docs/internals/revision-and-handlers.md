@@ -52,15 +52,21 @@ For a step with its own `for_each`, the entry is a map of the revisions of that 
 { for k, v in conn3x_package.web__tools : k => v.revision if startswith(k, "${each.key}/") }
 ```
 
+From v0.48.0, `triggers` is an object rather than a list, with one attribute for each notifying step, named by the step's resource address, such as `conn3x_file.web__config`. A step with `for_each` or `when` records each instance as `{ revision = v.revision, on_remove = try(v.on_remove, "forget") }`, so Conn3x can tell a removal that deleted something from one that left the host alone.
+
 Because every step depends on the step before it, the dependency on the last step means each handler instance waits until every step in the circuit has finished on every host.
 
 ### When a handler instance runs
 
-`conn3x_service_action` runs its action only when it's created:
+From v0.48.0, a handler instance is updated in place to run, not replaced:
 
-- When the triggers changed, or are unknown at plan time, the plan replaces the instance. The apply deletes the old one, which does nothing on the host, and creates the new one, which runs `systemctl restart` or `systemctl reload` on that host.
+- When the triggers changed, or are unknown at plan time, the plan shows the instance `will be updated in-place`. The update runs `systemctl restart` or `systemctl reload` on that host only if the triggers fired: a notifier that was there before has a new revision, an instance was added, or a removed instance had `on_remove = "delete"`. A notifier that's new to the triggers fires only if its step changed in this apply, and one that left fires only if its removal deleted something. Anything else, such as a `"forget"` removal or a `notify` added to an unchanged step, updates the instance and runs nothing.
+- State takes the new triggers only after a successful run. A run that fails keeps the old ones, and so does one that a failed handler before it kept from running, so the next plan fires again.
 - When the triggers are unchanged, nothing runs. If only `name` or `action` changed, the instance is updated in place, which records the new settings and runs nothing.
-- When there is no instance yet, it's created, so the action runs. That's why a handler runs on the first apply of a circuit, and on a host newly added to `hosts`.
+- When there is no instance yet, it's created, and the action runs only if a notifier got a new revision in this apply. A step created in the apply gets one, so a handler runs on the first apply of a circuit, and on a host newly added to `hosts`. A handler added to a circuit that's already applied waits for a change.
+- `-replace` on a handler's address runs it once.
+
+Before v0.48.0, `conn3x_service_action` ran its action only when it was created. When the triggers changed, the plan replaced the instance: the apply deleted the old one, which did nothing on the host, and created the new one, which ran the action. A new instance always ran.
 
 A refresh reads nothing for a handler: its instance has no state on the host, so it never shows drift.
 
@@ -69,9 +75,9 @@ A refresh reads nothing for a handler: its instance has no state on the host, so
 Take a circuit where step `config` writes `/etc/nginx/nginx.conf` on `web1` and `web2` and notifies handler `reload`. You change the file's `content` and run `conn3x apply`:
 
 1. The plan finds that `conn3x_file.web__config["web1"]` and `["web2"]` need an update. Their `sha256` changes, so each revision is planned as unknown.
-2. Each handler instance's `triggers` now holds an unknown value, so the plan replaces `conn3x_service_action.web__reload["web1"]` and `["web2"]`.
+2. Each handler instance's `triggers` now holds an unknown value, so the plan updates `conn3x_service_action.web__reload["web1"]` and `["web2"]` in place. Before v0.48.0, it replaced them.
 3. The apply writes the file on both hosts and gives each instance a new revision.
-4. After the last step has finished on both hosts, the apply creates the two handler instances, which reload nginx on each host.
+4. After the last step has finished on both hosts, the apply updates the two handler instances. Their triggers fired, so each reloads nginx on its host, and state takes the new triggers.
 
 Had the content changed for `web1` only, the `web2` instance of the step would keep its revision, the `web2` handler instance would keep its triggers, and nginx would be reloaded on `web1` only.
 

@@ -535,7 +535,7 @@ A gated `command` step that ran once doesn't run again because its `only_if` is 
 
 ### Handlers and triggers
 
-A handler notified by a gated step works as for any step. While the step's outcome is pending, the plan shows the handler as `must be replaced`, as it would for a step with any pending change. At apply, if the step ran, the handler acts. If the step was skipped and nothing else it watches changed, the handler is replaced in state and does nothing on the host.
+A handler notified by a gated step works as for any step. While the step's outcome is pending, the plan shows the handler as `will be updated in-place` from v0.48.0, or as `must be replaced` before it, as it would for a step with any pending change. At apply, if the step ran, the handler acts. If the step was skipped and nothing else it watches changed, the handler is updated in state, or replaced in state before v0.48.0, and does nothing on the host.
 
 A step whose own `triggers` read a gated step's `revision` doesn't know that, and runs again whenever the plan couldn't tell whether the gated step would run. To react to a gated step, notify a handler.
 
