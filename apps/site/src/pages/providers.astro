@@ -11,25 +11,36 @@ import nginx from "../data/circuits/nginx.json";
 const search = "https://search.opentofu.org/providers";
 const tested = providers.filter((p) => p.tutorial);
 const others = providers.filter((p) => !p.tutorial);
-const example = `resource "digitalocean_droplet" "web" {
-  name     = "web1"
-  image    = "rockylinux-10-x64"
-  region   = "nyc3"
-  size     = "s-1vcpu-1gb"
-  ssh_keys = [var.ssh_key_id]
-  # user_data installs a host key made in the plan; see the tutorial
+const example = `resource "google_compute_instance" "web" {
+  name         = "web1"
+  machine_type = "e2-micro"
+  zone         = "us-central1-a"
+
+  boot_disk {
+    initialize_params {
+      image = "ubuntu-os-cloud/ubuntu-2404-lts-amd64"
+    }
+  }
+
+  network_interface {
+    subnetwork = google_compute_subnetwork.web.id
+    access_config {}
+  }
+  # metadata.user-data: cloud-init installs a host key made in the plan
 }
 
 module "web" {
   source = "github.com/${nginx.repo}?ref=${nginx.version}"
   hosts = {
     web1 = {
-      address  = digitalocean_droplet.web.ipv4_address
+      address  = google_compute_instance.web.network_interface[0].access_config[0].nat_ip
       host_key = tls_private_key.host.public_key_openssh
     }
   }
-}`;
----
+  ssh_user             = "conn3x"
+  ssh_become           = true
+  ssh_private_key_file = "~/.ssh/id_ed25519"
+}`;---
 <Base
   title="Providers: Conn3x"
   description="Every OpenTofu and Terraform provider works with Conn3x, unchanged. Create servers with any of them and configure them in the same plan."
@@ -91,7 +102,7 @@ module "web" {
       </p>
       <pre><code>{example}</code></pre>
       <p>
-        The <a href="https://docs.conn3x.org/tutorials/digitalocean">DigitalOcean tutorial</a> walks
+        The <a href="https://docs.conn3x.org/tutorials/google-cloud">Google Cloud tutorial</a> walks
         through it end to end. Using a provider that isn't listed here? It works the same way, and
         a <a href="https://github.com/conn3xorg/web/blob/main/apps/site/src/data/providers.json">pull request</a>
         adding it is welcome.
