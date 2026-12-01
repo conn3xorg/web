@@ -154,7 +154,9 @@ conn3x plan -refresh-only -detailed-exitcode -json -input=false -lock-timeout=5m
 Each drifted resource is one line with `"type": "resource_drift"`, so `jq` lists them:
 
 ```shell
-jq -r 'select(.type == "resource_drift") | "\(.change.action)\t\(.change.resource.addr)"' drift.json
+jq -r 'select(.type == "resource_drift")
+  | select(.change.resource.resource_type | IN("conn3x_service_action", "conn3x_command_action") | not)
+  | "\(.change.action)\t\(.change.resource.addr)"' drift.json
 ```
 
 ```text
@@ -163,7 +165,7 @@ update	conn3x_file.web__page["web1"]
 delete	conn3x_file.web__motd["web2"]
 ```
 
-Two differences from `drift`. The refresh-only plan doesn't run the second, normal plan `drift` uses to sort the cloud changes your config wouldn't undo, so a table's row count shows here as drift. And `-detailed-exitcode` also exits 2 when only an output changed. If you alert on this, filter the JSON first.
+Three differences from `drift`. The refresh-only plan doesn't run the second, normal plan `drift` uses to sort the cloud changes your config wouldn't undo, so a table's row count shows here as drift. A handler that ran in the last apply shows up too, as its `runs` going back from `true` to `false`: that's the refresh, not a change on the host, and `drift` skips it, which is what the second `select` above does. And `-detailed-exitcode` exits 2 for any of these, or when only an output changed, so if you alert on this, filter the JSON first.
 
 ## Then what
 
