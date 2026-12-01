@@ -244,7 +244,8 @@
       "date": "2026-11-23",
       "repo": "withastro/astro",
       "summary": "Checking every flag the dev command reads against what the background server is given, to confirm --force was the only one lost.",
-      "url": "https://github.com/withastro/astro/pull/18809#pullrequestreview-6016175655"
+      "url": "https://github.com/withastro/astro/pull/18809#pullrequestreview-6016175655",
+      "deleted": true
     },
     {
       "date": "2026-11-23",

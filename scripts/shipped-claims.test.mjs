@@ -175,6 +175,27 @@ const SHIPPED = [
       /Replace `0\.18\.0` with the version/i,
       /\b50 Linux modules/i,
     ],
+  },
+  {
+    feature: "the Active Directory lab, five network-device families and command handlers (v0.48.0)",
+    stale: [
+      /\b29 host modules/i,
+      /A whole lab from one config is what we're building now/i,
+      /its modules are experimental, so keep it away/i,
+      /the first three network-device circuits/i,
+      /handlers for the restarts your tasks notify/i,
+    ],
+  },
+  {
+    feature: "38 Windows modules, five of them experimental since v0.20.0 (counted at v0.48.1)",
+    stale: [
+      /all 25 `windows_\*` modules have left experimental/i,
+      /\| All 25 `windows_\*` modules/i,
+      /Twenty-five `windows_\*` modules/i,
+      /\b55 Linux modules/i,
+      /25 Windows modules \(all out of experimental\)/i,
+      /15 of which have left \[experimental\]/i,
+    ],
   }
 ];
 

@@ -43,7 +43,7 @@ const sections = [
         id: "production",
         q: "Is Conn3x ready for production?",
         a: `<p>It's early, and it's honest about it. Conn3x configures Rocky Linux, RHEL, AlmaLinux, Fedora, Debian and Ubuntu, and every change is tested on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13. Releases are signed and come with SBOMs.</p>
-<p>Windows is a step behind. It's in preview, and its modules are experimental, so keep it away from anything critical for now. <a href="${docs}/reference/maturity">Maturity labels</a> says what each of those words promises.</p>
+<p>Windows is a step behind. It's in preview, so try it on servers you can rebuild before you lean on it, and a handful of its modules are still experimental. Each module's page says which. <a href="${docs}/reference/maturity">Maturity labels</a> says what each of those words promises.</p>
 <p>Until 1.0, read the release notes before you upgrade. Start the way you'd start with any new tool: one server you don't mind touching, with your state backed up. If something doesn't behave, <a href="${repo}/issues">tell us</a>.</p>`,
       },
     ],
@@ -84,7 +84,7 @@ const sections = [
       {
         id: "playbooks",
         q: "Do I have to rewrite my playbooks?",
-        a: `<p>Not by hand. <code>conn3x convert ansible -i inventory.ini site.yml</code> turns a playbook into circuits: one per play, a step per task, handlers for the restarts your tasks notify, and hosts read from your inventory. Anything it can't translate stays in the output, commented out, with a <code>TODO(convert)</code> line saying why, so nothing is lost.</p>
+        a: `<p>Not by hand. <code>conn3x convert ansible -i inventory.ini site.yml</code> turns a playbook into circuits: one per play, a step per task, handlers for what your tasks notify, whether that's a restart or a command, and hosts read from your inventory. Anything it can't translate stays in the output, commented out, with a <code>TODO(convert)</code> line saying why, so nothing is lost.</p>
 <p><a href="${docs}/guides/migrate-from-ansible">Migrate from Ansible</a> covers what converts and how to finish the rest.</p>`,
       },
       {
@@ -95,7 +95,7 @@ const sections = [
       {
         id: "modules",
         q: "What can a circuit manage?",
-        a: `<p>The everyday work: files, templates, and lines or blocks inside them; packages and repositories, services, users and SSH keys, cron jobs and timers, sysctl, mounts, the hostname, time zone and locale, firewalld and ufw, SELinux, downloads, archives, git checkouts, reboots, waits and guarded commands, plus facts about each host to plan with. <a href="${docs}/modules/file">Every module</a> is in the docs.</p>`,
+        a: `<p>The everyday work: files, templates, and lines or blocks inside them; packages and repositories, services, users and SSH keys, cron jobs and timers, sysctl, mounts, the hostname, time zone and locale, firewalld and ufw, SELinux, PAM rules, downloads, archives, git checkouts, reboots, waits and guarded commands, plus facts about each host to plan with. Past that, PostgreSQL and MySQL databases and the accounts in them, containers, images and Compose projects, and TLS keys and certificates. On Windows Server, in preview, it's files, the registry, services, features, IIS and Active Directory. A few of these are experimental, and their pages say so. <a href="${docs}/modules/file">Every module</a> is in the docs.</p>`,
       },
       {
         id: "on-servers",
@@ -111,7 +111,7 @@ const sections = [
       {
         id: "platforms",
         q: "Which systems does it run on, and which can it configure?",
-        a: `<p>Conn3x runs on Linux and macOS, on amd64 and arm64, and since v0.10.0 on Windows as an experimental <code>conn3x.exe</code>. It configures Rocky Linux, RHEL, AlmaLinux, Fedora, Debian and Ubuntu servers today. CentOS Linux reached end of life on 30 June 2024. Use Rocky Linux, the community rebuild most CentOS users moved to. Windows Server 2022 and 2025 work too, in preview, with tested Azure examples for one server and for a small Active Directory domain. So do the first three network-device circuits, which are experimental. The <a href="https://docs.conn3x.org/roadmap">roadmap</a> says what comes next.</p>`,
+        a: `<p>Conn3x runs on Linux and macOS, on amd64 and arm64, and since v0.10.0 on Windows as an experimental <code>conn3x.exe</code>. It configures Rocky Linux, RHEL, AlmaLinux, Fedora, Debian and Ubuntu servers today. CentOS Linux reached end of life on 30 June 2024. Use Rocky Linux, the community rebuild most CentOS users moved to. Windows Server 2022 and 2025 work too, in preview, with tested Azure examples that run from one server up to a lab domain with two domain controllers, and a domain controller with five IIS servers joined to it. <a href="${docs}/network-devices">Network devices</a> are experimental: Arista EOS, Cisco IOS XE and IOS, Juniper Junos and VyOS steps, plus three circuits for RouterOS, OPNsense and Proxmox VE. The <a href="https://docs.conn3x.org/roadmap">roadmap</a> says what comes next.</p>`,
       },
       {
         id: "existing-servers",
@@ -134,8 +134,9 @@ const sections = [
         a: `<p>Run <code>conn3x drift</code>. It checks both your cloud resources and what's on the servers, and exits 2 when something changed, so a scheduled CI job can alert on it. <a href="${docs}/tutorials/drift-in-ci">Catch drift in CI</a> sets one up.</p>`,
       },
       {
+        id: "kustomize",
         q: "Is there a kustomize circuit?",
-        a: `<p>No, because you don't need one on k3s: its <code>kubectl</code> has kustomize built in. A <code>command</code> step runs <code>k3s kubectl apply -k PATH</code> with <code>unless = "k3s kubectl diff -k PATH"</code>, so it only acts when the overlay has changed. We've run those two commands by hand on k3s v1.37.1, though not yet as a step.</p>`,
+        a: `<p>No, because you don't need one on k3s: its <code>kubectl</code> has kustomize built in. A <code>command</code> step runs <code>k3s kubectl apply -k PATH</code> with <code>unless = "k3s kubectl diff -k PATH"</code>, so it only acts when the overlay has changed. We've run those two commands by hand on k3s v1.37.1, though not yet as a step. The <a href="https://github.com/conn3xorg/circuit-helm#kustomize">circuit-helm README</a> has the details.</p>`,
       },
       {
         id: "circuits",
@@ -151,7 +152,7 @@ const sections = [
       {
         id: "contribute",
         q: "How can I contribute?",
-        a: `<p>Ideas and feedback are the most useful thing right now, and they go in <a href="${repo}/discussions">Discussions</a>. If you'd like to write code, issues labelled <a href="${repo}/labels/good%20first%20issue">good first issue</a> and <a href="${repo}/labels/help%20wanted">help wanted</a> are ready to pick up: comment on one to claim it. Read <a href="${repo}/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a> first. Every commit needs a DCO sign-off (<code>git commit -s</code>).</p>
+        a: `<p>Ideas and feedback are the most useful thing right now, and they go in <a href="https://github.com/orgs/conn3xorg/discussions">Discussions</a>. If you'd like to write code, issues labelled <a href="${repo}/labels/good%20first%20issue">good first issue</a> and <a href="${repo}/labels/help%20wanted">help wanted</a> are ready to pick up: comment on one to claim it. Read <a href="${repo}/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a> first. Every commit needs a DCO sign-off (<code>git commit -s</code>).</p>
 <p>You don't have to write code. <a href="${docs}/contribute">Get involved</a> lists the other ways in, from answering a question to testing a release, and <a href="/community">Community</a> shows who's building Conn3x so far.</p>`,
       },
       {
@@ -167,7 +168,7 @@ const sections = [
       {
         id: "follow",
         q: "Where can I follow what's happening?",
-        a: `<p>Releases and progress go out on the <a href="/blog">blog</a> (with an <a href="/rss.xml">RSS feed</a>) and on X at <a href="https://x.com/conn3xone">@conn3xone</a>. Short video explainers are on <a href="https://www.youtube.com/@conn3xlabs">YouTube</a>. Questions and show-and-tell live in <a href="${repo}/discussions">Discussions</a>.</p>`,
+        a: `<p>Releases and progress go out on the <a href="/blog">blog</a> (with an <a href="/rss.xml">RSS feed</a>) and on X at <a href="https://x.com/conn3xone">@conn3xone</a>. Short video explainers are on <a href="https://www.youtube.com/@conn3xlabs">YouTube</a>. Questions and show-and-tell live in <a href="https://github.com/orgs/conn3xorg/discussions">Discussions</a>.</p>`,
       },
     ],
   },
@@ -183,7 +184,7 @@ const sections = [
 
   <main id="main">
     <PageHero label="FAQ" title="Frequently asked questions">
-      <p>Didn't find yours? Ask in <a href={`${repo}/discussions`}>Discussions</a> and we'll add it.</p>
+      <p>Didn't find yours? Ask in <a href="https://github.com/orgs/conn3xorg/discussions">Discussions</a> and we'll add it.</p>
     </PageHero>
     <div class="wrap page">
       <nav class="cats" aria-label="Topics">
