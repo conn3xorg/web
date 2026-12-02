@@ -5,9 +5,13 @@ on:
     branches: [main]
   workflow_dispatch:
   # Rebuild daily so posts dated for today appear (apps/site/src/lib/published.js):
-  # 14:15 UTC is 7:15 a.m. MST, 8:15 a.m. MDT.
+  # 14:15 UTC is 7:15 a.m. MST, 8:15 a.m. MDT. GitHub runs schedules late or
+  # skips them under load (1 and 2 Dec the post stayed unpublished), so the
+  # later runs catch a missed one; a rebuild with nothing new changes nothing.
   schedule:
     - cron: "15 14 * * *"
+    - cron: "45 14 * * *"
+    - cron: "40 15 * * *"
 
 permissions:
   contents: read
