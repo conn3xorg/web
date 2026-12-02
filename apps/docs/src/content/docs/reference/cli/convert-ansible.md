@@ -40,6 +40,8 @@ Since v0.47.0, an `until` written as a list converts when every item is the task
 
 Since v0.48.0, a `command` or `shell` handler becomes a handler with a `command` block, and `meta: flush_handlers` becomes a `flush`, as does the end of `pre_tasks` or of the roles and tasks. With `-out`, a role call stays for review where Conn3x would run a handler at a different moment from Ansible, or run a different handler: the reason names the handler and says to add `meta: flush_handlers` after the role where that keeps the order. A template picked by OS family, `{{ ansible_managed | comment }}`, a loop over templated items the converter can prove distinct, and a one-line `apt` with a list from `vars/` convert too. [Migrate from Ansible](/guides/migrate-from-ansible#modules-it-converts) has the detail.
 
+Since v0.49.0, `is sameas true` and `is string` convert, read from the variable's type, and a task argument reading a name that an `include_vars` the converter can't follow could also set stays for review, naming the variable. [Migrate from Ansible](/guides/migrate-from-ansible#modules-it-converts) has the detail.
+
 ## Options
 
 | Option | Description |
