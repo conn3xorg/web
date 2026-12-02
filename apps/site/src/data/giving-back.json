@@ -1,6 +1,42 @@
 {
   "items": [
     {
+      "date": "2026-12-02",
+      "repo": "prometheus/prometheus",
+      "summary": "Reviewed the fix for the file discovery gap we reported the day before, and confirmed its red check was a CI download error",
+      "url": "https://github.com/prometheus/prometheus/pull/20658#pullrequestreview-6142772174"
+    },
+    {
+      "date": "2026-12-02",
+      "repo": "data-privacy-stack/presidio",
+      "summary": "Re-checked the masking fix after the author added the chars_to_mask case we'd flagged, and noted two edge values",
+      "url": "https://github.com/data-privacy-stack/presidio/pull/2556#pullrequestreview-6142775774"
+    },
+    {
+      "date": "2026-12-02",
+      "repo": "data-privacy-stack/presidio",
+      "summary": "Checked the rewritten health insurance member ID pattern that removes slow backtracking and digit-free matches",
+      "url": "https://github.com/data-privacy-stack/presidio/pull/2580#pullrequestreview-6142781862"
+    },
+    {
+      "date": "2026-12-02",
+      "repo": "osquery/osquery",
+      "summary": "Reviewed the fix that stops the block_devices table changing osqueryd's working directory, and flagged one behaviour change",
+      "url": "https://github.com/osquery/osquery/pull/9363#pullrequestreview-6142788972"
+    },
+    {
+      "date": "2026-12-02",
+      "repo": "Velocidex/velociraptor",
+      "summary": "Checked the scheduled task action exclude filter fix against the test data, and showed which row would still surprise people",
+      "url": "https://github.com/Velocidex/velociraptor/pull/5179#pullrequestreview-6142793296"
+    },
+    {
+      "date": "2026-12-02",
+      "repo": "tailscale/tailscale",
+      "summary": "Reviewed the audit log fix that stops a false error on every fresh start",
+      "url": "https://github.com/tailscale/tailscale/pull/22803#pullrequestreview-6142797947"
+    },
+    {
       "date": "2026-12-01",
       "repo": "tailscale/tailscale",
       "summary": "Re-checked the loong64 file-descriptor count fix after the author split it per architecture, as we'd suggested",
