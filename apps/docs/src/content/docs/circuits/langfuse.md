@@ -43,7 +43,7 @@ variable "langfuse_secret_key" {
 }
 
 module "postgres" {
-  source = "github.com/conn3xorg/circuit-postgres?ref=v0.5.0"
+  source = "github.com/conn3xorg/circuit-postgres?ref=v0.6.0"
 
   hosts                = { traces = "192.168.1.50" }
   ssh_private_key_file = "~/.ssh/id_ed25519"
