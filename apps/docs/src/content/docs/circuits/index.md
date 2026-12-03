@@ -241,7 +241,7 @@ These configure a network device through its OpenTofu provider instead of a host
 | Circuit | What it does | Version |
 | --- | --- | --- |
 | [Suricata](/circuits/suricata) | Suricata IDS on AF_PACKET, ET Open rules updated daily, your own rules tested before reload, alerts in eve.json | v0.3.0 |
-| [Zeek](/circuits/zeek) | Zeek from its official packages under systemd on one interface, with JSON logs, retention, and a check before each change. | v0.2.0 |
+| [Zeek](/circuits/zeek) | Zeek from its official packages under systemd on one interface, with JSON logs, retention, and a check before each change. | v0.2.1 |
 | [osquery](/circuits/osquery) | osqueryd from osquery's own repos: scheduled queries, packs, file integrity monitoring, rotated JSON logs, optional Fleet enrollment. | v0.3.0 |
 | [Velociraptor](/circuits/velociraptor) | Velociraptor server with its GUI, plus Linux clients that enroll to it. Keys are made on the server; nonce and password stay out of state. | v0.2.1 |
 | [Wazuh](/circuits/wazuh) | Wazuh manager, indexer and dashboard on one host, agents on the rest: vulnerability detection, file integrity and alerts. | v0.3.0 |
