@@ -244,6 +244,7 @@ run "deploy" {
 | `-plan` | A plan file to run, instead of `-m` or `-task`. |
 | `-a` | The command, the module's arguments, or the task's or plan's params. |
 | `-become` | Run as root through `sudo`, as `become` in a circuit's ssh block. |
+| `-become-user` | Run `-a`'s command as this user, through `runuser`, where the inventory doesn't set `ansible_become_user`, which wins as it does in Ansible. Implies `-become`, since `runuser` needs root. With `-m`, `-task` or `-plan` it's refused for now, and so is a host's `ansible_become_user`. Since v0.51.0; before, `ansible_become_user` stopped every run. |
 | `-become-password-file` | A file holding sudo's password, for hosts where sudo asks for one, as `become_password_file` in a circuit's ssh block. Used only with `-become` or an inventory's `ansible_become`. The password goes to sudo on stdin, never on the command line or in `-json` output. |
 | `-check` | Say what would change, and change nothing. A command reports `would change`. |
 | `-user` | The user to log in as, where the inventory doesn't set `ansible_user`. |
@@ -273,7 +274,8 @@ The ad-hoc flags of `ansible` (ansible-core 2.22) and the `conn3x run` flag that
 | `-b`, `--become` | `-become` (sudo to root only) |
 | `--become-password-file` | `-become-password-file` |
 | `-K`, `--ask-become-pass` | not yet: use `-become-password-file` |
-| `--become-user`, `--become-method` | not yet, [#1640](https://github.com/conn3xorg/conn3x/issues/1640) |
+| `--become-user` | `-become-user`, for `-a` commands only, so far |
+| `--become-method` | not yet: Conn3x becomes root with sudo |
 | `-f`, `--forks` | `-forks` |
 | `-C`, `--check` | `-check` |
 | `--list-hosts` | `-list-hosts` |
