@@ -226,7 +226,7 @@ run "deploy" {
 
 | Option | Description |
 | --- | --- |
-| `-i`, `-inventory` | The inventory file. This or `-circuits`. |
+| `-i`, `-inventory` | The inventory file, or a comma-separated host list such as `web1,web2,`. This or `-circuits`. |
 | `-circuits` | A directory whose circuits to take hosts from, instead of an inventory. Since v0.20.0. |
 | `-m` | The module to run. Without it, `-a` is a command. |
 | `-task` | A task file to run, instead of `-m`. |
@@ -253,7 +253,7 @@ The ad-hoc flags of `ansible` (ansible-core 2.21) and the `conn3x run` flag that
 | `ansible` | `conn3x run` |
 | --- | --- |
 | `-i`, `--inventory` | `-i`, `-inventory`, or `-circuits DIR` to take hosts from your circuits |
-| `-i 'web1,web2,'` (a host list) | not yet, [#1629](https://github.com/conn3xorg/conn3x/issues/1629) |
+| `-i 'web1,web2,'` (a host list) | `-i 'web1,web2,'` (ports too: `web1:2222`) |
 | `-m`, `-a` | `-m`, `-a`. Some module names differ: `-m setup` is `-m facts` |
 | `-u`, `--user` | `-user` |
 | `--private-key` | `-private-key-file` |
