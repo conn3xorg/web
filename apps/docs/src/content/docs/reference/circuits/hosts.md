@@ -177,7 +177,7 @@ A host that doesn't set one of the first four leaves it to the circuit's `ssh` b
 3. The inventory file's host variables.
 4. `host_vars/<host>`.
 
-For each group or host, Conn3x reads a file called `web`, `web.yml`, `web.yaml` or `web.json`, or every such file in a `web/` directory, in name order. Only plain values come through: a list or a map is left out, since `vars` holds strings. So is a value encrypted with Ansible Vault. A whole file encrypted with Vault is an error.
+For each group or host, Conn3x reads a file called `web`, `web.yml`, `web.yaml` or `web.json`, or every such file in a `web/` directory, in name order. Only plain values come through: a list or a map is left out, since `vars` holds strings. So is a value encrypted with Ansible Vault. Since v0.51.0, so is a whole file encrypted with Vault, such as the usual `group_vars/all/vault.yml`: its variables are left unset, and `conn3x run` and `convert ansible` say so once, naming the file. Before, it was an error that stopped the read.
 
 The group takes in its child groups' hosts, and `"all"` takes in every host. An unknown group is an error that lists the groups the file has. A relative path is relative to where you run Conn3x, which is why the example starts with `path.module`.
 
