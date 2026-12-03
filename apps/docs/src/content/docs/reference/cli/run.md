@@ -249,7 +249,7 @@ Each host is checked against known_hosts, as a plan checks it: an unknown host k
 
 ## Coming from `ansible`
 
-The ad-hoc flags of `ansible` (ansible-core 2.21) and the `conn3x run` flag that does the same job:
+The ad-hoc flags of `ansible` (ansible-core 2.22) and the `conn3x run` flag that does the same job:
 
 | `ansible` | `conn3x run` |
 | --- | --- |
@@ -268,7 +268,7 @@ The ad-hoc flags of `ansible` (ansible-core 2.21) and the `conn3x run` flag that
 | `-l`, `--limit` | the pattern itself, such as `'webservers:&eu'` |
 | `-T`, `--timeout` | not yet, [#1639](https://github.com/conn3xorg/conn3x/issues/1639) |
 | `--vault-password-file`, `--vault-id`, `-J` | not yet, [#1641](https://github.com/conn3xorg/conn3x/issues/1641) |
-| `-e`, `-o`, `-t`, `-B`, `-P`, `-D`, `-k`, `-c` | not yet |
+| `-e`, `-o`, `-t`, `-B`, `-P`, `-D`, `-k`, `-c`, `-v`, `-M`, `--task-timeout`, `--connection-password-file`, `--playbook-dir`, `--flush-cache`, `--ssh-common-args`, `--ssh-extra-args`, `--scp-extra-args`, `--sftp-extra-args` | not yet |
 
 ## Exit codes
 
