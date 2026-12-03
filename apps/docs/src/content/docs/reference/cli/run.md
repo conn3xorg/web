@@ -57,7 +57,16 @@ web2 | ok
 
 ## Hosts
 
-`-i` names an Ansible inventory, INI or YAML. Conn3x reads it as [`provider::conn3x::inventory`](/reference/circuits/hosts#from-an-ansible-inventory) does: each host's address from `ansible_host`, and `ansible_port`, `ansible_user` and `ansible_ssh_private_key_file` where they're set, with the `group_vars/` and `host_vars/` directories beside it. Since v0.28.0 it also reads the older names, `ansible_ssh_host`, `ansible_ssh_port`, `ansible_ssh_user` and `ansible_private_key_file`, which generated inventories still use. When a host sets both names of a pair, the one Ansible's ssh plugin reads last wins: `ansible_ssh_host` over `ansible_host`, for example.
+`-i` names an Ansible inventory, INI, YAML or JSON. Since v0.50.0, a JSON file, or a file with no extension that holds a YAML mapping, is read as YAML, as Ansible's yaml plugin reads it; before, both were read as INI. Conn3x reads it as [`provider::conn3x::inventory`](/reference/circuits/hosts#from-an-ansible-inventory) does: each host's address from `ansible_host`, and `ansible_port`, `ansible_user` and `ansible_ssh_private_key_file` where they're set, with the `group_vars/` and `host_vars/` directories beside it. Since v0.28.0 it also reads the older names, `ansible_ssh_host`, `ansible_ssh_port`, `ansible_ssh_user` and `ansible_private_key_file`, which generated inventories still use. When a host sets both names of a pair, the one Ansible's ssh plugin reads last wins: `ansible_ssh_host` over `ansible_host`, for example.
+
+Since v0.50.0, `-i` also takes a comma-separated list of hosts instead of a file, as `ansible -i` does. A trailing comma makes a single host a list, and a port goes after a colon, with an IPv6 address in brackets. `-user`, `-port` and `-private-key-file` give the rest of the connection.
+
+```sh
+conn3x run -i 'web1,web2:2222,[2001:db8::1]:2222' all -a uptime
+conn3x run -i 'web1,' all -m facts -user deploy
+```
+
+Hosts run in the order the inventory lists them, since v0.50.0, so `-batch-size`'s first batch is the first hosts in the file, the way Ansible's `serial` picks them. Before, they ran in name order. A host with no user from the inventory or `-user` stops the run before any host runs, with a message saying to set `ansible_user` or pass `-user`.
 
 Since v0.28.0, `ansible_connection` picks how a host is reached, as in Ansible:
 - `local` (or `ansible.builtin.local`) runs on this machine, as you, with no SSH. It can't become root, so a `local` host with `ansible_become`, or a run with `-become`, is refused before anything runs.
@@ -275,7 +284,7 @@ The ad-hoc flags of `ansible` (ansible-core 2.22) and the `conn3x run` flag that
 | Code | Meaning |
 | --- | --- |
 | 0 | It ran on every host it matched, and none failed. |
-| 1 | An error before any host ran, such as a bad pattern, an unknown module, or a pattern that matches nothing. |
+| 1 | An error before any host ran, such as a bad pattern, an unknown module, or a pattern that matches nothing. Since v0.50.0, a mistyped `-m` or `-a` argument name gets a did-you-mean, and an Ansible module name such as `ansible.builtin.apt` or `get_url` names the Conn3x module to use. |
 | 2 | At least one host failed. |
 
 ## Not yet
