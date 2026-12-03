@@ -1,6 +1,42 @@
 {
   "items": [
     {
+      "date": "2026-12-03",
+      "repo": "osquery/osquery",
+      "summary": "Checking a sudoers include-depth fix against how sudo itself counts nesting, and which new tests fail without it.",
+      "url": "https://github.com/osquery/osquery/pull/9364#pullrequestreview-6161299420"
+    },
+    {
+      "date": "2026-12-03",
+      "repo": "keycloak/keycloak",
+      "summary": "Showing that moving the audience check ahead of the replay cache also covers the cross-realm case, and when the realm-less key still matters.",
+      "url": "https://github.com/keycloak/keycloak/pull/55751#pullrequestreview-6161310273"
+    },
+    {
+      "date": "2026-12-03",
+      "repo": "withastro/astro",
+      "summary": "Finding that the backslash redirect test passes without the fix, and that the new guard also skips dot and underscore directories.",
+      "url": "https://github.com/withastro/astro/pull/18921#pullrequestreview-6161320595"
+    },
+    {
+      "date": "2026-12-03",
+      "repo": "aquasecurity/trivy",
+      "summary": "Measuring how many GitHub advisories a link change would touch (about 95%) and suggesting a narrower fix for the one that 404s.",
+      "url": "https://github.com/aquasecurity/trivy/pull/11829#pullrequestreview-6161330649"
+    },
+    {
+      "date": "2026-12-03",
+      "repo": "data-privacy-stack/presidio",
+      "summary": "Checking the math behind a Korean driver license score change and noting who it reaches by default.",
+      "url": "https://github.com/data-privacy-stack/presidio/pull/2578#pullrequestreview-6161338082"
+    },
+    {
+      "date": "2026-12-03",
+      "repo": "BerriAI/litellm",
+      "summary": "Confirming that skipping an already-ended tracing span loses nothing and only drops the stray warnings.",
+      "url": "https://github.com/BerriAI/litellm/pull/55850#pullrequestreview-6161343799"
+    },
+    {
       "date": "2026-12-02",
       "repo": "prometheus/prometheus",
       "summary": "Reviewed the fix for the file discovery gap we reported the day before, and confirmed its red check was a CI download error",
