@@ -249,6 +249,7 @@ run "deploy" {
 | `-user` | The user to log in as, where the inventory doesn't set `ansible_user`. |
 | `-port` | The SSH port, where the inventory doesn't set `ansible_port`. Since v0.50.1, a port outside 1-65535 stops the run before any host, with exit code 1. |
 | `-private-key-file` | The key to log in with, where the inventory doesn't set one. Defaults to the SSH agent. |
+| `-timeout` | How many seconds to keep trying a host that isn't answering, where the inventory doesn't set `ansible_ssh_timeout`. Defaults to 10, as Ansible's does. With `-circuits`, a circuit's own `timeout` wins, and one with none keeps the ssh block's 3 minutes unless you give `-timeout`. Since v0.51.0; before, every host got the 3 minutes, so one that was down held up the whole report. |
 | `-known-hosts-file` | The known_hosts file to check hosts against. Defaults to `~/.ssh/known_hosts`. |
 | `-forks` | How many hosts to run on at once. Defaults to 10. Since v0.50.1, a value below 1 stops the run before any host, with exit code 1; before, it ran one host at a time. |
 | `-batch-size` | Run on this many hosts at a time, or a percentage such as `20%`, rounded up, starting the next batch once a batch is done. Since v0.19.0. |
@@ -277,7 +278,7 @@ The ad-hoc flags of `ansible` (ansible-core 2.22) and the `conn3x run` flag that
 | `-C`, `--check` | `-check` |
 | `--list-hosts` | `-list-hosts` |
 | `-l`, `--limit` | the pattern itself, such as `'webservers:&eu'` |
-| `-T`, `--timeout` | not yet, [#1639](https://github.com/conn3xorg/conn3x/issues/1639) |
+| `-T`, `--timeout` | `-timeout` |
 | `--vault-password-file`, `--vault-id`, `-J` | not yet, [#1641](https://github.com/conn3xorg/conn3x/issues/1641) |
 | `-e`, `-o`, `-t`, `-B`, `-P`, `-D`, `-k`, `-c`, `-v`, `-M`, `--task-timeout`, `--connection-password-file`, `--playbook-dir`, `--flush-cache`, `--ssh-common-args`, `--ssh-extra-args`, `--scp-extra-args`, `--sftp-extra-args` | not yet |
 
