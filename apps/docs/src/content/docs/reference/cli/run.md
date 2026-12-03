@@ -233,6 +233,7 @@ run "deploy" {
 | `-plan` | A plan file to run, instead of `-m` or `-task`. |
 | `-a` | The command, the module's arguments, or the task's or plan's params. |
 | `-become` | Run as root through `sudo`, as `become` in a circuit's ssh block. |
+| `-become-password-file` | A file holding sudo's password, for hosts where sudo asks for one, as `become_password_file` in a circuit's ssh block. Used only with `-become` or an inventory's `ansible_become`. The password goes to sudo on stdin, never on the command line or in `-json` output. |
 | `-check` | Say what would change, and change nothing. A command reports `would change`. |
 | `-user` | The user to log in as, where the inventory doesn't set `ansible_user`. |
 | `-port` | The SSH port, where the inventory doesn't set `ansible_port`. |
