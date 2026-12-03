@@ -3,7 +3,7 @@ title: Zeek
 description: "Zeek from its official packages under systemd on one interface, with JSON logs, retention, and a check before each change."
 ---
 
-<!-- Generated from the README, variables and outputs of conn3xorg/circuit-zeek at v0.2.0. -->
+<!-- Generated from the README, variables and outputs of conn3xorg/circuit-zeek at v0.2.1. -->
 
 [![Conn3x grade](https://conn3x.org/circuits/zeek/grade.svg)](https://conn3x.org/circuits/zeek/grade)
 
@@ -17,7 +17,7 @@ It runs on Ubuntu 24.04 and Debian 13. Zeek doesn't build packages for Rocky Lin
 
 ```hcl
 module "zeek" {
-  source = "github.com/conn3xorg/circuit-zeek?ref=v0.2.0"
+  source = "github.com/conn3xorg/circuit-zeek?ref=v0.2.1"
 
   hosts                = { sensor1 = "203.0.113.10" }
   ssh_private_key_file = "~/.ssh/id_ed25519"
@@ -56,7 +56,7 @@ hosts = {
 }
 ```
 
-To try it on a throwaway container first, see [examples/local](https://github.com/conn3xorg/circuit-zeek/tree/v0.2.0/examples/local).
+To try it on a throwaway container first, see [examples/local](https://github.com/conn3xorg/circuit-zeek/tree/v0.2.1/examples/local).
 
 ### Watching the host's own traffic
 
@@ -72,7 +72,7 @@ A sensor on a mirror port or tap sees the checksums that went over the wire, and
 
 On each host, in order:
 
-1. Adds Zeek's repository on the openSUSE Build Service, `download.opensuse.org/repositories/security:/zeek/`, for the host's release (`xUbuntu_24.04` or `Debian_13`), with its signing key from [files/zeek-obs.asc](https://github.com/conn3xorg/circuit-zeek/blob/v0.2.0/files/zeek-obs.asc). That key expires on 2 December 2026; see [The signing key](#the-signing-key).
+1. Adds Zeek's repository on the openSUSE Build Service, `download.opensuse.org/repositories/security:/zeek/`, for the host's release (`xUbuntu_24.04` or `Debian_13`), with its signing key from [files/zeek-obs.asc](https://github.com/conn3xorg/circuit-zeek/blob/v0.2.1/files/zeek-obs.asc). That key expires on 26 January 2029; see [The signing key](#the-signing-key).
 2. If another release line is installed, such as `zeekctl-8.0` and `zeek-8.0-core` after `zeek_series` was raised, stops Zeek and removes those packages. They're removed, not purged, and `/opt/zeek/logs` and `/opt/zeek/spool` stay. Then installs `zeekctl-9.0`, which pulls in `zeek-9.0-core`. Both live under `/opt/zeek`. The `zeek-9.0` package would add the compilers and headers for building plugins, which a sensor doesn't need.
 3. Writes `/opt/zeek/etc/node.cfg` with one standalone node on your interface, `/opt/zeek/etc/networks.cfg` from `networks`, and `/opt/zeek/etc/zeekctl.cfg` with the package's settings and your log retention. Then writes `/opt/zeek/share/zeek/site/conn3x.zeek`, which loads `policy/tuning/json-logs` and your `local_zeek` lines. zeekctl loads it after the package's own `local.zeek`, which stays as shipped.
 4. Runs `zeekctl check`, and only if it passes, `zeekctl install`, which copies the config and scripts to where the running Zeek reads them. A script error stops the apply with Zeek's own message, such as `error in /opt/zeek/share/zeek/site/conn3x.zeek, line 4: syntax error`, and the running Zeek carries on with the last config that passed. The next apply runs the check again.
@@ -85,7 +85,7 @@ Zeek runs as root, as zeekctl starts it. zeekctl's mail reports are off, since m
 
 ### The signing key
 
-The openSUSE Build Service signs Zeek's repository with a key that expires on 2 December 2026. The service usually extends a project key shortly before it runs out, but the circuit carries its own copy, and once that copy's date passes, apt refuses the repository and the package step fails. Update to a release of this circuit carrying the extended key before then. Hosts that already have Zeek keep running it either way. Check the date with:
+The openSUSE Build Service signs Zeek's repository with a key that expires on 26 January 2029. The service extends a project key when it nears its date, but the circuit carries its own copy, and once that copy's date passes, apt refuses the repository: the package step fails, and `apt upgrade` stops bringing Zeek fixes. Releases before v0.2.1 carry a copy that expired on 2 December 2026, so update to v0.2.1 or later. Hosts that already have Zeek keep running it either way. Check the date with:
 
 ```sh
 gpg --show-keys files/zeek-obs.asc
@@ -93,7 +93,7 @@ gpg --show-keys files/zeek-obs.asc
 
 ### Zeek versions
 
-`zeek_series` picks the release line, `9.0` by default. Zeek's X.0 lines are its long-term support releases; 9.0 came out in August 2026 and 9.0.1 is current. The host gets the newest release on the line and `apt upgrade` keeps it there, moving to 9.0.2 and so on but never to 9.1 or 10.0. The repository keeps only the newest release of each line, so there's no pinning an exact one.
+`zeek_series` picks the release line, `9.0` by default. Zeek's X.0 lines are its long-term support releases; 9.0 came out in August 2026 and 9.0.2 is current. The host gets the newest release on the line and `apt upgrade` keeps it there, moving to 9.0.2 and so on but never to 9.1 or 10.0. The repository keeps only the newest release of each line, so there's no pinning an exact one.
 
 After an `apt upgrade` brings a new Zeek, `zeekctl status` says `new zeek version detected`. Run `zeekctl deploy` on the host to restart onto it. Changing `zeek_series` removes the old line's packages, installs the new one and runs the check, install and restart for you. The lines all install into `/opt/zeek`, so only one can be installed at a time.
 
@@ -146,7 +146,7 @@ Requires Conn3x v0.39.0 or later, for `probe` and `only_if`, and systemd on each
 
 ## Tested on
 
-Ubuntu 24.04 and Debian 13. CI applies [examples/local](https://github.com/conn3xorg/circuit-zeek/tree/v0.2.0/examples/local) to each on amd64, checks the second plan has no changes and that `zeek` and `zeek-cron.timer` are active, then makes a DNS lookup and an HTTP request from inside the container and checks `zeekctl status` shows Zeek running, the lookup is in `dns.log`, the request is in `http.log`, its connection is in `conn.log`, and all three are valid JSON. The container gets `NET_RAW` and no other added privilege.
+Ubuntu 24.04 and Debian 13. CI applies [examples/local](https://github.com/conn3xorg/circuit-zeek/tree/v0.2.1/examples/local) to each on amd64, checks the second plan has no changes and that `zeek` and `zeek-cron.timer` are active, then makes a DNS lookup and an HTTP request from inside the container and checks `zeekctl status` shows Zeek running, the lookup is in `dns.log`, the request is in `http.log`, its connection is in `conn.log`, and all three are valid JSON. The container gets `NET_RAW` and no other added privilege.
 
 CI then restarts the container and checks `zeek` and `zeek-cron.timer` come back by themselves, the same DNS, HTTP and connection checks pass, and the plan has no changes.
 
@@ -158,10 +158,10 @@ On Ubuntu 24.04 and Debian 13 droplets (1 vCPU, 2 GB) with Zeek 9.0.1 on `eth0`,
 
 ## License
 
-MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-zeek/blob/v0.2.0/LICENSE). Zeek itself is BSD-3-Clause.
+MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-zeek/blob/v0.2.1/LICENSE). Zeek itself is BSD-3-Clause.
 
 ## Source
 
-- Repository: [conn3xorg/circuit-zeek](https://github.com/conn3xorg/circuit-zeek). This page covers [v0.2.0](https://github.com/conn3xorg/circuit-zeek/tree/v0.2.0); the repository's [tags](https://github.com/conn3xorg/circuit-zeek/tags) list every release.
-- Examples: [examples/local](https://github.com/conn3xorg/circuit-zeek/tree/v0.2.0/examples/local).
+- Repository: [conn3xorg/circuit-zeek](https://github.com/conn3xorg/circuit-zeek). This page covers [v0.2.1](https://github.com/conn3xorg/circuit-zeek/tree/v0.2.1); the repository's [tags](https://github.com/conn3xorg/circuit-zeek/tags) list every release.
+- Examples: [examples/local](https://github.com/conn3xorg/circuit-zeek/tree/v0.2.1/examples/local).
 - Related circuits: [Suricata](/circuits/suricata), [osquery](/circuits/osquery), [Velociraptor](/circuits/velociraptor), [Wazuh](/circuits/wazuh), [Falco](/circuits/falco).
