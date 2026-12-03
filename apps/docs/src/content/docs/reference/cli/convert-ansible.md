@@ -44,6 +44,8 @@ Since v0.49.0, `is sameas true` and `is string` convert, read from the variable'
 
 Since v0.50.0, a block's `when` goes onto each task inside it, ahead of the task's own, and an imported file's tasks test the import's `when` first, as Ansible does. `join` on a list default, `regex_replace` with a plain-text pattern, an inline `x if y else z` on a text default, a probe reading `vars/<family>.yml`, and a `set_fact` of `x | default(list)` convert too. JSON inventories work with `-i`. [Migrate from Ansible](/guides/migrate-from-ansible#modules-it-converts) has the detail.
 
+Since v0.50.1, a handler that restarts a service a `set_fact` picks per family converts, as geerlingguy.ntp's restart ntp does. An INI inventory given to `-i` ends a host line at a `#` comment and reads `host:port`, as Ansible does.
+
 ## Options
 
 | Option | Description |

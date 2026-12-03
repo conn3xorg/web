@@ -59,6 +59,8 @@ web2 | ok
 
 `-i` names an Ansible inventory, INI, YAML or JSON. Since v0.50.0, a JSON file, or a file with no extension that holds a YAML mapping, is read as YAML, as Ansible's yaml plugin reads it; before, both were read as INI. Conn3x reads it as [`provider::conn3x::inventory`](/reference/circuits/hosts#from-an-ansible-inventory) does: each host's address from `ansible_host`, and `ansible_port`, `ansible_user` and `ansible_ssh_private_key_file` where they're set, with the `group_vars/` and `host_vars/` directories beside it. Since v0.28.0 it also reads the older names, `ansible_ssh_host`, `ansible_ssh_port`, `ansible_ssh_user` and `ansible_private_key_file`, which generated inventories still use. When a host sets both names of a pair, the one Ansible's ssh plugin reads last wins: `ansible_ssh_host` over `ansible_host`, for example.
 
+Since v0.50.1, an INI host line ends at a `#` that starts a word, as in Ansible, so `web1 ansible_host=192.0.2.10  # was 192.0.2.99` connects to 192.0.2.10. A quoted `#`, or one inside a value such as `a=b#c`, stays part of the value. A word after the host name without `=` is an error that names the line, and a host written `web2:2222` or `[2001:db8::2]:2222` gets that port as `ansible_port`, unless the line sets `ansible_port` itself. Before, the text after a `#` was read as more host variables, a word without `=` was dropped, and the port stayed part of the name.
+
 Since v0.50.0, `-i` also takes a comma-separated list of hosts instead of a file, as `ansible -i` does. A trailing comma makes a single host a list, and a port goes after a colon, with an IPv6 address in brackets. `-user`, `-port` and `-private-key-file` give the rest of the connection.
 
 ```sh
@@ -245,10 +247,10 @@ run "deploy" {
 | `-become-password-file` | A file holding sudo's password, for hosts where sudo asks for one, as `become_password_file` in a circuit's ssh block. Used only with `-become` or an inventory's `ansible_become`. The password goes to sudo on stdin, never on the command line or in `-json` output. |
 | `-check` | Say what would change, and change nothing. A command reports `would change`. |
 | `-user` | The user to log in as, where the inventory doesn't set `ansible_user`. |
-| `-port` | The SSH port, where the inventory doesn't set `ansible_port`. |
+| `-port` | The SSH port, where the inventory doesn't set `ansible_port`. Since v0.50.1, a port outside 1-65535 stops the run before any host, with exit code 1. |
 | `-private-key-file` | The key to log in with, where the inventory doesn't set one. Defaults to the SSH agent. |
 | `-known-hosts-file` | The known_hosts file to check hosts against. Defaults to `~/.ssh/known_hosts`. |
-| `-forks` | How many hosts to run on at once. Defaults to 10. |
+| `-forks` | How many hosts to run on at once. Defaults to 10. Since v0.50.1, a value below 1 stops the run before any host, with exit code 1; before, it ran one host at a time. |
 | `-batch-size` | Run on this many hosts at a time, or a percentage such as `20%`, rounded up, starting the next batch once a batch is done. Since v0.19.0. |
 | `-max-failures` | With `-batch-size`, how many hosts may fail before no more batches start. Defaults to 0. The hosts never reached say `skipped`, and the exit code is 2. |
 | `-json` | Print one JSON object per host, with `host`, `status`, `error`, `stdout` and `stderr`, for scripts. |

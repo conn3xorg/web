@@ -162,6 +162,8 @@ Since v0.50.0, a block with a `when` converts task by task: each task gets the b
 
 A probe, such as a version check, can read a value from `vars/<family>.yml`, so it runs `apache2 -v` on Debian and `httpd -v` on Red Hat, as a step's arguments already could. And a `set_fact` of `"{{ munin_packages | default(munin_default_packages) }}"`, your list or else the one from `vars/<family>.yml`, as geerlingguy.munin picks its packages, makes `munin_packages` a variable you can set, with the family's list when you leave it null. An empty list you pass installs nothing, as in Ansible. A `set_fact` that tests a probe still stays, because the probe runs during the apply, and the reason now says so.
 
+Since v0.50.1, a handler can restart a service that a `set_fact` picks per family. geerlingguy.ntp restarts `{{ ntp_daemon }}`, which is `ntpsec` on Debian and `chronyd` on Red Hat unless you set it, and its handler now restarts your `ntp_daemon` when you set one and the family's service when you don't, as ansible-core 2.22.0 does. A family value built with Jinja, or one that comes through an `include_vars` the converter doesn't follow, still leaves its handler for you.
+
 ## What it leaves for you
 
 How much that is on real roles, measured on fifteen from Ansible Galaxy, is on [How much of a role converts](/guides/ansible-convert-coverage).

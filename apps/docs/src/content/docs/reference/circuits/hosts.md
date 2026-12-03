@@ -162,9 +162,11 @@ Each host comes back as a [host object](#host-object-fields), keyed by its inven
 | `ansible_port` | `port` |
 | `ansible_user` | `user` |
 | `ansible_ssh_private_key_file` | `private_key_file` |
+| Every variable, `ansible_*` ones included | `vars`, a map of strings |
 
 Since v0.50.0, the older names `ansible_ssh_host`, `ansible_ssh_port` and `ansible_ssh_user` work too. When a host sets both spellings, the `ansible_ssh_` one wins, as in Ansible's ssh plugin. A JSON inventory, or a file with no extension holding a YAML mapping, is read as YAML, as Ansible reads it.
-| Every variable, `ansible_*` ones included | `vars`, a map of strings |
+
+Since v0.50.1, an INI host line ends at a `#` that starts a word, as Ansible reads it, so an address you've commented out no longer wins. A word after the host name without `=` is an error that names the line, and a host written `web2:2222` or `[2001:db8::2]:2222` gets that port, unless the line sets `ansible_port` itself.
 
 A host that doesn't set one of the first four leaves it to the circuit's `ssh` block. Above, `web2` gets `role = "canary"` and `web1` gets `app`.
 
