@@ -42,11 +42,13 @@ Since v0.48.0, a `command` or `shell` handler becomes a handler with a `command`
 
 Since v0.49.0, `is sameas true` and `is string` convert, read from the variable's type, and a task argument reading a name that an `include_vars` the converter can't follow could also set stays for review, naming the variable. [Migrate from Ansible](/guides/migrate-from-ansible#modules-it-converts) has the detail.
 
+Since v0.50.0, a block's `when` goes onto each task inside it, ahead of the task's own, and an imported file's tasks test the import's `when` first, as Ansible does. `join` on a list default, `regex_replace` with a plain-text pattern, an inline `x if y else z` on a text default, a probe reading `vars/<family>.yml`, and a `set_fact` of `x | default(list)` convert too. JSON inventories work with `-i`. [Migrate from Ansible](/guides/migrate-from-ansible#modules-it-converts) has the detail.
+
 ## Options
 
 | Option | Description |
 | --- | --- |
-| `-i=FILE` | An INI or YAML inventory. Each circuit's `hosts`, and the `ssh` block's `user` and `port`, come from it. |
+| `-i=FILE` | An INI, YAML or JSON inventory. Each circuit's `hosts`, and the `ssh` block's `user` and `port`, come from it. |
 | `-inventory=FILE` | The same as `-i`. |
 | `-out=FILE` | Write the circuits to `FILE` instead of standard output. An existing file is overwritten, and since v0.12.0 a link at that path is replaced, not written through. Since v0.11.0, the roles the playbook runs are written beside it, each as a circuit directory, and a directory that already has files is kept as it is. With `-role`, the new directory to write the circuit to. |
 | `-role=DIR` | Convert the Ansible role in `DIR` into a circuit directory. Needs `-out`. |

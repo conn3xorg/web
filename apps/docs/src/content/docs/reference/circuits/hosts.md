@@ -117,7 +117,7 @@ For a complete example with DigitalOcean droplets and host keys pinned at creati
 
 ### From an Ansible inventory
 
-Already have an inventory? Keep it. `provider::conn3x::inventory` reads one group from an INI or YAML inventory and returns it as host objects, so you don't retype the list. New in v0.16.0.
+Already have an inventory? Keep it. `provider::conn3x::inventory` reads one group from an INI, YAML or JSON inventory and returns it as host objects, so you don't retype the list. New in v0.16.0.
 
 ```ini
 # inventory.ini
@@ -162,6 +162,8 @@ Each host comes back as a [host object](#host-object-fields), keyed by its inven
 | `ansible_port` | `port` |
 | `ansible_user` | `user` |
 | `ansible_ssh_private_key_file` | `private_key_file` |
+
+Since v0.50.0, the older names `ansible_ssh_host`, `ansible_ssh_port` and `ansible_ssh_user` work too. When a host sets both spellings, the `ansible_ssh_` one wins, as in Ansible's ssh plugin. A JSON inventory, or a file with no extension holding a YAML mapping, is read as YAML, as Ansible reads it.
 | Every variable, `ansible_*` ones included | `vars`, a map of strings |
 
 A host that doesn't set one of the first four leaves it to the circuit's `ssh` block. Above, `web2` gets `role = "canary"` and `web1` gets `app`.

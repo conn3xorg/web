@@ -154,6 +154,14 @@ Since v0.48.0, handlers come across much more as Ansible runs them. A `command` 
 
 Since v0.49.0, two more Jinja tests convert. `x is sameas true` is Python's `is`, so it holds for `True` and nothing else, not `1` and not `"yes"`; on a true-or-false role default it reads the variable. `x is string` is answered by the variable's type before anything runs, so the branch that can't run is dropped, as in geerlingguy.memcached's template. A default like `3.4.7`, with two dots, is text, as Ansible's YAML reads it. And a task that reads a name an `include_vars` the converter can't follow could also set, such as `include_vars: "{{ site }}.yml"`, stays for review instead of converting to a value Ansible might replace. The reason names the variable and says its value isn't known until the play runs.
 
+Since v0.50.0, a block with a `when` converts task by task: each task gets the block's `when` first, then its own, and a nested block adds its `when` after the outer one's, which is the order Ansible tests them. A `when` on a block with `rescue` or `always` still stays. An imported file's tasks test the import's `when` first, too. A few more Jinja shapes on role defaults convert:
+
+- `{{ list | join(' ') }}` becomes HCL's `join`, which does the same thing, as in geerlingguy.security's `AllowUsers` line. A `join` on text, on a list of maps, with `attribute=`, or inside a path or a command still stays.
+- `{{ x | regex_replace('x', '') }}` becomes `replace`, but only when the pattern is plain text with no special characters, where Python's regular expressions and HCL's agree. A real regex, a `\1` or `ignorecase` stays.
+- A text default built with `+` or `~` and one `x if y else z`, such as geerlingguy.ntp's `"0{{ '.' + ntp_area if ntp_area else '' }}.pool.ntp.org iburst"`.
+
+A probe, such as a version check, can read a value from `vars/<family>.yml`, so it runs `apache2 -v` on Debian and `httpd -v` on Red Hat, as a step's arguments already could. And a `set_fact` of `"{{ munin_packages | default(munin_default_packages) }}"`, your list or else the one from `vars/<family>.yml`, as geerlingguy.munin picks its packages, makes `munin_packages` a variable you can set, with the family's list when you leave it null. An empty list you pass installs nothing, as in Ansible. A `set_fact` that tests a probe still stays, because the probe runs during the apply, and the reason now says so.
+
 ## What it leaves for you
 
 How much that is on real roles, measured on fifteen from Ansible Galaxy, is on [How much of a role converts](/guides/ansible-convert-coverage).
