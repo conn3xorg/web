@@ -235,7 +235,7 @@ run "deploy" {
 
 | Option | Description |
 | --- | --- |
-| `-i`, `-inventory` | The inventory file. This or `-circuits`. |
+| `-i`, `-inventory` | The inventory file, or a comma-separated host list such as `web1,web2,`. This or `-circuits`. |
 | `-circuits` | A directory whose circuits to take hosts from, instead of an inventory. Since v0.20.0. |
 | `-m` | The module to run. Without it, `-a` is a command. |
 | `-task` | A task file to run, instead of `-m`. |
@@ -255,6 +255,29 @@ run "deploy" {
 | `-list-hosts` | Print the hosts the pattern matches, as `ansible --list-hosts` does, and connect to none of them: `  hosts (2):` and a name per line, or with `-json` an array of names. With `-plan`, each run's hosts. A pattern that matches nothing prints `hosts (0)`. Since v0.28.0. |
 
 Each host is checked against known_hosts, as a plan checks it: an unknown host key fails that host. Nothing is written to state or to the working directory.
+
+## Coming from `ansible`
+
+The ad-hoc flags of `ansible` (ansible-core 2.22) and the `conn3x run` flag that does the same job:
+
+| `ansible` | `conn3x run` |
+| --- | --- |
+| `-i`, `--inventory` | `-i`, `-inventory`, or `-circuits DIR` to take hosts from your circuits |
+| `-i 'web1,web2,'` (a host list) | `-i 'web1,web2,'` (ports too: `web1:2222`) |
+| `-m`, `-a` | `-m`, `-a`. Some module names differ: `-m setup` is `-m facts` |
+| `-u`, `--user` | `-user` |
+| `--private-key` | `-private-key-file` |
+| `-b`, `--become` | `-become` (sudo to root only) |
+| `--become-password-file` | `-become-password-file` |
+| `-K`, `--ask-become-pass` | not yet: use `-become-password-file` |
+| `--become-user`, `--become-method` | not yet, [#1640](https://github.com/conn3xorg/conn3x/issues/1640) |
+| `-f`, `--forks` | `-forks` |
+| `-C`, `--check` | `-check` |
+| `--list-hosts` | `-list-hosts` |
+| `-l`, `--limit` | the pattern itself, such as `'webservers:&eu'` |
+| `-T`, `--timeout` | not yet, [#1639](https://github.com/conn3xorg/conn3x/issues/1639) |
+| `--vault-password-file`, `--vault-id`, `-J` | not yet, [#1641](https://github.com/conn3xorg/conn3x/issues/1641) |
+| `-e`, `-o`, `-t`, `-B`, `-P`, `-D`, `-k`, `-c`, `-v`, `-M`, `--task-timeout`, `--connection-password-file`, `--playbook-dir`, `--flush-cache`, `--ssh-common-args`, `--ssh-extra-args`, `--scp-extra-args`, `--sftp-extra-args` | not yet |
 
 ## Exit codes
 
