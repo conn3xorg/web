@@ -254,7 +254,7 @@ run "deploy" {
 | `-forks` | How many hosts to run on at once. Defaults to 10. Since v0.50.1, a value below 1 stops the run before any host, with exit code 1; before, it ran one host at a time. |
 | `-batch-size` | Run on this many hosts at a time, or a percentage such as `20%`, rounded up, starting the next batch once a batch is done. Since v0.19.0. |
 | `-max-failures` | With `-batch-size`, how many hosts may fail before no more batches start. Defaults to 0. The hosts never reached say `skipped`, and the exit code is 2. |
-| `-json` | Print one JSON object per host, with `host`, `status`, `error`, `stdout` and `stderr`, for scripts. |
+| `-json` | Print one JSON object per host, with `host`, `status`, `error`, `stdout` and `stderr`, for scripts. `status` is `ok`, `changed`, `would change`, `failed`, `unreachable` or `skipped`. |
 | `-list-hosts` | Print the hosts the pattern matches, as `ansible --list-hosts` does, and connect to none of them: `  hosts (2):` and a name per line, or with `-json` an array of names. With `-plan`, each run's hosts. A pattern that matches nothing prints `hosts (0)`. Since v0.28.0. |
 
 Each host is checked against known_hosts, as a plan checks it: an unknown host key fails that host. Nothing is written to state or to the working directory.
@@ -288,7 +288,8 @@ The ad-hoc flags of `ansible` (ansible-core 2.22) and the `conn3x run` flag that
 | --- | --- |
 | 0 | It ran on every host it matched, and none failed. |
 | 1 | An error before any host ran, such as a bad pattern, an unknown module, or a pattern that matches nothing. Since v0.50.0, a mistyped `-m` or `-a` argument name gets a did-you-mean, and an Ansible module name such as `ansible.builtin.apt` or `get_url` names the Conn3x module to use. |
-| 2 | At least one host failed. |
+| 2 | At least one host failed, and none was unreachable. |
+| 4 | At least one host was unreachable: Conn3x couldn't connect to it or log in, and it says `unreachable` rather than `failed`, as Ansible says `UNREACHABLE!`. It wins over 2, as in `ansible`. Since v0.51.0; before, such a host said `failed` and the run exited 2. Unreachable hosts count towards `-max-failures`. |
 
 ## Not yet
 
