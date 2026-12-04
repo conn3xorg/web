@@ -61,6 +61,8 @@ web2 | ok
 
 Since v0.50.1, an INI host line ends at a `#` that starts a word, as in Ansible, so `web1 ansible_host=192.0.2.10  # was 192.0.2.99` connects to 192.0.2.10. A quoted `#`, or one inside a value such as `a=b#c`, stays part of the value. A word after the host name without `=` is an error that names the line, and a host written `web2:2222` or `[2001:db8::2]:2222` gets that port as `ansible_port`, unless the line sets `ansible_port` itself. Before, the text after a `#` was read as more host variables, a word without `=` was dropped, and the port stayed part of the name.
 
+Since v0.51.0, `-i` takes a directory too, as `ansible -i inventory/` does: every inventory file in it, and in folders under it, is read into one, as [the inventory function](/reference/circuits/hosts#from-an-ansible-inventory) reads one.
+
 Since v0.50.0, `-i` also takes a comma-separated list of hosts instead of a file, as `ansible -i` does. A trailing comma makes a single host a list, and a port goes after a colon, with an IPv6 address in brackets. `-user`, `-port` and `-private-key-file` give the rest of the connection.
 
 ```sh

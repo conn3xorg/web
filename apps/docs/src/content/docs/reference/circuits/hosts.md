@@ -177,13 +177,15 @@ A host that doesn't set one of the first four leaves it to the circuit's `ssh` b
 3. The inventory file's host variables.
 4. `host_vars/<host>`.
 
-For each group or host, Conn3x reads a file called `web`, `web.yml`, `web.yaml` or `web.json`, or every such file in a `web/` directory, in name order. Only plain values come through: a list or a map is left out, since `vars` holds strings. So is a value encrypted with Ansible Vault. A whole file encrypted with Vault is an error.
+For each group or host, Conn3x reads a file called `web`, `web.yml`, `web.yaml` or `web.json`, or every such file in a `web/` directory, in name order. Only plain values come through: a list or a map is left out, since `vars` holds strings. So is a value encrypted with Ansible Vault. Since v0.51.0, so is a whole file encrypted with Vault, such as the usual `group_vars/all/vault.yml`: its variables are left unset, and `conn3x run` and `convert ansible` say so once, naming the file. Before, it was an error that stopped the read.
 
 The group takes in its child groups' hosts, and `"all"` takes in every host. An unknown group is an error that lists the groups the file has. A relative path is relative to where you run Conn3x, which is why the example starts with `path.module`.
 
+Since v0.51.0, the path can be a directory, as with `ansible -i inventory/`. Say you keep `hosts.ini` for the fixed machines and `cloud.yml` beside it: Conn3x reads both, plus anything in folders under them, in name order, into one inventory. A group named in two files gets the hosts and variables of both, and `group_vars/` and `host_vars/` come from inside the directory. It passes over what Ansible passes over: hidden files, `group_vars`, `host_vars`, `vars_plugins`, and names ending in `.md`, `.txt`, `.rst`, `.bak`, `.orig`, `.cfg`, `.retry`, `.swp`, `.rpm`, `.pyc`, `.pyo` or `~`.
+
 Host ranges expand as in Ansible: `web[01:20]` is `web01` to `web20`, `db-[a:f]` is `db-a` to `db-f`, and `[1:9:2]` counts in twos.
 
-Not read yet: `group_vars/` beside the playbook rather than the inventory, and dynamic inventory scripts or plugins.
+Not read yet: `group_vars/` beside the playbook rather than the inventory, and dynamic inventory scripts or plugins. Since v0.51.0, a plugin config such as `aws_ec2.yml` is an error that names it, as Ansible's YAML reader refuses one; before, it read as an empty inventory.
 
 ## Host object fields
 
