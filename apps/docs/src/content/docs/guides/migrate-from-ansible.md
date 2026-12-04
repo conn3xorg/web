@@ -315,6 +315,8 @@ module "app" {
 
 Since v0.51.0, a `site.yml` that pulls in one playbook per tier with `import_playbook` converts too. Each import is replaced by the plays of the file it names, nested imports included, with that file's paths read from its own directory, as Ansible reads them. An import with `when`, `vars` or `tags`, one named by Jinja, or one outside the playbook's directory stays for review.
 
+Since v0.51.0, `conn3x convert ansible -host-modules -out DIR` can carry over a task whose module has no Conn3x step yet, such as a module from a collection, instead of leaving it for review. It becomes a [`script` step](/modules/script) that runs that module on the host, through a small program Conn3x writes beside the circuit, `conn3x_ansible_module.py`. So the host needs ansible-core and the collection installed, and the program finds the module there as Ansible does, short names included. A plan runs the module in check mode, so drift is whatever its check mode can see, and a module without check mode is refused. Loops, values the converter can't write out, secrets and `become_user` still stay for review. It's off by default, since every other step runs with nothing installed on the host.
+
 Most playbooks are a list of roles. Since v0.11.0, converting one with `-out` converts the roles too. Each role the play runs, from its `roles:` list or from an `include_role` or `import_role` in its tasks (since v0.13.0, also one in a file the play pulls in with `import_tasks`), is read from `roles/` beside the playbook and written to a circuit directory beside the output file. The output calls each one as a `module`, in the order Ansible runs it:
 
 ```sh
