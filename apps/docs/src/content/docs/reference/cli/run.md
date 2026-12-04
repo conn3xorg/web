@@ -250,6 +250,7 @@ run "deploy" {
 | `-become-password-file` | A file holding sudo's password, for hosts where sudo asks for one, as `become_password_file` in a circuit's ssh block. Used only with `-become` or an inventory's `ansible_become`. The password goes to sudo on stdin, never on the command line or in `-json` output. |
 | `-vault-password-file` | A file holding the Ansible Vault password. With it, the inventory's vars files encrypted with `ansible-vault`, its inline `!vault` values, and an inventory file encrypted whole are decrypted, as `ansible --vault-password-file` decrypts them. Without it, `$ANSIBLE_VAULT_PASSWORD_FILE` is read; with neither, encrypted values are left unset, with a warning naming each file. The file is read whole, trimmed, and mustn't be empty. An executable file, which Ansible would run as a script, is refused. A wrong password stops the run and names the file. Since v0.51.0. |
 | `-check` | Say what would change, and change nothing. A command reports `would change`. |
+| `-e`, `-extra-vars` | A variable for every host, above anything the inventory sets: `NAME=VALUE` pairs, `@FILE` of YAML or JSON, or a JSON object such as `'{"ansible_port": 2222}'`. Repeat it for more; a later one wins. Use it to log in as someone else for one run, `-e ansible_user=bob`, where `-user` loses to the inventory's `ansible_user`, as Ansible's `-u` does. Each value is a single value, not a list or map. Since v0.51.0. |
 | `-user` | The user to log in as, where the inventory doesn't set `ansible_user`. |
 | `-port` | The SSH port, where the inventory doesn't set `ansible_port`. Since v0.50.1, a port outside 1-65535 stops the run before any host, with exit code 1. |
 | `-private-key-file` | The key to log in with, where the inventory doesn't set one. Defaults to the SSH agent. |
@@ -287,7 +288,8 @@ The ad-hoc flags of `ansible` (ansible-core 2.22) and the `conn3x run` flag that
 | `--vault-password-file`, `--vault-pass-file` | `-vault-password-file` |
 | `-J`, `--ask-vault-pass` | not yet: use `-vault-password-file` |
 | `--vault-id` | not yet: `-vault-password-file` gives one password for every vault |
-| `-e`, `-o`, `-t`, `-B`, `-P`, `-D`, `-k`, `-c`, `-v`, `-M`, `--task-timeout`, `--connection-password-file`, `--playbook-dir`, `--flush-cache`, `--ssh-common-args`, `--ssh-extra-args`, `--scp-extra-args`, `--sftp-extra-args` | not yet |
+| `-e`, `--extra-vars` | `-e`, `-extra-vars` (single values only) |
+| `-o`, `-t`, `-B`, `-P`, `-D`, `-k`, `-c`, `-v`, `-M`, `--task-timeout`, `--connection-password-file`, `--playbook-dir`, `--flush-cache`, `--ssh-common-args`, `--ssh-extra-args`, `--scp-extra-args`, `--sftp-extra-args` | not yet |
 
 ## Exit codes
 
