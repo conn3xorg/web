@@ -305,7 +305,8 @@ admins:
 
 - `unique` combines lists and single values from every layer into one list, highest priority first, with duplicates dropped. A map in any layer is an error.
 - `hash` combines maps. Where two layers set the same key in it, the higher one wins. It doesn't merge any deeper, and a value that isn't a map is an error.
-- `first`, the default, takes the first layer's value. `deep` isn't supported yet.
+- `deep` merges maps all the way down. Lists inside combine lowest priority first, without duplicates, the reverse of `unique`'s order, and a single value comes from the higher layer. Puppet's extra `deep` options, such as `knockout_prefix`, aren't supported, and a layer that sets one is refused.
+- `first`, the default, takes the first layer's value.
 - `merge` also takes Hiera's long form, `merge: { strategy: unique }`.
 - A key's setting comes from the highest-priority layer that has one, so `hosts/web1.yaml` can switch a merge back to `first` for itself.
 - `lookup_options` isn't returned in `values`. For a merged key, `from` lists every file it came from, highest priority first, joined by `, `.
