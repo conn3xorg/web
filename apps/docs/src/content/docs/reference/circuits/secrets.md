@@ -132,9 +132,11 @@ circuit "app" {
 
 **Keys.** Conn3x finds your age key where sops does: `SOPS_AGE_KEY`, the file `SOPS_AGE_KEY_FILE` names, or `sops/age/keys.txt` in your config directory. In CI, put the key in the pipeline's secret store as `SOPS_AGE_KEY`. To share the file with a teammate, add their age public key to `.sops.yaml` and run `sops updatekeys`. That's sops's own workflow, and Conn3x doesn't change it.
 
+**AWS KMS.** Since v0.51.0, a file encrypted to an AWS KMS key reads too, so CI and engineers can decrypt with their IAM role and nobody hands round a key file. Conn3x does what sops does: it calls KMS in the key's own region, with credentials from the usual AWS places (environment variables, `~/.aws/config` and `~/.aws/credentials`, or an instance or task role), the profile the file's `aws_profile` names, and the file's `role` assumed first when it has one. A file with an age recipient as well opens with your age key and makes no AWS call. An error names the key's ARN and what AWS said.
+
 **Checking.** Conn3x checks the file's MAC as sops does, so a value edited without the key, or moved to another key, stops the plan.
 
-**What it doesn't read yet:** recipients other than age, such as cloud KMS or PGP, and files that choose what to encrypt by comment, with `encrypted_comment_regex`. Writing and re-keying files is sops's job.
+**What it doesn't read yet:** recipients other than age and AWS KMS, such as Google Cloud KMS, Azure Key Vault or PGP, and files that choose what to encrypt by comment, with `encrypted_comment_regex`. Writing and re-keying files is sops's job.
 
 **From Ansible Vault.** `conn3x convert ansible` leaves each vaulted value as a TODO that says how to move it:
 
