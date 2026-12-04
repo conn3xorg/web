@@ -146,7 +146,7 @@ These configure a network device through its OpenTofu provider instead of a host
 | [CISO Assistant](/circuits/ciso-assistant) | Track compliance work with the CISO Assistant community app, in Podman on PostgreSQL. | v0.1.1 |
 | [ZAP](/circuits/zap) | OWASP ZAP baseline scans of URLs you list, on a systemd timer, reports on the host. | v0.2.0 |
 | [checkov](/circuits/checkov) | A pinned checkov in its own venv, installed from a hash-checked lock, for scanning infrastructure code. | v0.2.1 |
-| [cosign](/circuits/cosign) | A pinned, checksum-verified cosign on your hosts, for checking signatures on images and files. | v0.1.0 |
+| [cosign](/circuits/cosign) | A pinned, checksum-verified cosign on your hosts, for checking signatures on images and files. | v0.1.1 |
 | [in-toto](/circuits/in-toto) | in-toto in its own venv, from hash-locked requirements, for verifying how software was built. | v0.1.1 |
 | [TruffleHog](/circuits/trufflehog) | A pinned, checksum-verified TruffleHog, with optional scans of chosen paths for leaked secrets on a systemd timer. | v0.3.0 |
 
