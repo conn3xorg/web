@@ -32,7 +32,7 @@ Conn3x puts both halves in one configuration. The server's address goes straight
 | Taking over what's already running | `import` blocks for the cloud; Ansible keeps no state, so a playbook just runs against the server | `import` and `lifecycle` on cloud resources and on host steps alike |
 | Spotting hand edits | `tofu plan` for the cloud, `--check --diff` for the servers | `conn3x drift`, which exits `2` when either has moved |
 | Ad-hoc commands | `ansible all -a "uptime"` | [`conn3x run -i inventory.ini all -a uptime`](/reference/cli/run), against the same inventory |
-| Windows | Ansible's Windows support is long established | [Preview](/reference/maturity#preview-and-experimental-together), with experimental modules |
+| Windows | Ansible's Windows support is long established | [Preview](/reference/maturity#preview-and-experimental-together) |
 | Network devices | Ansible collections for many vendors' gear | [Arista EOS, Juniper Junos, VyOS and Cisco IOS](/network-devices) over their own CLI, and three circuits through community OpenTofu providers, all experimental |
 | Ecosystem | The Terraform and OpenTofu registries, plus Ansible Galaxy | The same registries, plus [127 official circuits](/circuits) |
 | Maturity | Ansible and Terraform have been in production use for more than a decade, and OpenTofu carries Terraform's codebase forward | Before 1.0, at v0.51.0 |
@@ -434,7 +434,7 @@ None of that has to be all or nothing. Because Conn3x runs your existing configu
 
 ## What Conn3x can't do yet
 
-- Windows Server is in preview, with experimental modules. A domain can be built, joined, given more controllers and filled with OUs, groups and users. Since v0.11.0 that includes a child domain, and group members from other domains in the forest, both tested on Azure. Members from across a forest trust haven't been tested.
+- Windows Server is in preview, though none of its modules is experimental now. A domain can be built, joined, given more controllers and filled with OUs, groups and users. Since v0.11.0 that includes a child domain, and group members from other domains in the forest, both tested on Azure. Members from across a forest trust haven't been tested.
 - Network devices means Arista EOS, Juniper Junos, VyOS and Cisco IOS for now: seventeen experimental modules over the device's own CLI, tested on cEOS-lab, vJunos-switch, a VyOS container, and IOS XE 17.18 and classic IOS 15.9 in Cisco Modeling Labs, and not yet on hardware.
 - macOS hosts are planned, not shipped.
 - The [web UI](/guides/web-ui) is experimental. There are no dynamic inventory plugins. `hosts` is an expression: read a static INI or YAML inventory with [`provider::conn3x::inventory`](/reference/circuits/hosts), or build it from resources and data sources.
