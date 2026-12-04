@@ -254,6 +254,7 @@ run "deploy" {
 | `-user` | The user to log in as, where the inventory doesn't set `ansible_user`. |
 | `-port` | The SSH port, where the inventory doesn't set `ansible_port`. Since v0.50.1, a port outside 1-65535 stops the run before any host, with exit code 1. |
 | `-private-key-file` | The key to log in with, where the inventory doesn't set one. Defaults to the SSH agent. |
+| `-task-timeout` | How many seconds each host's command, module or task may run once it's connected, as `ansible --task-timeout`. A host that runs out fails with `timed out after N seconds`, and the command ends with it, over SSH and on a local host alike. `0`, the default, is no limit. Since v0.51.0. |
 | `-timeout` | How many seconds to keep trying a host that isn't answering, where the inventory doesn't set `ansible_ssh_timeout`. Defaults to 10, as Ansible's does. With `-circuits`, a circuit's own `timeout` wins, and one with none keeps the ssh block's 3 minutes unless you give `-timeout`. Since v0.51.0; before, every host got the 3 minutes, so one that was down held up the whole report. |
 | `-known-hosts-file` | The known_hosts file to check hosts against. Defaults to `~/.ssh/known_hosts`. |
 | `-forks` | How many hosts to run on at once. Defaults to 10. Since v0.50.1, a value below 1 stops the run before any host, with exit code 1; before, it ran one host at a time. |
@@ -289,7 +290,8 @@ The ad-hoc flags of `ansible` (ansible-core 2.22) and the `conn3x run` flag that
 | `-J`, `--ask-vault-pass` | not yet: use `-vault-password-file` |
 | `--vault-id` | not yet: `-vault-password-file` gives one password for every vault |
 | `-e`, `--extra-vars` | `-e`, `-extra-vars` (single values only) |
-| `-o`, `-t`, `-B`, `-P`, `-D`, `-k`, `-c`, `-v`, `-M`, `--task-timeout`, `--connection-password-file`, `--playbook-dir`, `--flush-cache`, `--ssh-common-args`, `--ssh-extra-args`, `--scp-extra-args`, `--sftp-extra-args` | not yet |
+| `--task-timeout` | `-task-timeout` |
+| `-o`, `-t`, `-B`, `-P`, `-D`, `-k`, `-c`, `-v`, `-M`, `--connection-password-file`, `--playbook-dir`, `--flush-cache`, `--ssh-common-args`, `--ssh-extra-args`, `--scp-extra-args`, `--sftp-extra-args` | not yet |
 
 ## Exit codes
 
