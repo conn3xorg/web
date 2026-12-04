@@ -61,6 +61,8 @@ web2 | ok
 
 Since v0.50.1, an INI host line ends at a `#` that starts a word, as in Ansible, so `web1 ansible_host=192.0.2.10  # was 192.0.2.99` connects to 192.0.2.10. A quoted `#`, or one inside a value such as `a=b#c`, stays part of the value. A word after the host name without `=` is an error that names the line, and a host written `web2:2222` or `[2001:db8::2]:2222` gets that port as `ansible_port`, unless the line sets `ansible_port` itself. Before, the text after a `#` was read as more host variables, a word without `=` was dropped, and the port stayed part of the name.
 
+Since v0.51.0, `-i` takes a directory too, as `ansible -i inventory/` does: every inventory file in it, and in folders under it, is read into one, as [the inventory function](/reference/circuits/hosts#from-an-ansible-inventory) reads one.
+
 Since v0.50.0, `-i` also takes a comma-separated list of hosts instead of a file, as `ansible -i` does. A trailing comma makes a single host a list, and a port goes after a colon, with an IPv6 address in brackets. `-user`, `-port` and `-private-key-file` give the rest of the connection.
 
 ```sh
@@ -75,7 +77,9 @@ Since v0.28.0, `ansible_connection` picks how a host is reached, as in Ansible:
 - `docker` and `podman` (or `community.docker.docker` and `containers.podman.podman`) run in the container through the engine's exec. The container's name comes from `ansible_docker_host` or `ansible_podman_host`, then `ansible_host`, then the host's inventory name. Become carries over.
 - `ssh`, `smart`, or no `ansible_connection` at all, means SSH, as before. Any other value stops the run with a message naming it.
 
-Since v0.27.0, `ansible_become` runs that host's commands as root, as `-become` does for every host. It takes Ansible's true values, such as `true`, `yes` and `1`. Become goes to root with sudo only, so an `ansible_become_user` other than `root`, or an `ansible_become_method` other than `sudo`, stops the run before anything runs.
+Since v0.51.0, `conn3x run localhost` works with any inventory, as `ansible localhost` does. When the pattern is exactly `localhost`, `127.0.0.1` or `::1` and the inventory has no host by that name, Conn3x runs on a made-up host of that name with `ansible_connection=local`. It isn't part of `all`. An inventory that names `localhost` itself is used as written.
+
+Since v0.27.0, `ansible_become` runs that host's commands as root, as `-become` does for every host. It takes Ansible's true values, such as `true`, `yes` and `1`. Become goes through sudo only, so an `ansible_become_method` other than `sudo` stops the run before anything runs. Since v0.51.0, an `ansible_become_user` other than `root` runs `-a`'s command as that user, as `-become-user` does; with `-m`, `-task` or `-plan` it still stops the run.
 
 A host behind AWS Session Manager or Google Cloud IAP takes its proxy the way Ansible's do, since v0.20.0: `-o ProxyCommand=...` in `ansible_ssh_common_args` or `ansible_ssh_extra_args`. It runs without a shell, so a pipe or a `$` in it is refused.
 
@@ -114,6 +118,8 @@ A group's own hosts come before its children's. A name in brackets that isn't a 
 Without `-m`, `-a` is a command, run through the host's shell, and its output is printed under the host's line. A command always runs, so it always reports `changed`, or `failed` when it exits nonzero.
 
 With `-m`, it's any module a step can use, such as `service`, `package`, `file` or `windows_service`. `-a` holds its arguments as `NAME=VALUE`, split as a shell would split them, so quote a value with spaces. Values are read as in [`conn3x generate step`](/reference/cli/generate-step): as written for a string argument, and as HCL otherwise, such as `uid=1000` or `groups=["ops"]`. `-m file` also takes `src=PATH`, a text file on this machine to send as the content, as Ansible's `-m copy` does.
+
+Since v0.51.0, `{{ name }}` in `-a`, or in a module's `NAME=VALUE` values, is filled in from each host's variables, as Ansible fills it in: `-a 'rm -rf /srv/{{ app }}/cache'` runs with that host's `app`. `inventory_hostname` and `inventory_hostname_short` work too. A host without the name fails with `app is undefined`, and the others run. Without `-m`, `-a` runs through the host's shell, so a value is spliced in as shell text, as with `ansible -m shell`: write `{{ app | quote }}` to keep a value with spaces or a `;` as one word, as Ansible's `quote` filter does. Apart from `quote`, only plain names are filled in. Another filter such as `{{ app | upper }}`, an expression, or a `{% %}` statement stops the run before any host, rather than being sent as typed. To send braces to the host, as in `docker ps --format '{{.Names}}'`, wrap them as Ansible does: `'{% raw %}{{.Names}}{% endraw %}'`. Before v0.51.0, braces were sent as typed.
 
 `-m facts` reads each host's facts, the ones a [`conn3x_host`](/reference/host-facts) data source reads, as `ansible -m setup` does, and changes nothing: `web1 | os_family=redhat os_id=rocky os_version=10.0 os_codename="" service_manager=systemd arch=x86_64 cpus=2 memory_mb=3952 ipv4=10.0.0.5`. `-a 'filter=os_*,arch'` keeps the facts matching those globs. With `-json`, each host's object has them as `facts`, numbers as numbers. `-m setup` says to use `-m facts`. Since v0.28.0.
 
@@ -244,16 +250,21 @@ run "deploy" {
 | `-plan` | A plan file to run, instead of `-m` or `-task`. |
 | `-a` | The command, the module's arguments, or the task's or plan's params. |
 | `-become` | Run as root through `sudo`, as `become` in a circuit's ssh block. |
+| `-become-user` | Run `-a`'s command as this user, through `runuser`, where the inventory doesn't set `ansible_become_user`, which wins as it does in Ansible. Implies `-become`, since `runuser` needs root. With `-m`, `-task` or `-plan` it's refused for now, and so is a host's `ansible_become_user`. Since v0.51.0; before, `ansible_become_user` stopped every run. |
 | `-become-password-file` | A file holding sudo's password, for hosts where sudo asks for one, as `become_password_file` in a circuit's ssh block. Used only with `-become` or an inventory's `ansible_become`. The password goes to sudo on stdin, never on the command line or in `-json` output. |
+| `-vault-password-file` | A file holding the Ansible Vault password. With it, the inventory's vars files encrypted with `ansible-vault`, its inline `!vault` values, and an inventory file encrypted whole are decrypted, as `ansible --vault-password-file` decrypts them. Without it, `$ANSIBLE_VAULT_PASSWORD_FILE` is read; with neither, encrypted values are left unset, with a warning naming each file. The file is read whole, trimmed, and mustn't be empty. An executable file, which Ansible would run as a script, is refused. A wrong password stops the run and names the file. Since v0.51.0. |
 | `-check` | Say what would change, and change nothing. A command reports `would change`. |
+| `-e`, `-extra-vars` | A variable for every host, above anything the inventory sets: `NAME=VALUE` pairs, `@FILE` of YAML or JSON, or a JSON object such as `'{"ansible_port": 2222}'`. Repeat it for more; a later one wins. Use it to log in as someone else for one run, `-e ansible_user=bob`, where `-user` loses to the inventory's `ansible_user`, as Ansible's `-u` does. Each value is a single value, not a list or map. Since v0.51.0. |
 | `-user` | The user to log in as, where the inventory doesn't set `ansible_user`. |
 | `-port` | The SSH port, where the inventory doesn't set `ansible_port`. Since v0.50.1, a port outside 1-65535 stops the run before any host, with exit code 1. |
 | `-private-key-file` | The key to log in with, where the inventory doesn't set one. Defaults to the SSH agent. |
+| `-task-timeout` | How many seconds each host's command, module or task may run once it's connected, as `ansible --task-timeout`. A host that runs out fails with `timed out after N seconds`, and the command ends with it, over SSH and on a local host alike. `0`, the default, is no limit. Since v0.51.0. |
+| `-timeout` | How many seconds to keep trying a host that isn't answering, where the inventory doesn't set `ansible_ssh_timeout`. Defaults to 10, as Ansible's does. With `-circuits`, a circuit's own `timeout` wins, and one with none keeps the ssh block's 3 minutes unless you give `-timeout`. Since v0.51.0; before, every host got the 3 minutes, so one that was down held up the whole report. |
 | `-known-hosts-file` | The known_hosts file to check hosts against. Defaults to `~/.ssh/known_hosts`. |
 | `-forks` | How many hosts to run on at once. Defaults to 10. Since v0.50.1, a value below 1 stops the run before any host, with exit code 1; before, it ran one host at a time. |
 | `-batch-size` | Run on this many hosts at a time, or a percentage such as `20%`, rounded up, starting the next batch once a batch is done. Since v0.19.0. |
 | `-max-failures` | With `-batch-size`, how many hosts may fail before no more batches start. Defaults to 0. The hosts never reached say `skipped`, and the exit code is 2. |
-| `-json` | Print one JSON object per host, with `host`, `status`, `error`, `stdout` and `stderr`, for scripts. |
+| `-json` | Print one JSON object per host, with `host`, `status`, `error`, `stdout` and `stderr`, for scripts. `status` is `ok`, `changed`, `would change`, `failed`, `unreachable` or `skipped`. |
 | `-list-hosts` | Print the hosts the pattern matches, as `ansible --list-hosts` does, and connect to none of them: `  hosts (2):` and a name per line, or with `-json` an array of names. With `-plan`, each run's hosts. A pattern that matches nothing prints `hosts (0)`. Since v0.28.0. |
 
 Each host is checked against known_hosts, as a plan checks it: an unknown host key fails that host. Nothing is written to state or to the working directory.
@@ -272,14 +283,19 @@ The ad-hoc flags of `ansible` (ansible-core 2.22) and the `conn3x run` flag that
 | `-b`, `--become` | `-become` (sudo to root only) |
 | `--become-password-file` | `-become-password-file` |
 | `-K`, `--ask-become-pass` | not yet: use `-become-password-file` |
-| `--become-user`, `--become-method` | not yet, [#1640](https://github.com/conn3xorg/conn3x/issues/1640) |
+| `--become-user` | `-become-user`, for `-a` commands only, so far |
+| `--become-method` | not yet: Conn3x becomes root with sudo |
 | `-f`, `--forks` | `-forks` |
 | `-C`, `--check` | `-check` |
 | `--list-hosts` | `-list-hosts` |
 | `-l`, `--limit` | the pattern itself, such as `'webservers:&eu'` |
-| `-T`, `--timeout` | not yet, [#1639](https://github.com/conn3xorg/conn3x/issues/1639) |
-| `--vault-password-file`, `--vault-id`, `-J` | not yet, [#1641](https://github.com/conn3xorg/conn3x/issues/1641) |
-| `-e`, `-o`, `-t`, `-B`, `-P`, `-D`, `-k`, `-c`, `-v`, `-M`, `--task-timeout`, `--connection-password-file`, `--playbook-dir`, `--flush-cache`, `--ssh-common-args`, `--ssh-extra-args`, `--scp-extra-args`, `--sftp-extra-args` | not yet |
+| `-T`, `--timeout` | `-timeout` |
+| `--vault-password-file`, `--vault-pass-file` | `-vault-password-file` |
+| `-J`, `--ask-vault-pass` | not yet: use `-vault-password-file` |
+| `--vault-id` | not yet: `-vault-password-file` gives one password for every vault |
+| `-e`, `--extra-vars` | `-e`, `-extra-vars` (single values only) |
+| `--task-timeout` | `-task-timeout` |
+| `-o`, `-t`, `-B`, `-P`, `-D`, `-k`, `-c`, `-v`, `-M`, `--connection-password-file`, `--playbook-dir`, `--flush-cache`, `--ssh-common-args`, `--ssh-extra-args`, `--scp-extra-args`, `--sftp-extra-args` | not yet |
 
 ## Exit codes
 
@@ -287,7 +303,8 @@ The ad-hoc flags of `ansible` (ansible-core 2.22) and the `conn3x run` flag that
 | --- | --- |
 | 0 | It ran on every host it matched, and none failed. |
 | 1 | An error before any host ran, such as a bad pattern, an unknown module, or a pattern that matches nothing. Since v0.50.0, a mistyped `-m` or `-a` argument name gets a did-you-mean, and an Ansible module name such as `ansible.builtin.apt` or `get_url` names the Conn3x module to use. |
-| 2 | At least one host failed. |
+| 2 | At least one host failed, and none was unreachable. |
+| 4 | At least one host was unreachable: Conn3x couldn't connect to it or log in, and it says `unreachable` rather than `failed`, as Ansible says `UNREACHABLE!`. It wins over 2, as in `ansible`. Since v0.51.0; before, such a host said `failed` and the run exited 2. Unreachable hosts count towards `-max-failures`. |
 
 ## Not yet
 

@@ -451,6 +451,8 @@ probe "config_ok" {
 
 Where it stops depends on when the probe reads. If a step above it has a change pending, the probe reads during the apply, after that step, and a failed postcondition stops the apply there: the steps that wait for the probe don't run. The plan never runs the probe early, so it can't fail on a host the steps above haven't changed yet. If nothing above it has a change pending, the host already is what the apply would leave, so the probe reads at plan, and a failed postcondition fails the plan.
 
+Since v0.51.0, a probe's `lifecycle` also takes a `precondition`, checked on each host before the probe reads. That check happens at plan, even when the read waits for the apply. `conn3x convert ansible` writes one when a probe reads a value that only some releases' vars files set. A host that loads none of them stops at plan, where Ansible stops on the undefined value, unless you set the variable.
+
 ### What the plan shows
 
 While a probe's answer is pending, Conn3x can't know whether the steps that read it will run. The plan lists them anyway, as "may change":
