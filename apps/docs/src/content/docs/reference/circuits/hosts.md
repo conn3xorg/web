@@ -277,6 +277,39 @@ step "ntp" {
 - Write the hierarchy as a block list, or quote each path: in a `[ ]` list, YAML reads `{host}` as a mapping.
 - The function refuses a SOPS-encrypted layer, since whatever it returns can land in plan and state. Read a hierarchy with secrets in it through the ephemeral reader below.
 
+### Merging lists and maps across layers
+
+Since v0.51.0, a layer can ask for a key to be built up across layers instead of taken from the first one, with `lookup_options`, as in Hiera. Say every host gets the pool servers and `web1` also needs a local one:
+
+```yaml
+# common.yaml
+lookup_options:
+  ntp_servers:
+    merge: unique
+  admins:
+    merge: hash
+ntp_servers: [0.pool.ntp.org, 1.pool.ntp.org]
+admins:
+  alice: ops
+  bob: dev
+```
+
+```yaml
+# hosts/web1.yaml
+ntp_servers: [ntp.local]
+admins:
+  bob: ops
+```
+
+`web1` gets `ntp_servers = ["ntp.local", "0.pool.ntp.org", "1.pool.ntp.org"]` and `admins = { alice = "ops", bob = "ops" }`. Change `common.yaml` and every host follows, with nothing copied into the host files.
+
+- `unique` combines lists and single values from every layer into one list, highest priority first, with duplicates dropped. A map in any layer is an error.
+- `hash` combines maps. Where two layers set the same key in it, the higher one wins. It doesn't merge any deeper, and a value that isn't a map is an error.
+- `first`, the default, takes the first layer's value. `deep` isn't supported yet.
+- `merge` also takes Hiera's long form, `merge: { strategy: unique }`.
+- A key's setting comes from the highest-priority layer that has one, so `hosts/web1.yaml` can switch a merge back to `first` for itself.
+- `lookup_options` isn't returned in `values`. For a merged key, `from` lists every file it came from, highest priority first, joined by `, `.
+
 ### Encrypted layers
 
 Since v0.19.0, `ephemeral "conn3x_hostdata"` reads the same hierarchy with the same rule, first layer wins, and decrypts the layers that are encrypted with SOPS and age, such as a `common.sops.yaml` holding each environment's database password. It's ephemeral, so its values never reach plan or state. Use them in write-only arguments, such as `content_wo` and `password_wo`. Every value it gives is ephemeral, including ones from layers that aren't encrypted, so OpenTofu refuses them in an ordinary argument such as `content`. For values that aren't secret, use `provider::conn3x::hostdata`, which reads the same hierarchy into plain values.
