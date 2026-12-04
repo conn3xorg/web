@@ -313,6 +313,8 @@ module "app" {
 
 ### Roles a play runs
 
+Since v0.51.0, a `site.yml` that pulls in one playbook per tier with `import_playbook` converts too. Each import is replaced by the plays of the file it names, nested imports included, with that file's paths read from its own directory, as Ansible reads them. An import with `when`, `vars` or `tags`, one named by Jinja, or one outside the playbook's directory stays for review.
+
 Most playbooks are a list of roles. Since v0.11.0, converting one with `-out` converts the roles too. Each role the play runs, from its `roles:` list or from an `include_role` or `import_role` in its tasks (since v0.13.0, also one in a file the play pulls in with `import_tasks`), is read from `roles/` beside the playbook and written to a circuit directory beside the output file. The output calls each one as a `module`, in the order Ansible runs it:
 
 ```sh
