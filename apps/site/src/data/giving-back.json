@@ -1,6 +1,42 @@
 {
   "items": [
     {
+      "date": "2026-12-04",
+      "repo": "BerriAI/litellm",
+      "summary": "Following up on an OpenTelemetry span fix: checking that both new test cases really hit the early return.",
+      "url": "https://github.com/BerriAI/litellm/pull/55850#issuecomment-7396256174"
+    },
+    {
+      "date": "2026-12-04",
+      "repo": "keycloak/keycloak",
+      "summary": "Following up on the JWT grant audience fix, and pointing out an older test that leaks the same client setting.",
+      "url": "https://github.com/keycloak/keycloak/pull/55751#issuecomment-7396256536"
+    },
+    {
+      "date": "2026-12-04",
+      "repo": "prometheus/prometheus",
+      "summary": "Tracing which scrape errors reach the failure log once it moves into report(), including target_limit errors on every scrape.",
+      "url": "https://github.com/prometheus/prometheus/pull/20700#pullrequestreview-6180831853"
+    },
+    {
+      "date": "2026-12-04",
+      "repo": "prometheus/alertmanager",
+      "summary": "Following a duplicate time interval name through to where users saw it, in the alert groups API mutedBy list.",
+      "url": "https://github.com/prometheus/alertmanager/pull/5813#pullrequestreview-6180832016"
+    },
+    {
+      "date": "2026-12-04",
+      "repo": "tailscale/tailscale",
+      "summary": "Checking a Windows job object fix against x/sys: why a stack pointer passed as uintptr could go stale, and why pinning fixes it.",
+      "url": "https://github.com/tailscale/tailscale/pull/22840#pullrequestreview-6180832180"
+    },
+    {
+      "date": "2026-12-04",
+      "repo": "data-privacy-stack/presidio",
+      "summary": "Confirming the UTF-8 config fix covers every way the CLI loads a config file, extends: included.",
+      "url": "https://github.com/data-privacy-stack/presidio/pull/2589#pullrequestreview-6180832380"
+    },
+    {
       "date": "2026-12-03",
       "repo": "osquery/osquery",
       "summary": "Checking a sudoers include-depth fix against how sudo itself counts nesting, and which new tests fail without it.",
