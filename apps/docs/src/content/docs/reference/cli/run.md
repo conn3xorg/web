@@ -75,7 +75,9 @@ Since v0.28.0, `ansible_connection` picks how a host is reached, as in Ansible:
 - `docker` and `podman` (or `community.docker.docker` and `containers.podman.podman`) run in the container through the engine's exec. The container's name comes from `ansible_docker_host` or `ansible_podman_host`, then `ansible_host`, then the host's inventory name. Become carries over.
 - `ssh`, `smart`, or no `ansible_connection` at all, means SSH, as before. Any other value stops the run with a message naming it.
 
-Since v0.27.0, `ansible_become` runs that host's commands as root, as `-become` does for every host. It takes Ansible's true values, such as `true`, `yes` and `1`. Become goes to root with sudo only, so an `ansible_become_user` other than `root`, or an `ansible_become_method` other than `sudo`, stops the run before anything runs.
+Since v0.51.0, `conn3x run localhost` works with any inventory, as `ansible localhost` does. When the pattern is exactly `localhost`, `127.0.0.1` or `::1` and the inventory has no host by that name, Conn3x runs on a made-up host of that name with `ansible_connection=local`. It isn't part of `all`. An inventory that names `localhost` itself is used as written.
+
+Since v0.27.0, `ansible_become` runs that host's commands as root, as `-become` does for every host. It takes Ansible's true values, such as `true`, `yes` and `1`. Become goes through sudo only, so an `ansible_become_method` other than `sudo` stops the run before anything runs. Since v0.51.0, an `ansible_become_user` other than `root` runs `-a`'s command as that user, as `-become-user` does; with `-m`, `-task` or `-plan` it still stops the run.
 
 A host behind AWS Session Manager or Google Cloud IAP takes its proxy the way Ansible's do, since v0.20.0: `-o ProxyCommand=...` in `ansible_ssh_common_args` or `ansible_ssh_extra_args`. It runs without a shell, so a pipe or a `$` in it is refused.
 
