@@ -50,7 +50,7 @@ Since v0.50.1, a handler that restarts a service a `set_fact` picks per family c
 
 | Option | Description |
 | --- | --- |
-| `-i=FILE` | An INI, YAML or JSON inventory. Each circuit's `hosts`, and the `ssh` block's `user` and `port`, come from it. |
+| `-i=FILE` | An INI, YAML or JSON inventory, or since v0.51.0 a directory of them, read as `ansible -i` reads one. Each circuit's `hosts`, and the `ssh` block's `user` and `port`, come from it. |
 | `-inventory=FILE` | The same as `-i`. |
 | `-out=FILE` | Write the circuits to `FILE` instead of standard output. An existing file is overwritten, and since v0.12.0 a link at that path is replaced, not written through. Since v0.11.0, the roles the playbook runs are written beside it, each as a circuit directory, and a directory that already has files is kept as it is. With `-role`, the new directory to write the circuit to. |
 | `-role=DIR` | Convert the Ansible role in `DIR` into a circuit directory. Needs `-out`. |

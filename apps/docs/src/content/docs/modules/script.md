@@ -52,7 +52,7 @@ The program reads one JSON object on stdin and prints one on stdout. Conn3x runs
 | `apply` | Make the host match `args`. | `{"state": {...}, "changed": true}` |
 | `remove` | Undo what it did. Only with `on_remove = "delete"`. | `{}` |
 
-`state` and `changes` are yours to shape; Conn3x stores them and shows `changes` in the plan as written. To fail, print `{"error": "what went wrong"}` or exit non-zero, and the step fails with your message.
+`state` and `changes` are yours to shape; Conn3x stores them and shows `changes` in the plan as written. Since v0.51.0, a plan also says what the apply would change in a warning, `script on HOST: the apply changes, as the program's plan says:` and your `changes`. For a new step that means the plan runs your `read` and `plan` on the host before the step exists, so `plan` must not change anything there; a host that can't be reached yet, such as one the same apply creates, is passed over. To fail, print `{"error": "what went wrong"}` or exit non-zero, and the step fails with your message.
 
 Here is the program from the example, which keeps one `KEY=VALUE` line in a file:
 
