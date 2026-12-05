@@ -1,6 +1,48 @@
 {
   "items": [
     {
+      "date": "2026-12-05",
+      "repo": "osquery/osquery",
+      "summary": "Reviewing interface type docs, and finding that Linux truncates the type to 8 bits, so loopback shows 4 instead of 772.",
+      "url": "https://github.com/osquery/osquery/pull/9374#pullrequestreview-6198780479"
+    },
+    {
+      "date": "2026-12-05",
+      "repo": "data-privacy-stack/presidio",
+      "summary": "Reviewing a clearer error for missing Stanza, and pointing out a second entry point that still fails the old way.",
+      "url": "https://github.com/data-privacy-stack/presidio/pull/2592#pullrequestreview-6198773930"
+    },
+    {
+      "date": "2026-12-05",
+      "repo": "withastro/astro",
+      "summary": "Confirming a build speedup for sites with thousands of redirects keeps exactly the old route-matching behaviour.",
+      "url": "https://github.com/withastro/astro/pull/18938#pullrequestreview-6198769095"
+    },
+    {
+      "date": "2026-12-05",
+      "repo": "prometheus/alertmanager",
+      "summary": "Checking the new SMTP TLS docs against the code, and noting that LOGIN auth sends the password unencrypted when TLS is off.",
+      "url": "https://github.com/prometheus/alertmanager/pull/5812#pullrequestreview-6198766093"
+    },
+    {
+      "date": "2026-12-05",
+      "repo": "tailscale/tailscale",
+      "summary": "Reviewing a Taildrop fix for NAS symlinked folders, and flagging that it reopens the receive-folder swap an earlier security fix closed.",
+      "url": "https://github.com/tailscale/tailscale/pull/22906#pullrequestreview-6198761861"
+    },
+    {
+      "date": "2026-12-05",
+      "repo": "osquery/osquery",
+      "summary": "Reviewing the curl table's new default user agent: a link dependency it doesn't declare, and the --tls_user_agent flag it doesn't follow.",
+      "url": "https://github.com/osquery/osquery/pull/9371#pullrequestreview-6198752919"
+    },
+    {
+      "date": "2026-12-05",
+      "repo": "prometheus/prometheus",
+      "summary": "Reviewing a fix for a promtool panic: why two failing targets crash the dedup check, and why a string error fixes the JSON too.",
+      "url": "https://github.com/prometheus/prometheus/pull/20719#pullrequestreview-6198742453"
+    },
+    {
       "date": "2026-12-04",
       "repo": "BerriAI/litellm",
       "summary": "Following up on an OpenTelemetry span fix: checking that both new test cases really hit the early return.",
