@@ -23,7 +23,7 @@ It works for `file`, `template`, `line`, `block`, `ini` and `replace` steps with
 
 ## How it works
 
-`rollback` reads the step from state, connects to its host with the step's own `ssh` settings, and writes the copy back over the file, through the same write an apply uses. The file gets the copy's mode and owner. If the step's path is a symlink, the file it points to is put back, as an edit writes to it.
+`rollback` reads the step from state, connects to its host with the step's own `ssh` settings, and writes the copy back over the file, through the same write an apply uses. The file gets the copy's mode and owner. For a `line`, `block`, `ini` or `replace` step whose path is a symlink, the file it points to is put back, since that's the file the edit wrote and the backup copied.
 
 Before writing, it checks that the file is still what that apply left. For a `file` or `template` step, it compares the file with the hash state recorded, as [drift](/reference/cli/drift) does. For an edit step, the file has to be exactly what the step's edit makes of the backup copy. Anything else, a hand edit or another step's edit since, would be lost along with the change, so `rollback` refuses, and says to use `-force` if you mean it.
 
@@ -40,7 +40,7 @@ Your circuit still asks for the new content. `rollback` says so every time, beca
 ## Options
 
 - `-force`: put the copy back even though the file changed since the apply. The current file is still copied beside itself first.
-- `-json`: print one JSON object with `address`, `status`, `error`, `path`, `backup_file`, `saved_copy`, `handlers` and `note`.
+- `-json`: print one JSON object with `address`, `status`, `error`, `path`, `backup_file`, `saved_copy`, `handlers` and `note`. Each entry in `handlers` is `{address, run}`: the handler's address, and what to run on the host.
 
 ## Exit codes
 
