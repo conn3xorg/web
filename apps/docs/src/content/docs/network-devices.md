@@ -279,7 +279,7 @@ As with Junos and EOS, a router's steps in a circuit share one commit per apply,
 
 ## Cisco IOS XE
 
-New in v0.20.0, and experimental. [`ios_config`](/modules/ios_config) owns lines of an IOS XE device's running configuration, under the blocks they sit in, the way `eos_config` does on Arista. It's tested against IOS XE 17.18 (IOL-XE) and classic IOS 15.9 (IOSv) in Cisco Modeling Labs on a lab VM, not yet in CI and not on hardware.
+New in v0.20.0, and experimental. [`ios_config`](/modules/ios_config) owns lines of an IOS XE device's running configuration, under the blocks they sit in, the way `eos_config` does on Arista. It's tested against IOS XE 17.18 and 26.02 (IOL-XE and IOL-L2-XE) and classic IOS 15.9 (IOSv) in Cisco Modeling Labs on a lab VM, not yet in CI and not on hardware. Alongside it are steps that own one thing each: [`ios_hostname`](/modules/ios_hostname), [`ios_interface`](/modules/ios_interface), [`ios_vlan`](/modules/ios_vlan), [`ios_static_route`](/modules/ios_static_route) and, since v0.52.0, [`ios_banner`](/modules/ios_banner) for a login warning over several lines.
 
 ### The login
 
@@ -290,7 +290,7 @@ Log in as a user with privilege 15, so the session starts at `#`, with an SSH ke
 IOS has no candidate configuration: each line is live once typed, and a refused line doesn't stop the ones after it. What makes a change safe is the revert timer.
 
 1. **The checks.** The device must have a configuration archive (`archive` with a `path`), which the revert timer rolls back to, and no change already waiting for its confirm. If either is missing, Conn3x stops before it types anything.
-2. **The change**, under `configure terminal revert timer 5`. If IOS answers any line with a `%` message, Conn3x runs `configure revert now` at once, and nothing of the change stays.
+2. **The change**, under `configure terminal revert timer 5`. If IOS refuses any line, with a `%` message or `Command rejected:`, Conn3x runs `configure revert now` at once, and nothing of the change stays. The notes IOS XE 26.02 prints after a key or password it takes, such as its AAA policy hint, aren't refusals.
 3. **The confirm.** After `confirm_after`, Conn3x logs in again, runs `configure confirm`, and saves with `write memory`. A change that locks Conn3x out never gets confirmed, so IOS rolls it back by itself within five minutes.
 
 ### One change per device
@@ -305,6 +305,6 @@ Upgrading changes one thing for a host with a pinned RSA `host_key`. If its sshd
 
 ## What's coming
 
-- More EOS, Junos, VyOS and IOS XE modules, and `lines_wo` for secrets in `ios_config`. See the [roadmap](/roadmap).
+- More EOS, Junos, VyOS and IOS XE modules, such as an IOS user step. See the [roadmap](/roadmap).
 
 Until then, the provider-backed circuits work today: [RouterOS baseline](/circuits/routeros-baseline), [OPNsense VLANs](/circuits/opnsense-vlans) and [Proxmox VE network](/circuits/proxmox-network).

@@ -611,7 +611,7 @@ step "migrate" {
 }
 ```
 
-To restart every host, give the restart its own step after the `run_once` one, or notify the handler from a step that runs on every host.
+To restart every host, give the restart its own step after the `run_once` one, or notify the handler from a step that runs on every host. Since v0.52.0, `validate` and `plan` warn when a `run_once` step notifies a handler, so the trap doesn't go unseen.
 
 ## on
 
