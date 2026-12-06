@@ -307,7 +307,7 @@ conn3x apply -batch-size=1,5,50% -max-failures=10%
   max_failures = "10%"
 ```
 
-With 20 hosts that change, that's batches of 1, 5, 10 and 4, and the question before the first one names them: `which roll out in 4 batches: 1, 5, 10, 4`. An empty list, or an item that isn't a number of hosts or a percentage, is refused, naming the item: `batch_size item 2: "0" isn't a number of hosts`. New in v0.53.0.
+With 20 hosts that change, that's batches of 1, 5, 10 and 4, and the question before the first one names them: `which roll out in 4 batches: 1, 5, 10, 4`. An empty list, or an item that isn't a number of hosts or a percentage, is refused, naming the item: `batch_size item 2: "0" isn't a number of hosts`. Since v0.53.0.
 
 ### When a rollout stops
 
