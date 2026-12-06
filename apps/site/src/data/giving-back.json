@@ -1,6 +1,42 @@
 {
   "items": [
     {
+      "date": "2026-12-06",
+      "repo": "prometheus/prometheus",
+      "summary": "Confirming a fix for range queries that ran every 1000ms when asked for 1.001s steps, and showing it fixes lookback_delta too.",
+      "url": "https://github.com/prometheus/prometheus/pull/20725#pullrequestreview-6208219277"
+    },
+    {
+      "date": "2026-12-06",
+      "repo": "prometheus/alertmanager",
+      "summary": "Checking the port 465 TLS docs against the code, and suggesting wording that makes clear implicit TLS ignores require_tls.",
+      "url": "https://github.com/prometheus/alertmanager/pull/5820#pullrequestreview-6208221770"
+    },
+    {
+      "date": "2026-12-06",
+      "repo": "osquery/osquery",
+      "summary": "Confirming from the Windows event manifest that the new process start event is the old one plus one field, so the fix is safe.",
+      "url": "https://github.com/osquery/osquery/pull/9375#pullrequestreview-6208225888"
+    },
+    {
+      "date": "2026-12-06",
+      "repo": "osquery/osquery",
+      "summary": "Reviewing a fix for an unbounded process event cache on Windows, and confirming the iterator bug it also fixes.",
+      "url": "https://github.com/osquery/osquery/pull/9376#pullrequestreview-6208225950"
+    },
+    {
+      "date": "2026-12-06",
+      "repo": "withastro/astro",
+      "summary": "Pointing out that a route parameter fix was already merged in July, and that the branch is 1,536 commits behind.",
+      "url": "https://github.com/withastro/astro/pull/18950#pullrequestreview-6208230716"
+    },
+    {
+      "date": "2026-12-06",
+      "repo": "tailscale/tailscale",
+      "summary": "Reviewing a DNS test race fix, and checking that no code path can end up with a zero TCP timeout.",
+      "url": "https://github.com/tailscale/tailscale/pull/22945#pullrequestreview-6208233460"
+    },
+    {
       "date": "2026-12-05",
       "repo": "osquery/osquery",
       "summary": "Reviewing interface type docs, and finding that Linux truncates the type to 8 bits, so loopback shows 4 instead of 772.",
