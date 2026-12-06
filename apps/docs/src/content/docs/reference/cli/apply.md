@@ -262,7 +262,7 @@ circuit "web" {
 
 1. Plans everything, shows the plan and asks once, or goes ahead with `-auto-approve`.
 2. Applies any other changes in the plan first, in one go. See [Other changes](#other-changes).
-3. Cuts the hosts that have changes into batches, in name order, with `web2` before `web10`. A host with nothing to change isn't in any batch. A percentage is of the hosts that change, rounded up, and a batch always has at least one host.
+3. Cuts the hosts that have changes into batches, in name order, with `web2` before `web10`. A host with nothing to change isn't in any batch. A percentage is of the hosts that change, rounded down, as Ansible's `serial` does, and a batch always has at least one host. Since v0.54.0, percentages round down; before that they rounded up.
 4. For each batch, plans again with [`-limit`](/reference/cli/plan#-limit) set to its hosts, and applies that plan. A batch's plan may only make changes the plan you approved had; anything else stops the run, since something changed in between.
 5. After a batch fails, plans its hosts again to see which still have changes left. Those count as failed. After every batch, if every host in it failed, or more hosts have failed than `max_failures` allows, no more batches start, and apply lists the hosts that failed and the ones it never reached.
 
