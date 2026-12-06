@@ -134,9 +134,11 @@ circuit "app" {
 
 **AWS KMS.** Since v0.51.0, a file encrypted to an AWS KMS key reads too, so CI and engineers can decrypt with their IAM role and nobody hands round a key file. Conn3x does what sops does: it calls KMS in the key's own region, with credentials from the usual AWS places (environment variables, `~/.aws/config` and `~/.aws/credentials`, or an instance or task role), the profile the file's `aws_profile` names, and the file's `role` assumed first when it has one. A file with an age recipient as well opens with your age key and makes no AWS call. An error names the key's ARN and what AWS said.
 
+**Google Cloud KMS.** Since v0.53.0, the same goes for a file encrypted to a Cloud KMS key: you decrypt with your own Google identity. Conn3x finds credentials in the order sops does. First `GOOGLE_CREDENTIALS`, either the path to a credentials file or the JSON itself. Then an access token in `GOOGLE_OAUTH_ACCESS_TOKEN`. Then Application Default Credentials, which covers `gcloud auth application-default login`, `GOOGLE_APPLICATION_CREDENTIALS`, and the service account of a VM or a CI runner with workload identity. Your identity needs Decrypt on the key, which `roles/cloudkms.cryptoKeyDecrypter` grants. An AWS KMS key in the same file is tried first, and an age recipient before either. An error names the key's resource ID and what Google said.
+
 **Checking.** Conn3x checks the file's MAC as sops does, so a value edited without the key, or moved to another key, stops the plan.
 
-**What it doesn't read yet:** recipients other than age and AWS KMS, such as Google Cloud KMS, Azure Key Vault or PGP, and files that choose what to encrypt by comment, with `encrypted_comment_regex`. Writing and re-keying files is sops's job.
+**What it doesn't read yet:** recipients other than age, AWS KMS and Google Cloud KMS, such as Azure Key Vault or PGP, and files that choose what to encrypt by comment, with `encrypted_comment_regex`. Writing and re-keying files is sops's job.
 
 **From Ansible Vault.** `conn3x convert ansible` leaves each vaulted value as a TODO that says how to move it:
 

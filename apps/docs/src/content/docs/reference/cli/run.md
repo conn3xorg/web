@@ -79,7 +79,7 @@ Since v0.28.0, `ansible_connection` picks how a host is reached, as in Ansible:
 
 Since v0.51.0, `conn3x run localhost` works with any inventory, as `ansible localhost` does. When the pattern is exactly `localhost`, `127.0.0.1` or `::1` and the inventory has no host by that name, Conn3x runs on a made-up host of that name with `ansible_connection=local`. It isn't part of `all`. An inventory that names `localhost` itself is used as written.
 
-Since v0.27.0, `ansible_become` runs that host's commands as root, as `-become` does for every host. It takes Ansible's true values, such as `true`, `yes` and `1`. Become goes through sudo only, so an `ansible_become_method` other than `sudo` stops the run before anything runs. Since v0.51.0, an `ansible_become_user` other than `root` runs `-a`'s command as that user, as `-become-user` does; with `-m`, `-task` or `-plan` it still stops the run.
+Since v0.27.0, `ansible_become` runs that host's commands as root, as `-become` does for every host. It takes Ansible's true values, such as `true`, `yes` and `1`. Become goes through sudo only, so an `ansible_become_method` other than `sudo` stops the run before anything runs. Since v0.51.0, an `ansible_become_user` other than `root` runs `-a`'s command as that user, as `-become-user` does. Since v0.53.0 it also sets `user` on `-m command`, `pip` and `gem`; with any other module, `-task` or `-plan` it still stops the run.
 
 A host behind AWS Session Manager or Google Cloud IAP takes its proxy the way Ansible's do, since v0.20.0: `-o ProxyCommand=...` in `ansible_ssh_common_args` or `ansible_ssh_extra_args`. It runs without a shell, so a pipe or a `$` in it is refused.
 
@@ -250,9 +250,10 @@ run "deploy" {
 | `-plan` | A plan file to run, instead of `-m` or `-task`. |
 | `-a` | The command, the module's arguments, or the task's or plan's params. |
 | `-become` | Run as root through `sudo`, as `become` in a circuit's ssh block. |
-| `-become-user` | Run `-a`'s command as this user, through `runuser`, where the inventory doesn't set `ansible_become_user`, which wins as it does in Ansible. Implies `-become`, since `runuser` needs root. With `-m`, `-task` or `-plan` it's refused for now, and so is a host's `ansible_become_user`. Since v0.51.0; before, `ansible_become_user` stopped every run. |
+| `-become-user` | Run `-a`'s command as this user, through `runuser`, where the inventory doesn't set `ansible_become_user`, which wins as it does in Ansible. Implies `-become`, since `runuser` needs root. Since v0.53.0 it also sets `user` on `-m command`, [`pip`](/modules/pip) and [`gem`](/modules/gem), unless `-a` gives one; `gem` needs `user_install=true` with it. With other modules, `-task` or `-plan` it's refused, and so is a host's `ansible_become_user`. Since v0.51.0; before, `ansible_become_user` stopped every run. |
 | `-become-password-file` | A file holding sudo's password, for hosts where sudo asks for one, as `become_password_file` in a circuit's ssh block. Used only with `-become` or an inventory's `ansible_become`. The password goes to sudo on stdin, never on the command line or in `-json` output. |
 | `-vault-password-file` | A file holding the Ansible Vault password. With it, the inventory's vars files encrypted with `ansible-vault`, its inline `!vault` values, and an inventory file encrypted whole are decrypted, as `ansible --vault-password-file` decrypts them. Without it, `$ANSIBLE_VAULT_PASSWORD_FILE` is read; with neither, encrypted values are left unset, with a warning naming each file. The file is read whole, trimmed, and mustn't be empty. An executable file, which Ansible would run as a script, is refused. A wrong password stops the run and names the file. Since v0.51.0. |
+| `-vault-id` | A vault password as `LABEL@FILE`, or `FILE`, as `ansible --vault-id`. Repeat it for an inventory encrypted with more than one password, such as `-vault-id dev@dev.pass -vault-id prod@prod.pass`. The passwords from `$ANSIBLE_VAULT_IDENTITY_LIST` come first, then each `-vault-id`, then `-vault-password-file`, and each is tried in that order, as ansible-core does by default; a vault none of them opens names its label. `prompt` is refused, as an executable file is. Since v0.53.0. |
 | `-check` | Say what would change, and change nothing. A command reports `would change`. |
 | `-e`, `-extra-vars` | A variable for every host, above anything the inventory sets: `NAME=VALUE` pairs, `@FILE` of YAML or JSON, or a JSON object such as `'{"ansible_port": 2222}'`. Repeat it for more; a later one wins. Use it to log in as someone else for one run, `-e ansible_user=bob`, where `-user` loses to the inventory's `ansible_user`, as Ansible's `-u` does. Each value is a single value, not a list or map. Since v0.51.0. |
 | `-user` | The user to log in as, where the inventory doesn't set `ansible_user`. |
@@ -292,7 +293,7 @@ The ad-hoc flags of `ansible` (ansible-core 2.22) and the `conn3x run` flag that
 | `-T`, `--timeout` | `-timeout` |
 | `--vault-password-file`, `--vault-pass-file` | `-vault-password-file` |
 | `-J`, `--ask-vault-pass` | not yet: use `-vault-password-file` |
-| `--vault-id` | not yet: `-vault-password-file` gives one password for every vault |
+| `--vault-id` | `-vault-id` (since v0.53.0) |
 | `-e`, `--extra-vars` | `-e`, `-extra-vars` (single values only) |
 | `--task-timeout` | `-task-timeout` |
 | `-o`, `-t`, `-B`, `-P`, `-D`, `-k`, `-c`, `-v`, `-M`, `--connection-password-file`, `--playbook-dir`, `--flush-cache`, `--ssh-common-args`, `--ssh-extra-args`, `--scp-extra-args`, `--sftp-extra-args` | not yet |
