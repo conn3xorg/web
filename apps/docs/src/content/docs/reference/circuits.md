@@ -55,9 +55,9 @@ circuit "web" {
 ```text
 circuit "NAME" {
   hosts        = EXPRESSION
-  strategy     = "lockstep" | "per_host" # optional
-  batch_size   = NUMBER | "PERCENT%"     # optional, with per_host
-  max_failures = NUMBER | "PERCENT%"     # optional, with batch_size
+  strategy     = "lockstep" | "per_host"           # optional
+  batch_size   = NUMBER | "PERCENT%" | [SIZE, ...] # optional, with per_host
+  max_failures = NUMBER | "PERCENT%"               # optional, with batch_size
 
   ssh {
     ARGUMENT = EXPRESSION
@@ -87,8 +87,8 @@ A circuit block takes one label, the circuit's name, and these arguments and blo
 | --- | --- | --- |
 | `hosts` | Yes | The hosts to configure. A map of host names to addresses or host objects, or a set of addresses. See [Hosts](/reference/circuits/hosts). |
 | `strategy` | No | `"lockstep"`, the default: each step waits for the step before it on every host. `"per_host"`: each host runs its own chain of steps. Since v0.9.0. See [Per host](/reference/circuits/steps#per-host). |
-| `batch_size` | No | Apply the circuit to this many hosts at a time, such as `2`, or this percentage of the hosts that change, such as `"20%"`. Needs `strategy = "per_host"`, and has to be a constant. New in v0.15.0. See [Batches](/reference/cli/apply#batches). |
-| `max_failures` | No | With `batch_size`, how many hosts may fail before no more batches start: a number, such as `2`, or a percentage of the hosts that change, rounded down, such as `"20%"`. A constant. Defaults to `0`: the first failure stops the rollout. New in v0.15.0; percentages since v0.16.0. |
+| `batch_size` | No | Apply the circuit to this many hosts at a time, such as `2`, or this percentage of the hosts that change, such as `"20%"`, or a list of them, such as `[1, 5, "50%"]`: each the next batch's size, the last repeating. Needs `strategy = "per_host"`, and has to be a constant. New in v0.15.0; lists since v0.53.0. See [Batches that widen](/reference/cli/apply#batches-that-widen). |
+| `max_failures` | No | With `batch_size`, how many hosts may fail before no more batches start: a number, such as `2`, or a percentage of the batch that ran, rounded down, such as `"20%"`. A batch whose every host failed stops the rollout either way. A constant. Defaults to `0`: the first failure stops the rollout. New in v0.15.0; percentages since v0.16.0, of the batch since v0.53.0. See [When a rollout stops](/reference/cli/apply#when-a-rollout-stops). |
 | `ssh` | Yes | Exactly one block. How to log in to every host. See [The ssh block](/reference/circuits/ssh). |
 | `step` | No | Any number of blocks. Each holds one module and runs on every host, in the order written. See [Steps](/reference/circuits/steps). |
 | `handler` | No | Any number of blocks. Each restarts or reloads a service, or, since v0.48.0, runs a command, on the hosts where a step that notifies it changed something. Since v0.48.0, handlers run in the order written. See [Handlers](/reference/circuits/handlers). |

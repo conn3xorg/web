@@ -251,7 +251,7 @@ A circuit with [`batch_size`](/reference/circuits) rolls out a few hosts at a ti
 circuit "web" {
   hosts        = var.web_hosts
   strategy     = "per_host"
-  batch_size   = 2      # or a percentage, such as "20%"
+  batch_size   = 2      # or "20%", or a list such as [1, 5, "50%"]
   max_failures = 0      # the default
 
   ...
@@ -264,14 +264,14 @@ circuit "web" {
 2. Applies any other changes in the plan first, in one go. See [Other changes](#other-changes).
 3. Cuts the hosts that have changes into batches, in name order, with `web2` before `web10`. A host with nothing to change isn't in any batch. A percentage is of the hosts that change, rounded up, and a batch always has at least one host.
 4. For each batch, plans again with [`-limit`](/reference/cli/plan#-limit) set to its hosts, and applies that plan. A batch's plan may only make changes the plan you approved had; anything else stops the run, since something changed in between.
-5. After a batch fails, plans its hosts again to see which still have changes left. Those count as failed. Once more hosts have failed than `max_failures`, no more batches start, and apply lists the hosts that failed and the ones it never reached.
+5. After a batch fails, plans its hosts again to see which still have changes left. Those count as failed. After every batch, if every host in it failed, or more hosts have failed than `max_failures` allows, no more batches start, and apply lists the hosts that failed and the ones it never reached.
 
 ```text
 $ conn3x apply
 ...
 Plan: 5 to add, 0 to change, 0 to destroy.
 
-Circuit "web" changes 5 hosts, which roll out in 3 batches of up to 2. No more batches start once more than 0 hosts have failed.
+Circuit "web" changes 5 hosts, which roll out in 3 batches: 2, 2, 1. No more batches start once more than 0 hosts have failed, or once every host in a batch has failed.
 
 Do you want to perform these actions in batches?
   Only 'yes' will be accepted to approve.
@@ -289,24 +289,39 @@ Error: 1 host failed, more than max_failures = 0, so no more batches start.
 
 When every batch runs but some hosts failed within `max_failures`, apply still exits 1 and names them. When none failed, it ends with `All 3 batches applied.` The next apply works as [When a step fails](#when-a-step-fails) describes: it batches only the hosts with something left to do.
 
-`max_failures` can be a percentage too, such as `"20%"`: of the hosts that change, rounded down, over the whole rollout. Ansible's `max_fail_percentage` counts within each batch instead. Apply's messages give both forms, such as `within max_failures = 20% (2 of 10 hosts)`. Percentages are new in v0.16.0.
-
 `-batch-size` and `-max-failures` override the circuit's values for one run, and apply to every batched circuit:
 
 ```sh
 conn3x apply -batch-size=1 -max-failures=2
-conn3x apply -max-failures=10%
+conn3x apply -batch-size=1,5,50% -max-failures=10%
 ```
 
 [`-limit`](/reference/cli/plan#-limit) narrows the hosts that get batched: `-limit='web*'` rolls out only the matching hosts. [`-report`](#-report) writes one report for the whole rollout, with every batch's hosts in it; a host from a batch that never started isn't in it, and the report's errors name those. Both are new in v0.16.0.
+
+### Batches that widen
+
+`batch_size` can be a list, read as Ansible reads a `serial` list: each item is the size of the next batch, and the last repeats until no host is left. Numbers and percentages mix. The safe way to roll a change out is one host first, then a few, then the rest:
+
+```hcl
+  batch_size   = [1, 5, "50%"]
+  max_failures = "10%"
+```
+
+With 20 hosts that change, that's batches of 1, 5, 10 and 4, and the question before the first one names them: `which roll out in 4 batches: 1, 5, 10, 4`. An empty list, or an item that isn't a number of hosts or a percentage, is refused, naming the item: `batch_size item 2: "0" isn't a number of hosts`. New in v0.53.0.
+
+### When a rollout stops
+
+A batch whose every host failed stops the rollout, whatever `max_failures` says, as Ansible stops a play. So a first batch of one that fails stops it, even with `max_failures = 2`. A host Conn3x can't reach counts as failed.
+
+`max_failures` can be a percentage too, such as `"20%"`, of the batch that ran, rounded down, counting the hosts failed in batches before it, as Ansible's `max_fail_percentage` does. With `[1, 5, "50%"]` and `"10%"`, a failed first batch is 1 of 1, and a failure in the batch of 5 is 1 of 5, so either stops the rollout. The message names the batch: `1 host failed, more than max_failures = 10% of batch 2's 5 hosts`. Percentages are new in v0.16.0. Since v0.53.0 they're of the batch rather than of every host that changes, and a batch whose every host failed stops the rollout, so a rollout that went on before may stop now.
 
 ### Several batched circuits
 
 Since v0.16.0, more than one circuit can have `batch_size`. They roll out one after the other, each in its own batches, in the order their steps depend on each other: if `web`'s steps depend on `db`'s, directly or through another resource, every batch of `db` runs first. Circuits that don't depend on each other go in the order they're written. Two circuits whose steps depend on each other can't be ordered, and apply stops before it asks.
 
 ```text
-Circuit "db" changes 1 host, which roll out in 1 batch of up to 1. ...
-Circuit "web" changes 2 hosts, which roll out in 2 batches of up to 1. ...
+Circuit "db" changes 1 host, which roll out in 1 batch: 1. ...
+Circuit "web" changes 2 hosts, which roll out in 2 batches: 1, 1. ...
 
 Each circuit rolls out after the one before it, in this order.
 ...

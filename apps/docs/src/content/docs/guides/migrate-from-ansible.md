@@ -203,8 +203,8 @@ Some of what you set on a play, a task or the `ansible-playbook` command line ha
 | `group_vars/` and `host_vars/` | Read with the inventory, by `-i` and by `inventory()`. Since v0.16.0, a `{{ var }}` every host in the play shares becomes its value in the step; one that differs by host stays for review. |
 | An inventory file | [`hosts = provider::conn3x::inventory("inventory.ini", "web")`](/reference/circuits/hosts#from-an-ansible-inventory), which reads a group's hosts, ports, users and variables from it. New in v0.16.0. |
 | `ansible-playbook --limit 'web*'` | [`conn3x plan -limit='web*'`](/reference/cli/plan#-limit), or the same on `apply` and `refresh`. The pattern syntax is Ansible's, without groups. |
-| `serial: 2` or `serial: "20%"` on a play | [`batch_size = 2`](/reference/cli/apply#batches) or `"20%"` on a circuit with `strategy = "per_host"`. The converter writes both. A list or templated `serial` goes to review. |
-| `max_fail_percentage` | [`max_failures = "20%"`](/reference/cli/apply#batches). Ansible counts it in each batch, and Conn3x over every host that changes, rounded down. The converter writes it, with a comment saying so. |
+| `serial: 2`, `serial: "20%"` or `serial: [1, 5, "50%"]` on a play | [`batch_size = 2`](/reference/cli/apply#batches), `"20%"` or [`[1, 5, "50%"]`](/reference/cli/apply#batches-that-widen) on a circuit with `strategy = "per_host"`. The converter writes all three. A templated `serial`, or a list with a templated item, goes to review. |
+| `max_fail_percentage` | [`max_failures = "20%"`](/reference/cli/apply#when-a-rollout-stops). Both count it against the batch that ran, with the hosts failed before it, and both stop when every host in a batch fails. The converter writes it. |
 | `block` with `rescue` and `always` | The block's tasks become steps in its place, the `rescue` tasks become [`rescue`](/reference/circuits/rescues) blocks and the `always` tasks [`always`](/reference/circuits/rescues#always) blocks, each watching the block's steps. A block nested inside another flattens into it. The converter writes these since v0.16.0. |
 
 ## Convert a role
