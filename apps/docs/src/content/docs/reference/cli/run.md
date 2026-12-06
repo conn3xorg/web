@@ -101,15 +101,15 @@ It reads the values as written. A circuit whose `hosts` or `ssh` settings need a
 
 The pattern is the one [`-limit`](/reference/cli/plan#-limit) takes: names and globs split by `,` or `:`, `!` in front to leave hosts out, `&` to narrow, and `~` for a regular expression. Here it also matches group names, as Ansible's does, so `webservers:&eu` is the hosts in both groups, and `all` is every host. A term with `=` in front, such as `=web1`, matches only the host with that name, never a group. New in v0.25.0.
 
-Since v0.17.0 a group takes a subscript too, to pick hosts by their place in it, counted as current Ansible counts them: from 0, the end left out, negative from the end, in the order the inventory lists them.
+Since v0.17.0 a group takes a subscript too, to pick hosts by their place in it, counted as current Ansible counts them: from 0, both ends included, negative from the end, in the order the inventory lists them. Before v0.53.0 a range left its end out, so `webservers[0:2]` picked two hosts, not three; check any `-limit` or `hosts` with a range when you upgrade.
 
 | Pattern | Picks |
 | --- | --- |
 | `webservers[0]` | the first host in `webservers` |
 | `webservers[-1]` | the last |
-| `webservers[0:2]` | the first two |
+| `webservers[0:2]` | the first three |
 | `webservers[1:]` | every host but the first |
-| `all[:3]` | the first three hosts in the inventory |
+| `all[:2]` | the first three hosts in the inventory |
 
 A group's own hosts come before its children's. A name in brackets that isn't a group stays a glob, so `web[0]` is a host called `web0`.
 
