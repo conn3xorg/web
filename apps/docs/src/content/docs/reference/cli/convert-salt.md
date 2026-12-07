@@ -121,7 +121,7 @@ circuit "nginx" {
 
 `names` becomes `for_each` on one step for the `pkg`, `service`, `file`, `user` and `group` states. A state whose `names` Salt runs with other states in between stays for review, since one step can't be split. `names` on `cron.present`, `pkgrepo.managed` or `git.latest` stays for review too.
 
-"Converts with a note" means the step is written, with a `TODO(convert)` comment above it naming something to check or do once. "Stays for review" lists the main reasons; an argument not named on either side stays for review as having no exact equivalent.
+"Converts with a note" means the step is written, with a `TODO(convert)` comment above it naming something to check or do once. When the same note applies to several states, it's written once at the top of the circuit, listing each state by file and line, and each of those steps gets `# TODO(convert): See note N at the top of the circuit.`, so grepping for `TODO(convert)` still finds every one. "Stays for review" lists the main reasons; an argument not named on either side stays for review as having no exact equivalent.
 
 | Salt state | Step | Converts with a note | Stays for review |
 | --- | --- | --- | --- |
