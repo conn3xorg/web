@@ -21,7 +21,7 @@ Some steps convert cleanly and still need you once, such as the `#Ansible:` job 
 ```text
 Converted 11 tasks. 1 thing needs you; each is marked TODO(convert):
   line 72, Check the disk: uses the stat module, which has no Conn3x equivalent yet
-1 converted step has a note to act on once, also marked TODO(convert):
+1 note on a converted step to act on once, also marked TODO(convert):
   line 52, Nightly cleanup: Delete the "#Ansible: clean tmp" job Ansible left in the user's crontab, or it runs twice.
 ```
 
