@@ -148,7 +148,7 @@ Each circuit's `hosts` are its minions, as minion ID = the roster's `host`, or t
 - `user`, `port` and `private_key_file` from the roster's `user`, `port` and `priv`, when the circuit's minions agree on them; otherwise `var.ssh_user` and `var.ssh_private_key_file`, and minions that disagree stay for review, to split into circuits of their own.
 - `become = true` when the minions have `sudo: True`, or when the roster leaves the user to Salt's default, root. A roster `user: root` needs no `become`, and a minion with neither runs the states as the user it logs in as, in Salt and in the circuit.
 
-These roster settings send the minion to review: `passwd`, `priv_passwd`, `priv: agent-forwarding`, `sudo_user`, `ssh_options`, `minion_opts`, `set_path`, `cmd_umask`, `ssh_pre_hook`, `ssh_pre_flight` and `winrm`. A password or passphrase is never copied into the circuit, its notes or the summary. Settings that only tune salt-ssh, such as `tty` and `timeout`, and settings the converter doesn't know get a note.
+These roster settings send the minion to review: `passwd`, `priv_passwd`, `priv: agent-forwarding`, `sudo_user`, `ssh_options`, `minion_opts`, `set_path`, `cmd_umask`, `ssh_pre_hook`, `ssh_pre_flight` and `winrm`. A password or passphrase is never copied into the circuit, its notes or the summary. So do a `host` that isn't text, a `sudo` the converter can't read as true or false, and a `port` that isn't a number from 1 to 65535 without a leading zero: salt-ssh passes `0` to ssh as no port at all, and YAML reads an unquoted `0022` as octal, 18. The reason names the setting, never its value. Settings that only tune salt-ssh, such as `tty` and `timeout`, and settings the converter doesn't know get a note.
 
 A minion no target matches, and a target that matches no minion, each get a note at the top of the file. So does another environment in `top.sls`, as review: which environments Salt reads is in the master config.
 
@@ -175,7 +175,7 @@ The file can hold one object per minion, as above, or one for all of them, as `-
 
 Grain targets are then matched on each minion's grains, and with `-pillar`, pillar targets on its compiled pillar. Both use Salt 3008.6's `subdict_match`, the function behind every one of these matchers:
 
-- The target is split at the delimiter, `:` unless the word names another, as in `G|@os|Debian`, and the longest key that exists is tried first. `G@meta:dc:name:east-*` matches `meta: {dc: {name: East-1}}`.
+- The target is split at the delimiter, `:` unless the word names another, as in `G|@os|Debian`, and the longest key that exists is tried first. Salt reads a delimiter before `@` first, so `G@@os@Debian` is `os@Debian` split at `@`. `G@meta:dc:name:east-*` matches `meta: {dc: {name: East-1}}`.
 - What's left is matched as a glob, or as a Python regular expression for `P@`, `J@`, `grain_pcre` and `pillar_pcre`, or compared exactly for `pillar_exact`. Both sides are lower-cased first, so `G@os:rocky` matches `Rocky`.
 - On a list, any item can match: `G@roles:web` matches `roles: [web, db]`, and `G@users:name:bob` matches `users: [{name: ann}, {name: bob}]`. A numeric key picks an item, counting from the end when it's negative.
 - A target ending in `*` matches any value the key has, but an empty list or mapping.
@@ -191,9 +191,9 @@ A compound target that mixes these with globs, lists, pcre and ipcidr is worked 
 
 Grains change. An OS upgrade changes `osmajorrelease`, for one. So each target matched on grains gets a note: convert again when a minion's grains change. Pillar targets need no such note, because the converter compiles the pillar itself, from the same tree Salt reads.
 
-A pillar target can match on a key whose name looks like a secret, such as `I@db:password:s3cr*`. The match is made as usual, but the target is shown as `I@db:password:…` in the circuit, the notes and the summary.
+A pillar target can match on a key whose name looks like a secret, such as `I@db:password:s3cr*`. The match is made as usual, but the target is shown as `I@db:password:…` in the circuit, the notes and the summary, whatever the delimiter, and with parentheses glued on, as in `(I@db:password:x)`. A wildcard key, as in `I@*:x`, can match a secret under any name, so that target is shown as written: keep secrets out of its pattern.
 
-The `salt-fixtures` job compiles each roster minion's pillar with Salt's own `Pillar`, with grains from a fixture file, and asks `HighState.top_matches` which SLS files each minion gets. A test checks the converter's circuits against it. Another 309 cases check the port against Salt's `subdict_match` directly.
+The `salt-fixtures` job compiles each roster minion's pillar with Salt's own `Pillar`, with grains from a fixture file, and asks `HighState.top_matches` which SLS files each minion gets. A test checks the converter's circuits against it. Another 333 cases check the port against Salt's `subdict_match` directly.
 
 Without `-roster`, each circuit's hosts are a `<name>_hosts` variable whose description names the targets. A minion two of those targets match needs both lists in one circuit, which only the roster lets the converter work out.
 
@@ -406,10 +406,10 @@ The `salt-fixtures` job asks Salt's own `Pillar.compile_pillar` for each minion'
 | `user.absent`, `group.absent` | none | | Always: neither step removes an account. |
 | `group.present` | [`group`](/modules/group): `gid`, `system` | | `members`, `addusers`, `delusers`, `gid: 0` |
 | `cron.present` | [`cron`](/modules/cron): `name` to `command`, the time fields or `special` to `schedule`, `user` | The job moves to `/etc/cron.d`: delete the line Salt left in the user's crontab once, or it runs twice. `comment` is dropped. | `%` in the command, `commented: True`, `random` times, `names`, two states writing one `/etc/cron.d` file |
-| `pkgrepo.managed` | [`repository`](/modules/repository). apt: the `deb [signed-by=...]` line and `key_url`. dnf: the ID, `baseurl`, `gpgcheck`, `gpgkey`. | apt: delete the line Salt wrote once, since apt refuses one source named twice with different keys; `refresh: False` and the key Salt adds to `apt-key`'s shared keyring each get a note. dnf: the step writes the `.repo` file Salt wrote, and `refresh` and `humanname` are dropped. Check that a key saved in the tree is the one at the URL the state names. | `keyid`, `keyserver`, `ppa`, a key over plain `http`, a deb line without `signed-by=`, `enabled: False`, `disabled`, `mirrorlist`, `metalink`, `architectures` |
+| `pkgrepo.managed` | [`repository`](/modules/repository). apt: the `deb [signed-by=...]` line and `key_url`. dnf: the ID, `baseurl`, `gpgcheck`, `gpgkey`. | apt: delete the line Salt wrote once, since apt refuses one source named twice with different keys; `refresh: False` and the key Salt adds to `apt-key`'s shared keyring each get a note. dnf: the step writes the `.repo` file Salt wrote, and `refresh` and `humanname` are dropped. Check that a key saved in the tree is the one at the URL the state names, which notes show without any user name or password in it. | `keyid`, `keyserver`, `ppa`, a key over plain `http`, a deb line without `signed-by=`, `enabled: False`, `disabled`, `mirrorlist`, `metalink`, `architectures` |
 | `git.latest` | [`git`](/modules/git): `name` to `repo`, `target` to `dest`, `rev` to `ref`, `depth`, `user`, `identity` to `key_file`, `submodules` | The step checks out the commit detached, where Salt keeps a local branch. `force_reset`, `identity` (add a `known_hosts` step), `submodules` and `fetch_tags: False` each say how they differ. | `branch`, `https_user`, `https_pass`, `bare`, `mirror`, a `remote` other than `origin`, more than one `identity`, no `target` |
 
-| `cmd.run` | [`command`](/modules/command): `name` to `command`, `env` to `environment`, `cwd` as a `cd` before the command and its guards. A lone `creates` path stays `creates`; any other mix of `creates`, `unless` and `onlyif` becomes one `unless`, since Salt skips the command when any one of them says so and a command step only when all its guards hold. `onchanges` becomes `triggers`. Since v0.55.0. | With a guard: where the command ran and the guards still say to run it, Salt runs it again on the next highstate, and the step fails. | No `creates`, `unless`, `onlyif` or `onchanges`, since Salt runs it on every highstate; `onchanges` with a guard; `runas`, `shell`, a relative `cwd` or `creates` path, a `fun:` guard |
+| `cmd.run` | [`command`](/modules/command): `name` to `command`, `env` to `environment`, `cwd` as a `cd` before the command and its guards. A lone `creates` path stays `creates`; any other mix of `creates`, `unless` and `onlyif` becomes one `unless`, since Salt skips the command when any one of them says so and a command step only when all its guards hold. `onchanges` becomes `triggers`. Since v0.55.0. | With a guard: where the command ran and the guards still say to run it, Salt runs it again on the next highstate, and the step fails. | No `creates`, `unless`, `onlyif` or `onchanges`, since Salt runs it on every highstate; `onchanges` with a guard; `runas`, `shell`, a relative `cwd` or `creates` path, a `fun:` guard; an empty `onlyif` or `unless`, list or command, which Salt 3008.6 fails the state on, and `creates: []`, which Salt takes as always there; a command line, guard or `cwd` that looks like it holds a secret, or an `env` variable whose name or value does, since all of them are in plans and state: pass the secret in `stdin_wo` instead |
 
 `hold: True` on `pkg.installed` adds a [`package_hold`](/modules/package_hold) step after the package. A password is never copied into the circuit, its notes or the summary.
 
@@ -523,7 +523,7 @@ A whole file left for review is listed once, as `SLS NAME`, with the reason. In 
 | Code | Meaning |
 | --- | --- |
 | 0 | Every state converted. Notes on converted steps don't change it. |
-| 1 | An error, such as no `STATE_DIR`, no `top.sls` without `-sls`, `-sls` with `-roster`, `-pillar` without `-roster` or without a `top.sls` in it, `-master-config` or `-grains` without `-roster`, a grains file that isn't the JSON `grains.items` prints, an SLS that isn't there, or a file in `files/` or `templates/` with other content. |
+| 1 | An error, such as no `STATE_DIR`, no `top.sls` without `-sls`, `-sls` with `-roster`, `-pillar` without `-roster` or without a `top.sls` in it, `-master-config` or `-grains` without `-roster`, a grains file that isn't the JSON `grains.items` prints, a `top.sls`, pillar `top.sls`, roster, master config or grains file that isn't a regular file, such as a FIFO, or is larger than 10 MiB (64 MiB for grains), a `top.sls` in the state or pillar tree that's a link, an SLS that isn't there, or a file in `files/` or `templates/` with other content. |
 | 3 | The output was written, and some states are marked `TODO(convert)`. |
 
 Exit code 3 lets a CI job fail until nothing is left to finish.
@@ -534,7 +534,7 @@ Each of these goes to review today, or isn't read at all:
 
 - **Grain, pillar, nodegroup and range targets in `top.sls`**, other environments in it, and Jinja in `top.sls` or the roster.
 - **The master config beyond `roster_defaults`**, including `master.d/*.conf` and included files.
-- **`cmd.run` with `runas` or `shell`**, or with no guard and no `onchanges`.
+- **`cmd.run` with `runas` or `shell`**, with no guard and no `onchanges`, with an empty guard, or with a secret in its command, guards or `env`.
 - **Pillar beyond the prints above.** `{% if %}` on pillar, `pillar.a`, filters, Jinja in pillar files, and pillar from external pillars or other environments.
 - **`{{ grains }}` printed in an SLS.** Only the `{% if %}` tests above convert in an SLS.
 - **`require_any`, `watch_any` and `onfail_all`**, which have no Conn3x form.
