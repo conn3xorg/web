@@ -129,7 +129,7 @@ circuit "nginx" {
 | `pkg.removed` | [`package`](/modules/package), `state = "absent"` | `pkgs` removes one package at a time. | `version` |
 | `pkg.latest` | [`package`](/modules/package), `state = "latest"` | `refresh` is dropped. | |
 | `pkg.purged` | none | | Always: on Debian and Ubuntu it also deletes the package's configuration files, which `absent` keeps. |
-| `service.running`, `service.dead` | [`service`](/modules/service), `state = "started"` or `"stopped"`; `enable` becomes `enabled` | | `reload`, `sig`, `watch`, `enable` that isn't `True` or `False` |
+| `service.running`, `service.dead` | [`service`](/modules/service), `state = "started"` or `"stopped"`; `enable` becomes `enabled`. `watch` and `listen` on `service.running` add a handler: see [Requisites and order](#requisites-and-order) | | `sig`, `full_restart`, `force`, `init_delay`, `enable` or `reload` that isn't `True` or `False` |
 | `service.enabled`, `service.disabled` | [`service`](/modules/service), `enabled = true` or `false` | | |
 | `file.managed` | [`file`](/modules/file) with `content` from `contents` or a `salt://` source in the tree; [`download`](/modules/download) for an `http` or `https` source with a SHA-256 `source_hash`; [`template`](/modules/template) for `template: jinja` | No `mode`: the step sets `0644` where Salt leaves an existing file's mode. Without `follow_symlinks: False`, Salt writes through a link at the path and the step replaces it. | Other template engines, `contents_pillar`, `contents_grains`, source lists, sources outside the tree, `skip_verify`, `replace: False`, `create: False`, `backup`, `mode: keep`, `makedirs` with `user`, `group` or a directory mode other than `0755` |
 | `file.directory` | [`directory`](/modules/directory); `recurse` with `user` and `group` becomes `recurse = true` | No `mode`: the step sets `0755` where Salt leaves an existing directory's mode. | `clean`, `force`, `recurse` with `mode`, `ignore_files` or `ignore_dirs`, `max_depth`, `children_only` |
@@ -143,9 +143,11 @@ circuit "nginx" {
 | `pkgrepo.managed` | [`repository`](/modules/repository). apt: the `deb [signed-by=...]` line and `key_url`. dnf: the ID, `baseurl`, `gpgcheck`, `gpgkey`. | apt: delete the line Salt wrote once, since apt refuses one source named twice with different keys; `refresh: False` and the key Salt adds to `apt-key`'s shared keyring each get a note. dnf: the step writes the `.repo` file Salt wrote, and `refresh` and `humanname` are dropped. Check that a key saved in the tree is the one at the URL the state names. | `keyid`, `keyserver`, `ppa`, a key over plain `http`, a deb line without `signed-by=`, `enabled: False`, `disabled`, `mirrorlist`, `metalink`, `architectures` |
 | `git.latest` | [`git`](/modules/git): `name` to `repo`, `target` to `dest`, `rev` to `ref`, `depth`, `user`, `identity` to `key_file`, `submodules` | The step checks out the commit detached, where Salt keeps a local branch. `force_reset`, `identity` (add a `known_hosts` step), `submodules` and `fetch_tags: False` each say how they differ. | `branch`, `https_user`, `https_pass`, `bare`, `mirror`, a `remote` other than `origin`, more than one `identity`, no `target` |
 
+| `cmd.run` | [`command`](/modules/command): `name` to `command`, `env` to `environment`, `cwd` as a `cd` before the command and its guards. A lone `creates` path stays `creates`; any other mix of `creates`, `unless` and `onlyif` becomes one `unless`, since Salt skips the command when any one of them says so and a command step only when all its guards hold. `onchanges` becomes `triggers`. Since v0.55.0. | With a guard: where the command ran and the guards still say to run it, Salt runs it again on the next highstate, and the step fails. | No `creates`, `unless`, `onlyif` or `onchanges`, since Salt runs it on every highstate; `onchanges` with a guard; `runas`, `shell`, a relative `cwd` or `creates` path, a `fun:` guard |
+
 `hold: True` on `pkg.installed` adds a [`package_hold`](/modules/package_hold) step after the package. A password is never copied into the circuit, its notes or the summary.
 
-Any other state function stays for review: `cmd.run`, `file.symlink`, `file.recurse` and the rest, custom states from `_states` included.
+Any other state function stays for review: `file.symlink`, `file.recurse` and the rest, custom states from `_states` included.
 
 ## Requisites and order
 
@@ -159,6 +161,12 @@ A requisite can name its target by module and ID, by ID or `name:` alone, or wit
 | `prereq`, `prereq_in` | A [`prereq`](/reference/circuits/rescues#prereq) block with `before` naming the target steps. Two notes: on the first apply the target is new to Conn3x, so the prereq runs even where Salt would find nothing to change; and if the prereq fails on a host, `conn3x apply` applies nothing more to any host. |
 | `onfail`, `onfail_in`, `onfail_any` | A [`rescue`](/reference/circuits/rescues) watching the target steps, and every step they require, since Conn3x skips a step whose requirement failed where Salt fails it. The note says Salt runs the state right after the failure, while a rescue runs once the apply is over. |
 | `use`, `use_in` | The arguments are copied at convert time, as Salt copies them: not `name`, `names`, requisites, or an argument the state sets itself. With several targets, the last wins. |
+| `watch`, `watch_in` on `service.running` | A [handler](/concepts#handlers) that restarts the service, or reloads it with `reload: True`, and `notify` on each target step. A `flush` right after the service's step runs it where Salt does, unless another handler is waiting there that the flush would run early; then the handler runs at the end, and a note says so. Since v0.55.0. |
+| `watch` on anything else | Order only. On a state with no `mod_watch`, such as `file` or `user`, Salt reads `watch` as `require`; on `service.dead`, `pkg` and a guarded `cmd.run`, what Salt's `mod_watch` would do is already done. Since v0.55.0. |
+| `listen`, `listen_in` on `service.running` | A handler with no flush, run at the end in the order Salt runs its listeners. Since v0.55.0. |
+| `onchanges`, `onchanges_in`, `onchanges_any` on `cmd.run` | The command step's `triggers`, on each target step's `revision`. Since v0.55.0. |
+
+A watch handler has two notes. Salt doesn't restart the service when its own state just changed something, such as starting it, but the handler still runs, so that apply restarts it once more. And on the first apply every step is new to Conn3x, so each handler, and each command with `triggers`, runs once even on a host Salt already set up. A listen handler has only the second.
 
 A `prereq` converts only on the first state Salt runs: Salt tests the target after the states before it, and a Conn3x prereq runs before every step. These also stay for review:
 
@@ -167,9 +175,13 @@ A `prereq` converts only on the first state Salt runs: Salt tests the target aft
 - a state with both `prereq` and `onfail`;
 - a prereq or onfail state that becomes two steps, such as one with `hold: True`;
 - `use` set to something other than a list;
-- a target named by a pattern, such as `pkg: app-*`, or one the converter couldn't read.
+- a target named by a pattern, such as `pkg: app-*`, or one the converter couldn't read;
+- `watch` on `service.enabled` or `service.disabled`, which Salt fails whenever a target changed;
+- `listen` on anything but `service.running`, and `watch` and `listen` on one state;
+- `onchanges` on anything but `cmd.run`;
+- a watching or listening state with `names`, a target that isn't a step, and two listeners Salt would run in an order that depends on which target changed.
 
-`watch`, `watch_in`, `listen`, `listen_in`, `onchanges`, `onchanges_in` and `onchanges_any` send their state to review today, as do `require_any`, `watch_any` and `onfail_all`. A state that gets one of these from another state's `_in` says where it came from.
+`require_any`, `watch_any` and `onfail_all` send their state to review too. A state that gets a requisite from another state's `_in` says where it came from.
 
 ## Jinja
 
@@ -230,10 +242,13 @@ web:
 ```
 
 ```text
-Converted 0 states. 2 things need you; each is marked TODO(convert):
-  app/init.sls line 2, migrate (cmd.run): uses cmd.run, which the converter doesn't convert yet
-  app/init.sls line 7, web (service.running): uses onchanges, which becomes a trigger in a later version of the converter
+Converted 1 state. 1 thing needs you; each is marked TODO(convert):
+  app/init.sls line 7, web (service.running): uses onchanges, and only a command step, from cmd.run, runs when another step changed
+1 note on a converted step to act on once, also marked TODO(convert):
+  app/init.sls line 2, migrate (cmd.run): Where the command ran and creates, unless and onlyif still say to run it, Salt runs it again on the next highstate; Conn3x fails the step.
 ```
+
+Before v0.55.0, both states stayed for review.
 
 A whole file left for review is listed once, as `SLS NAME`, with the reason. In the circuit, each state left for review is a `TODO(convert)` comment in the place its step would go, and each file left for review is one at the top of the circuit. Search for `TODO(convert)` to find both kinds.
 
@@ -252,8 +267,7 @@ Exit code 3 lets a CI job fail until nothing is left to finish.
 Each of these goes to review today, or isn't read at all:
 
 - **`top.sls` and the salt-ssh roster.** The converter reads one SLS at a time and declares `<sls>_hosts` for you to fill. Targeting in `top.sls`, grain and pillar targeting included, isn't read.
-- **`watch`, `listen` and `onchanges`**, with their `_in` and `_any` forms. Their states stay for review.
-- **`cmd.run`**, with or without `creates`, `unless` or `onlyif`.
+- **`cmd.run` with `runas` or `shell`**, or with no guard and no `onchanges`.
 - **Pillar.** `{{ pillar }}` in an SLS or a template, and `{% if %}` on pillar, send the file or the template to review.
 - **`{{ grains }}` printed in an SLS.** Only the `{% if %}` tests above convert in an SLS.
 - **`require_any`, `watch_any` and `onfail_all`**, which have no Conn3x form.
