@@ -10,7 +10,7 @@ This command is Conn3x only, and new in v0.54.0.
 ## Usage
 
 ```sh
-conn3x convert salt [-roster FILE] [-out FILE] STATE_DIR
+conn3x convert salt [-roster FILE [-pillar DIR]] [-out FILE] STATE_DIR
 conn3x convert salt -sls NAME [-out FILE] STATE_DIR
 ```
 
@@ -27,16 +27,17 @@ The circuit goes to standard output, or to the file `-out` names. A summary goes
 | Option | Description |
 | --- | --- |
 | `-roster=FILE` | A salt-ssh roster, such as `/etc/salt/roster`, to match `top.sls`'s targets against and take each circuit's hosts and login from. Not with `-sls`. Since v0.55.0. |
+| `-pillar=DIR` | A `pillar_roots` directory, such as `/srv/pillar`, with its own `top.sls`. Each roster minion's pillar is compiled from it and written as host data beside the circuit. Needs `-roster`. See [Pillar](#pillar). Since v0.55.0. |
 | `-sls=NAME` | The SLS to convert, as `state.sls` takes it, such as `nginx` or `nginx.conf`, instead of what `top.sls` gives. |
-| `-out=FILE` | Write the circuit to `FILE` instead of standard output. The files its states copy from the state tree go to `files/` beside it, and the templates it renders to `templates/`, each at its path in the tree. |
+| `-out=FILE` | Write the circuit to `FILE` instead of standard output. The files its states copy from the state tree go to `files/` beside it, and the templates it renders to `templates/`, each at its path in the tree. With `-pillar`, each minion's pillar goes to `pillar/`. |
 
 A state that copies a file from the tree, with a `salt://` source, reads it with `file()` from `files/` beside the circuit. Without `-out` nothing is written there, and a warning on standard error says how many files the circuit reads:
 
 ```text
-Warning: the circuit reads 2 files its states copy or render from the state tree, from files/ and templates/ beside it; convert with -out to write them there.
+Warning: the circuit reads 2 files its states copy or render from the state tree, or its pillar, from files/, templates/ and pillar/ beside it; convert with -out to write them there.
 ```
 
-A file already in `files/` or `templates/` with other content is never replaced. The run stops before writing anything and names the file, so move it aside or convert into another directory.
+A file already in `files/`, `templates/` or `pillar/` with other content is never replaced. The run stops before writing anything and names the file, so move it aside or convert into another directory.
 
 ## What the circuit looks like
 
@@ -252,6 +253,76 @@ circuit "common_nginx" {
 
 The fixtures check, for every minion in a test roster, that the converter's circuit has the SLS files and states, in order, that Salt 3008.6's own `top_matches` and highstate compiler give that minion.
 
+## Pillar
+
+Since v0.55.0. With `-roster`, `-pillar DIR` points the converter at your `pillar_roots` directory. It works out each minion's pillar the way Salt 3008.6 does with the master config's defaults, writes it as [host data](/reference/circuits/hosts#layered-host-data), and states read it from there.
+
+The merge follows Salt's:
+
+- The pillar `top.sls` is matched against the roster like the state one, with the same targets converting. Its `base` environment only.
+- In each pillar SLS, the files it `include`s come first, in order, and its own keys go over them.
+- Each SLS a minion gets goes over the ones before it, so where two top-file matches set the same key, the later match wins.
+- Mappings merge key by key, all the way down. Anything else, lists included, is replaced: `pillar_source_merging_strategy: smart` and `pillar_merge_lists: False`.
+- An SLS already rendered for that minion, included again, brings only its own keys, not its includes' again. Salt does this too, and the fixtures check it.
+
+Each minion's pillar lands in `pillar/hosts/MINION.yaml`, next to a `hierarchy.yaml` that names that one layer.
+
+**Prints in an SLS.** A YAML value that is only one of these becomes a host data reference on the step:
+
+| Jinja | Reads |
+| --- | --- |
+| `{{ pillar['a']['b'] }}` | `a`, then `b`. A minion without the key fails Salt's render, so the file stays for review. |
+| `{{ pillar.get('k') }}`, `{{ pillar.get('k', 'default') }}` | The key `k` itself. `pillar` is a plain dictionary in Jinja, so `pillar.get('a:b')` looks up a key named `a:b`; it doesn't walk. |
+| `{{ salt['pillar.get']('a:b') }}`, with or without a text default | `a`, then `b`, split on the colons. Without a default, a minion without the key gets empty text. |
+
+Where some minions in the circuit have the key and some don't, the step reads it through `try()`, with the default for the ones that don't. `app.sls`:
+
+```yaml
+app_pkg:
+  pkg.installed:
+    - name: {{ salt['pillar.get']('app:package', 'nginx') }}
+```
+
+The pillar's `top.sls` gives every minion `common.sls`, which sets `app:port` and `app:tags`, and gives `web1` `web1.sls` too, which sets `app:package` to `apache2` and replaces `app:tags`:
+
+```sh
+conn3x convert salt -roster /etc/salt/roster -pillar /srv/pillar -out site.tf /srv/salt
+```
+
+```hcl
+  # Salt: app.sls line 2, app_pkg, pkg.installed
+  step "app_pkg" {
+    package {
+      name = try(provider::conn3x::hostdata("${path.module}/pillar", { host = each.key }).values["app"]["package"], "nginx")
+    }
+  }
+```
+
+`pillar/hosts/web1.yaml`:
+
+```yaml
+"app":
+  "package": "apache2"
+  "port": 80
+  "tags":
+    - "web"
+```
+
+The same prints in a `template: jinja` file become the template step's `vars`, named `pillar_0`, `pillar_1` and so on.
+
+**Secrets.** Salt doesn't mark a pillar value as secret, so the converter goes by the key's name. A key with `password`, `passwd`, `passphrase`, `secret`, `token`, `credential` or `private` in it, or `key`, `pass` or `pwd` as a word of it, as in `ssh_key` or `apiKey`, is never written to host data, and its value never appears in the circuit, a note or the summary. Each minion with one gets a note naming the keys left out. Put them in a SOPS-encrypted layer and read them with the ephemeral [`conn3x_hostdata`](/reference/circuits/hosts#encrypted-layers) into a write-only argument. A state that prints one stays for review.
+
+These leave a minion's pillar unwritten, with a note on the minion and the reason in the summary, and send every file that prints its pillar to review:
+
+- a pillar SLS with Jinja, or a `#!` renderer line other than `#!yaml`;
+- YAML anchors, or a value Salt's YAML 1.1 could read differently from the converter's, such as `yes` or `0755` unquoted;
+- an `include` that is relative (`.b`), has `defaults` or `key`, or uses a pattern;
+- a pillar target the roster can't settle, such as a grain target, or another environment in the pillar `top.sls`.
+
+A print also sends its file to review when its value isn't text on some minion, when Salt's YAML wouldn't read the text back the same where it's printed (`a: b` unquoted, say), when it sits inside other text or in an ID, or when the step needs the value itself rather than a reference, as `contents` does. Without `-pillar`, any print of pillar sends the file to review.
+
+The `salt-fixtures` job asks Salt's own `Pillar.compile_pillar` for each minion's pillar in a fixture with overlapping top-file matches, includes, list replacement and nested merges. A test checks the host data against it, and that each step and template reads, for each minion, what Salt renders.
+
 ## States it converts
 
 `names` becomes `for_each` on one step for the `pkg`, `service`, `file`, `user` and `group` states. A state whose `names` Salt runs with other states in between stays for review, since one step can't be split. `names` on `cron.present`, `pkgrepo.managed` or `git.latest` stays for review too.
@@ -350,13 +421,13 @@ rocky:
   }
 ```
 
-Any other Jinja in an SLS sends the whole file to review, every state in it counted: `{% set %}`, `{{ }}`, `{# #}`, `{% for %}`, macros, a test on `pillar`, a grain or value outside the table (`os_family == 'Suse'`, or `osmajorrelease == '10'` as text), whitespace control (`{%-`, `-%}`), a tag with text beside it, an if inside a state, `include`, `extend` or `exclude` inside an if, one ID in two branches, and a `#jinja2:` settings line. So does a `#!` renderer line other than `#!yaml`, YAML anchors or aliases, and YAML the converter can't parse.
+Any other Jinja in an SLS sends the whole file to review, every state in it counted: `{% set %}`, `{{ }}` other than the [pillar prints](#pillar), `{# #}`, `{% for %}`, macros, a test on `pillar`, a grain or value outside the table (`os_family == 'Suse'`, or `osmajorrelease == '10'` as text), whitespace control (`{%-`, `-%}`), a tag with text beside it, an if inside a state, `include`, `extend` or `exclude` inside an if, one ID in two branches, and a `#jinja2:` settings line. So does a `#!` renderer line other than `#!yaml`, YAML anchors or aliases, and YAML the converter can't parse.
 
 A requisite or `use` that names a state an if can leave out, where the naming state is there, stays for review: Salt fails it on those hosts. So does `extend` of a state inside an if.
 
-**In a template**, `file.managed` with `template: jinja` and a `salt://` source in the tree becomes a [`template`](/modules/template) step. The template is rewritten for `templatefile` under `templates/`, with `.j2` or `.jinja` dropped and `.tftpl` added, and keeps Salt's line breaks: `trim_blocks` and `lstrip_blocks` off. It converts when it uses only text, comments, whitespace control, `{{ name }}` of a text value from the state's `context` or `defaults`, `{{ grains['os_family'] }}`, and `{% if %}` on a grain as in the table above. `context` and `defaults` become the step's `vars`, `context` winning.
+**In a template**, `file.managed` with `template: jinja` and a `salt://` source in the tree becomes a [`template`](/modules/template) step. The template is rewritten for `templatefile` under `templates/`, with `.j2` or `.jinja` dropped and `.tftpl` added, and keeps Salt's line breaks: `trim_blocks` and `lstrip_blocks` off. It converts when it uses only text, comments, whitespace control, `{{ name }}` of a text value from the state's `context` or `defaults`, `{{ grains['os_family'] }}`, the [pillar prints](#pillar), and `{% if %}` on a grain as in the table above. `context` and `defaults` become the step's `vars`, `context` winning.
 
-A template with `pillar[...]`, `salt[...]` calls, a filter, `{% for %}`, another grain printed, a name neither `context` nor `defaults` sets, Windows line endings or a `#jinja2:` line stays for review.
+A template with other `pillar` or `salt[...]` calls, a filter, `{% for %}`, another grain printed, a name neither `context` nor `defaults` sets, Windows line endings or a `#jinja2:` line stays for review.
 
 ## The review report
 
@@ -392,7 +463,7 @@ A whole file left for review is listed once, as `SLS NAME`, with the reason. In 
 | Code | Meaning |
 | --- | --- |
 | 0 | Every state converted. Notes on converted steps don't change it. |
-| 1 | An error, such as no `STATE_DIR`, no `top.sls` without `-sls`, `-sls` with `-roster`, Jinja in `top.sls` or the roster, an SLS that isn't there, or a file in `files/` or `templates/` with other content. |
+| 1 | An error, such as no `STATE_DIR`, no `top.sls` without `-sls`, `-sls` with `-roster`, `-pillar` without `-roster` or without a `top.sls` in it, Jinja in `top.sls` or the roster, an SLS that isn't there, or a file in `files/` or `templates/` with other content. |
 | 3 | The output was written, and some states are marked `TODO(convert)`. |
 
 Exit code 3 lets a CI job fail until nothing is left to finish.
@@ -403,7 +474,7 @@ Each of these goes to review today, or isn't read at all:
 
 - **Grain, pillar, nodegroup and range targets in `top.sls`**, other environments in it, and Jinja in `top.sls` or the roster.
 - **`cmd.run` with `runas` or `shell`**, or with no guard and no `onchanges`.
-- **Pillar.** `{{ pillar }}` in an SLS or a template, and `{% if %}` on pillar, send the file or the template to review.
+- **Pillar beyond the prints above.** `{% if %}` on pillar, `pillar.a`, filters, Jinja in pillar files, and pillar from external pillars or other environments.
 - **`{{ grains }}` printed in an SLS.** Only the `{% if %}` tests above convert in an SLS.
 - **`require_any`, `watch_any` and `onfail_all`**, which have no Conn3x form.
 - **Environments other than the one `STATE_DIR` holds**, other renderers, custom `_states` and `_modules`, and orchestrate and reactor files.
