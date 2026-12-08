@@ -16,7 +16,7 @@ conn3x convert salt -sls NAME [-out FILE] STATE_DIR
 
 `STATE_DIR` is the root of one `file_roots` environment, such as `/srv/salt`. Options can come before or after `STATE_DIR`.
 
-Links in `STATE_DIR` and the `-pillar` directory are followed, as Salt follows them, when they lead to a regular file inside the same directory: a linked `nginx.sls`, say, or a linked `nginx` directory with an `init.sls` in it. A link that leads out of the directory, or to something other than a regular file, is refused, and the reason says which. Since v0.55.0.
+Links in `STATE_DIR` and the `-pillar` directory are followed, as Salt follows them, when they lead to a regular file inside the same directory: a linked `nginx.sls`, say, or a linked `nginx` directory with an `init.sls` in it. An SLS that's a link leading out of the directory, or that isn't a regular file (a FIFO, say), or that's larger than 10 MiB, isn't read: named with `-sls`, it stops the run with an error that says which; reached through `include`, it stays for review. Since v0.55.0.
 
 Without `-sls`, the converter reads `STATE_DIR/top.sls` and converts the highstate: one circuit for each distinct list of SLS files a minion gets. With `-roster`, each circuit runs on the minions in your salt-ssh roster that get exactly that list. See [top.sls and the roster](#topsls-and-the-roster). Since v0.55.0; before that, `-sls` was required.
 
@@ -230,12 +230,14 @@ db1:
 conn3x convert salt -roster /etc/salt/roster -out site.tf /srv/salt
 ```
 
-`site.tf`, with `common.sls` installing `curl` and `nginx` as in the example above:
+`site.tf`, with `common.sls` installing `curl` and `nginx` as in the example above. The roster leaves `port` and `priv` unset, so a note at the top says what the converter assumed; with `-master-config`, it takes them from `roster_defaults` instead:
 
 ```hcl
 # Converted from the Salt top file top.sls and the roster /etc/salt/roster by conn3x convert salt.
 # Search for TODO(convert) to find what still needs a person.
 # Salt carries on past a failed state that nothing requires; a circuit runs no later step once one fails.
+
+# TODO(convert): roster (/etc/salt/roster) leaves port and priv unset for db1, web1 and web2; salt-ssh fills them from the master config's roster_defaults, which -master-config reads, or else its ssh_user, ssh_port and ssh_priv options, by default root, 22 and salt-ssh.rsa in the master's pki_dir; the converter assumed root, through var.ssh_user, port 22, and the key in var.ssh_private_key_file.
 
 variable "ssh_private_key_file" {
   type        = string
@@ -410,7 +412,6 @@ The `salt-fixtures` job asks Salt's own `Pillar.compile_pillar` for each minion'
 | `cron.present` | [`cron`](/modules/cron): `name` to `command`, the time fields or `special` to `schedule`, `user` | The job moves to `/etc/cron.d`: delete the line Salt left in the user's crontab once, or it runs twice. `comment` is dropped. | `%` in the command, `commented: True`, `random` times, `names`, two states writing one `/etc/cron.d` file, a command that looks like it holds a secret, such as a password in a URL |
 | `pkgrepo.managed` | [`repository`](/modules/repository). apt: the `deb [signed-by=...]` line and `key_url`. dnf: the ID, `baseurl`, `gpgcheck`, `gpgkey`. | apt: delete the line Salt wrote once, since apt refuses one source named twice with different keys; `refresh: False` and the key Salt adds to `apt-key`'s shared keyring each get a note. dnf: the step writes the `.repo` file Salt wrote, and `refresh` and `humanname` are dropped. Check that a key saved in the tree is the one at the URL the state names, which notes show without any user name or password in it. | `keyid`, `keyserver`, `ppa`, a key over plain `http`, a deb line without `signed-by=`, `enabled: False`, `disabled`, `mirrorlist`, `metalink`, `architectures`, a user name, password or other secret in the deb line, `baseurl` or any setting but the key URL, since the step's `url` is in plans and state |
 | `git.latest` | [`git`](/modules/git): `name` to `repo`, `target` to `dest`, `rev` to `ref`, `depth`, `user`, `identity` to `key_file`, `submodules` | The step checks out the commit detached, where Salt keeps a local branch. `force_reset`, `identity` (add a `known_hosts` step), `submodules` and `fetch_tags: False` each say how they differ. | `branch`, `https_user`, `https_pass`, `bare`, `mirror`, a `remote` other than `origin`, more than one `identity`, no `target`, a user name or password in `name` |
-
 | `cmd.run` | [`command`](/modules/command): `name` to `command`, `env` to `environment`, `cwd` as a `cd` before the command and its guards. A lone `creates` path stays `creates`; any other mix of `creates`, `unless` and `onlyif` becomes one `unless`, since Salt skips the command when any one of them says so and a command step only when all its guards hold. `onchanges` becomes `triggers`. Since v0.55.0. | With a guard: where the command ran and the guards still say to run it, Salt runs it again on the next highstate, and the step fails. | No `creates`, `unless`, `onlyif` or `onchanges`, since Salt runs it on every highstate; `onchanges` with a guard; `runas`, `shell`, a relative `cwd` or `creates` path, a `fun:` guard; an empty `onlyif` or `unless`, list or command, which Salt 3008.6 fails the state on, and `creates: []`, which Salt takes as always there; a command line, guard or `cwd` that looks like it holds a secret, or an `env` variable whose name or value does, since all of them are in plans and state: pass the secret in `stdin_wo` instead; an `onlyif` or `unless` command that isn't whole shell text, such as an unclosed quote or a trailing backslash, since joined with the other guards it would break them all |
 
 `hold: True` on `pkg.installed` adds a [`package_hold`](/modules/package_hold) step after the package. A password is never copied into the circuit, its notes or the summary. A state whose ID looks like it holds a secret stays for review, its ID shown with the secret replaced by `…`, and so does that ID wherever another state's requisite names it.
@@ -525,7 +526,7 @@ A whole file left for review is listed once, as `SLS NAME`, with the reason. In 
 | Code | Meaning |
 | --- | --- |
 | 0 | Every state converted. Notes on converted steps don't change it. |
-| 1 | An error, such as no `STATE_DIR`, no `top.sls` without `-sls`, `-sls` with `-roster`, `-pillar` without `-roster` or without a `top.sls` in it, `-master-config` or `-grains` without `-roster`, a grains file that isn't the JSON `grains.items` prints, a `top.sls`, pillar `top.sls`, roster, master config or grains file that isn't a regular file, such as a FIFO, or is larger than 10 MiB (64 MiB for grains), a `top.sls` in the state or pillar tree that's a link leading out of it, an SLS that isn't there, or a file in `files/` or `templates/` with other content. |
+| 1 | An error, such as no `STATE_DIR`, no `top.sls` without `-sls`, `-sls` with `-roster`, `-pillar` without `-roster` or without a `top.sls` in it, `-master-config` or `-grains` without `-roster`, a grains file that isn't the JSON `grains.items` prints, a `top.sls`, pillar `top.sls`, roster, master config or grains file that isn't a regular file, such as a FIFO, or is larger than 10 MiB (64 MiB for grains), a `top.sls` in the state or pillar tree that's a link leading out of it, an SLS that isn't there, an `-sls` SLS that's a link leading out of the tree, isn't a regular file or is larger than 10 MiB, or a file in `files/` or `templates/` with other content. |
 | 3 | The output was written, and some states are marked `TODO(convert)`. |
 
 Exit code 3 lets a CI job fail until nothing is left to finish.
@@ -534,7 +535,7 @@ Exit code 3 lets a CI job fail until nothing is left to finish.
 
 Each of these goes to review today, or isn't read at all:
 
-- **Grain, pillar, nodegroup and range targets in `top.sls`**, other environments in it, and Jinja in `top.sls` or the roster.
+- **Nodegroup and range targets in `top.sls`**, `compound_pillar_exact`, grain targets without `-grains` and pillar targets without `-pillar`, a pillar target in the pillar `top.sls`, other environments, and Jinja in `top.sls` or the roster.
 - **The master config beyond `roster_defaults`**, including `master.d/*.conf` and included files.
 - **`cmd.run` with `runas` or `shell`**, with no guard and no `onchanges`, with an empty guard or one that isn't whole shell text, or with a secret in its command, guards or `env`.
 - **Pillar beyond the prints above.** `{% if %}` on pillar, `pillar.a`, filters, Jinja in pillar files, and pillar from external pillars or other environments.
