@@ -10,7 +10,7 @@ This command is Conn3x only, and new in v0.54.0.
 ## Usage
 
 ```sh
-conn3x convert salt [-roster FILE [-pillar DIR]] [-out FILE] STATE_DIR
+conn3x convert salt [-roster FILE [-pillar DIR] [-master-config FILE]] [-out FILE] STATE_DIR
 conn3x convert salt -sls NAME [-out FILE] STATE_DIR
 ```
 
@@ -28,6 +28,7 @@ The circuit goes to standard output, or to the file `-out` names. A summary goes
 | --- | --- |
 | `-roster=FILE` | A salt-ssh roster, such as `/etc/salt/roster`, to match `top.sls`'s targets against and take each circuit's hosts and login from. Not with `-sls`. Since v0.55.0. |
 | `-pillar=DIR` | A `pillar_roots` directory, such as `/srv/pillar`, with its own `top.sls`. Each roster minion's pillar is compiled from it and written as host data beside the circuit. Needs `-roster`. See [Pillar](#pillar). Since v0.55.0. |
+| `-master-config=FILE` | Salt's master config, such as `/etc/salt/master`. Only its `roster_defaults` is read, and every roster entry gets it under its own settings. Needs `-roster`. See [Roster defaults](#roster-defaults). Since v0.55.0. |
 | `-sls=NAME` | The SLS to convert, as `state.sls` takes it, such as `nginx` or `nginx.conf`, instead of what `top.sls` gives. |
 | `-out=FILE` | Write the circuit to `FILE` instead of standard output. The files its states copy from the state tree go to `files/` beside it, and the templates it renders to `templates/`, each at its path in the tree. With `-pillar`, each minion's pillar goes to `pillar/`. |
 
@@ -132,7 +133,7 @@ Targets are matched against the roster's minion IDs as Salt 3008.6's own matcher
 
 | Target | Converts? |
 | --- | --- |
-| glob, the words of a compound target, and `match: glob` | Yes, as `fnmatch` on the minion ID. |
+| glob, the words of a compound target, and `match: glob` | Yes, exactly as Python's `fnmatch.fnmatchcase` matches the minion ID, edge cases included: in `[]a]` or `[!]a]` the first `]` is part of the set, a backwards range such as `[z-a]` matches nothing, and an unclosed `[` is a plain `[`. |
 | `match: list`, `L@` | Yes. As in Salt, `web1, web2` with a space lists `web1` only. |
 | `match: pcre`, `E@` | Yes, anchored at the start, as `re.match` is. A pattern Go might read differently from Python, such as `\d`, stays for review. |
 | `match: ipcidr`, `S@` | Yes, on the roster's `host` when it's an IP address, with a note: Salt matches every address the minion has. A host given as a DNS name sends the target to review. |
@@ -147,6 +148,16 @@ Each circuit's `hosts` are its minions, as minion ID = the roster's `host`, or t
 These roster settings send the minion to review: `passwd`, `priv_passwd`, `priv: agent-forwarding`, `sudo_user`, `ssh_options`, `minion_opts`, `set_path`, `cmd_umask`, `ssh_pre_hook`, `ssh_pre_flight` and `winrm`. A password or passphrase is never copied into the circuit, its notes or the summary. Settings that only tune salt-ssh, such as `tty` and `timeout`, and settings the converter doesn't know get a note.
 
 A minion no target matches, and a target that matches no minion, each get a note at the top of the file. So does another environment in `top.sls`, as review: which environments Salt reads is in the master config.
+
+Salt renders `top.sls` and the roster with Jinja before it reads them, and the converter doesn't. So a `top.sls` with any Jinja in it, or a `#!` renderer line other than `#!yaml`, goes to review and no circuit is written from it, even when only one target is templated and the rest would read. A roster with Jinja goes to review the same way, and the circuits are written as without `-roster`, with hosts for you to set. Either one exits 3, not 1.
+
+### Roster defaults
+
+salt-ssh gives every roster entry the `roster_defaults` from the master config, with the entry's own settings winning key by key. `-master-config /etc/salt/master` reads that mapping, and nothing else, so the converter logs in the way salt-ssh would. A `passwd` or `priv_passwd` in it sends each minion to review, as one in the roster does, and is never copied.
+
+Salt also reads `master.d/*.conf` and any `include` after the master config, and a `roster_defaults` in one of those replaces the main file's whole. The converter reads only the file you name, and adds a note when there are others.
+
+Without `-master-config`, when the roster leaves `user`, `port` or `priv` unset, a note names the minions and says what the converter assumed: salt-ssh's own defaults, root (through `var.ssh_user`), port 22, and a key you set in `var.ssh_private_key_file`. If your master config sets `roster_defaults`, or `ssh_user`, `ssh_port` or `ssh_priv`, those are what salt-ssh uses instead.
 
 Without `-roster`, each circuit's hosts are a `<name>_hosts` variable whose description names the targets. A minion two of those targets match needs both lists in one circuit, which only the roster lets the converter work out.
 
@@ -475,7 +486,7 @@ A whole file left for review is listed once, as `SLS NAME`, with the reason. In 
 | Code | Meaning |
 | --- | --- |
 | 0 | Every state converted. Notes on converted steps don't change it. |
-| 1 | An error, such as no `STATE_DIR`, no `top.sls` without `-sls`, `-sls` with `-roster`, `-pillar` without `-roster` or without a `top.sls` in it, Jinja in `top.sls` or the roster, an SLS that isn't there, or a file in `files/` or `templates/` with other content. |
+| 1 | An error, such as no `STATE_DIR`, no `top.sls` without `-sls`, `-sls` with `-roster`, `-pillar` without `-roster` or without a `top.sls` in it, `-master-config` without `-roster`, Jinja in the pillar `top.sls`, an SLS that isn't there, or a file in `files/` or `templates/` with other content. |
 | 3 | The output was written, and some states are marked `TODO(convert)`. |
 
 Exit code 3 lets a CI job fail until nothing is left to finish.
@@ -485,6 +496,7 @@ Exit code 3 lets a CI job fail until nothing is left to finish.
 Each of these goes to review today, or isn't read at all:
 
 - **Grain, pillar, nodegroup and range targets in `top.sls`**, other environments in it, and Jinja in `top.sls` or the roster.
+- **The master config beyond `roster_defaults`**, including `master.d/*.conf` and included files.
 - **`cmd.run` with `runas` or `shell`**, or with no guard and no `onchanges`.
 - **Pillar beyond the prints above.** `{% if %}` on pillar, `pillar.a`, filters, Jinja in pillar files, and pillar from external pillars or other environments.
 - **`{{ grains }}` printed in an SLS.** Only the `{% if %}` tests above convert in an SLS.
