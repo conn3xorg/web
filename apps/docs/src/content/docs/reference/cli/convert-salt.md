@@ -33,7 +33,7 @@ The circuit goes to standard output, or to the file `-out` names. A summary goes
 | `-grains=FILE` | Each roster minion's grains, as `salt '*' grains.items --out=json` prints them, to match grain targets with. Needs `-roster`. See [Grain and pillar targets](#grain-and-pillar-targets). Since v0.55.0. |
 | `-master-config=FILE` | Salt's master config, such as `/etc/salt/master`. Only its `roster_defaults` is read, and every roster entry gets it under its own settings. Needs `-roster`. See [Roster defaults](#roster-defaults). Since v0.55.0. |
 | `-sls=NAME` | The SLS to convert, as `state.sls` takes it, such as `nginx` or `nginx.conf`, instead of what `top.sls` gives. |
-| `-out=FILE` | Write the circuit to `FILE` instead of standard output. The files its states copy from the state tree go to `files/` beside it, and the templates it renders to `templates/`, each at its path in the tree. With `-pillar`, each minion's pillar goes to `pillar/`. |
+| `-out=FILE` | Write the circuit to `FILE` instead of standard output. The files its states copy from the state tree go to `files/` beside it, and the templates it renders to `templates/`, each at its path in the tree. A path that starts with the tree's own `files/` doesn't get a second one, so `salt://files/RPM-GPG-KEY-example` lands at `files/RPM-GPG-KEY-example`, unless the tree also has `RPM-GPG-KEY-example` at its root. With `-pillar`, each minion's pillar goes to `pillar/`. |
 
 A state that copies a file from the tree, with a `salt://` source, reads it with `file()` from `files/` beside the circuit. Without `-out` nothing is written there, and a warning on standard error says how many files the circuit reads:
 
@@ -339,6 +339,20 @@ The pillar's `top.sls` gives every minion `common.sls`, which sets `app:port` an
 ```sh
 conn3x convert salt -roster /etc/salt/roster -pillar /srv/pillar -out site.tf /srv/salt
 ```
+
+The step reads the pillar through `provider::conn3x::hostdata`, and a provider function works only when its provider is in `required_providers`. So `site.tf` names `conn3x` there, under the notes at the top, as v0.55.1 and later write it. v0.55.0 left the block out, and `conn3x validate` failed with `Provider "conn3x" does not exist within the required_providers of this module`; put the same block in a `versions.tf` beside the circuit if you converted with it, and delete that file when you convert again with v0.55.1, or `conn3x init` stops at `Duplicate required providers configuration`.
+
+```hcl
+terraform {
+  required_providers {
+    conn3x = {
+      source = "terraform.io/builtin/conn3x"
+    }
+  }
+}
+```
+
+Further down, in the circuit:
 
 ```hcl
   # Salt: app.sls line 2, app_pkg, pkg.installed
