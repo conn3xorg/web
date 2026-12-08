@@ -10,7 +10,7 @@ This command is Conn3x only, and new in v0.54.0.
 ## Usage
 
 ```sh
-conn3x convert salt [-roster FILE [-pillar DIR] [-master-config FILE]] [-out FILE] STATE_DIR
+conn3x convert salt [-roster FILE [-pillar DIR] [-grains FILE] [-master-config FILE]] [-out FILE] STATE_DIR
 conn3x convert salt -sls NAME [-out FILE] STATE_DIR
 ```
 
@@ -28,6 +28,7 @@ The circuit goes to standard output, or to the file `-out` names. A summary goes
 | --- | --- |
 | `-roster=FILE` | A salt-ssh roster, such as `/etc/salt/roster`, to match `top.sls`'s targets against and take each circuit's hosts and login from. Not with `-sls`. Since v0.55.0. |
 | `-pillar=DIR` | A `pillar_roots` directory, such as `/srv/pillar`, with its own `top.sls`. Each roster minion's pillar is compiled from it and written as host data beside the circuit. Needs `-roster`. See [Pillar](#pillar). Since v0.55.0. |
+| `-grains=FILE` | Each roster minion's grains, as `salt '*' grains.items --out=json` prints them, to match grain targets with. Needs `-roster`. See [Grain and pillar targets](#grain-and-pillar-targets). Since v0.55.0. |
 | `-master-config=FILE` | Salt's master config, such as `/etc/salt/master`. Only its `roster_defaults` is read, and every roster entry gets it under its own settings. Needs `-roster`. See [Roster defaults](#roster-defaults). Since v0.55.0. |
 | `-sls=NAME` | The SLS to convert, as `state.sls` takes it, such as `nginx` or `nginx.conf`, instead of what `top.sls` gives. |
 | `-out=FILE` | Write the circuit to `FILE` instead of standard output. The files its states copy from the state tree go to `files/` beside it, and the templates it renders to `templates/`, each at its path in the tree. With `-pillar`, each minion's pillar goes to `pillar/`. |
@@ -138,7 +139,9 @@ Targets are matched against the roster's minion IDs as Salt 3008.6's own matcher
 | `match: pcre`, `E@` | Yes, anchored at the start, as `re.match` is. A pattern Go might read differently from Python, such as `\d`, stays for review. |
 | `match: ipcidr`, `S@` | Yes, on the roster's `host` when it's an IP address, with a note: Salt matches every address the minion has. A host given as a DNS name sends the target to review. |
 | compound, the default | Yes, when it's made of the above with `and`, `or`, `not` and parentheses, evaluated with Python's precedence: `not`, then `and`, then `or`. A target Salt can't evaluate, such as `web* db*`, stays for review, since Salt matches nothing with it. |
-| grain, pillar, nodegroup, range, `G@`, `P@`, `I@`, `J@`, `N@`, `R@` | No, the target stays for review. The reason names the minions it matches whatever the grain or pillar, such as `web1` for `G@os:Debian or web1`. |
+| `match: grain`, `grain_pcre`, `G@`, `P@` | With `-grains`. See [Grain and pillar targets](#grain-and-pillar-targets). |
+| `match: pillar`, `pillar_pcre`, `pillar_exact`, `I@`, `J@` | With `-pillar`. See [Grain and pillar targets](#grain-and-pillar-targets). |
+| nodegroup, range, `N@`, `R@`, `match: compound_pillar_exact` | No, the target stays for review. The reason names the minions it matches whatever the rest, such as `web1` for `N@group or web1`. Salt can't use `compound_pillar_exact` in a top file at all: it has no `match` function. |
 
 Each circuit's `hosts` are its minions, as minion ID = the roster's `host`, or the ID when the roster gives none, as salt-ssh does. The `ssh` block takes:
 
@@ -158,6 +161,39 @@ salt-ssh gives every roster entry the `roster_defaults` from the master config, 
 Salt also reads `master.d/*.conf` and any `include` after the master config, and a `roster_defaults` in one of those replaces the main file's whole. The converter reads only the file you name, and adds a note when there are others.
 
 Without `-master-config`, when the roster leaves `user`, `port` or `priv` unset, a note names the minions and says what the converter assumed: salt-ssh's own defaults, root (through `var.ssh_user`), port 22, and a key you set in `var.ssh_private_key_file`. If your master config sets `roster_defaults`, or `ssh_user`, `ssh_port` or `ssh_priv`, those are what salt-ssh uses instead.
+
+### Grain and pillar targets
+
+Grains live on the minions, so give the converter a copy:
+
+```sh
+salt '*' grains.items --out=json > grains.json
+conn3x convert salt -roster /etc/salt/roster -grains grains.json -pillar /srv/pillar -out site.tf /srv/salt
+```
+
+The file can hold one object per minion, as above, or one for all of them, as `--static` prints it. A minion that didn't return has a message instead of grains, and is treated as having none.
+
+Grain targets are then matched on each minion's grains, and with `-pillar`, pillar targets on its compiled pillar. Both use Salt 3008.6's `subdict_match`, the function behind every one of these matchers:
+
+- The target is split at the delimiter, `:` unless the word names another, as in `G|@os|Debian`, and the longest key that exists is tried first. `G@meta:dc:name:east-*` matches `meta: {dc: {name: East-1}}`.
+- What's left is matched as a glob, or as a Python regular expression for `P@`, `J@`, `grain_pcre` and `pillar_pcre`, or compared exactly for `pillar_exact`. Both sides are lower-cased first, so `G@os:rocky` matches `Rocky`.
+- On a list, any item can match: `G@roles:web` matches `roles: [web, db]`, and `G@users:name:bob` matches `users: [{name: ann}, {name: bob}]`. A numeric key picks an item, counting from the end when it's negative.
+- A target ending in `*` matches any value the key has, but an empty list or mapping.
+- `*:VALUE` matches a top-level grain with that value, or a top-level list holding it: `G@*:kvm` matches `virtual: kvm`. It doesn't look inside mappings for values.
+
+A compound target that mixes these with globs, lists, pcre and ipcidr is worked out per minion. Where the converter can't be sure for one minion, the target goes to review, and the reason names the minions it matches either way. These make it unsure:
+
+- no `-grains`, or a minion missing from the grains file;
+- no `-pillar`, or a minion whose pillar didn't compile;
+- a value whose `str()` Python prints in its own way (a decimal, a list or a mapping), unless the pattern can't match one;
+- text other than ASCII, which Python lower-cases by its own rules;
+- a regular expression Go might read differently from Python.
+
+Grains change. An OS upgrade changes `osmajorrelease`, for one. So each target matched on grains gets a note: convert again when a minion's grains change. Pillar targets need no such note, because the converter compiles the pillar itself, from the same tree Salt reads.
+
+A pillar target can match on a key whose name looks like a secret, such as `I@db:password:s3cr*`. The match is made as usual, but the target is shown as `I@db:password:…` in the circuit, the notes and the summary.
+
+The `salt-fixtures` job compiles each roster minion's pillar with Salt's own `Pillar`, with grains from a fixture file, and asks `HighState.top_matches` which SLS files each minion gets. A test checks the converter's circuits against it. Another 309 cases check the port against Salt's `subdict_match` directly.
 
 Without `-roster`, each circuit's hosts are a `<name>_hosts` variable whose description names the targets. A minion two of those targets match needs both lists in one circuit, which only the roster lets the converter work out.
 
@@ -270,7 +306,7 @@ Since v0.55.0. With `-roster`, `-pillar DIR` points the converter at your `pilla
 
 The merge follows Salt's:
 
-- The pillar `top.sls` is matched against the roster like the state one, with the same targets converting. Its `base` environment only.
+- The pillar `top.sls` is matched against the roster like the state one, with the same targets converting, grain targets with `-grains`. Its `base` environment only. A pillar target in the pillar `top.sls` stays for review: Salt matches it against the pillar the minion had before compiling, which with the master config's defaults is none, so it matches no minion.
 - In each pillar SLS, the files it `include`s come first, in order, and its own keys go over them.
 - Each SLS a minion gets goes over the ones before it, so where two top-file matches set the same key, the later match wins.
 - Mappings merge key by key, all the way down. Anything else, lists included, is replaced: `pillar_source_merging_strategy: smart` and `pillar_merge_lists: False`.
@@ -334,10 +370,11 @@ Everything else in your pillar is written in plain text. That includes any secre
 
 These leave a minion's pillar unwritten, with a note on the minion and the reason in the summary, and send every file that prints its pillar to review:
 
+- a pillar `top.sls` with Jinja, or a `#!` renderer line other than `#!yaml`, which leaves every minion's pillar unwritten and exits 3;
 - a pillar SLS with Jinja, or a `#!` renderer line other than `#!yaml`;
 - YAML anchors, or a value Salt's YAML 1.1 could read differently from the converter's, such as `yes` or `0755` unquoted;
 - an `include` that is relative (`.b`), has `defaults` or `key`, or uses a pattern;
-- a pillar target the roster can't settle, such as a grain target, or another environment in the pillar `top.sls`.
+- a pillar target the roster, and the grains file, can't settle, or another environment in the pillar `top.sls`;
 - a pillar SLS with more than one YAML document, which Salt refuses, or a mapping or list tagged `!!set`, `!!omap`, `!!pairs`, `!!python/…` or anything else Salt reads in its own way;
 - a pillar SLS that isn't a regular file (a link, say, or a FIFO), or is larger than 10 MiB;
 - minion IDs that differ only in case, such as `web1` and `Web1`, which would overwrite each other's file on macOS or Windows, or an ID longer than 250 bytes.
@@ -486,7 +523,7 @@ A whole file left for review is listed once, as `SLS NAME`, with the reason. In 
 | Code | Meaning |
 | --- | --- |
 | 0 | Every state converted. Notes on converted steps don't change it. |
-| 1 | An error, such as no `STATE_DIR`, no `top.sls` without `-sls`, `-sls` with `-roster`, `-pillar` without `-roster` or without a `top.sls` in it, `-master-config` without `-roster`, Jinja in the pillar `top.sls`, an SLS that isn't there, or a file in `files/` or `templates/` with other content. |
+| 1 | An error, such as no `STATE_DIR`, no `top.sls` without `-sls`, `-sls` with `-roster`, `-pillar` without `-roster` or without a `top.sls` in it, `-master-config` or `-grains` without `-roster`, a grains file that isn't the JSON `grains.items` prints, an SLS that isn't there, or a file in `files/` or `templates/` with other content. |
 | 3 | The output was written, and some states are marked `TODO(convert)`. |
 
 Exit code 3 lets a CI job fail until nothing is left to finish.
