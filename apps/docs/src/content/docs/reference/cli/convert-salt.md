@@ -1,21 +1,24 @@
 ---
 title: conn3x convert salt
-description: Convert the Salt states one SLS runs into a circuit, in the order Salt runs them.
+description: Convert a Salt highstate, or the states one SLS runs, into circuits, in the order Salt runs them.
 ---
 
-`conn3x convert salt` reads a Salt state tree and writes the states one SLS runs as a circuit, in the order Salt runs them. A state becomes a step when the converter can show the step leaves the host as Salt would. Every other state stays in the output under a `TODO(convert)` line that says why, for you to finish by hand.
+`conn3x convert salt` reads a Salt state tree and writes what `top.sls` gives your minions, or the states one SLS runs, as circuits, in the order Salt runs them. A state becomes a step when the converter can show the step leaves the host as Salt would. Every other state stays in the output under a `TODO(convert)` line that says why, for you to finish by hand.
 
 This command is Conn3x only, and new in v0.54.0.
 
 ## Usage
 
 ```sh
+conn3x convert salt [-roster FILE] [-out FILE] STATE_DIR
 conn3x convert salt -sls NAME [-out FILE] STATE_DIR
 ```
 
-`STATE_DIR` is the root of one `file_roots` environment, such as `/srv/salt`. `-sls` is required: the converter doesn't read `top.sls` yet. Options can come before or after `STATE_DIR`.
+`STATE_DIR` is the root of one `file_roots` environment, such as `/srv/salt`. Options can come before or after `STATE_DIR`.
 
-`-sls` takes a name as `state.sls` does. `-sls nginx` reads `nginx.sls`, or `nginx/init.sls` when there's no `nginx.sls`, and every file it includes. `include` (plain and relative, `.b` and `..b`), `extend` and `exclude` (by `id` or `sls`, patterns included) apply as Salt applies them: extend, then the `_in` requisites, then exclude.
+Without `-sls`, the converter reads `STATE_DIR/top.sls` and converts the highstate: one circuit for each distinct list of SLS files a minion gets. With `-roster`, each circuit runs on the minions in your salt-ssh roster that get exactly that list. See [top.sls and the roster](#topsls-and-the-roster). Since v0.55.0; before that, `-sls` was required.
+
+`-sls` converts one SLS instead, into one circuit whose hosts you set. It doesn't take `-roster`: without `top.sls` there's no target to match minions against. `-sls` takes a name as `state.sls` does. `-sls nginx` reads `nginx.sls`, or `nginx/init.sls` when there's no `nginx.sls`, and every file it includes. `include` (plain and relative, `.b` and `..b`), `extend` and `exclude` (by `id` or `sls`, patterns included) apply as Salt applies them: extend, then the `_in` requisites, then exclude.
 
 The circuit goes to standard output, or to the file `-out` names. A summary goes to standard error, so redirecting standard output captures only the circuit.
 
@@ -23,7 +26,8 @@ The circuit goes to standard output, or to the file `-out` names. A summary goes
 
 | Option | Description |
 | --- | --- |
-| `-sls=NAME` | The SLS to convert, as `state.sls` takes it, such as `nginx` or `nginx.conf`. Required. |
+| `-roster=FILE` | A salt-ssh roster, such as `/etc/salt/roster`, to match `top.sls`'s targets against and take each circuit's hosts and login from. Not with `-sls`. Since v0.55.0. |
+| `-sls=NAME` | The SLS to convert, as `state.sls` takes it, such as `nginx` or `nginx.conf`, instead of what `top.sls` gives. |
 | `-out=FILE` | Write the circuit to `FILE` instead of standard output. The files its states copy from the state tree go to `files/` beside it, and the templates it renders to `templates/`, each at its path in the tree. |
 
 A state that copies a file from the tree, with a `salt://` source, reads it with `file()` from `files/` beside the circuit. Without `-out` nothing is written there, and a warning on standard error says how many files the circuit reads:
@@ -36,12 +40,14 @@ A file already in `files/` or `templates/` with other content is never replaced.
 
 ## What the circuit looks like
 
-The output declares three variables and one circuit named after the SLS:
+With `-sls`, the output declares three variables and one circuit named after the SLS:
 
 - `<sls>_hosts`, a map of host name to address, for you to set. `nginx` gives `nginx_hosts`.
 - `ssh_user` and `ssh_private_key_file`, for the `ssh` block.
 
 The `ssh` block sets `become = true`, since Salt runs states as root. Each step is named after its state's ID, with `_pkg` or `_service` added when one ID holds both, and sits under a `# Salt: FILE line N, ID, module.function` comment that points back at the source.
+
+With `top.sls`, each circuit is named after its SLS files, joined with `_`, and its hosts and login come from the roster, as the next section shows.
 
 The top of the file says how failure differs. Salt carries on past a failed state that nothing requires. A circuit runs no later step on that host once a step fails, as Salt does with `failhard: True`.
 
@@ -116,6 +122,135 @@ circuit "nginx" {
   }
 }
 ```
+
+## top.sls and the roster
+
+Salt gives a minion the SLS files of every `top.sls` target that matches it, in top-file order, and renders an SLS it has already rendered only once. The converter works that list out for each minion in the roster and writes one circuit per distinct list, so minions that get the same states share a circuit, and states from two targets that depend on each other stay in one circuit, in order. It reads the `base` environment only.
+
+Targets are matched against the roster's minion IDs as Salt 3008.6's own matchers match them:
+
+| Target | Converts? |
+| --- | --- |
+| glob, the words of a compound target, and `match: glob` | Yes, as `fnmatch` on the minion ID. |
+| `match: list`, `L@` | Yes. As in Salt, `web1, web2` with a space lists `web1` only. |
+| `match: pcre`, `E@` | Yes, anchored at the start, as `re.match` is. A pattern Go might read differently from Python, such as `\d`, stays for review. |
+| `match: ipcidr`, `S@` | Yes, on the roster's `host` when it's an IP address, with a note: Salt matches every address the minion has. A host given as a DNS name sends the target to review. |
+| compound, the default | Yes, when it's made of the above with `and`, `or`, `not` and parentheses, evaluated with Python's precedence: `not`, then `and`, then `or`. A target Salt can't evaluate, such as `web* db*`, stays for review, since Salt matches nothing with it. |
+| grain, pillar, nodegroup, range, `G@`, `P@`, `I@`, `J@`, `N@`, `R@` | No, the target stays for review. The reason names the minions it matches whatever the grain or pillar, such as `web1` for `G@os:Debian or web1`. |
+
+Each circuit's `hosts` are its minions, as minion ID = the roster's `host`, or the ID when the roster gives none, as salt-ssh does. The `ssh` block takes:
+
+- `user`, `port` and `private_key_file` from the roster's `user`, `port` and `priv`, when the circuit's minions agree on them; otherwise `var.ssh_user` and `var.ssh_private_key_file`, and minions that disagree stay for review, to split into circuits of their own.
+- `become = true` when the minions have `sudo: True`, or when the roster leaves the user to Salt's default, root. A roster `user: root` needs no `become`, and a minion with neither runs the states as the user it logs in as, in Salt and in the circuit.
+
+These roster settings send the minion to review: `passwd`, `priv_passwd`, `priv: agent-forwarding`, `sudo_user`, `ssh_options`, `minion_opts`, `set_path`, `cmd_umask`, `ssh_pre_hook`, `ssh_pre_flight` and `winrm`. A password or passphrase is never copied into the circuit, its notes or the summary. Settings that only tune salt-ssh, such as `tty` and `timeout`, and settings the converter doesn't know get a note.
+
+A minion no target matches, and a target that matches no minion, each get a note at the top of the file. So does another environment in `top.sls`, as review: which environments Salt reads is in the master config.
+
+Without `-roster`, each circuit's hosts are a `<name>_hosts` variable whose description names the targets. A minion two of those targets match needs both lists in one circuit, which only the roster lets the converter work out.
+
+`top.sls`:
+
+```yaml
+base:
+  '*':
+    - common
+  'web*':
+    - nginx
+```
+
+`/etc/salt/roster`:
+
+```yaml
+web1:
+  host: 10.0.0.11
+  user: deploy
+  sudo: True
+web2:
+  host: 10.0.0.12
+  user: deploy
+  sudo: True
+db1:
+  host: 10.0.0.21
+  user: deploy
+  sudo: True
+```
+
+```sh
+conn3x convert salt -roster /etc/salt/roster -out site.tf /srv/salt
+```
+
+`site.tf`, with `common.sls` installing `curl` and `nginx` as in the example above:
+
+```hcl
+# Converted from the Salt top file top.sls and the roster /etc/salt/roster by conn3x convert salt.
+# Search for TODO(convert) to find what still needs a person.
+# Salt carries on past a failed state that nothing requires; a circuit runs no later step once one fails.
+
+variable "ssh_private_key_file" {
+  type        = string
+  description = "Private key Conn3x logs in with."
+}
+
+# The SLS file common, which top.sls gives db1.
+circuit "common" {
+  hosts = {
+    db1 = "10.0.0.21"
+  }
+
+  ssh {
+    user             = "deploy"
+    private_key_file = var.ssh_private_key_file
+    become           = true
+  }
+
+  # Salt: common.sls line 2, curl, pkg.installed
+  step "curl" {
+    package {
+      name = "curl"
+    }
+  }
+}
+
+# The SLS files common and nginx, in that order, which top.sls gives web1 and web2.
+circuit "common_nginx" {
+  hosts = {
+    web1 = "10.0.0.11"
+    web2 = "10.0.0.12"
+  }
+
+  ssh {
+    user             = "deploy"
+    private_key_file = var.ssh_private_key_file
+    become           = true
+  }
+
+  # Salt: common.sls line 2, curl, pkg.installed
+  step "curl" {
+    package {
+      name = "curl"
+    }
+  }
+
+  # Salt: nginx/init.sls line 2, nginx, pkg.installed
+  step "nginx_pkg" {
+    package {
+      name = "nginx"
+    }
+  }
+
+  # Salt: nginx/init.sls line 3, nginx, service.running
+  step "nginx_service" {
+    service {
+      name    = "nginx"
+      state   = "started"
+      enabled = true
+    }
+  }
+}
+```
+
+The fixtures check, for every minion in a test roster, that the converter's circuit has the SLS files and states, in order, that Salt 3008.6's own `top_matches` and highstate compiler give that minion.
 
 ## States it converts
 
@@ -257,7 +392,7 @@ A whole file left for review is listed once, as `SLS NAME`, with the reason. In 
 | Code | Meaning |
 | --- | --- |
 | 0 | Every state converted. Notes on converted steps don't change it. |
-| 1 | An error, such as no `-sls`, no `STATE_DIR`, an SLS that isn't there, or a file in `files/` or `templates/` with other content. |
+| 1 | An error, such as no `STATE_DIR`, no `top.sls` without `-sls`, `-sls` with `-roster`, Jinja in `top.sls` or the roster, an SLS that isn't there, or a file in `files/` or `templates/` with other content. |
 | 3 | The output was written, and some states are marked `TODO(convert)`. |
 
 Exit code 3 lets a CI job fail until nothing is left to finish.
@@ -266,7 +401,7 @@ Exit code 3 lets a CI job fail until nothing is left to finish.
 
 Each of these goes to review today, or isn't read at all:
 
-- **`top.sls` and the salt-ssh roster.** The converter reads one SLS at a time and declares `<sls>_hosts` for you to fill. Targeting in `top.sls`, grain and pillar targeting included, isn't read.
+- **Grain, pillar, nodegroup and range targets in `top.sls`**, other environments in it, and Jinja in `top.sls` or the roster.
 - **`cmd.run` with `runas` or `shell`**, or with no guard and no `onchanges`.
 - **Pillar.** `{{ pillar }}` in an SLS or a template, and `{% if %}` on pillar, send the file or the template to review.
 - **`{{ grains }}` printed in an SLS.** Only the `{% if %}` tests above convert in an SLS.
