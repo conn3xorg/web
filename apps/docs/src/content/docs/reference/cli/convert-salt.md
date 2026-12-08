@@ -310,7 +310,16 @@ conn3x convert salt -roster /etc/salt/roster -pillar /srv/pillar -out site.tf /s
 
 The same prints in a `template: jinja` file become the template step's `vars`, named `pillar_0`, `pillar_1` and so on.
 
-**Secrets.** Salt doesn't mark a pillar value as secret, so the converter goes by the key's name. A key with `password`, `passwd`, `passphrase`, `secret`, `token`, `credential` or `private` in it, or `key`, `pass` or `pwd` as a word of it, as in `ssh_key` or `apiKey`, is never written to host data, and its value never appears in the circuit, a note or the summary. Each minion with one gets a note naming the keys left out. Put them in a SOPS-encrypted layer and read them with the ephemeral [`conn3x_hostdata`](/reference/circuits/hosts#encrypted-layers) into a write-only argument. A state that prints one stays for review.
+**Secrets.** Salt doesn't mark any pillar value as secret, so the converter has to guess from two things: the key's name and the value itself. Anything that matches either is left out of host data. Its path goes in a note on the minion, and its value never appears in the circuit, a note or the summary.
+
+- **By name.** The name is read as words, split at anything that isn't a letter and where camel case starts a new word, so `APIKey` reads as `api` and `key`. A name with `password`, `passwd`, `passphrase`, `secret`, `token`, `credential`, `private`, `keyfile` or `keypair` anywhere in it counts. So does a word that ends in `key`, `pass`, `pwd` or `pw`, as in `ssh_key`, `apikey`, `SSHKey`, `privkey`, `dbpass` or `db_pw`. A word like `monkey`, `turkey` or `compass` doesn't. And so does any of these as a whole word: `auth`, `cert`, `pem`, `dsn`, `jwt`, `bearer`, `cookie`, `session`, `hash`, `otp` or `priv`.
+- **By value.** Text counts whatever its key is called if it holds a PEM private key (a certificate doesn't count), a URL with a password in it such as `postgres://app:pw@db/app`, a crypt hash (`$1$`, `$5$`, `$6$`, `$2b$`, `$y$`, `$argon2id$` and the like), or a token in a form AWS (`AKIA…`), GitHub (`ghp_…`, `github_pat_…`), GitLab (`glpat-…`), Slack (`xoxb-…`) or an `sk-` API issues. If such a value sits in a list, the whole list is left out, because dropping one item would shift the ones after it.
+
+Put the secrets in a SOPS-encrypted layer and read them with the ephemeral [`conn3x_hostdata`](/reference/circuits/hosts#encrypted-layers) into a write-only argument. A state that prints one stays for review.
+
+:::caution
+Everything else in your pillar is written in plain text. That includes any secret whose name and value both slipped past the checks above, such as a `seed`, a `pin` or a `license` key. Every `-pillar` run says so in a note, and so does the header of `pillar/hierarchy.yaml`. Read `pillar/hosts/` before you commit it, and move anything sensitive the converter missed into a SOPS layer. The converter creates `pillar/` and `pillar/hosts/` readable by you only (`0700`) and writes the files in them as `0600`.
+:::
 
 These leave a minion's pillar unwritten, with a note on the minion and the reason in the summary, and send every file that prints its pillar to review:
 
@@ -318,6 +327,9 @@ These leave a minion's pillar unwritten, with a note on the minion and the reaso
 - YAML anchors, or a value Salt's YAML 1.1 could read differently from the converter's, such as `yes` or `0755` unquoted;
 - an `include` that is relative (`.b`), has `defaults` or `key`, or uses a pattern;
 - a pillar target the roster can't settle, such as a grain target, or another environment in the pillar `top.sls`.
+- a pillar SLS with more than one YAML document, which Salt refuses, or a mapping or list tagged `!!set`, `!!omap`, `!!pairs`, `!!python/…` or anything else Salt reads in its own way;
+- a pillar SLS that isn't a regular file (a link, say, or a FIFO), or is larger than 10 MiB;
+- minion IDs that differ only in case, such as `web1` and `Web1`, which would overwrite each other's file on macOS or Windows, or an ID longer than 250 bytes.
 
 A print also sends its file to review when its value isn't text on some minion, when Salt's YAML wouldn't read the text back the same where it's printed (`a: b` unquoted, say), when it sits inside other text or in an ID, or when the step needs the value itself rather than a reference, as `contents` does. Without `-pillar`, any print of pillar sends the file to review.
 
