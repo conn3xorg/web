@@ -196,6 +196,16 @@ const SHIPPED = [
       /25 Windows modules \(all out of experimental\)/i,
       /15 of which have left \[experimental\]/i,
     ],
+  },
+  {
+    feature: "script step (v0.26.0), every Windows module out of experimental (v0.52.0), SOPS on cloud keys (v0.53.0), the web UI's sandbox, GitHub sign-in and packages (conn3x-ui v0.3.0, v0.4.0)",
+    stale: [
+      /33 of these modules are out of experimental/i,
+      /`windows_ad_domain` and `windows_ad_group` aren't yet/i,
+      /Still to come: running each run in its own sandbox/i,
+      /A way to write a module without changing Conn3x itself/i,
+      /This adds encrypted variable files/i,
+    ],
   }
 ];
 
