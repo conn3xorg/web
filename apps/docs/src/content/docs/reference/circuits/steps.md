@@ -719,7 +719,7 @@ there's nothing to adopt. Remove box from the step's import, or set import to
 the hosts that already have it; Conn3x then creates it on the rest.
 ```
 
-These modules can import: `authorized_key`, `cron`, `directory`, `file`, `firewalld`, `group`, `hostname`, `link`, `locale`, `mount`, `package`, `repository`, `selinux_boolean`, `selinux_fcontext`, `service`, `sysctl`, `template`, `timer`, `timezone`, `ufw` and `user`. All but the first eight arrived in v0.9.0.
+Thirty Linux modules can import. Since v0.8.0: `file`, `template`, `directory`, `link`, `package`, `service`, `user` and `group`. Since v0.9.0: `authorized_key`, `cron`, `timer`, `sysctl`, `mount`, `repository`, `hostname`, `timezone`, `locale`, `firewalld`, `ufw`, `selinux_boolean` and `selinux_fcontext`. Since v0.11.0: `postgresql_database`, `postgresql_role`, `mysql_database` and `mysql_user`. Since v0.19.0: `filesystem`, `lvm_volume_group`, `lvm_logical_volume`, `container` and `nm_connection`.
 
 Thirty-six Windows modules can too. Since v0.10.0: `windows_directory`, `windows_feature`, `windows_file`, `windows_group`, `windows_registry_value`, `windows_service` and `windows_user`. Since v0.11.0: `windows_package`. Since v0.15.0: `windows_firewall_rule`, `windows_scheduled_task`, `windows_iis_app_pool`, `windows_iis_site`, `windows_acl`, `windows_dns_client`, `windows_ad_ou`, `windows_ad_group` and `windows_ad_user`. Since v0.16.0: `windows_ad_forest`, `windows_ad_domain`, `windows_ad_domain_controller` and `windows_domain_membership`, which adopt a host that's already that forest's or domain's controller, or already a member, with no password needed. Since v0.52.0: `windows_environment`, `windows_path`, `windows_share`, `windows_certificate` (not for a `.pfx` or `.p12`, whose certificate can only be read with its password), `windows_dns_record`, `windows_choco_package`, `windows_optional_feature`, `windows_hostname`, `windows_timezone`, `windows_firewall_profile` and `windows_user_right`. Since v0.53.0: `windows_volume`, `windows_pagefile`, `windows_audit_policy` and `windows_security_policy`, which are experimental. Any other module rejects `import`.
 
@@ -790,8 +790,10 @@ conn3x import 'conn3x_file.site__motd["web1"]' \
 | Module | Names it |
 | --- | --- |
 | `file`, `directory`, `link`, `mount`, `windows_file`, `windows_directory`, `windows_acl` | `path` |
-| `package`, `service`, `user`, `group`, `cron`, `timer`, `sysctl`, `repository`, `postgresql_database`, `postgresql_role`, `mysql_database`, `windows_service`, `windows_feature`, `windows_user`, `windows_group`, `windows_firewall_rule`, `windows_iis_app_pool`, `windows_iis_site`, `windows_ad_group`, `windows_ad_user` | `name` |
+| `package`, `service`, `user`, `group`, `cron`, `timer`, `sysctl`, `repository`, `postgresql_database`, `postgresql_role`, `mysql_database`, `lvm_volume_group`, `container`, `nm_connection`, `windows_service`, `windows_feature`, `windows_user`, `windows_group`, `windows_firewall_rule`, `windows_iis_app_pool`, `windows_iis_site`, `windows_ad_group`, `windows_ad_user` | `name` |
 | `authorized_key` | `user` and `key` |
+| `filesystem` | `device` |
+| `lvm_logical_volume` | `vg` and `name` |
 | `mysql_user` | `name` and `host` |
 | `windows_registry_value` | `key` and `name` |
 | `windows_package` | `product_code` |
