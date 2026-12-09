@@ -33,7 +33,7 @@ A whole Active Directory domain works from one config. [windows_ad_forest](/modu
 
 [circuit-active-directory](/circuits/active-directory) builds two domain controllers and two member servers by role, and shows every step in the plan first, reboots included. The [lab tutorial](/tutorials/active-directory-lab) walks through a run, with what it costs and how to tear it down. We built it from nothing three times in a row, and each time the second plan was empty and both domain controllers replicated cleanly. The [azure-windows-fleet](https://github.com/conn3xorg/conn3x/tree/main/examples/azure-windows-fleet) example builds a domain controller and up to five IIS web servers from one apply, and `conn3x_host` reports each Windows host's `build` and `update_revision`, so you can see which ones are behind on updates.
 
-The modules are ready: every one of them is out of experimental, each meeting the [readiness page](https://github.com/conn3xorg/conn3x/blob/main/docs/windows-readiness.md)'s bar. What's left is scale. That means many hosts in one apply rather than a handful, run on real fleets, and then Windows as a whole out of preview.
+The modules are nearly there: 38 of the 43 are out of experimental, each meeting the [readiness page](https://github.com/conn3xorg/conn3x/blob/main/docs/windows-readiness.md)'s bar, and the five added in v0.53.0 still need a run on a real server. Past that, what's left is scale. That means many hosts in one apply rather than a handful, run on real fleets, and then Windows as a whole out of preview.
 
 ## Next: network devices over their own CLI
 
