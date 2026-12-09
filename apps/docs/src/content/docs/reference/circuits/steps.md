@@ -721,7 +721,7 @@ the hosts that already have it; Conn3x then creates it on the rest.
 
 These modules can import: `authorized_key`, `cron`, `directory`, `file`, `firewalld`, `group`, `hostname`, `link`, `locale`, `mount`, `package`, `repository`, `selinux_boolean`, `selinux_fcontext`, `service`, `sysctl`, `template`, `timer`, `timezone`, `ufw` and `user`. All but the first eight arrived in v0.9.0.
 
-Twenty-one Windows modules can too. Since v0.10.0: `windows_directory`, `windows_feature`, `windows_file`, `windows_group`, `windows_registry_value`, `windows_service` and `windows_user`. Since v0.11.0: `windows_package`. Since v0.15.0: `windows_firewall_rule`, `windows_scheduled_task`, `windows_iis_app_pool`, `windows_iis_site`, `windows_acl`, `windows_dns_client`, `windows_ad_ou`, `windows_ad_group` and `windows_ad_user`. Since v0.16.0: `windows_ad_forest`, `windows_ad_domain`, `windows_ad_domain_controller` and `windows_domain_membership`, which adopt a host that's already that forest's or domain's controller, or already a member, with no password needed. Any other module rejects `import`.
+Thirty-six Windows modules can too. Since v0.10.0: `windows_directory`, `windows_feature`, `windows_file`, `windows_group`, `windows_registry_value`, `windows_service` and `windows_user`. Since v0.11.0: `windows_package`. Since v0.15.0: `windows_firewall_rule`, `windows_scheduled_task`, `windows_iis_app_pool`, `windows_iis_site`, `windows_acl`, `windows_dns_client`, `windows_ad_ou`, `windows_ad_group` and `windows_ad_user`. Since v0.16.0: `windows_ad_forest`, `windows_ad_domain`, `windows_ad_domain_controller` and `windows_domain_membership`, which adopt a host that's already that forest's or domain's controller, or already a member, with no password needed. Since v0.52.0: `windows_environment`, `windows_path`, `windows_share`, `windows_certificate` (not for a `.pfx` or `.p12`, whose certificate can only be read with its password), `windows_dns_record`, `windows_choco_package`, `windows_optional_feature`, `windows_hostname`, `windows_timezone`, `windows_firewall_profile` and `windows_user_right`. Since v0.53.0: `windows_volume`, `windows_pagefile`, `windows_audit_policy` and `windows_security_policy`, which are experimental. Any other module rejects `import`.
 
 A Windows step's import ID also carries its module's blocks, such as a scheduled task's triggers or a site's bindings, so the first plan after an import compares them instead of rewriting them.
 
@@ -800,6 +800,16 @@ conn3x import 'conn3x_file.site__motd["web1"]' \
 | `windows_ad_ou` | `name` and `path` |
 | `windows_ad_forest`, `windows_ad_domain`, `windows_ad_domain_controller` | `domain_name` |
 | `windows_domain_membership` | `domain` |
+| `windows_environment` | `name` and `level` |
+| `windows_path` | `element` and `scope` |
+| `windows_share` | `name` and `path` |
+| `windows_certificate` | `path`, `store_location` and `store_name` |
+| `windows_dns_record` | `zone`, `name` and `type` |
+| `windows_choco_package`, `windows_optional_feature`, `windows_firewall_profile`, `windows_user_right` | `name` |
+| `windows_volume` | `disk_number` or `disk_unique_id` |
+| `windows_pagefile` | `drive` |
+| `windows_audit_policy` | `subcategory` |
+| `windows_security_policy` | `section` and `key` |
 | `firewalld` | `zone`, `service` and `port` |
 | `ufw` | `action`, `port` and `from` |
 | `selinux_boolean` | `name` |
