@@ -185,7 +185,9 @@ Since v0.51.0, the path can be a directory, as with `ansible -i inventory/`. Say
 
 Host ranges expand as in Ansible: `web[01:20]` is `web01` to `web20`, `db-[a:f]` is `db-a` to `db-f`, and `[1:9:2]` counts in twos.
 
-Not read yet: `group_vars/` beside the playbook rather than the inventory, and dynamic inventory scripts or plugins. Since v0.51.0, a plugin config such as `aws_ec2.yml` is an error that names it, as Ansible's YAML reader refuses one; before, it read as an empty inventory.
+Not read yet: `group_vars/` beside the playbook rather than the inventory, and inventory plugins. Since v0.51.0, a plugin config such as `aws_ec2.yml` is an error that names it, as Ansible's YAML reader refuses one; before, it read as an empty inventory.
+
+An inventory script, such as `ec2.py`, is an error here too, and that one's on purpose. The function runs at plan, with a path from configuration, and that configuration can come from a module somebody else wrote. Running whatever program it names is more trust than a plan should hand out. Where you name the file yourself, on the command line, it's different: since v0.56.0, [`conn3x run -i`](/reference/cli/run#from-an-inventory-script) and `conn3x convert ansible -i` run the script as Ansible does. For a circuit's hosts, [the cloud's data sources](/guides/hosts-from-cloud-tags) do what a script like `ec2.py` did.
 
 ## Host object fields
 

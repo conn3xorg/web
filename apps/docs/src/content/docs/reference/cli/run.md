@@ -88,6 +88,20 @@ A host behind AWS Session Manager or Google Cloud IAP takes its proxy the way An
 i-0abc123 ansible_user=ec2-user ansible_ssh_common_args='-o ProxyCommand="aws ssm start-session --target %h --document-name AWS-StartSSHSession --parameters portNumber=%p"'
 ```
 
+### From an inventory script
+
+Got an old `ec2.py`, a CMDB export, or twenty lines of Python that ask an internal API for your hosts? Since v0.56.0, point `-i` at it and keep it as it is. Conn3x runs it as `ansible -i` does.
+
+```sh
+conn3x run -i inventory/cmdb.py webservers -a uptime
+```
+
+The script runs with `--list`, and Conn3x reads the JSON it prints the way ansible-core's script plugin reads it: each key a group, with `hosts`, `vars` and `children`, and each host's variables under `_meta.hostvars`. Leave `_meta` out and the script runs again once a host, with `--host <name>`, as in Ansible. On a few hundred hosts that's a few hundred runs, so print `_meta` if you can. The `group_vars/` and `host_vars/` beside the script still apply, and an executable file inside an inventory directory runs too.
+
+A script is what Ansible calls one: a file with its execute bit set. It runs by its full path, with no shell in between and nothing on standard input. If it exits non-zero, takes more than 60 seconds, prints more than 64 MiB, or prints anything but a JSON object, the run stops before any host, with the script's exit code and the first lines of its standard error. What it never shows is a variable's value, since a script's variables often hold passwords. And a file that has the execute bit but isn't a program at all, such as an INI file somebody ran `chmod +x` on, still reads as INI.
+
+The script runs as you, with your environment, so trust it as you'd trust `ansible -i` with it. Two places don't run scripts at all. Windows has no execute bit to say which files are programs, and Ansible doesn't run there either, so on Windows a script is an error that says so. [`provider::conn3x::inventory`](/reference/circuits/hosts#from-an-ansible-inventory) doesn't run one anywhere, because its path comes from configuration you may not have written.
+
 ### From your circuits
 
 Since v0.20.0, `-circuits DIR` takes the hosts from the circuits you already have instead, so there's no inventory to keep beside them. Each circuit is a group named after it, and each host keeps the circuit's `ssh` settings, with its host object's own `user`, `port` or `private_key_file` over them:
@@ -243,7 +257,7 @@ run "deploy" {
 
 | Option | Description |
 | --- | --- |
-| `-i`, `-inventory` | The inventory file, or a comma-separated host list such as `web1,web2,`. This or `-circuits`. |
+| `-i`, `-inventory` | The inventory file, directory or [script](#from-an-inventory-script), or a comma-separated host list such as `web1,web2,`. This or `-circuits`. |
 | `-circuits` | A directory whose circuits to take hosts from, instead of an inventory. Since v0.20.0. |
 | `-m` | The module to run. Without it, `-a` is a command. |
 | `-task` | A task file to run, instead of `-m`. |
