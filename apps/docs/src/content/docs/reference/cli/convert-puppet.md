@@ -37,22 +37,47 @@ The summary goes to standard error, and nothing goes to standard output.
 
 Hiera picks a node's files with interpolations such as `%{trusted.certname}`. Host data picks a host's files with placeholders such as `{certname}`, filled from the variables you pass to `provider::conn3x::hostdata`. The converter turns these into placeholders and leaves every other interpolation in a path for review:
 
-| In `hiera.yaml` | Placeholder |
-| --- | --- |
-| `%{trusted.certname}` | `{certname}` |
-| `%{facts.os.family}` | `{os_family}` |
-| `%{facts.os.name}` | `{os_id}` |
-| `%{facts.os.release.full}` | `{os_version}` |
-| `%{facts.os.distro.codename}` | `{os_codename}` |
-| `%{facts.os.architecture}` | `{arch}` |
-| `%{facts.processors.count}` | `{cpus}` |
-| `%{facts.networking.ip}` | `{ipv4}` |
+| In `hiera.yaml` | Placeholder | Filled from [`conn3x_host`](/reference/host-facts) | Fails the plan on |
+| --- | --- | --- | --- |
+| `%{trusted.certname}` | `{certname}` | Nothing: you pass it, usually `each.key` | |
+| `%{facts.os.family}` | `{facts_os_family}` | `os_family`, as `RedHat` or `Debian` | Windows |
+| `%{facts.os.name}` | `{facts_os_name}` | `os_id`, as `Debian`, `Ubuntu`, `Rocky`, `AlmaLinux`, `RedHat` or `Fedora` | Any other OS, such as CentOS Stream or Windows |
+| `%{facts.os.release.full}` | `{facts_os_release_full}` | `os_version`, on Ubuntu, Rocky Linux, AlmaLinux, RHEL and Fedora | Debian, and any OS not named |
+| `%{facts.os.distro.codename}` | `{facts_os_distro_codename}` | `os_codename`, on Debian and Ubuntu | Rocky Linux, AlmaLinux, RHEL, Fedora, and any OS not named |
+| `%{facts.os.architecture}` | `{facts_os_architecture}` | `arch`: `amd64` for `x86_64` on Debian and Ubuntu, `x86_64` on the Red Hat family, `aarch64` on both | Any other architecture, such as `i686`, and Windows |
+| `%{facts.processors.count}` | `{facts_processors_count}` | `cpus`, as a string | |
+| `%{facts.networking.ip}` | `{facts_networking_ip}` | `ipv4` | |
 
-`%{::trusted.certname}`, with the leading colons, reads the same. The comment at the top of `hierarchy.yaml` lists the placeholders your hierarchy uses, and you pass every one of them: a placeholder left unset is an error at plan, not a skipped layer.
+`%{::trusted.certname}`, with the leading colons, reads the same.
 
-Pass each fact the way Puppet spells it, because that's how your data files are named. A file named `os/RedHat.yaml` needs `os_family = "RedHat"`. The placeholder names match [`conn3x_host`](/reference/host-facts)'s attributes, but the values don't always: `conn3x_host` gives `os_family` as `redhat`, for one. Hand that straight to the function and, on a filesystem that cares about case, the layer's file isn't found and the layer is skipped without an error. Check each value against what Puppet reports for the fact before you wire one to the other.
+Your data files are named the way Puppet spells each fact, so `os/RedHat.yaml`, not `os/redhat.yaml`. `conn3x_host` spells them its own way, which is why each placeholder has an expression to fill it. The comment at the top of `hierarchy.yaml` lists the placeholders your hierarchy uses, each with its expression. Copy them into the `vars` you pass to `provider::conn3x::hostdata`, and change `data.conn3x_host.facts[each.key]` to however your configuration reads the host's facts. Every one has to be set: a placeholder left unset is an error at plan, not a skipped layer.
+
+These are the expressions, as `hierarchy.yaml` writes them:
+
+```hcl
+facts_os_family          = { redhat = "RedHat", debian = "Debian" }[data.conn3x_host.facts[each.key].os_family]
+facts_os_name            = { almalinux = "AlmaLinux", debian = "Debian", fedora = "Fedora", rhel = "RedHat", rocky = "Rocky", ubuntu = "Ubuntu" }[data.conn3x_host.facts[each.key].os_id]
+facts_os_release_full    = { almalinux = data.conn3x_host.facts[each.key].os_version, fedora = data.conn3x_host.facts[each.key].os_version, rhel = data.conn3x_host.facts[each.key].os_version, rocky = data.conn3x_host.facts[each.key].os_version, ubuntu = data.conn3x_host.facts[each.key].os_version }[data.conn3x_host.facts[each.key].os_id]
+facts_os_distro_codename = { debian = data.conn3x_host.facts[each.key].os_codename, ubuntu = data.conn3x_host.facts[each.key].os_codename }[data.conn3x_host.facts[each.key].os_id]
+facts_os_architecture    = { debian = { x86_64 = "amd64", aarch64 = "aarch64" }, redhat = { x86_64 = "x86_64", aarch64 = "aarch64" } }[data.conn3x_host.facts[each.key].os_family][data.conn3x_host.facts[each.key].arch]
+facts_processors_count   = tostring(data.conn3x_host.facts[each.key].cpus)
+facts_networking_ip      = data.conn3x_host.facts[each.key].ipv4
+```
+
+Each one looks the host up in an object that names only the hosts where `conn3x_host` gives what Facter gives. Any other host has no key there, so the plan stops with an error instead of reading a file Puppet wouldn't. That's what the last column of the table means. Two cells fail because Facter reads somewhere `conn3x_host` doesn't:
+
+- **`os.release.full` on Debian.** Facter reads `/etc/debian_version`, such as `13.1`, where `os_version` is os-release's `13`.
+- **`os.distro.codename` on the Red Hat family.** Facter reads the name in brackets in `/etc/redhat-release`, and `os_codename` is empty there.
+
+If your hierarchy uses one of those on hosts it fails for, set that variable yourself, from a map you keep or a local fact, and check it against what `facter` prints on the host.
+
+The spellings come from OpenVox Facter's source. Rocky Linux and AlmaLinux take Red Hat's `os.family` through `ID_LIKE`. A derivative that `conn3x_host` reads into a family by `ID_LIKE` and Facter doesn't can still differ, and so can `cpus` and `ipv4` on a host with a restricted CPU affinity, or a default route whose source isn't the interface's first address.
 
 A placeholder's value can hold letters, digits and `_ . @ -` only, which covers certnames such as `web1.example.com`.
+
+:::note[Converted with v0.56.0?]
+v0.56.0 named these placeholders `{os_family}`, `{os_id}`, `{os_version}`, `{os_codename}`, `{arch}`, `{cpus}` and `{ipv4}`, the same names as `conn3x_host`'s attributes, and left you to fill them in Puppet's spelling. Pass `conn3x_host`'s values straight through and a host reads `os/redhat.yaml`, misses `os/RedHat.yaml` on a case-sensitive filesystem, and says nothing. Convert again into a new or empty directory to get the `{facts_*}` placeholders and their expressions. A `hierarchy.yaml` you keep from v0.56.0 still works if every value you pass is spelled as Puppet spells it.
+:::
 
 ## Merges
 
@@ -151,9 +176,9 @@ It exits 3, because the banner needs you. `hieradata/hierarchy.yaml`:
 ```yaml
 # Hiera's environment and module layers, converted by conn3x convert puppet -hiera.
 # The data files here hold every Hiera value the converter didn't take for a secret, in plain text: check them before you commit them, and move any secret it missed to a SOPS-encrypted layer.
-# Pass these to provider::conn3x::hostdata:
-#   certname: the node's certname, %{trusted.certname}
-#   os_family: the fact os.family, as Puppet spells it
+# Pass these to provider::conn3x::hostdata as vars, with data.conn3x_host.facts[each.key] changed to the host's conn3x_host data source:
+#   certname: each.key, or what else gives the node's certname, %{trusted.certname}
+#   facts_os_family: { redhat = "RedHat", debian = "Debian" }[data.conn3x_host.facts[each.key].os_family]
 # TODO(convert): data/common.yaml line 9, key profile::base::banner: interpolates with %{...}, which host data doesn't; the key is left out
 # TODO(convert): hiera.yaml, global layer: Hiera's global layer, /etc/puppetlabs/puppet/hiera.yaml on the server, isn't in the control repo and isn't read; it comes before the environment's data, so copy any level of it you rely on into the environment's hiera.yaml and convert again
 # TODO(convert): environment.conf, modulepath: the modules in $basemodulepath, such as /etc/puppetlabs/code/modules, aren't in the control repo, so their Hiera data isn't read
@@ -161,7 +186,7 @@ It exits 3, because the banner needs you. `hieradata/hierarchy.yaml`:
 # TODO(convert): modules/ntp/data/common.yaml line 5, key profile::base::timezone: is left out: Hiera reads module ntp's data only for keys that start with ntp::
 hierarchy:
   - "data/nodes/{certname}.yaml"
-  - "data/os/{os_family}.yaml"
+  - "data/os/{facts_os_family}.yaml"
   - "data/common.yaml"
   - "modules/ntp/data/common.yaml"
 ```
@@ -177,7 +202,7 @@ hierarchy:
 "profile::base::timezone": "UTC"
 ```
 
-A circuit reads it with `provider::conn3x::hostdata`, passing the certname and Puppet's spelling of the OS family. Provider functions need `conn3x` in `required_providers`:
+A circuit reads it with `provider::conn3x::hostdata`. It reads each host's facts with `conn3x_host`, and passes the two `vars` from the top of `hierarchy.yaml` as they are. Provider functions need `conn3x` in `required_providers`:
 
 ```hcl
 terraform {
@@ -193,16 +218,23 @@ variable "ssh_private_key_file" {
 }
 
 locals {
-  # Each host's os.family, spelled as Puppet spells it.
-  os_family = {
-    "web1.example.com" = "RedHat"
+  hosts = {
+    "web1.example.com" = "10.0.0.11"
+  }
+}
+
+data "conn3x_host" "facts" {
+  for_each = local.hosts
+
+  ssh {
+    host             = each.value
+    user             = "deploy"
+    private_key_file = var.ssh_private_key_file
   }
 }
 
 circuit "base" {
-  hosts = {
-    "web1.example.com" = "10.0.0.11"
-  }
+  hosts = local.hosts
 
   ssh {
     user             = "deploy"
@@ -215,8 +247,8 @@ circuit "base" {
       path = "/etc/chrony.d/servers.conf"
       content = join("", [
         for s in provider::conn3x::hostdata("${path.module}/hieradata", {
-          certname  = each.key
-          os_family = local.os_family[each.key]
+          certname        = each.key
+          facts_os_family = { redhat = "RedHat", debian = "Debian" }[data.conn3x_host.facts[each.key].os_family]
         }).values["ntp::servers"] : "server ${s} iburst\n"
       ])
     }
@@ -224,7 +256,7 @@ circuit "base" {
 }
 ```
 
-For `web1.example.com`, the function gives:
+For `web1.example.com`, a Rocky Linux host, the function gives:
 
 | Key | Value | From |
 | --- | --- | --- |
