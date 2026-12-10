@@ -39,7 +39,7 @@ Want nginx, PostgreSQL or WireGuard without writing it yourself? Start from one 
 
 ## What it runs on
 
-Conn3x itself runs on Linux and macOS, and on Windows as an experimental `conn3x.exe`. It configures hosts running Rocky Linux, RHEL, AlmaLinux, Fedora, Debian and Ubuntu, and every change is tested on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+Conn3x itself runs on Linux and macOS, and on Windows as an experimental `conn3x.exe`. It configures hosts running Rocky Linux, RHEL, AlmaLinux, Fedora, Debian and Ubuntu, and every change is tested on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13. Rocky Linux 10 stands in for RHEL and AlmaLinux, which aren't in our CI.
 
 CentOS Linux reached end of life on 30 June 2024. Use Rocky Linux, the community rebuild most CentOS users moved to.
 

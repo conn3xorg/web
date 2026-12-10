@@ -11,8 +11,8 @@ You want a domain to test against. Building one by hand means four RDP sessions,
 It creates four real VMs. Four `Standard_B2s_v2` Windows VMs in `westus2`, with their disks and public addresses, cost about $0.44 an hour together. Our runs took about 27 minutes from the first apply to the deleted resource group, about 20 cents each. Left up, the lab costs about $10 a day, so finish with [Tear it down](#tear-it-down).
 :::
 
-:::note[Experimental]
-Windows support in Conn3x is in preview, and every `windows_*` module this lab uses is experimental: its arguments may change between releases.
+:::note[Preview]
+Windows support in Conn3x is in preview. The modules this lab uses are out of experimental, so their arguments hold between releases.
 :::
 
 ## Prerequisites
