@@ -69,7 +69,7 @@ export default defineConfig({
         { tag: "script", content: 'if(/(^|\\.)conn3x\\.org$/.test(location.hostname)){const s=document.createElement("script");s.defer=true;s.src="https://static.cloudflareinsights.com/beacon.min.js";s.dataset.cfBeacon=\'{"token":"a6d1b39fdbab4414a50520fcbe318d8a"}\';document.head.append(s)}' },
       ],
       sidebar: [
-        { label: "Start here", items: ["install", "get-started", "concepts", "troubleshooting", { slug: "network-devices", badge: { text: "Experimental", variant: "caution" } }] },
+        { label: "Start here", items: ["install", { slug: "tutorials/try-locally", label: "Try it locally" }, { slug: "tutorials/first-server", label: "Your first server" }, "concepts", "troubleshooting", { slug: "network-devices", badge: { text: "Experimental", variant: "caution" } }] },
         {
           label: "Tutorials",
           items: [
@@ -97,7 +97,7 @@ export default defineConfig({
           label: "Circuit language",
           items: [
             { slug: "reference/circuits", label: "Overview" },
-            ...["hosts", "ssh", "steps", "handlers", "removal", "secrets", "addresses", "expressions"].map((page) => `reference/circuits/${page}`),
+            ...["hosts", "ssh", "steps", "handlers", "rescues", "removal", "secrets", "addresses", "expressions"].map((page) => `reference/circuits/${page}`),
             "reference/host-facts",
             "reference/host-packages-and-services",
             "reference/host-files-and-commands",
@@ -111,7 +111,7 @@ export default defineConfig({
           collapsed: true,
           items: [
             { slug: "reference/cli", label: "Overview" },
-            ...["init", "validate", "plan", "apply", "destroy", "drift", "run", "json-output", "convert-ansible", "convert-salt", "convert-puppet", "generate-step", "each", "lint", "test", "lsp", "mcp", "show", "state", "output", "fmt", "providers", "version"].map(
+            ...["init", "validate", "plan", "apply", "destroy", "drift", "rollback", "run", "json-output", "convert-ansible", "convert-salt", "convert-puppet", "generate-step", "each", "lint", "test", "lsp", "mcp", "show", "state", "output", "fmt", "providers", "version"].map(
               (cmd) => `reference/cli/${cmd}`,
             ),
           ],

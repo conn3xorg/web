@@ -201,4 +201,4 @@ cd conn3x
 scripts/build-conn3x.sh ./conn3x
 ```
 
-Next: [Get started](/get-started).
+Next: [try Conn3x locally](/tutorials/try-locally) on a throwaway container, no server needed. Then [configure your first real server](/tutorials/first-server).

@@ -3,7 +3,7 @@ title: CLI overview
 description: How to run conn3x commands, the global options, the environment variables Conn3x reads, and its exit codes.
 ---
 
-The `conn3x` binary has every command OpenTofu has, from the version it's built on (`conn3x version` names it), and ten of its own: [`drift`](/reference/cli/drift), [`run`](/reference/cli/run), [`convert ansible`](/reference/cli/convert-ansible), [`convert salt`](/reference/cli/convert-salt), [`convert puppet`](/reference/cli/convert-puppet), [`generate step`](/reference/cli/generate-step), [`each`](/reference/cli/each), [`lint`](/reference/cli/lint), [`lsp`](/reference/cli/lsp) and [`mcp`](/reference/cli/mcp). It also adds to OpenTofu's [`test`](/reference/cli/test). This section documents the current release.
+The `conn3x` binary has every command OpenTofu has, from the version it's built on (`conn3x version` names it), and eleven of its own: [`drift`](/reference/cli/drift), [`rollback`](/reference/cli/rollback), [`run`](/reference/cli/run), [`convert ansible`](/reference/cli/convert-ansible), [`convert salt`](/reference/cli/convert-salt), [`convert puppet`](/reference/cli/convert-puppet), [`generate step`](/reference/cli/generate-step), [`each`](/reference/cli/each), [`lint`](/reference/cli/lint), [`lsp`](/reference/cli/lsp) and [`mcp`](/reference/cli/mcp). It also adds to OpenTofu's [`test`](/reference/cli/test). This section documents the current release.
 
 ## Usage
 
@@ -42,6 +42,7 @@ These are the commands most people use. Each has its own page.
 | [`apply`](/reference/cli/apply) | Make the planned changes. |
 | [`destroy`](/reference/cli/destroy) | Remove everything the configuration manages. |
 | [`drift`](/reference/cli/drift) | Report what changed outside Conn3x since the last apply. Conn3x only. |
+| [`rollback`](/reference/cli/rollback) | Put a file back from the copy a step's backup made, when a change broke the host. Conn3x only. |
 | [`run`](/reference/cli/run) | Run one command or module on a group of hosts, without a circuit. Conn3x only. |
 | [`convert ansible`](/reference/cli/convert-ansible) | Turn an Ansible playbook into circuits. Conn3x only. |
 | [`convert salt`](/reference/cli/convert-salt) | Turn the Salt states one SLS runs into a circuit. Conn3x only. |
