@@ -3,11 +3,11 @@ title: Node.js
 description: "One exact Node.js LTS from nodejs.org on every distribution, checked against its checksum, with global npm packages at pinned versions."
 ---
 
-<!-- Generated from the README, variables and outputs of conn3xorg/circuit-nodejs at v0.1.3. -->
+<!-- Generated from the README, variables and outputs of conn3xorg/circuit-nodejs at v0.1.5. -->
 
 [![Conn3x grade](https://conn3x.org/circuits/nodejs/grade.svg)](https://conn3x.org/circuits/nodejs/grade)
 
-A Conn3x circuit that puts one exact Node.js release on all your hosts. Distributions ship whatever Node.js they froze at release time, so a fleet of Ubuntu and Rocky Linux ends up running different majors, and the fix is usually a curl-to-bash script nobody pinned. This circuit takes the official tarball from nodejs.org instead, checks it against the release's SHA-256, and gives you the same Node.js on every distribution: 26.13.1 by default, the current LTS.
+A Conn3x circuit that puts one exact Node.js release on all your hosts. Distributions ship whatever Node.js they froze at release time, so a fleet of Ubuntu and Rocky Linux ends up running different majors, and the fix is usually a curl-to-bash script nobody pinned. This circuit takes the official tarball from nodejs.org instead, checks it against the release's SHA-256, and gives you the same Node.js on every distribution: 26.15.0 by default, the current LTS.
 
 If your hosts need command-line tools from npm, you can list those too, each at an exact version.
 
@@ -15,7 +15,7 @@ If your hosts need command-line tools from npm, you can list those too, each at 
 
 ```hcl
 module "nodejs" {
-  source = "github.com/conn3xorg/circuit-nodejs?ref=v0.1.3"
+  source = "github.com/conn3xorg/circuit-nodejs?ref=v0.1.5"
 
   hosts                = { app1 = "203.0.113.10", app2 = "203.0.113.11" }
   ssh_private_key_file = "~/.ssh/id_ed25519"
@@ -37,17 +37,17 @@ hosts = {
 }
 ```
 
-To try it on a throwaway container first, see [examples/local](https://github.com/conn3xorg/circuit-nodejs/tree/v0.1.3/examples/local).
+To try it on a throwaway container first, see [examples/local](https://github.com/conn3xorg/circuit-nodejs/tree/v0.1.5/examples/local).
 
 ### Changing the release
 
-`node_version` and `checksums` move together. Take both tarballs' lines from the release's `SHASUMS256.txt`, such as https://nodejs.org/dist/v24.22.2/SHASUMS256.txt:
+`node_version` and `checksums` move together. Take both tarballs' lines from the release's `SHASUMS256.txt`, such as https://nodejs.org/dist/v24.24.0/SHASUMS256.txt:
 
 ```hcl
-node_version = "24.22.2"
+node_version = "24.24.0"
 checksums = {
-  x64   = "<SHA-256 of node-v24.22.2-linux-x64.tar.gz>"
-  arm64 = "<SHA-256 of node-v24.22.2-linux-arm64.tar.gz>"
+  x64   = "<SHA-256 of node-v24.24.0-linux-x64.tar.gz>"
+  arm64 = "<SHA-256 of node-v24.24.0-linux-arm64.tar.gz>"
 }
 ```
 
@@ -85,15 +85,15 @@ Before the circuit runs, the `conn3x_host` data source reads each host's archite
 | `ssh_private_key_file` | string | `null` | Path to a private key. When null, Conn3x uses the SSH agent. |
 | `ssh_known_hosts_file` | string | `null` | known_hosts file to check host keys against. When null, `~/.ssh/known_hosts`. Not used for a host object with `host_key`. |
 | `ssh_become` | bool | `false` | Run commands as root through sudo. Set it when `ssh_user` isn't root. |
-| `node_version` | string | `"26.13.1"` | Node.js release to install. Change `checksums` with it. |
-| `checksums` | map(string) | The tarballs of 26.13.1 | SHA-256 of the `x64` and `arm64` `.tar.gz` tarballs, from the release's `SHASUMS256.txt`. |
+| `node_version` | string | `"26.15.0"` | Node.js release to install. Change `checksums` with it. |
+| `checksums` | map(string) | The tarballs of 26.15.0 | SHA-256 of the `x64` and `arm64` `.tar.gz` tarballs, from the release's `SHASUMS256.txt`. |
 | `global_packages` | map(string) | `{}` | npm packages to install globally, by name, each at an exact version, such as `{ semver = "7.8.5" }`. Ranges and tags aren't accepted. |
 
 ## Outputs
 
 | Name | Description |
 | --- | --- |
-| `node_home` | Directory of the installed release on each host, by host name, such as `{ app1 = "/opt/nodejs/node-v26.13.1-linux-x64" }`. |
+| `node_home` | Directory of the installed release on each host, by host name, such as `{ app1 = "/opt/nodejs/node-v26.15.0-linux-x64" }`. |
 
 ## Requirements
 
@@ -101,7 +101,7 @@ Requires Conn3x v0.7.1 or later, and hosts with outbound HTTPS to nodejs.org, pl
 
 ## Tested on
 
-Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13. [examples/local](https://github.com/conn3xorg/circuit-nodejs/tree/v0.1.3/examples/local) was applied to each on arm64, and the second plan had no changes. In a login shell, `node` was v26.13.1 and ran a small script, and the global `semver` command accepted a version inside a range and rejected one outside it. CI runs the same checks on amd64.
+Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13. [examples/local](https://github.com/conn3xorg/circuit-nodejs/tree/v0.1.5/examples/local) was applied to each on arm64, and the second plan had no changes. In a login shell, `node` was v26.13.1 and ran a small script, and the global `semver` command accepted a version inside a range and rejected one outside it. CI runs the same checks on amd64, and ran them on 26.15.0 for this default.
 
 On an Ubuntu 24.04 droplet and a Rocky Linux 10 droplet with SELinux enforcing, both `s-1vcpu-1gb`, amd64: the same checks passed. A wrong checksum failed the apply and left nothing behind. Moving to 24.22.2 repointed `node` with the global package still working, and moving back was clean. After a reboot the plan had no changes and the checks still passed.
 
@@ -109,10 +109,10 @@ On an Ubuntu 24.04 droplet and a Rocky Linux 10 droplet with SELinux enforcing, 
 
 ## License
 
-MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-nodejs/blob/v0.1.3/LICENSE). Node.js is under the MIT license, with the bundled components listed in its own LICENSE file.
+MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-nodejs/blob/v0.1.5/LICENSE). Node.js is under the MIT license, with the bundled components listed in its own LICENSE file.
 
 ## Source
 
-- Repository: [conn3xorg/circuit-nodejs](https://github.com/conn3xorg/circuit-nodejs). This page covers [v0.1.3](https://github.com/conn3xorg/circuit-nodejs/tree/v0.1.3); the repository's [tags](https://github.com/conn3xorg/circuit-nodejs/tags) list every release.
-- Examples: [examples/local](https://github.com/conn3xorg/circuit-nodejs/tree/v0.1.3/examples/local).
+- Repository: [conn3xorg/circuit-nodejs](https://github.com/conn3xorg/circuit-nodejs). This page covers [v0.1.5](https://github.com/conn3xorg/circuit-nodejs/tree/v0.1.5); the repository's [tags](https://github.com/conn3xorg/circuit-nodejs/tags) list every release.
+- Examples: [examples/local](https://github.com/conn3xorg/circuit-nodejs/tree/v0.1.5/examples/local).
 - Related circuits: [Java](/circuits/java), [PHP-FPM](/circuits/php), [Jenkins](/circuits/jenkins), [GitHub Actions runner](/circuits/github-runner), [GitLab Runner](/circuits/gitlab-runner), [Cinc Client](/circuits/cinc), [Perl](/circuits/perl), [Bun](/circuits/bun), [Selenium Grid](/circuits/selenium), [k6](/circuits/k6), [OpenVox](/circuits/openvox), [Rust](/circuits/rust), [Go](/circuits/go), [Python](/circuits/python), [Ruby](/circuits/ruby), [Kotlin](/circuits/kotlin), [.NET](/circuits/dotnet), [C toolchain](/circuits/c-toolchain), [Semaphore UI](/circuits/semaphore), [Renovate](/circuits/renovate).

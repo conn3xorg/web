@@ -3,7 +3,7 @@ title: Fleet
 description: "Fleet device management on osquery: enrol hosts and ask them live questions, from a pinned, checksum-verified release."
 ---
 
-<!-- Generated from the README, variables and outputs of conn3xorg/circuit-fleet at v0.4.0. -->
+<!-- Generated from the README, variables and outputs of conn3xorg/circuit-fleet at v0.4.1. -->
 
 [![Conn3x grade](https://conn3x.org/circuits/fleet/grade.svg)](https://conn3x.org/circuits/fleet/grade)
 
@@ -60,7 +60,7 @@ module "valkey" {
 }
 
 module "fleet" {
-  source = "github.com/conn3xorg/circuit-fleet?ref=v0.4.0"
+  source = "github.com/conn3xorg/circuit-fleet?ref=v0.4.1"
 
   depends_on = [module.mysql, module.valkey]
 
@@ -89,7 +89,7 @@ A second `conn3x plan` says `No changes.` Every plan needs the secrets too, sinc
 
 For hosts created in the same plan, pass host objects with the host key you generated, so Conn3x checks it without a known_hosts entry. Give each one's distribution in `os` too. Set `os` as well when you put `depends_on` on this module, as above: `depends_on` holds back reading the hosts until the apply, so without `os` the plan fails with `Invalid for_each argument`.
 
-To try it on a throwaway container first, see [examples/local](https://github.com/conn3xorg/circuit-fleet/tree/v0.4.0/examples/local).
+To try it on a throwaway container first, see [examples/local](https://github.com/conn3xorg/circuit-fleet/tree/v0.4.1/examples/local).
 
 ## Finish setup before you open it up
 
@@ -188,8 +188,8 @@ Fleet sends anonymous [usage statistics](https://fleetdm.com/docs/using-fleet/us
 | `ssh_private_key_file` | string | `null` | Path to a private key. When null, Conn3x uses the SSH agent. |
 | `ssh_known_hosts_file` | string | `null` | known_hosts file to check host keys against. When null, `~/.ssh/known_hosts`. |
 | `ssh_become` | bool | `false` | Run commands as root through sudo. Set it when `ssh_user` isn't root. |
-| `fleet_version` | string | `"4.94.0"` | Fleet release to install. Raising it stops Fleet, migrates the database and starts the new release. Change `fleet_sha256` with it. |
-| `fleet_sha256` | string | The 4.94.0 checksum | SHA-256 of `fleet_v<version>_linux.tar.gz`, from the release's `checksums.txt`. |
+| `fleet_version` | string | `"4.94.1"` | Fleet release to install. Raising it stops Fleet, migrates the database and starts the new release. Change `fleet_sha256` with it. |
+| `fleet_sha256` | string | The 4.94.1 checksum | SHA-256 of `fleet_v<version>_linux.tar.gz`, from the release's `checksums.txt`. |
 | `listen_address` | string | `"127.0.0.1"` | Address Fleet listens on. Other hosts can't enroll until you change it, and you should finish setup first. |
 | `port` | number | `8080` | TCP port Fleet listens on. |
 | `server_name` | string | `"localhost"` | Name or IP address osquery and browsers use to reach Fleet, which goes in the self-signed certificate. |
@@ -223,7 +223,7 @@ Requires Conn3x v0.38.0 or later and systemd on each host, amd64 only, since Fle
 
 ## Tested on
 
-Ubuntu 24.04, Debian 13 and Rocky Linux 10, with Fleet 4.94.0, MySQL 8.4 from circuit-mysql, Valkey from circuit-valkey and osquery 5.24.0 from circuit-osquery, all on one host. CI applies [examples/local](https://github.com/conn3xorg/circuit-fleet/tree/v0.4.0/examples/local) to each on amd64 and checks that the plan after it has no changes. It then completes Fleet's setup through its API, sets the enroll secret, enrolls the host with osquery, plans again, and checks these: the tier is free, setup is closed, a wrong enroll secret gets a 401, the host is listed and online, and it answers a live query. It also checks that no secret reached the state file. Then it restarts the container and runs the same checks again, with the plan still empty. On a fresh container it also installs Fleet 4.93.2 and finishes its setup, then applies the circuit's own pin over it, and checks the second plan is empty and the same checks pass on 4.94.0. The same ran by hand in containers on an amd64 machine.
+Ubuntu 24.04, Debian 13 and Rocky Linux 10, with Fleet 4.94.1, MySQL 8.4 from circuit-mysql, Valkey from circuit-valkey and osquery 5.24.0 from circuit-osquery, all on one host. CI applies [examples/local](https://github.com/conn3xorg/circuit-fleet/tree/v0.4.1/examples/local) to each on amd64 and checks that the plan after it has no changes. It then completes Fleet's setup through its API, sets the enroll secret, enrolls the host with osquery, plans again, and checks these: the tier is free, setup is closed, a wrong enroll secret gets a 401, the host is listed and online, and it answers a live query. It also checks that no secret reached the state file. Then it restarts the container and runs the same checks again, with the plan still empty. On a fresh container it also installs Fleet 4.93.2 and finishes its setup, then applies the circuit's own pin over it, and checks the second plan is empty and the same checks pass on 4.94.1. The same ran by hand in containers on an amd64 machine, with 4.94.0.
 
 The same checks passed on Ubuntu 24.04 and Rocky Linux 10 droplets, the Rocky one with SELinux enforcing and no denials logged, and again after rebooting each, when the plan also had no changes.
 
@@ -233,10 +233,10 @@ Not tested: a reverse proxy with `tls = false`, certificates of your own, a data
 
 ## License
 
-MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-fleet/blob/v0.4.0/LICENSE). Fleet's free version is MIT-licensed, apart from its `ee/` directory, which is under Fleet's commercial license.
+MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-fleet/blob/v0.4.1/LICENSE). Fleet's free version is MIT-licensed, apart from its `ee/` directory, which is under Fleet's commercial license.
 
 ## Source
 
-- Repository: [conn3xorg/circuit-fleet](https://github.com/conn3xorg/circuit-fleet). This page covers [v0.4.0](https://github.com/conn3xorg/circuit-fleet/tree/v0.4.0); the repository's [tags](https://github.com/conn3xorg/circuit-fleet/tags) list every release.
-- Examples: [examples/local](https://github.com/conn3xorg/circuit-fleet/tree/v0.4.0/examples/local).
+- Repository: [conn3xorg/circuit-fleet](https://github.com/conn3xorg/circuit-fleet). This page covers [v0.4.1](https://github.com/conn3xorg/circuit-fleet/tree/v0.4.1); the repository's [tags](https://github.com/conn3xorg/circuit-fleet/tags) list every release.
+- Examples: [examples/local](https://github.com/conn3xorg/circuit-fleet/tree/v0.4.1/examples/local).
 - Related circuits: [MySQL](/circuits/mysql), [Valkey](/circuits/valkey), [osquery](/circuits/osquery), [Conn3x web UI](/circuits/conn3x-ui), [Proxmox VE](/circuits/proxmox), [Forgejo](/circuits/forgejo), [GitLab CE](/circuits/gitlab), [Cockpit](/circuits/cockpit), [n8n](/circuits/n8n), [Homepage](/circuits/homepage), [Home Assistant](/circuits/homeassistant), [Kestra](/circuits/kestra), [Lempa homelab](/circuits/lempa-homelab), [Mini homelab](/circuits/mini-homelab).
