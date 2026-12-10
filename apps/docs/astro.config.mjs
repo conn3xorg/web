@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 
 // Module pages are generated flat, so the Windows ones are split out here rather than by folder.
 const modules = readdirSync(new URL("./src/content/docs/modules/", import.meta.url))
@@ -11,7 +11,11 @@ const modules = readdirSync(new URL("./src/content/docs/modules/", import.meta.u
   .map((f) => `modules/${f.slice(0, -3)}`)
   .sort();
 const isWindows = (slug) => slug.startsWith("modules/windows_");
-const isEOS = (slug) => slug.startsWith("modules/eos_");
+const isDevice = (slug) => /^modules\/(eos|ios|junos|vyos)_/.test(slug);
+// A module whose description starts "Experimental." gets the badge, so the sidebar can't disagree with its page.
+const isExperimental = (slug) =>
+  /^description: "Experimental\./m.test(readFileSync(new URL(`./src/content/docs/${slug}.md`, import.meta.url), "utf8"));
+const badged = (slug) => (isExperimental(slug) ? { slug, badge: { text: "Experimental", variant: "caution" } } : slug);
 
 export default defineConfig({
   site: "https://docs.conn3x.org",
@@ -65,7 +69,7 @@ export default defineConfig({
         { tag: "script", content: 'if(/(^|\\.)conn3x\\.org$/.test(location.hostname)){const s=document.createElement("script");s.defer=true;s.src="https://static.cloudflareinsights.com/beacon.min.js";s.dataset.cfBeacon=\'{"token":"a6d1b39fdbab4414a50520fcbe318d8a"}\';document.head.append(s)}' },
       ],
       sidebar: [
-        { label: "Start here", items: ["install", "get-started", "concepts", "troubleshooting", { slug: "network-devices", badge: { text: "Experimental", variant: "caution" } }] },
+        { label: "Start here", items: ["install", { slug: "tutorials/try-locally", label: "Try it locally" }, { slug: "tutorials/first-server", label: "Your first server" }, "concepts", "troubleshooting", { slug: "network-devices", badge: { text: "Experimental", variant: "caution" } }] },
         {
           label: "Tutorials",
           items: [
@@ -93,7 +97,7 @@ export default defineConfig({
           label: "Circuit language",
           items: [
             { slug: "reference/circuits", label: "Overview" },
-            ...["hosts", "ssh", "steps", "handlers", "removal", "secrets", "addresses", "expressions"].map((page) => `reference/circuits/${page}`),
+            ...["hosts", "ssh", "steps", "handlers", "rescues", "removal", "secrets", "addresses", "expressions"].map((page) => `reference/circuits/${page}`),
             "reference/host-facts",
             "reference/host-packages-and-services",
             "reference/host-files-and-commands",
@@ -107,7 +111,7 @@ export default defineConfig({
           collapsed: true,
           items: [
             { slug: "reference/cli", label: "Overview" },
-            ...["init", "validate", "plan", "apply", "destroy", "drift", "run", "json-output", "convert-ansible", "convert-salt", "generate-step", "each", "lint", "test", "lsp", "mcp", "show", "state", "output", "fmt", "providers", "version"].map(
+            ...["init", "validate", "plan", "apply", "destroy", "drift", "rollback", "run", "json-output", "convert-ansible", "convert-salt", "convert-puppet", "generate-step", "each", "lint", "test", "lsp", "mcp", "show", "state", "output", "fmt", "providers", "version"].map(
               (cmd) => `reference/cli/${cmd}`,
             ),
           ],
@@ -116,18 +120,18 @@ export default defineConfig({
           label: "Modules",
           collapsed: true,
           items: [
-            ...modules.filter((m) => !isWindows(m) && !isEOS(m)),
+            ...modules.filter((m) => !isWindows(m) && !isDevice(m)).map(badged),
             {
-              label: "Windows (preview)",
+              label: "Windows",
               collapsed: true,
-              badge: { text: "Experimental", variant: "caution" },
-              items: modules.filter(isWindows),
+              badge: { text: "Preview", variant: "note" },
+              items: modules.filter(isWindows).map(badged),
             },
             {
-              label: "Arista EOS",
+              label: "Network devices",
               collapsed: true,
               badge: { text: "Experimental", variant: "caution" },
-              items: modules.filter(isEOS),
+              items: modules.filter(isDevice),
             },
           ],
         },

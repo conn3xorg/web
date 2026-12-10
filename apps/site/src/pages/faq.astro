@@ -42,8 +42,8 @@ const sections = [
       {
         id: "production",
         q: "Is Conn3x ready for production?",
-        a: `<p>It's early, and it's honest about it. Conn3x configures Rocky Linux, RHEL, AlmaLinux, Fedora, Debian and Ubuntu, and every change is tested on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13. Releases are signed and come with SBOMs.</p>
-<p>Windows is a step behind. It's in preview, so try it on servers you can rebuild before you lean on it, though none of its modules is experimental any more. <a href="${docs}/reference/maturity">Maturity labels</a> says what each of those words promises.</p>
+        a: `<p>It's early, and it's honest about it. Conn3x configures Rocky Linux, RHEL, AlmaLinux, Fedora, Debian and Ubuntu, and every change is tested on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13, with Rocky Linux standing in for RHEL and AlmaLinux. Releases are signed and come with SBOMs.</p>
+<p>Windows is a step behind. It's in preview, so try it on servers you can rebuild before you lean on it, though 30 of its 43 modules are out of experimental. <a href="${docs}/reference/maturity">Maturity labels</a> says what each of those words promises.</p>
 <p>Until 1.0, read the release notes before you upgrade. Start the way you'd start with any new tool: one server you don't mind touching, with your state backed up. If something doesn't behave, <a href="${repo}/issues">tell us</a>.</p>`,
       },
     ],
@@ -111,7 +111,7 @@ const sections = [
       {
         id: "platforms",
         q: "Which systems does it run on, and which can it configure?",
-        a: `<p>Conn3x runs on Linux and macOS, on amd64 and arm64, and since v0.10.0 on Windows as an experimental <code>conn3x.exe</code>. It configures Rocky Linux, RHEL, AlmaLinux, Fedora, Debian and Ubuntu servers today. CentOS Linux reached end of life on 30 June 2024. Use Rocky Linux, the community rebuild most CentOS users moved to. Windows Server 2022 and 2025 work too, in preview, with tested Azure examples that run from one server up to a lab domain with two domain controllers, and a domain controller with five IIS servers joined to it. <a href="${docs}/network-devices">Network devices</a> are experimental: Arista EOS, Cisco IOS XE and IOS, Juniper Junos and VyOS steps, plus three circuits for RouterOS, OPNsense and Proxmox VE. The <a href="https://docs.conn3x.org/roadmap">roadmap</a> says what comes next.</p>`,
+        a: `<p>Conn3x runs on Linux and macOS, on amd64 and arm64, and since v0.10.0 on Windows as an experimental <code>conn3x.exe</code>. It configures Rocky Linux, RHEL, AlmaLinux, Fedora, Debian and Ubuntu servers today; CI tests Rocky Linux 10 as the stand-in for RHEL and AlmaLinux. CentOS Linux reached end of life on 30 June 2024. Use Rocky Linux, the community rebuild most CentOS users moved to. Windows Server 2022 and 2025 work too, in preview, with tested Azure examples that run from one server up to a lab domain with two domain controllers, and a domain controller with five IIS servers joined to it. <a href="${docs}/network-devices">Network devices</a> are experimental: Arista EOS, Cisco IOS XE and IOS, Juniper Junos and VyOS steps, plus three circuits for RouterOS, OPNsense and Proxmox VE. The <a href="https://docs.conn3x.org/roadmap">roadmap</a> says what comes next.</p>`,
       },
       {
         id: "existing-servers",
