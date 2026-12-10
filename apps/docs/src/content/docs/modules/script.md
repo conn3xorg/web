@@ -1,6 +1,6 @@
 ---
 title: script
-description: "A module you write yourself, in any language the host runs. Conn3x keeps the plan, state and drift."
+description: "Experimental. A module you write yourself, in any language the host runs. Conn3x keeps the plan, state and drift."
 ---
 
 When no module does what you need, you can write one. A script step runs a program from your circuit's directory, in Python, shell or anything else the host has, and Conn3x does the rest: it copies the program to the host, runs it with `become`, shows its changes in the plan, keeps its state and notices drift.
@@ -52,7 +52,7 @@ The program reads one JSON object on stdin and prints one on stdout. Conn3x runs
 | `apply` | Make the host match `args`. | `{"state": {...}, "changed": true}` |
 | `remove` | Undo what it did. Only with `on_remove = "delete"`. | `{}` |
 
-`state` and `changes` are yours to shape; Conn3x stores them and shows `changes` in the plan as written. To fail, print `{"error": "what went wrong"}` or exit non-zero, and the step fails with your message.
+`state` and `changes` are yours to shape; Conn3x stores them and shows `changes` in the plan as written. Since v0.51.0, a plan also says what the apply would change in a warning, `script on HOST: the apply changes, as the program's plan says:` and your `changes`. For a new step that means the plan runs your `read` and `plan` on the host before the step exists, so `plan` must not change anything there; a host that can't be reached yet, such as one the same apply creates, is passed over. To fail, print `{"error": "what went wrong"}` or exit non-zero, and the step fails with your message.
 
 Here is the program from the example, which keeps one `KEY=VALUE` line in a file:
 
@@ -101,6 +101,10 @@ print(json.dumps(out))
 Put secrets in `args_wo`, never in `args`. They reach the program in `apply` only, on stdin, and are never written to the plan or state.
 
 Don't return them. Whatever a program prints as `state` or `changes` is stored, so Conn3x refuses a result that holds an `args_wo` value, whole or inside a longer string such as `TOKEN=...` or a URL, and the step fails without saving it. Return a hash or a placeholder instead. Conn3x can't spot a secret the program has encoded first, such as in base64, so that's yours to avoid.
+
+## Deciding at apply
+
+A `script` step takes `only_if` beside `when`. Use it when whether the step should run depends on something the plan can't know yet, such as the exit code of a probe that reads the host after an earlier step has changed it. When `only_if` is true the step runs as usual. When it's false the step does nothing on the host, records `skipped = true` and manages nothing until `only_if` is true again. While the answer isn't known, the plan shows the step as one that may change. See [Steps that depend on what an earlier step found](/reference/circuits/steps#steps-that-depend-on-what-an-earlier-step-found).
 
 ## How it works
 

@@ -80,6 +80,17 @@ Conn3x sets these; reference them as `conn3x_vyos_config.<circuit>__<step>["<hos
 | `lines_wo_prefixes` | list of string | Each lines_wo statement's path, without its secret. A refresh checks these hold a value, and a removal deletes them. |
 | `revision` | string | Changes each time Conn3x changes this on the host. Handlers watch it. |
 
+## Retrying
+
+A `vyos_config` step takes a `retry` block beside its module block. When an apply fails, Conn3x tries the step again, up to `attempts` times in all, waiting `delay` (default `"5s"`) between tries; the first success ends it, and the error from the last try fails the apply. Use it for what fails now and then and works on the next try, such as a download from a busy mirror. Plans never retry, and neither does a try that can't connect to the host or log in, as Ansible's `until` doesn't retry a host it can't reach. `attempts` counts the first try, so Ansible's `retries: 5` is `attempts = 6`, and `conn3x convert ansible` writes the block from a task's `until: R is succeeded` (or a list of only that test), `retries` and `delay`. The plan shows the setting as `retry_attempts` and `retry_delay` in the step's `ssh` block. Only that step retries: the circuit's other steps keep their own setting. Changing `retry` shows in the plan as an in-place update on each step it's on, and changes nothing on the host.
+
+```hcl
+retry {
+  attempts = 6
+  delay    = "10s"
+}
+```
+
 A step lowers to the `conn3x_vyos_config` resource, one instance per host, and connects with its circuit's `ssh` block.
 
 ## Secrets in lines_wo
@@ -97,3 +108,7 @@ Planning `lines_wo` needs the HMAC key, `CONN3X_HMAC_KEY` or `~/.config/conn3x/h
 - Log in as a user in the `vyattacfg` group, such as VyOS's own `vyos` user, with a key. `become` and `agent` are refused in the circuit's `ssh` block.
 - Every line must be a `set` statement, so no line can leave configuration mode, commit early or run another command.
 - Don't put secrets in `lines`: state keeps them as written, so a plan warns about a statement that ends in one. Use `lines_wo`. In logs and errors, Conn3x hides what follows `plaintext-password`, `encrypted-password`, `pre-shared-secret`, `secret`, `community` and `key`.
+
+## From Ansible
+
+`conn3x convert ansible` turns `vyos.vyos.vyos_config` tasks into `vyos_config` steps: `lines` (or its alias `commands`) carry over. Ansible's default, `match: line`, is what this step does, so it needs nothing. `save` becomes a note, since Conn3x saves the configuration after every change; `confirm` becomes one too, since every change goes in under a revert timer; and `backup` becomes a note to set `device_backup_dir` on the circuit. `src`, `match: enforce` or `none`, and a line that isn't a `set` statement, `delete` lines included, stay TODOs. A play whose tasks are all network modules takes `connection: network_cli` without a TODO.

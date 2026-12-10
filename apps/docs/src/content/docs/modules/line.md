@@ -36,6 +36,19 @@ step "swappiness" {
 }
 ```
 
+Change part of a line and keep the rest, as Ansible's `backrefs` does. `$${1}` is the first group of `regexp`, written with `$$` so HCL doesn't read it as its own `${}`:
+
+```hcl
+step "root_login" {
+  line {
+    path     = "/etc/ssh/sshd_config"
+    regexp   = "^([ \\t]*)#?PermitRootLogin\\b.*"
+    line     = "$${1}PermitRootLogin no"
+    backrefs = true
+  }
+}
+```
+
 Remove every line that matches:
 
 ```hcl
@@ -52,7 +65,9 @@ step "no_legacy_mirror" {
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
+| `backrefs` | bool | No | true makes line a template for the last line regexp matches, with ${1} or ${name} for regexp's groups, and leaves a file where nothing matches as it is. Needs regexp. |
 | `backup` | bool | No | true copies the file, before an edit changes it, beside itself with .conn3x-, the time in UTC, a number and a ~ after its name, such as job.conn3x-20261118T130501Z.4127~, keeping its mode and owner. The ~ keeps cron.d, logrotate.d and the like from loading the copy. An apply that changes nothing makes no copy. Old copies stay until you remove them. |
+| `backup_keep` | number | No | With backup, keeps only this many of the newest copies, removing older ones each time a new one is made. Unset keeps them all. |
 | `create` | bool | No | Create the file when it is missing. Otherwise a missing file is an error. |
 | `group` | string | No | The file's group, set with the edit. Unset keeps the group the file has. |
 | `insert_after` | string | No | When adding, insert after the last line matching this regexp, or "EOF" (default). |
@@ -72,8 +87,25 @@ Conn3x sets these; reference them as `conn3x_line.<circuit>__<step>["<host>"].<n
 
 | Name | Type | Description |
 | --- | --- | --- |
+| `backup_file` | string | With backup, the path of the newest copy this step made, such as /etc/app.conf.conn3x-20261118T130501Z.4127~. Null until it makes one, and when backup is off. |
 | `in_sync` | bool | Whether the file already matches. |
 | `revision` | string | Changes each time Conn3x changes this on the host. Handlers watch it. |
+| `skipped` | bool | true while only_if kept the step from running, so it manages nothing on the host; null otherwise. |
+
+## Deciding at apply
+
+A `line` step takes `only_if` beside `when`. Use it when whether the step should run depends on something the plan can't know yet, such as the exit code of a probe that reads the host after an earlier step has changed it. When `only_if` is true the step runs as usual. When it's false the step does nothing on the host, records `skipped = true` and manages nothing until `only_if` is true again. While the answer isn't known, the plan shows the step as one that may change. See [Steps that depend on what an earlier step found](/reference/circuits/steps#steps-that-depend-on-what-an-earlier-step-found).
+
+## Retrying
+
+A `line` step takes a `retry` block beside its module block. When an apply fails, Conn3x tries the step again, up to `attempts` times in all, waiting `delay` (default `"5s"`) between tries; the first success ends it, and the error from the last try fails the apply. Use it for what fails now and then and works on the next try, such as a download from a busy mirror. Plans never retry, and neither does a try that can't connect to the host or log in, as Ansible's `until` doesn't retry a host it can't reach. `attempts` counts the first try, so Ansible's `retries: 5` is `attempts = 6`, and `conn3x convert ansible` writes the block from a task's `until: R is succeeded` (or a list of only that test), `retries` and `delay`. The plan shows the setting as `retry_attempts` and `retry_delay` in the step's `ssh` block. Only that step retries: the circuit's other steps keep their own setting. Changing `retry` shows in the plan as an in-place update on each step it's on, and changes nothing on the host.
+
+```hcl
+retry {
+  attempts = 6
+  delay    = "10s"
+}
+```
 
 A step lowers to the `conn3x_line` resource, one instance per host, and connects with its circuit's `ssh` block.
 
@@ -82,6 +114,8 @@ A step lowers to the `conn3x_line` resource, one instance per host, and connects
 **Reading.** Every plan reads the file on the host and applies the edit to a copy of its content. If the result is the same as the file, the step is in sync and nothing is planned. Otherwise the plan shows an update.
 
 **Matching.** With `regexp`, Conn3x replaces the last line that matches. When no line matches, and the exact `line` isn't already in the file, it adds `line` at the place `insert_after` or `insert_before` gives. Without `regexp`, it adds `line` only when no line is exactly equal to it. `insert_after` uses the last matching line and `insert_before` the first. When neither matches, or you set neither, the line goes at the end of the file. `"BOF"` and `"EOF"` stand for the start and the end.
+
+**Backrefs.** With `backrefs = true`, `line` is a template for the last line `regexp` matches: `${1}` or `${name}` brings in what a group matched, and `$$` is a dollar sign. A file where no line matches is left as it is and reads as in sync, so nothing is added. A reference to a group `regexp` doesn't have is an error when you validate. `backrefs` needs `regexp`, and can't go with `state = "absent"` or `on_remove = "delete"`. Make sure the line it writes still matches `regexp` and expands to itself, as above. A template like `$${1} quiet` on `^(GRUB_CMDLINE_LINUX=".*)"$` adds another `quiet` on every apply, and Go's regular expressions have no lookahead to rule that out.
 
 **Removing lines.** With `state = "absent"`, Conn3x removes every line equal to `line`, or every line matching `regexp` when you set one.
 
@@ -114,4 +148,4 @@ When you delete a `line` step, `on_remove` decides what happens on the host. The
 
 ## From Ansible
 
-`conn3x convert ansible` turns `lineinfile` tasks into `line` steps, with `insertafter`, `insertbefore`, `create`, `state` and `validate` carried across. A task that uses `backrefs` stays a TODO.
+`conn3x convert ansible` turns `lineinfile` tasks into `line` steps, with `insertafter`, `insertbefore`, `create`, `state` and `validate` carried across. A task with `backrefs` becomes a `line` step with `backrefs = true` when the converter can prove its `regexp` means the same in Go as in Python, the same check as for [`replace`](/modules/replace), with `\1`, `\g<1>` and `\g<name>` rewritten as `${1}` and `${name}`. Otherwise it stays a TODO, with the reason. A `search_string`, Ansible's literal-text match, becomes the step's `regexp`, escaped so it matches that text and nothing else; `state`, `insertafter`, `insertbefore` and `create` carry across as they do without it. A `search_string` that is still a template stays a TODO, because the escaping has to happen after it renders. A `community.general.kernel_blacklist` task becomes a `line` step too, since all it does is keep `blacklist <name>` in a file: `blacklist_file` is the step's `path`, defaulting to Ansible's `/etc/modprobe.d/blacklist-ansible.conf`, and `state` carries across. The module strips a line before matching it, so the step's `regexp` allows leading and trailing whitespace around `blacklist <name>`; a commented-out line still doesn't match. A `community.postgresql.postgresql_pg_hba` task with one rule becomes a `line` step too: `dest` is the step's `path`, and the line is the rule as Ansible writes it, with Ansible's defaults (`all`, `all`, `samehost`, `md5`), an address and `netmask` joined into one network, and `options` sorted. The step's `regexp` matches the rule's type, database, user and source, which is how Ansible tells rules apart, so a rule with the same ones and another method is replaced where it stands, and `state: absent` removes it. A new rule goes above the first rule of its kind (`local`, or the `host` types) for all databases and all users, or at the end when there's none: PostgreSQL uses the first rule that matches, so after such a rule it would never be reached. Ansible sorts the whole file instead, and the converted step says so. PostgreSQL only rereads the file on a reload, which neither does, so notify a handler. `become_user: postgres` is dropped, since the step keeps the file's owner. These stay a TODO with the reason: `rules`, `overwrite`, `comment`, a list of databases or users, which Ansible turns into a rule each, and anything Ansible would refuse, such as an address with host bits set.

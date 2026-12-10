@@ -57,7 +57,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: conn3xorg/setup-conn3x@v1
         with:
-          version: 0.26.0
+          version: 0.56.1
       - run: conn3x init -input=false
       - name: Check for drift
         run: conn3x drift -no-color -input=false -lock-timeout=5m
@@ -164,6 +164,8 @@ delete	conn3x_file.web__motd["web2"]
 ```
 
 Two differences from `drift`. The refresh-only plan doesn't run the second, normal plan `drift` uses to sort the cloud changes your config wouldn't undo, so a table's row count shows here as drift. And `-detailed-exitcode` also exits 2 when only an output changed. If you alert on this, filter the JSON first.
+
+Since v0.49.0, a handler that ran in the last apply isn't drift here either. On an earlier version it shows up as its `runs` going back from `true` to `false`, so add `select(.change.resource.resource_type | IN("conn3x_service_action", "conn3x_command_action") | not)` to the `jq` above.
 
 ## Then what
 

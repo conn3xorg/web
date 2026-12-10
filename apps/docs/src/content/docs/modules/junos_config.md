@@ -108,6 +108,17 @@ Conn3x sets these; reference them as `conn3x_junos_config.<circuit>__<step>["<ho
 | `lines_wo_prefixes` | list of string | Each lines_wo statement's path, without its secret. A refresh checks these hold a value, and a removal deletes them. |
 | `revision` | string | Changes each time Conn3x changes this on the host. Handlers watch it. |
 
+## Retrying
+
+A `junos_config` step takes a `retry` block beside its module block. When an apply fails, Conn3x tries the step again, up to `attempts` times in all, waiting `delay` (default `"5s"`) between tries; the first success ends it, and the error from the last try fails the apply. Use it for what fails now and then and works on the next try, such as a download from a busy mirror. Plans never retry, and neither does a try that can't connect to the host or log in, as Ansible's `until` doesn't retry a host it can't reach. `attempts` counts the first try, so Ansible's `retries: 5` is `attempts = 6`, and `conn3x convert ansible` writes the block from a task's `until: R is succeeded` (or a list of only that test), `retries` and `delay`. The plan shows the setting as `retry_attempts` and `retry_delay` in the step's `ssh` block. Only that step retries: the circuit's other steps keep their own setting. Changing `retry` shows in the plan as an in-place update on each step it's on, and changes nothing on the host.
+
+```hcl
+retry {
+  attempts = 6
+  delay    = "10s"
+}
+```
+
 A step lowers to the `conn3x_junos_config` resource, one instance per host, and connects with its circuit's `ssh` block.
 
 ## Secrets in lines_wo
@@ -135,3 +146,7 @@ Planning `lines_wo` needs the HMAC key, `CONN3X_HMAC_KEY` or `~/.config/conn3x/h
 - A deactivated statement doesn't count as there, so a step that owns one shows as changed until it's activated.
 - Don't put secrets in `lines`: state keeps them as written, so a plan warns about a statement that ends in one. Use `lines_wo`. In logs and errors, Conn3x hides what follows `encrypted-password`, `authentication-key`, `secret`, `community`, `pre-shared-key` and `key`.
 - Commits on Junos persist, so there's no separate save step.
+
+## From Ansible
+
+`conn3x convert ansible` turns `junipernetworks.junos.junos_config` tasks into `junos_config` steps: `lines` (or its alias `commands`) carry over. Ansible's defaults, `match: line` and `update: merge`, are what this step does, so they need nothing. `save` becomes a note, since a Junos commit persists by itself; `confirm` becomes one too, since every change goes in under a revert timer; and `backup` becomes a note to set `device_backup_dir` on the circuit. `src`, any other `update`, and a line that isn't a `set` statement, `delete` lines included, stay TODOs. A play whose tasks are all network modules takes `connection: network_cli` without a TODO.

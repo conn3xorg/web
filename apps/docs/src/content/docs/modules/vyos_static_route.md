@@ -54,6 +54,17 @@ Conn3x sets these; reference them as `conn3x_vyos_static_route.<circuit>__<step>
 | `in_sync` | bool | Whether the router had this route, and nothing else under it, at the last refresh. |
 | `revision` | string | Changes each time Conn3x changes this on the host. Handlers watch it. |
 
+## Retrying
+
+A `vyos_static_route` step takes a `retry` block beside its module block. When an apply fails, Conn3x tries the step again, up to `attempts` times in all, waiting `delay` (default `"5s"`) between tries; the first success ends it, and the error from the last try fails the apply. Use it for what fails now and then and works on the next try, such as a download from a busy mirror. Plans never retry, and neither does a try that can't connect to the host or log in, as Ansible's `until` doesn't retry a host it can't reach. `attempts` counts the first try, so Ansible's `retries: 5` is `attempts = 6`, and `conn3x convert ansible` writes the block from a task's `until: R is succeeded` (or a list of only that test), `retries` and `delay`. The plan shows the setting as `retry_attempts` and `retry_delay` in the step's `ssh` block. Only that step retries: the circuit's other steps keep their own setting. Changing `retry` shows in the plan as an in-place update on each step it's on, and changes nothing on the host.
+
+```hcl
+retry {
+  attempts = 6
+  delay    = "10s"
+}
+```
+
 A step lowers to the `conn3x_vyos_static_route` resource, one instance per host, and connects with its circuit's `ssh` block.
 
 ## How it works
@@ -69,3 +80,7 @@ A step lowers to the `conn3x_vyos_static_route` resource, one instance per host,
 ## Removal
 
 `on_remove = "forget"`, the default, leaves the route on the router. `on_remove = "delete"` deletes the route and everything under it. When it was the router's last static route, VyOS keeps an empty `protocols static`, which does nothing.
+
+## From Ansible
+
+`conn3x convert ansible` turns `vyos.vyos.vyos_static_routes` tasks into a `vyos_static_route` step per IPv4 route, with `dest` as `prefix` and each next hop's `forward_router_address` in `next_hops`. An `admin_distance` becomes `distance` when every next hop has the same one. Only `state: replaced` converts. Under `merged`, the default, Ansible adds the next hops to the ones the route has, while this step's `next_hops` are all of them, so a converted task would drop the route's other next hops. That task stays a TODO asking for every next hop. IPv6 routes, interface next hops and `blackhole_config` stay TODOs.

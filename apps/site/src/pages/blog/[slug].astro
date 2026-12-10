@@ -227,8 +227,15 @@ const webp = webpFor(post.data.image);
   .post :global(a) {
     color: var(--c-link);
   }
+  /* A figure isn't laid out until it nears the screen, so its lazy image
+     isn't fetched ahead of the cover. On a phone, three figures in Chrome's
+     load-ahead distance held a post's largest paint near 2 s. The clip
+     margin keeps the focus ring on a figure's link from being cut off. */
   .post :global(figure) {
     margin: 2rem 0;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 400px;
+    overflow-clip-margin: 8px;
   }
   .post :global(figure > a) {
     display: block;

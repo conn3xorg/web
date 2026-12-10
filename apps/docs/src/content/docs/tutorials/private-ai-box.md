@@ -806,12 +806,12 @@ Put the server back:
 conn3x apply
 ```
 
-The plan shows exactly what's wrong, line by line, and that Ollama will restart to pick it up:
+The plan shows exactly what's wrong, line by line, and that Ollama will restart to pick it up. This plan and its apply are from v0.48.0, rerun in a Rocky Linux 10 container, and trimmed:
 
 ```text
   # module.ollama.conn3x_file.ollama__environment["box"] will be updated in-place
   ~ resource "conn3x_file" "ollama__environment" {
-      ~ content    = <<-EOT
+      ~ content   = <<-EOT
             # Written by Conn3x. Changes here are overwritten on the next apply.
             [Service]
           - Environment="OLLAMA_HOST=0.0.0.0:11434"
@@ -820,19 +820,23 @@ The plan shows exactly what's wrong, line by line, and that Ollama will restart 
       ...
     }
 
-  # module.ollama.conn3x_service_action.ollama__restart["box"] must be replaced
-  ...
+  # module.ollama.conn3x_service_action.ollama__restart["box"] will be updated in-place
+  ~ resource "conn3x_service_action" "ollama__restart" {
+      ...
+      ~ runs     = false -> (known after apply)
+      ...
+    }
 
-Plan: 1 to add, 1 to change, 1 to destroy.
+Plan: 0 to add, 2 to change, 0 to destroy.
 ```
 
 Type `yes`:
 
 ```text
-Apply complete! Resources: 1 added, 1 changed, 1 destroyed.
+Apply complete! Resources: 0 added, 2 changed, 0 destroyed.
 ```
 
-The "1 destroyed" is the restart's own record being replaced, not anything on the server. Check:
+The second change is the restart: `runs = false -> (known after apply)` in the plan said it would run once the file was back, and it did. Check:
 
 ```sh
 ssh -o UserKnownHostsFile=known_hosts -i ~/.ssh/id_ed25519 conn3x@$IP 'sudo ss -tln | grep 11434'

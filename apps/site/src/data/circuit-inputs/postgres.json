@@ -1,13 +1,13 @@
 {
   "name": "postgres",
-  "version": "v0.3.0",
+  "version": "v0.6.0",
   "hostObjects": true,
   "inputs": [
     {
       "name": "postgres_version",
       "type": "number",
       "default": 18,
-      "description": "PostgreSQL major version to install, from 14 to 18.",
+      "description": "PostgreSQL major version to install, from 15 to 18.",
       "sensitive": false,
       "ephemeral": false,
       "required": false

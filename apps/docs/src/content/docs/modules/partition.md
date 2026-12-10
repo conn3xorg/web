@@ -68,6 +68,22 @@ Conn3x sets these; reference them as `conn3x_partition.<circuit>__<step>["<host>
 | --- | --- | --- |
 | `in_sync` | bool | Whether the partition was there, from start to end, with its flags, at the last refresh. |
 | `revision` | string | Changes each time Conn3x changes this on the host. Handlers watch it. |
+| `skipped` | bool | true while only_if kept the step from running, so it manages nothing on the host; null otherwise. |
+
+## Deciding at apply
+
+A `partition` step takes `only_if` beside `when`. Use it when whether the step should run depends on something the plan can't know yet, such as the exit code of a probe that reads the host after an earlier step has changed it. When `only_if` is true the step runs as usual. When it's false the step does nothing on the host, records `skipped = true` and manages nothing until `only_if` is true again. While the answer isn't known, the plan shows the step as one that may change. See [Steps that depend on what an earlier step found](/reference/circuits/steps#steps-that-depend-on-what-an-earlier-step-found).
+
+## Retrying
+
+A `partition` step takes a `retry` block beside its module block. When an apply fails, Conn3x tries the step again, up to `attempts` times in all, waiting `delay` (default `"5s"`) between tries; the first success ends it, and the error from the last try fails the apply. Use it for what fails now and then and works on the next try, such as a download from a busy mirror. Plans never retry, and neither does a try that can't connect to the host or log in, as Ansible's `until` doesn't retry a host it can't reach. `attempts` counts the first try, so Ansible's `retries: 5` is `attempts = 6`, and `conn3x convert ansible` writes the block from a task's `until: R is succeeded` (or a list of only that test), `retries` and `delay`. The plan shows the setting as `retry_attempts` and `retry_delay` in the step's `ssh` block. Only that step retries: the circuit's other steps keep their own setting. Changing `retry` shows in the plan as an in-place update on each step it's on, and changes nothing on the host.
+
+```hcl
+retry {
+  attempts = 6
+  delay    = "10s"
+}
+```
 
 A step lowers to the `conn3x_partition` resource, one instance per host, and connects with its circuit's `ssh` block.
 
@@ -91,3 +107,7 @@ A step lowers to the `conn3x_partition` resource, one instance per host, and con
 ## Removal
 
 A `partition` step has no `on_remove`, like the other storage steps. Taking it out of a circuit leaves the partition and its data as they are.
+
+## From Ansible
+
+`conn3x convert ansible` turns `community.general.parted` tasks with `state: present` into `partition` steps, with `device`, `number`, `part_start` as `start`, `part_end` as `end` (`100%` when unset, as in Ansible), `flags`, `resize` and `label`. Ansible's `label` defaults to `msdos`, and this step's to `gpt`, so a task without `label` gets `label = "msdos"`. A task stays a TODO, with the reason, when it sets no `part_start`, since Ansible's default of `0%` isn't a size this step takes, when its start or end isn't one this step takes, or when it sets `name`, `fs_type`, a `part_type` other than `primary` or an `align` other than `optimal`. `state: absent` and Ansible's default `state: info` stay TODOs too.

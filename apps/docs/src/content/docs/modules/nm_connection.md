@@ -95,6 +95,22 @@ Conn3x sets these; reference them as `conn3x_nm_connection.<circuit>__<step>["<h
 | --- | --- | --- |
 | `in_sync` | bool | Whether the keyfile is Conn3x's and, with autoconnect, the connection is up. |
 | `revision` | string | Changes each time Conn3x changes this on the host. Handlers watch it. |
+| `skipped` | bool | true while only_if kept the step from running, so it manages nothing on the host; null otherwise. |
+
+## Deciding at apply
+
+A `nm_connection` step takes `only_if` beside `when`. Use it when whether the step should run depends on something the plan can't know yet, such as the exit code of a probe that reads the host after an earlier step has changed it. When `only_if` is true the step runs as usual. When it's false the step does nothing on the host, records `skipped = true` and manages nothing until `only_if` is true again. While the answer isn't known, the plan shows the step as one that may change. See [Steps that depend on what an earlier step found](/reference/circuits/steps#steps-that-depend-on-what-an-earlier-step-found).
+
+## Retrying
+
+A `nm_connection` step takes a `retry` block beside its module block. When an apply fails, Conn3x tries the step again, up to `attempts` times in all, waiting `delay` (default `"5s"`) between tries; the first success ends it, and the error from the last try fails the apply. Use it for what fails now and then and works on the next try, such as a download from a busy mirror. Plans never retry, and neither does a try that can't connect to the host or log in, as Ansible's `until` doesn't retry a host it can't reach. `attempts` counts the first try, so Ansible's `retries: 5` is `attempts = 6`, and `conn3x convert ansible` writes the block from a task's `until: R is succeeded` (or a list of only that test), `retries` and `delay`. The plan shows the setting as `retry_attempts` and `retry_delay` in the step's `ssh` block. Only that step retries: the circuit's other steps keep their own setting. Changing `retry` shows in the plan as an in-place update on each step it's on, and changes nothing on the host.
+
+```hcl
+retry {
+  attempts = 6
+  delay    = "10s"
+}
+```
 
 A step lowers to the `conn3x_nm_connection` resource, one instance per host, and connects with its circuit's `ssh` block.
 
@@ -115,3 +131,9 @@ A step lowers to the `conn3x_nm_connection` resource, one instance per host, and
 ## Removal
 
 When you delete an `nm_connection` step, `on_remove` decides what happens on the host. The default, `"forget"`, leaves the profile and the connection as they are. `"delete"` removes the profile with `nmcli connection delete`, which takes the connection down. Removal isn't guarded, so don't delete the connection Conn3x logs in over.
+
+## From Ansible
+
+`conn3x convert ansible` turns `community.general.nmcli` tasks with `state: present` into `nm_connection` steps, for ethernet, bond, VLAN and bond port profiles. `conn_name` becomes `name`, and `ifname` defaults to it, as in Ansible. A `bond-slave`, or an ethernet profile with `master` and `slave_type: bond`, becomes a port with `controller`. `ip4` and `ip6` carry over, `method4` or `method6` of `auto` or `disabled` becomes `["auto"]` or `["disabled"]`, and `gw4`, `gw6`, `dns4`, `dns6`, `mtu`, `autoconnect`, `mode` as `bond_mode`, `vlanid` as `vlan_id` and `vlandev` as `vlan_parent` map one to one. `dns4_search` and `dns6_search` become `dns_search` when they agree.
+
+Ansible's `nmcli` changes only the settings a task names and leaves the rest of the profile as it is. This step writes the whole keyfile, so a setting made outside the task goes on the first apply, and the converted step says so in a note. A task stays a TODO, with the reason, for another connection type, a bridge or team port, addresses on a bond port, a method other than `auto`, `disabled` or `manual`, static addresses alongside `auto`, `state` other than `present`, and anything the step doesn't have, such as `routes4` or `zone`.

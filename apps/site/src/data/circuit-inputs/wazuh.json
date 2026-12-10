@@ -1,6 +1,6 @@
 {
   "name": "wazuh",
-  "version": "v0.2.0",
+  "version": "v0.3.1",
   "hostObjects": false,
   "inputs": [
     {
@@ -23,7 +23,7 @@
     {
       "name": "wazuh_version",
       "type": "string",
-      "default": "4.14.9",
+      "default": "4.14.10",
       "description": "Wazuh 4.x release to install on the server and the agents, without the package revision. Change filebeat_template_sha256 with it.",
       "sensitive": false,
       "ephemeral": false,

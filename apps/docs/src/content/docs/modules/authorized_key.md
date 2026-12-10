@@ -82,7 +82,23 @@ Conn3x sets these; reference them as `conn3x_authorized_key.<circuit>__<step>["<
 | --- | --- | --- |
 | `in_sync` | bool | Whether authorized_keys already matches. |
 | `revision` | string | Changes each time Conn3x changes this on the host. Handlers watch it. |
+| `skipped` | bool | true while only_if kept the step from running, so it manages nothing on the host; null otherwise. |
 | `unlisted` | list of string | With exclusive, the keys in authorized_keys that key doesn't list, by type and SHA-256 fingerprint, as of the last refresh. Apply removes them. |
+
+## Deciding at apply
+
+A `authorized_key` step takes `only_if` beside `when`. Use it when whether the step should run depends on something the plan can't know yet, such as the exit code of a probe that reads the host after an earlier step has changed it. When `only_if` is true the step runs as usual. When it's false the step does nothing on the host, records `skipped = true` and manages nothing until `only_if` is true again. While the answer isn't known, the plan shows the step as one that may change. See [Steps that depend on what an earlier step found](/reference/circuits/steps#steps-that-depend-on-what-an-earlier-step-found).
+
+## Retrying
+
+A `authorized_key` step takes a `retry` block beside its module block. When an apply fails, Conn3x tries the step again, up to `attempts` times in all, waiting `delay` (default `"5s"`) between tries; the first success ends it, and the error from the last try fails the apply. Use it for what fails now and then and works on the next try, such as a download from a busy mirror. Plans never retry, and neither does a try that can't connect to the host or log in, as Ansible's `until` doesn't retry a host it can't reach. `attempts` counts the first try, so Ansible's `retries: 5` is `attempts = 6`, and `conn3x convert ansible` writes the block from a task's `until: R is succeeded` (or a list of only that test), `retries` and `delay`. The plan shows the setting as `retry_attempts` and `retry_delay` in the step's `ssh` block. Only that step retries: the circuit's other steps keep their own setting. Changing `retry` shows in the plan as an in-place update on each step it's on, and changes nothing on the host.
+
+```hcl
+retry {
+  attempts = 6
+  delay    = "10s"
+}
+```
 
 A step lowers to the `conn3x_authorized_key` resource, one instance per host, and connects with its circuit's `ssh` block.
 
@@ -90,7 +106,9 @@ A step lowers to the `conn3x_authorized_key` resource, one instance per host, an
 
 **Finding the file.** Conn3x looks the user up in the account database and uses `.ssh/authorized_keys` in their home directory. The user has to exist, so put the step after the [`user`](/modules/user) step that creates them.
 
-**Matching keys.** Keys are compared by type and key data. A comment or options in front of the key don't count, so a key that's already there with a different comment is left as it is.
+**Matching keys.** Keys are compared by type and key data, so a key that's already there with a different comment is left as it is.
+
+**Options.** Options in front of `key`, such as `from="10.0.0.0/8"` or `command="..."`, are part of what the step sets. A key with options is written with exactly those: if the key is already there with none, or with others, more or fewer, its line is rewritten. So an option added by hand, such as `no-pty` beside the step's `from=`, goes. Any other line holding the same key is removed, since `sshd` would let the key in through that line without them. The order of the options doesn't matter. A `key` with no options leaves any options already on the host as they are, so a restriction someone added by hand stays. Before v0.27.0, options were ignored when the key was already there. Adding `from=` to the key Conn3x logs in with takes effect too, so make sure the address Conn3x connects from is in it.
 
 **Reading.** Every plan reads the file and checks whether the key is present, or absent with `state = "absent"`. If someone removed the key by hand, the plan shows the step out of sync and the next apply adds it back.
 
@@ -101,7 +119,7 @@ A step lowers to the `conn3x_authorized_key` resource, one instance per host, an
 **Changing the key.** Changing `user` or `key` replaces the step. With the default `on_remove`, Conn3x removes the old key and adds the new one.
 
 **Keeping only these keys.** With `exclusive = true`, `key` holds every key the user may log in with, one per line, and Conn3x makes `authorized_keys` exactly those:
-- **Removing the rest:** a key that isn't listed is removed, and so is a line Conn3x can't read as a key, since `sshd` might still take it. Listed keys that are already there stay as they are, with their options and comments. Blank lines and `#` comments stay too.
+- **Removing the rest:** a key that isn't listed is removed, and so is a line Conn3x can't read as a key, since `sshd` might still take it. Listed keys that are already there stay as they are, with their options and comments, unless the listed line has options and theirs differ, when it's rewritten as listed. Blank lines and `#` comments stay too.
 - **The plan:** every plan reads the file, and the step's `unlisted` holds each key it would remove, by type and SHA-256 fingerprint. The plan shows them going, and a warning names them with their comments. The comments aren't kept in state, since they're often email addresses.
 - **Changing the list:** adding or removing a key is an update, not a replacement, so the step never removes the old keys first.
 - **The key Conn3x logs in with:** if `user` is the account Conn3x logs in as, and the key that logged it in isn't listed, the apply is refused, because the next run couldn't log in.
@@ -120,4 +138,4 @@ An exclusive step defaults to `"forget"` and can't be set to `"delete"`: removin
 
 ## From Ansible
 
-`conn3x convert ansible` turns `authorized_key` tasks into `authorized_key` steps with `user` and `key`. `exclusive: true` carries over as it is: like Ansible's, it keeps only that one task's keys, which `key` may hold one per line. A task with `state: absent`, or with other options such as `key_options`, stays a TODO.
+`conn3x convert ansible` turns `authorized_key` tasks into `authorized_key` steps with `user` and `key`. `exclusive: true` carries over as it is: like Ansible's, it keeps only that one task's keys, which `key` may hold one per line. `key_options` replaces a key's own options, as Ansible's does. For a key written in the playbook, the converter puts it in place of the options that key had. For a key from a variable, which may hold any number of keys, it goes on each line through an expression that skips blank and `#` lines, as Ansible does, but options already on those keys stay, so take them out. With `exclusive` it stays a TODO for now. So does a task with `state: absent`, or with other options. A step takes one key unless `exclusive` is set, so a task whose `key` holds several keys without `exclusive` stays a TODO, with or without `key_options`: make a task for each key.

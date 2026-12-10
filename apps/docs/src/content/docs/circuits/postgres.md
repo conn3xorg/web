@@ -3,7 +3,7 @@ title: PostgreSQL
 description: "Installs PostgreSQL with your settings, access rules, users and databases, and keeps passwords out of state."
 ---
 
-<!-- Generated from the README, variables and outputs of conn3xorg/circuit-postgres at v0.3.0. -->
+<!-- Generated from the README, variables and outputs of conn3xorg/circuit-postgres at v0.6.0. -->
 
 [![Conn3x grade](https://conn3x.org/circuits/postgres/grade.svg)](https://conn3x.org/circuits/postgres/grade)
 
@@ -21,7 +21,7 @@ variable "app_db_password" {
 }
 
 module "postgres" {
-  source = "github.com/conn3xorg/circuit-postgres?ref=v0.3.0"
+  source = "github.com/conn3xorg/circuit-postgres?ref=v0.6.0"
 
   hosts                = { db = "192.168.1.30" }
   ssh_private_key_file = "~/.ssh/id_ed25519"
@@ -60,13 +60,13 @@ hosts = {
 }
 ```
 
-To try it on a throwaway container first, see [examples/local](https://github.com/conn3xorg/circuit-postgres/tree/v0.3.0/examples/local).
+To try it on a throwaway container first, see [examples/local](https://github.com/conn3xorg/circuit-postgres/tree/v0.6.0/examples/local).
 
 ## What it does
 
 On each host, in order:
 
-1. Adds the PGDG repository and its signing key, from the keys in [files](https://github.com/conn3xorg/circuit-postgres/tree/v0.3.0/files): `apt.postgresql.org` on Debian and Ubuntu, `download.postgresql.org` on Rocky Linux, AlmaLinux and RHEL. On Fedora it uses Fedora's own packages instead (see below).
+1. Adds the PGDG repository and its signing key, from the keys in [files](https://github.com/conn3xorg/circuit-postgres/tree/v0.6.0/files): `apt.postgresql.org` on Debian and Ubuntu, `download.postgresql.org` on Rocky Linux, AlmaLinux and RHEL. On Fedora it uses Fedora's own packages instead (see below).
 2. On the Red Hat family, before PostgreSQL starts, when `settings` sets a `port` other than 5432, installs `policycoreutils-python-utils` and labels the port `postgresql_port_t` with `semanage`, so SELinux lets PostgreSQL bind it. Hosts with SELinux off skip the label.
 3. Installs the server for `postgres_version`: `postgresql-18` on Debian and Ubuntu, `postgresql18-server` on the Red Hat family.
 4. Creates the cluster if it doesn't exist. Debian and Ubuntu do this when the package installs; on the Red Hat family the circuit runs `postgresql-18-setup initdb`, or `postgresql-setup --initdb` on Fedora, once.
@@ -114,7 +114,7 @@ PGDG doesn't publish packages for Fedora 45, or for Fedora on arm64, so on Fedor
 | `ssh_private_key_file` | string | `null` | Path to a private key. When null, Conn3x uses the SSH agent. |
 | `ssh_known_hosts_file` | string | `null` | known_hosts file to check host keys against. When null, `~/.ssh/known_hosts`. Not used for a host object with `host_key`. |
 | `ssh_become` | bool | `false` | Run commands as root through sudo. Set it when `ssh_user` isn't root. |
-| `postgres_version` | number | `18` | Major version to install: 14, 15, 16, 17 or 18. |
+| `postgres_version` | number | `18` | Major version to install: 15, 16, 17 or 18. 14 is no longer accepted: it reached end of life in November 2026 and gets no security fixes. Move a 14 server to a supported major with [`pg_upgrade`](https://www.postgresql.org/docs/current/pgupgrade.html) first. |
 | `listen_addresses` | string | `"localhost"` | Addresses to listen on, comma-separated, such as `"*"` or `"127.0.0.1,10.0.0.5"`. Changing it restarts PostgreSQL. |
 | `settings` | map(string) | `{}` | `postgresql.conf` settings, such as `{ shared_buffers = "1GB" }`. Changing them restarts PostgreSQL. Set `listen_addresses` with its own input. |
 | `hba` | list(object) | Local peer, and scram-sha-256 from `127.0.0.1` and `::1` | `pg_hba.conf` rules, in order. Each has `type`, `database`, `user`, `method`, and `address` for every type but `local`. An address with a `/` must be a valid CIDR network. `method` is one of `trust`, `reject`, `scram-sha-256`, `md5`, `password`, `gss`, `sspi`, `ident`, `peer`, `pam`, `ldap`, `radius` or `cert`. Changing them reloads PostgreSQL. |
@@ -131,20 +131,20 @@ PGDG doesn't publish packages for Fedora 45, or for Fedora on arm64, so on Fedor
 
 ## Requirements
 
-Requires Conn3x v0.6.5 or later and systemd on each host, with outbound HTTPS to apt.postgresql.org or download.postgresql.org, or to Fedora's mirrors on Fedora.
+Requires Conn3x v0.28.0 or later and systemd on each host, with outbound HTTPS to apt.postgresql.org or download.postgresql.org, or to Fedora's mirrors on Fedora.
 
 ## Tested on
 
-Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13, with PostgreSQL 18. CI applies [examples/local](https://github.com/conn3xorg/circuit-postgres/tree/v0.3.0/examples/local) to each on amd64, checks that the second plan has no changes, and connects over TCP as the example's user with its password. The same was run by hand on arm64, along with a misspelt setting, a bad value and a rejected `pg_hba.conf` rule, each of which failed the apply and left the server running, and a move to port 5433.
+Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13, with PostgreSQL 18. CI applies [examples/local](https://github.com/conn3xorg/circuit-postgres/tree/v0.6.0/examples/local) to each on amd64, checks that the second plan has no changes, and connects over TCP as the example's user with its password. The same was run by hand on arm64, along with a misspelt setting, a bad value and a rejected `pg_hba.conf` rule, each of which failed the apply and left the server running, and a move to port 5433.
 
 All of that ran in containers, where SELinux is off. On a Rocky Linux 10 droplet with SELinux enforcing, a server on port 5433 was applied by hand: the circuit labelled 5433 `postgresql_port_t`, the second plan had no changes, `SELECT 1` worked over TCP, and the audit log had no denials. PGDG's server runs as `unconfined_service_t` there, so the label wasn't what let it bind. Fedora's own server runs confined as `postgresql_t`, and on a Fedora 44 droplet with SELinux enforcing the same checks passed with no denials. An AlmaLinux 10 droplet behaved like Rocky. Both came back after a reboot with the server running and the second plan clean.
 
 ## License
 
-MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-postgres/blob/v0.3.0/LICENSE). PostgreSQL itself is under the PostgreSQL License.
+MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-postgres/blob/v0.6.0/LICENSE). PostgreSQL itself is under the PostgreSQL License.
 
 ## Source
 
-- Repository: [conn3xorg/circuit-postgres](https://github.com/conn3xorg/circuit-postgres). This page covers [v0.3.0](https://github.com/conn3xorg/circuit-postgres/tree/v0.3.0); the repository's [tags](https://github.com/conn3xorg/circuit-postgres/tags) list every release.
-- Examples: [examples/local](https://github.com/conn3xorg/circuit-postgres/tree/v0.3.0/examples/local).
+- Repository: [conn3xorg/circuit-postgres](https://github.com/conn3xorg/circuit-postgres). This page covers [v0.6.0](https://github.com/conn3xorg/circuit-postgres/tree/v0.6.0); the repository's [tags](https://github.com/conn3xorg/circuit-postgres/tags) list every release.
+- Examples: [examples/local](https://github.com/conn3xorg/circuit-postgres/tree/v0.6.0/examples/local).
 - Related circuits: [Firewall](/circuits/firewall), [MariaDB](/circuits/mariadb), [MySQL](/circuits/mysql), [SQL Server](/circuits/mssql), [CouchDB](/circuits/couchdb), [Valkey](/circuits/valkey), [OpenSearch](/circuits/opensearch), [SQLite](/circuits/sqlite), [Cassandra](/circuits/cassandra), [Oracle AI Database Free](/circuits/oracle-free), [InfluxDB 3 Core](/circuits/influxdb).

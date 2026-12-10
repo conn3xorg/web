@@ -235,7 +235,7 @@ conn3x plan
 ```text
   # conn3x_file.web__status_page["web1"] will be updated in-place
   ~ resource "conn3x_file" "web__status_page" {
-      ~ content    = <<-EOT
+      ~ content   = <<-EOT
             server {
               listen 8080;
               location /status {
@@ -247,15 +247,16 @@ conn3x plan
 ```
 
 ```text
-  # conn3x_service_action.web__reload_nginx["web1"] must be replaced
--/+ resource "conn3x_service_action" "web__reload_nginx" {
+  # conn3x_service_action.web__reload_nginx["web1"] will be updated in-place
+  ~ resource "conn3x_service_action" "web__reload_nginx" {
+      ~ runs     = false -> (known after apply)
 ```
 
 ```text
-Plan: 1 to add, 1 to change, 1 to destroy.
+Plan: 0 to add, 2 to change, 0 to destroy.
 ```
 
-The file shows the one line that changes. The package and the service aren't in the plan, because the server already matches them. The handler is planned for replacement because the file step it watches will change: replacing a handler's resource is how Conn3x runs it. A plan with `1 to destroy` here doesn't remove anything from the server.
+The file shows the one line that changes. The package and the service aren't in the plan, because the server already matches them. The handler is in the plan because the file step it watches will change. Look at `runs`: `false -> (known after apply)` means the handler runs if that change reaches the server, and here it will. A handler update with no `runs` line would run nothing.
 
 Apply it, and type `yes`. The output is shortened in the same way:
 
@@ -264,14 +265,12 @@ conn3x apply
 ```
 
 ```text
-conn3x_service_action.web__reload_nginx["web1"]: Destroying...
-conn3x_service_action.web__reload_nginx["web1"]: Destruction complete after 0s
 conn3x_file.web__status_page["web1"]: Modifying...
 conn3x_file.web__status_page["web1"]: Modifications complete after 0s
-conn3x_service_action.web__reload_nginx["web1"]: Creating...
-conn3x_service_action.web__reload_nginx["web1"]: Creation complete after 0s
+conn3x_service_action.web__reload_nginx["web1"]: Modifying...
+conn3x_service_action.web__reload_nginx["web1"]: Modifications complete after 0s
 
-Apply complete! Resources: 1 added, 1 changed, 1 destroyed.
+Apply complete! Resources: 0 added, 2 changed, 0 destroyed.
 ```
 
 nginx reloaded after the file changed, and serves the new text:
@@ -290,7 +289,7 @@ If you apply again without changing anything, the handler doesn't run, because n
 
 `conn3x destroy` removes the steps from Conn3x's state. By default it leaves the package, the file and the running service on the server, so destroying a circuit can't take a server down by surprise.
 
-To have destroy delete the status page, set `on_remove = "delete"` on the file step first and apply. The apply changes only the recorded setting, and reloads nginx once more:
+To have destroy delete the status page, set `on_remove = "delete"` on the file step first and apply. The apply changes only the recorded setting. Nothing on the server changes, so nginx doesn't reload:
 
 ```hcl
   step "status_page" {

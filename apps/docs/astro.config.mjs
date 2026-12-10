@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 
 // Module pages are generated flat, so the Windows ones are split out here rather than by folder.
 const modules = readdirSync(new URL("./src/content/docs/modules/", import.meta.url))
@@ -11,12 +11,19 @@ const modules = readdirSync(new URL("./src/content/docs/modules/", import.meta.u
   .map((f) => `modules/${f.slice(0, -3)}`)
   .sort();
 const isWindows = (slug) => slug.startsWith("modules/windows_");
-const isEOS = (slug) => slug.startsWith("modules/eos_");
+const isDevice = (slug) => /^modules\/(eos|ios|junos|vyos)_/.test(slug);
+// A module whose description starts "Experimental." gets the badge, so the sidebar can't disagree with its page.
+const isExperimental = (slug) =>
+  /^description: "Experimental\./m.test(readFileSync(new URL(`./src/content/docs/${slug}.md`, import.meta.url), "utf8"));
+const badged = (slug) => (isExperimental(slug) ? { slug, badge: { text: "Experimental", variant: "caution" } } : slug);
 
 export default defineConfig({
   site: "https://docs.conn3x.org",
   output: "static",
   trailingSlash: "never",
+  // Starlight 0.43 stopped forcing :where() selectors; keep them, so our
+  // overrides win as they did before.
+  scopedStyleStrategy: "where",
   build: {
     format: "file",
     // Inline, so a page's first paint doesn't wait on a stylesheet round
@@ -44,9 +51,17 @@ export default defineConfig({
       lastUpdated: false,
       routeMiddleware: "./src/routeData.ts",
       head: [
-        // The body font is the text a page paints last; fetch it with the HTML,
-        // not after the CSS, so it lands before the first paint on most loads.
-        { tag: "link", attrs: { rel: "preload", href: "/fonts/schibsted-grotesk-latin-wght-normal.woff2", as: "font", type: "font/woff2", crossorigin: "" } },
+        // The fonts are the text a page paints last; fetch them with the HTML,
+        // not after the CSS and layout, so they land before the first paint on
+        // most loads. Nearly every page has code near the top.
+        { tag: "link", attrs: { rel: "preload", href: "/fonts/schibsted-grotesk-docs-wght-normal.woff2", as: "font", type: "font/woff2", crossorigin: "" } },
+        { tag: "link", attrs: { rel: "preload", href: "/fonts/jetbrains-mono-docs-wght-normal.woff2", as: "font", type: "font/woff2", crossorigin: "" } },
+        // Idle work waits for the largest paint. Starlight's search fetches its
+        // 97 KB UI as soon as the browser is idle, which can be just before that
+        // paint, and Lighthouse then charges it to LCP. A browser without LCP
+        // entries or requestIdleCallback is left alone; a background tab, which
+        // gets no LCP entry, runs the work a second after load.
+        { tag: "script", content: 'if(window.requestIdleCallback&&PerformanceObserver.supportedEntryTypes?.includes("largest-contentful-paint")){const ric=requestIdleCallback.bind(window),held=[];let painted=false;const go=()=>{if(painted)return;painted=true;for(const [cb,o] of held)ric(cb,o)};new PerformanceObserver((_,ob)=>{ob.disconnect();go()}).observe({type:"largest-contentful-paint",buffered:true});addEventListener("load",()=>setTimeout(go,1000),{once:true});window.requestIdleCallback=(cb,o)=>painted?ric(cb,o):(held.push([cb,o]),0)}' },
         { tag: "meta", attrs: { property: "og:image", content: "https://docs.conn3x.org/og.png" } },
         { tag: "meta", attrs: { name: "twitter:card", content: "summary_large_image" } },
         { tag: "meta", attrs: { name: "twitter:image", content: "https://docs.conn3x.org/og.png" } },
@@ -54,7 +69,7 @@ export default defineConfig({
         { tag: "script", content: 'if(/(^|\\.)conn3x\\.org$/.test(location.hostname)){const s=document.createElement("script");s.defer=true;s.src="https://static.cloudflareinsights.com/beacon.min.js";s.dataset.cfBeacon=\'{"token":"a6d1b39fdbab4414a50520fcbe318d8a"}\';document.head.append(s)}' },
       ],
       sidebar: [
-        { label: "Start here", items: ["install", "get-started", "concepts", "troubleshooting", { slug: "network-devices", badge: { text: "Experimental", variant: "caution" } }] },
+        { label: "Start here", items: ["install", { slug: "tutorials/try-locally", label: "Try it locally" }, { slug: "tutorials/first-server", label: "Your first server" }, "concepts", "troubleshooting", { slug: "network-devices", badge: { text: "Experimental", variant: "caution" } }] },
         {
           label: "Tutorials",
           items: [
@@ -64,7 +79,7 @@ export default defineConfig({
         },
         {
           label: "Guides",
-          items: ["guides/provision-and-configure", "guides/hosts-from-cloud-tags", "guides/hosts-from-netbox", "guides/bastions", "guides/drift", "guides/compliance-checks", "guides/adopt-servers", "guides/database", "guides/secrets-from-managers", "guides/paths-as-root", "guides/share-a-circuit", "guides/test-a-circuit", "guides/web-ui", "guides/migrate-from-ansible", "guides/ansible-convert-coverage", "guides/migrate-from-terraform"],
+          items: ["guides/provision-and-configure", "guides/hosts-from-cloud-tags", "guides/hosts-from-netbox", "guides/bastions", "guides/drift", "guides/undo-a-change", "guides/compliance-checks", "guides/adopt-servers", "guides/database", "guides/secrets-from-managers", "guides/paths-as-root", "guides/share-a-circuit", "guides/test-a-circuit", "guides/handlers-and-flush", "guides/policy-checks", "guides/web-ui", "guides/migrate-from-ansible", "guides/ansible-convert-coverage", "guides/migrate-from-terraform"],
         },
         {
           label: "Compare",
@@ -82,7 +97,7 @@ export default defineConfig({
           label: "Circuit language",
           items: [
             { slug: "reference/circuits", label: "Overview" },
-            ...["hosts", "ssh", "steps", "handlers", "removal", "secrets", "addresses", "expressions"].map((page) => `reference/circuits/${page}`),
+            ...["hosts", "ssh", "steps", "handlers", "rescues", "removal", "secrets", "addresses", "expressions"].map((page) => `reference/circuits/${page}`),
             "reference/host-facts",
             "reference/host-packages-and-services",
             "reference/host-files-and-commands",
@@ -96,7 +111,7 @@ export default defineConfig({
           collapsed: true,
           items: [
             { slug: "reference/cli", label: "Overview" },
-            ...["init", "validate", "plan", "apply", "destroy", "drift", "run", "json-output", "convert-ansible", "generate-step", "lint", "lsp", "mcp", "show", "state", "output", "fmt", "providers", "version"].map(
+            ...["init", "validate", "plan", "apply", "destroy", "drift", "rollback", "run", "json-output", "convert-ansible", "convert-salt", "convert-puppet", "generate-step", "each", "lint", "test", "lsp", "mcp", "show", "state", "output", "fmt", "providers", "version"].map(
               (cmd) => `reference/cli/${cmd}`,
             ),
           ],
@@ -105,18 +120,18 @@ export default defineConfig({
           label: "Modules",
           collapsed: true,
           items: [
-            ...modules.filter((m) => !isWindows(m) && !isEOS(m)),
+            ...modules.filter((m) => !isWindows(m) && !isDevice(m)).map(badged),
             {
-              label: "Windows (preview)",
+              label: "Windows",
               collapsed: true,
-              badge: { text: "Experimental", variant: "caution" },
-              items: modules.filter(isWindows),
+              badge: { text: "Preview", variant: "note" },
+              items: modules.filter(isWindows).map(badged),
             },
             {
-              label: "Arista EOS",
+              label: "Network devices",
               collapsed: true,
               badge: { text: "Experimental", variant: "caution" },
-              items: modules.filter(isEOS),
+              items: modules.filter(isDevice),
             },
           ],
         },

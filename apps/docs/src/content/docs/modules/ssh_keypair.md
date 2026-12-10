@@ -57,6 +57,22 @@ Conn3x sets these; reference them as `conn3x_ssh_keypair.<circuit>__<step>["<hos
 | `in_sync` | bool | Whether the host has a key of this kind, mode 0600, with this owner and group, and the .pub file to match. |
 | `public_key` | string | The public key, as a line for authorized_keys or a git host's deploy keys. |
 | `revision` | string | Changes each time Conn3x changes this on the host. Handlers watch it. |
+| `skipped` | bool | true while only_if kept the step from running, so it manages nothing on the host; null otherwise. |
+
+## Deciding at apply
+
+A `ssh_keypair` step takes `only_if` beside `when`. Use it when whether the step should run depends on something the plan can't know yet, such as the exit code of a probe that reads the host after an earlier step has changed it. When `only_if` is true the step runs as usual. When it's false the step does nothing on the host, records `skipped = true` and manages nothing until `only_if` is true again. While the answer isn't known, the plan shows the step as one that may change. See [Steps that depend on what an earlier step found](/reference/circuits/steps#steps-that-depend-on-what-an-earlier-step-found).
+
+## Retrying
+
+A `ssh_keypair` step takes a `retry` block beside its module block. When an apply fails, Conn3x tries the step again, up to `attempts` times in all, waiting `delay` (default `"5s"`) between tries; the first success ends it, and the error from the last try fails the apply. Use it for what fails now and then and works on the next try, such as a download from a busy mirror. Plans never retry, and neither does a try that can't connect to the host or log in, as Ansible's `until` doesn't retry a host it can't reach. `attempts` counts the first try, so Ansible's `retries: 5` is `attempts = 6`, and `conn3x convert ansible` writes the block from a task's `until: R is succeeded` (or a list of only that test), `retries` and `delay`. The plan shows the setting as `retry_attempts` and `retry_delay` in the step's `ssh` block. Only that step retries: the circuit's other steps keep their own setting. Changing `retry` shows in the plan as an in-place update on each step it's on, and changes nothing on the host.
+
+```hcl
+retry {
+  attempts = 6
+  delay    = "10s"
+}
+```
 
 A step lowers to the `conn3x_ssh_keypair` resource, one instance per host, and connects with its circuit's `ssh` block.
 
@@ -73,3 +89,7 @@ A step lowers to the `conn3x_ssh_keypair` resource, one instance per host, and c
 ## Removal
 
 `on_remove = "forget"`, the default, leaves both files. `on_remove = "delete"` removes the private key and the `.pub` file.
+
+## From Ansible
+
+`conn3x convert ansible` turns `community.crypto.openssh_keypair` tasks into `ssh_keypair` steps, with `path`, `type`, `size` as `bits`, `comment`, `owner` and `group`. Ansible's default key is RSA 4096, so a task without `type` gets `type = "rsa"` and `bits = 4096`, not this step's ed25519. A task stays a TODO, with the reason, when it sets a `passphrase`, `force`, a `regenerate` other than `partial_idempotence` or `full_idempotence`, a `private_key_format` other than `auto` or `ssh`, a mode other than `0600`, or a key this step doesn't make, such as DSA or a 2048-bit RSA key. The passphrase is left out of the TODO.

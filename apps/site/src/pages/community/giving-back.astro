@@ -37,14 +37,14 @@ const when = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB
         {givingBack.items.map((i) => (
           <li>
             <time datetime={i.date}>{when(i.date)}</time>
-            <a href={i.url}>{i.repo}</a>
-            <span>{i.summary}</span>
+            {i.deleted ? <strong>{i.repo}</strong> : <a href={i.url}>{i.repo}</a>}
+            <span>{i.summary}{i.deleted && " The pull request has since been deleted, so there's no link."}</span>
           </li>
         ))}
       </ul>
       <p class="fine">
         Know a project one of our circuits uses that could do with a hand? Tell us in{" "}
-        <a href="https://github.com/conn3xorg/conn3x/discussions">Discussions</a>.{" "}
+        <a href="https://github.com/orgs/conn3xorg/discussions">Discussions</a>.{" "}
         <a href="/community">Back to the community page</a>.
       </p>
     </div>
@@ -75,7 +75,8 @@ const when = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB
   .fine {
     color: var(--c-text-muted);
   }
-  .log a {
+  .log a,
+  .log strong {
     font-weight: 600;
     overflow-wrap: anywhere;
   }

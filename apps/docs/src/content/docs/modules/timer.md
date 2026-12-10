@@ -58,6 +58,22 @@ Conn3x sets these; reference them as `conn3x_timer.<circuit>__<step>["<host>"].<
 | --- | --- | --- |
 | `in_sync` | bool | Whether the units match and the timer is enabled and running. |
 | `revision` | string | Changes each time Conn3x changes this on the host. Handlers watch it. |
+| `skipped` | bool | true while only_if kept the step from running, so it manages nothing on the host; null otherwise. |
+
+## Deciding at apply
+
+A `timer` step takes `only_if` beside `when`. Use it when whether the step should run depends on something the plan can't know yet, such as the exit code of a probe that reads the host after an earlier step has changed it. When `only_if` is true the step runs as usual. When it's false the step does nothing on the host, records `skipped = true` and manages nothing until `only_if` is true again. While the answer isn't known, the plan shows the step as one that may change. See [Steps that depend on what an earlier step found](/reference/circuits/steps#steps-that-depend-on-what-an-earlier-step-found).
+
+## Retrying
+
+A `timer` step takes a `retry` block beside its module block. When an apply fails, Conn3x tries the step again, up to `attempts` times in all, waiting `delay` (default `"5s"`) between tries; the first success ends it, and the error from the last try fails the apply. Use it for what fails now and then and works on the next try, such as a download from a busy mirror. Plans never retry, and neither does a try that can't connect to the host or log in, as Ansible's `until` doesn't retry a host it can't reach. `attempts` counts the first try, so Ansible's `retries: 5` is `attempts = 6`, and `conn3x convert ansible` writes the block from a task's `until: R is succeeded` (or a list of only that test), `retries` and `delay`. The plan shows the setting as `retry_attempts` and `retry_delay` in the step's `ssh` block. Only that step retries: the circuit's other steps keep their own setting. Changing `retry` shows in the plan as an in-place update on each step it's on, and changes nothing on the host.
+
+```hcl
+retry {
+  attempts = 6
+  delay    = "10s"
+}
+```
 
 A step lowers to the `conn3x_timer` resource, one instance per host, and connects with its circuit's `ssh` block.
 
@@ -71,7 +87,7 @@ A step lowers to the `conn3x_timer` resource, one instance per host, and connect
 
 **Reading.** Every plan reads both unit files and asks systemd whether the timer is enabled and running. If a unit was edited, or the timer was stopped or disabled, the plan shows the step out of sync and the next apply puts it back.
 
-**Drop-ins.** `systemctl edit` writes a drop-in, such as `NAME.timer.d/override.conf`, that systemd applies over the units, so the job runs as the drop-in says, not as the step does. A plan counts a drop-in for the timer or its service, in `/etc/systemd/system` or `/run/systemd/system`, as out of sync. An apply then stops and names it, rather than rewrite units that wouldn't decide what runs. Fold what the drop-in changes into the step, remove the drop-in, and apply again. Conn3x won't delete one itself, since someone made it on purpose.
+**Drop-ins.** `systemctl edit` writes a drop-in, such as `NAME.timer.d/override.conf`, that systemd applies over the units, so the job runs as the drop-in says, not as the step does. A plan counts a drop-in for the timer or its service, in `/etc/systemd/system` or `/run/systemd/system`, as out of sync when it sets what the step writes: an `On…` time, `Persistent`, `Unit`, an `Exec…` line, `User`, `Group` or `Type`. A drop-in that only adds, such as `RandomizedDelaySec` or sandboxing, leaves the step's settings as written and is left alone; circuits write those on purpose. An apply then stops and names it, rather than rewrite units that wouldn't decide what runs. Fold what the drop-in changes into the step, remove the drop-in, and apply again. Conn3x won't delete one itself, since someone made it on purpose.
 
 **Validation.** `name` is the unit name without `.timer` or `.service`. `on_calendar` and `command` must each be a single line. Conn3x checks these before connecting to the host.
 

@@ -1,13 +1,13 @@
 {
   "name": "litellm",
-  "version": "v0.2.1",
+  "version": "v0.2.4",
   "hostObjects": true,
   "inputs": [
     {
       "name": "litellm_version",
       "type": "string",
-      "default": "v1.106.6",
-      "description": "Tag of the ghcr.io/berriai/litellm image, such as \"v1.106.6\". Change image_digest with it.",
+      "default": "v1.112.2",
+      "description": "Tag of the ghcr.io/berriai/litellm image, such as \"v1.112.2\". Change image_digest with it.",
       "sensitive": false,
       "ephemeral": false,
       "required": false
@@ -15,8 +15,8 @@
     {
       "name": "image_digest",
       "type": "string",
-      "default": "sha256:37e2dafb088a7723beb998590682957386dfc83ffea1848486f8e0e5cfac0b06",
-      "description": "Digest of the image for litellm_version, such as \"sha256:37e2...\". Podman pulls by the digest, so a tag that moves upstream can't change what runs.",
+      "default": "sha256:3c608333c550304e7fbfa2bcfc0cb9d6a901bba99d9b797d0ea1e3dcb268ed6f",
+      "description": "Digest of the image for litellm_version, such as \"sha256:3c60...\". Podman pulls by the digest, so a tag that moves upstream can't change what runs.",
       "sensitive": false,
       "ephemeral": false,
       "required": false

@@ -60,6 +60,17 @@ Conn3x sets these; reference them as `conn3x_eos_user.<circuit>__<step>["<host>"
 | `password_hmac` | string | An HMAC of the salted hash the switch should hold for password_wo, keyed outside state. A new password plans a change, and a refresh finds an account whose secret is another one out of sync. |
 | `revision` | string | Changes each time Conn3x changes this on the host. Handlers watch it. |
 
+## Retrying
+
+A `eos_user` step takes a `retry` block beside its module block. When an apply fails, Conn3x tries the step again, up to `attempts` times in all, waiting `delay` (default `"5s"`) between tries; the first success ends it, and the error from the last try fails the apply. Use it for what fails now and then and works on the next try, such as a download from a busy mirror. Plans never retry, and neither does a try that can't connect to the host or log in, as Ansible's `until` doesn't retry a host it can't reach. `attempts` counts the first try, so Ansible's `retries: 5` is `attempts = 6`, and `conn3x convert ansible` writes the block from a task's `until: R is succeeded` (or a list of only that test), `retries` and `delay`. The plan shows the setting as `retry_attempts` and `retry_delay` in the step's `ssh` block. Only that step retries: the circuit's other steps keep their own setting. Changing `retry` shows in the plan as an in-place update on each step it's on, and changes nothing on the host.
+
+```hcl
+retry {
+  attempts = 6
+  delay    = "10s"
+}
+```
+
 A step lowers to the `conn3x_eos_user` resource, one instance per host, and connects with its circuit's `ssh` block.
 
 ## How it works
@@ -77,3 +88,7 @@ Conn3x won't lower the privilege or change the role of the account it logs in as
 ## Removal
 
 `on_remove` defaults to `"delete"`: removing the step deletes the account, as with every step that grants access. Set `"forget"` to leave it.
+
+## From Ansible
+
+`conn3x convert ansible` turns `arista.eos.eos_user` tasks into `eos_user` steps, carrying over `role`, `privilege`, `nopassword`, and `sshkey` as `ssh_key`. A `configured_password` isn't copied: the step gets a TODO to set `password_wo` from a secret. `aggregate`, `purge`, `state: absent` and `update_password: on_create` stay TODOs.

@@ -75,3 +75,15 @@ test("the clip's button sits outside its caption", async ({ page }) => {
   await expect(page.locator("figcaption [data-clip-toggle]")).toHaveCount(0);
   expect(await page.locator("[data-clip] video").first().evaluate((v: HTMLVideoElement) => v.controls)).toBe(false);
 });
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 412, height: 823 } });
+
+  // Every other cover loaded ahead of the first post's text and pushed the
+  // index's mobile LCP to the 2 s budget.
+  test("the blog index shows only the first post's cover", async ({ page }) => {
+    await page.goto("/blog");
+    await expect(page.locator(".posts img").first()).toBeVisible();
+    await expect(page.locator(".posts img:visible")).toHaveCount(1);
+  });
+});

@@ -1,6 +1,6 @@
 ---
 title: Steps
-description: "The step block, the order steps run in, implicit and explicit dependencies, depends_on, for_each with item.key and item.value, instance keys for repeated steps, import for adopting what a host already has, and lifecycle: prevent_destroy, ignore_changes, create_before_destroy, replace_triggered_by and conditions."
+description: "The step block, the order steps run in, implicit and explicit dependencies, depends_on, for_each with item.key and item.value, instance keys for repeated steps, when and only_if, probes that read the host after earlier steps, import for adopting what a host already has, retry for failures that pass, and lifecycle: prevent_destroy, ignore_changes, create_before_destroy, replace_triggered_by and conditions."
 ---
 
 A step applies one module, such as a package, a file or a service, to every host in the circuit.
@@ -41,6 +41,11 @@ step "NAME" {
     ...
   }
 
+  retry {                        # optional
+    attempts = NUMBER
+    delay    = DURATION          # optional
+  }
+
   lifecycle {                    # optional
     ...
   }
@@ -59,15 +64,14 @@ A step block takes one label, the step's name, and contains:
 | `depends_on` | No | A list of resources the step waits for, in addition to the step before it. See [depends_on](#depends_on). |
 | `notify` | No | A list of handlers in the same circuit to run when this step changes something on a host. See [Handlers](/reference/circuits/handlers). |
 | `import` | No | `true`, or a list of host names, to adopt the object already on those hosts instead of creating it. See [import](#import). |
+| `retry` | No | One block that tries the step again when its apply fails. See [retry](#retry). |
 | `lifecycle` | No | One block that protects the step from removal, ignores changes made elsewhere, or checks conditions. See [lifecycle](#lifecycle). |
 
 A step accepts nothing else. The resource meta-arguments `count`, `provider`, `provisioner` and `connection` aren't available in a step.
 
 ## Modules
 
-These are the module blocks a step can contain: `archive`, `authorized_key`, `block`, `command`, `cron`, `directory`, `download`, `file`, `firewalld`, `git`, `group`, `hostname`, `ini`, `known_hosts`, `limit`, `line`, `link`, `locale`, `mount`, `package`, `reboot`, `replace`, `repository`, `selinux_boolean`, `selinux_fcontext`, `service`, `sysctl`, `template`, `timer`, `timezone`, `ufw`, `user` and `wait_for`.
-
-Each has its own page under [Modules](/modules/file), with its arguments and the attributes Conn3x computes.
+A step holds one module block, and there are 146 of them: everyday ones such as `package`, `file`, `service` and `user`, plus firewalls, databases, containers, Windows and network devices. Each has its own page under [Modules](/modules/file), with its arguments and the attributes Conn3x computes, and the sidebar lists them all.
 
 ## Order
 
@@ -378,6 +382,191 @@ A few rules:
 
 What happens on the host is the module's [`on_remove`](/reference/circuits/removal). With the default, `forget`, Conn3x stops managing the object and leaves it there. With `on_remove = "delete"`, it deletes it. So a file a step wrote stays put after `when` turns false, unless that step sets `on_remove = "delete"`. Turn `when` back to true and the next apply manages it again.
 
+## only_if
+
+:::note
+`only_if` and `probe` are in Conn3x since v0.39.0. Earlier releases reject them with "Unsupported argument in step" and "Unsupported block type".
+:::
+
+`only_if` runs a step only when a condition is true, as `when` does, except that the condition can wait for the apply. You need that when the answer comes from the host after an earlier step has changed it: Ansible's `register` followed by a `when` that reads it.
+
+```hcl
+step "build_php" {
+  only_if = data.conn3x_command.web__has_php[each.key].exit_code != 0
+  command {
+    command = "/usr/local/src/php/build.sh"
+  }
+}
+```
+
+- **True:** the step runs as usual.
+- **False:** the step does nothing on the host. A step that never ran, or that would change something if it ran, is recorded with `skipped = true` and manages nothing: refresh doesn't read it, removing it touches nothing, and its `revision` stays as it was, so a handler watching it doesn't fire. A step that ran before and is still in line stays as it is.
+- **True again later:** a skipped step runs as if for the first time.
+- **`each` and `item`** mean what they mean in the module's arguments, as in `when`.
+- **Not stored.** `only_if` is write-only. State keeps only the outcome, in `skipped`. Stored, the condition would show as a change on the next plan every time a probe's answer flipped after the step did its job, as "is it installed?" does after the install.
+- **Which steps:** every Linux and Windows step, in `rescue` and `always` too. Network device steps don't take it: their lines go to the device in one commit per circuit, and that commit can't leave out a step decided at apply. Handlers don't take it either.
+
+Use `when` whenever the condition is known at plan. A host where `when` is false has no instance of the step at all, and the plan says exactly what will happen. A step can have both: `when` for the part the plan knows, such as the OS family, and `only_if` for the part it doesn't.
+
+### probe
+
+A `probe` runs a command on every host in the circuit and gives you what it found:
+
+```hcl
+probe "has_php" {
+  command = "command -v php"
+}
+```
+
+It takes `command` and a `lifecycle` block with `postcondition`, and reaches each host through the circuit's `ssh` block. It lowers to `data "conn3x_command" "<circuit>__<name>"`, so a step reads it as `data.conn3x_command.web__has_php[each.key]`, with `exit_code`, `stdout` and `stderr`. `stdout` and `stderr` are sensitive. A non-zero exit code isn't an error; it's the answer.
+
+**When it reads.** A probe depends on every step declared before it in the circuit. If none of them has changes pending, it reads at plan, like any data source. If one does, it reads during the apply, after those steps, so it sees the host they left. You don't write `depends_on` for this. A probe declared before every step always reads at plan.
+
+**What waits for it.** The steps and handlers after a probe wait for it, as they wait for a step: on every host in lockstep, on its own host with [`strategy = "per_host"`](#per-host). Before v0.45.0 they didn't, so they could run alongside the probe, or after it had failed.
+
+A probe must not change the host. Every plan runs it, and so does every refresh.
+
+### Stop the run on a probe
+
+:::note
+A probe takes `lifecycle { postcondition }` since v0.45.0. Earlier releases reject it with "Unsupported block type".
+:::
+
+A non-zero exit code is an answer, not a failure, until you say otherwise. A `postcondition` says otherwise. Here the run stops when the config the steps above wrote doesn't pass `haproxy -c`:
+
+```hcl
+probe "config_ok" {
+  command = "haproxy -c -f /etc/haproxy/haproxy.cfg"
+
+  lifecycle {
+    postcondition {
+      condition     = self.exit_code == 0
+      error_message = "haproxy rejects its config on ${each.key}."
+    }
+  }
+}
+```
+
+`self` is the probe's result on one host, and `each.key` is that host. `condition` and `error_message` are both required, as in a step's [`lifecycle`](#lifecycle).
+
+Where it stops depends on when the probe reads. If a step above it has a change pending, the probe reads during the apply, after that step, and a failed postcondition stops the apply there: the steps that wait for the probe don't run. The plan never runs the probe early, so it can't fail on a host the steps above haven't changed yet. If nothing above it has a change pending, the host already is what the apply would leave, so the probe reads at plan, and a failed postcondition fails the plan.
+
+Since v0.51.0, a probe's `lifecycle` also takes a `precondition`, checked on each host before the probe reads. That check happens at plan, even when the read waits for the apply. `conn3x convert ansible` writes one when a probe reads a value that only some releases' vars files set. A host that loads none of them stops at plan, where Ansible stops on the undefined value, unless you set the variable.
+
+### What the plan shows
+
+While a probe's answer is pending, Conn3x can't know whether the steps that read it will run. The plan lists them anyway, as "may change":
+
+```text
+  # data.conn3x_command.app__conf_there["web1"] will be read during apply
+  # (depends on a resource or a module with changes pending)
+
+  # conn3x_command.app__init["web1"] will be created
+  + resource "conn3x_command" "app__init" {
+      + command   = "/opt/app/bin/init"
+      + only_if   = (write-only attribute)
+      + skipped   = (known after apply)
+      + stdout    = (sensitive value)
+      ...
+```
+
+`skipped = (known after apply)` is how to read a gated step: it will run, or be skipped, at apply. Everything it would read from the host is `(known after apply)` too. The summary counts it, so "3 to change" can become "1 changed". The plan can overstate what happens, never understate it: nothing changes at apply that the plan didn't list.
+
+Every step being created or updated lists `only_if = (write-only attribute)`, whether it sets one or not, as OpenTofu lists every write-only argument such as `content_wo`. Only a gated step shows `skipped`.
+
+When the answer is already known at plan and is false, a step that never ran shows as `+ create` with `skipped = true`, and the apply reports it as added. Nothing happens on the host. That happens once per step. A gated step that ran and is still in line shows nothing, whatever the probe says.
+
+### Steps that depend on what an earlier step found
+
+Here an earlier step changes the host, a probe reads after it, and two later steps branch on the answer:
+
+```hcl
+circuit "app" {
+  hosts = { web1 = "203.0.113.10" }
+  ssh {
+    user = "root"
+  }
+
+  step "conf" {
+    file {
+      path    = "/etc/app.conf"
+      content = "listen = 8080\n"
+    }
+  }
+
+  probe "conf_there" {
+    command = "test -f /etc/app.conf"
+  }
+
+  step "init" {
+    only_if = data.conn3x_command.app__conf_there[each.key].exit_code == 0
+    command {
+      command = "/opt/app/bin/init"
+      creates = "/var/lib/app/.initialized"
+    }
+  }
+
+  step "fallback" {
+    only_if = data.conn3x_command.app__conf_there[each.key].exit_code != 0
+    notify  = [handler.restart]
+    file {
+      path    = "/etc/app.fallback"
+      content = "no config\n"
+    }
+  }
+
+  handler "restart" {
+    service {
+      name = "app"
+    }
+  }
+}
+```
+
+On a host without `/etc/app.conf`:
+
+1. The plan shows the probe as read during apply, since `conf` has a change pending, and `init` and `fallback` as may-change.
+2. The apply writes `/etc/app.conf`, then reads the probe, which now exits 0. `init` runs. `fallback` is skipped, so `restart` doesn't restart anything.
+3. The next plan says "No changes". `conf` has nothing pending, so the probe reads at plan, and both gated steps are as the last apply left them.
+
+Change `conf` to `state = "absent"` and the probe's answer flips on that apply: `fallback` runs and `restart` restarts the service. `init` doesn't run again; see below.
+
+### A command that already ran
+
+A gated `command` step that ran once doesn't run again because its `only_if` is true again. It runs when a command step always runs: when it's created, when its guards stop holding, or when `command` or `triggers` changes. If it should run again once what it did is undone, give it a guard that sees that, such as `creates`.
+
+### Handlers and triggers
+
+A handler notified by a gated step works as for any step. While the step's outcome is pending, the plan shows the handler as `will be updated in-place` since v0.48.0, or as `must be replaced` before it, as it would for a step with any pending change. At apply, if the step ran, the handler acts. If the step was skipped and nothing else it watches changed, the handler is updated in state, or replaced in state before v0.48.0, and does nothing on the host.
+
+A step whose own `triggers` read a gated step's `revision` doesn't know that, and runs again whenever the plan couldn't tell whether the gated step would run. To react to a gated step, notify a handler.
+
+### When a step changed
+
+For Ansible's `when: x is changed`, you don't need `only_if` or a probe. Put the step's `revision`, which changes exactly when Conn3x changes that step on the host, in the later step's `triggers`:
+
+```hcl
+step "swapfile" {
+  command {
+    command = "fallocate -l 2G /swapfile && chmod 600 /swapfile"
+    creates = "/swapfile"
+  }
+}
+
+step "mkswap" {
+  command {
+    command  = "mkswap /swapfile && swapon /swapfile"
+    triggers = [conn3x_command.web__swapfile[each.key].revision]
+  }
+}
+```
+
+For a restart or a reload, notify a handler instead. One difference from Ansible: a first apply creates every step, so `mkswap` runs once even on a host that already had its swap file, where Ansible would report "ok" and skip it.
+
+### From Ansible
+
+`conn3x convert ansible` uses all of this for `register`. A read-only task that registers a result after tasks that change the host, such as a `command` with `changed_when: false` and `failed_when: false`, or a `stat`, becomes a `probe`. A later `when` on that result becomes `only_if`. It reads the exit code, `stdout`, or whether a path exists, and keeps the parts on facts and defaults in `when`. `when: x is changed` on a `command` becomes `triggers` on the step's revision. A registered task before any change still becomes a data source read at plan. Since v0.45.0, a late `command` probe without `failed_when: false` or `ignore_errors: true` gets a postcondition on `self.exit_code == 0`, so the run stops where Ansible would stop the play. With a `when` of its own, such a probe stays for review, since it reads, and would stop, every host.
+
 ## run_once
 
 :::note
@@ -422,7 +611,7 @@ step "migrate" {
 }
 ```
 
-To restart every host, give the restart its own step after the `run_once` one, or notify the handler from a step that runs on every host.
+To restart every host, give the restart its own step after the `run_once` one, or notify the handler from a step that runs on every host. Since v0.52.0, `validate` and `plan` warn when a `run_once` step notifies a handler, so the trap doesn't go unseen.
 
 ## on
 
@@ -530,9 +719,9 @@ there's nothing to adopt. Remove box from the step's import, or set import to
 the hosts that already have it; Conn3x then creates it on the rest.
 ```
 
-These modules can import: `authorized_key`, `cron`, `directory`, `file`, `firewalld`, `group`, `hostname`, `link`, `locale`, `mount`, `package`, `repository`, `selinux_boolean`, `selinux_fcontext`, `service`, `sysctl`, `template`, `timer`, `timezone`, `ufw` and `user`. All but the first eight arrived in v0.9.0.
+Thirty Linux modules can import. Since v0.8.0: `file`, `template`, `directory`, `link`, `package`, `service`, `user` and `group`. Since v0.9.0: `authorized_key`, `cron`, `timer`, `sysctl`, `mount`, `repository`, `hostname`, `timezone`, `locale`, `firewalld`, `ufw`, `selinux_boolean` and `selinux_fcontext`. Since v0.11.0: `postgresql_database`, `postgresql_role`, `mysql_database` and `mysql_user`. Since v0.19.0: `filesystem`, `lvm_volume_group`, `lvm_logical_volume`, `container` and `nm_connection`.
 
-Twenty-one Windows modules can too. Since v0.10.0: `windows_directory`, `windows_feature`, `windows_file`, `windows_group`, `windows_registry_value`, `windows_service` and `windows_user`. Since v0.11.0: `windows_package`. Since v0.15.0: `windows_firewall_rule`, `windows_scheduled_task`, `windows_iis_app_pool`, `windows_iis_site`, `windows_acl`, `windows_dns_client`, `windows_ad_ou`, `windows_ad_group` and `windows_ad_user`. Since v0.16.0: `windows_ad_forest`, `windows_ad_domain`, `windows_ad_domain_controller` and `windows_domain_membership`, which adopt a host that's already that forest's or domain's controller, or already a member, with no password needed. Any other module rejects `import`.
+Thirty-six Windows modules can too. Since v0.10.0: `windows_directory`, `windows_feature`, `windows_file`, `windows_group`, `windows_registry_value`, `windows_service` and `windows_user`. Since v0.11.0: `windows_package`. Since v0.15.0: `windows_firewall_rule`, `windows_scheduled_task`, `windows_iis_app_pool`, `windows_iis_site`, `windows_acl`, `windows_dns_client`, `windows_ad_ou`, `windows_ad_group` and `windows_ad_user`. Since v0.16.0: `windows_ad_forest`, `windows_ad_domain`, `windows_ad_domain_controller` and `windows_domain_membership`, which adopt a host that's already that forest's or domain's controller, or already a member, with no password needed. Since v0.52.0: `windows_environment`, `windows_path`, `windows_share`, `windows_certificate` (not for a `.pfx` or `.p12`, whose certificate can only be read with its password), `windows_dns_record`, `windows_choco_package`, `windows_optional_feature`, `windows_hostname`, `windows_timezone`, `windows_firewall_profile` and `windows_user_right`. Since v0.53.0: `windows_volume`, `windows_pagefile`, `windows_audit_policy` and `windows_security_policy`, which are experimental. Any other module rejects `import`.
 
 A Windows step's import ID also carries its module's blocks, such as a scheduled task's triggers or a site's bindings, so the first plan after an import compares them instead of rewriting them.
 
@@ -601,8 +790,10 @@ conn3x import 'conn3x_file.site__motd["web1"]' \
 | Module | Names it |
 | --- | --- |
 | `file`, `directory`, `link`, `mount`, `windows_file`, `windows_directory`, `windows_acl` | `path` |
-| `package`, `service`, `user`, `group`, `cron`, `timer`, `sysctl`, `repository`, `postgresql_database`, `postgresql_role`, `mysql_database`, `windows_service`, `windows_feature`, `windows_user`, `windows_group`, `windows_firewall_rule`, `windows_iis_app_pool`, `windows_iis_site`, `windows_ad_group`, `windows_ad_user` | `name` |
+| `package`, `service`, `user`, `group`, `cron`, `timer`, `sysctl`, `repository`, `postgresql_database`, `postgresql_role`, `mysql_database`, `lvm_volume_group`, `container`, `nm_connection`, `windows_service`, `windows_feature`, `windows_user`, `windows_group`, `windows_firewall_rule`, `windows_iis_app_pool`, `windows_iis_site`, `windows_ad_group`, `windows_ad_user` | `name` |
 | `authorized_key` | `user` and `key` |
+| `filesystem` | `device` |
+| `lvm_logical_volume` | `vg` and `name` |
 | `mysql_user` | `name` and `host` |
 | `windows_registry_value` | `key` and `name` |
 | `windows_package` | `product_code` |
@@ -611,6 +802,16 @@ conn3x import 'conn3x_file.site__motd["web1"]' \
 | `windows_ad_ou` | `name` and `path` |
 | `windows_ad_forest`, `windows_ad_domain`, `windows_ad_domain_controller` | `domain_name` |
 | `windows_domain_membership` | `domain` |
+| `windows_environment` | `name` and `level` |
+| `windows_path` | `element` and `scope` |
+| `windows_share` | `name` and `path` |
+| `windows_certificate` | `path`, `store_location` and `store_name` |
+| `windows_dns_record` | `zone`, `name` and `type` |
+| `windows_choco_package`, `windows_optional_feature`, `windows_firewall_profile`, `windows_user_right` | `name` |
+| `windows_volume` | `disk_number` or `disk_unique_id` |
+| `windows_pagefile` | `drive` |
+| `windows_audit_policy` | `subcategory` |
+| `windows_security_policy` | `section` and `key` |
 | `firewalld` | `zone`, `service` and `port` |
 | `ufw` | `action`, `port` and `from` |
 | `selinux_boolean` | `name` |
@@ -618,6 +819,57 @@ conn3x import 'conn3x_file.site__motd["web1"]' \
 | `hostname`, `timezone`, `locale` | nothing: a host always has one |
 
 [Adopt servers you already run](/guides/adopt-servers) walks through a whole server.
+
+## retry
+
+:::note
+Steps take a `retry` block since v0.46.0. Earlier releases reject it with "Unsupported block in step".
+:::
+
+A mirror in the middle of a sync, a key server that times out, a URL that answers 502 for a minute: some failures are gone by the next try. A `retry` block gives the step that next try, so the apply doesn't stop and wait for you to run it again:
+
+```hcl
+circuit "try" {
+  hosts = { box = "127.0.0.1" }
+
+  ssh {
+    port             = 2222
+    user             = "root"
+    private_key_file = "./id_ed25519"
+    known_hosts_file = "./known_hosts"
+  }
+
+  step "nginx" {
+    retry {
+      attempts = 4
+      delay    = "15s"
+    }
+
+    package {
+      name = "nginx"
+    }
+  }
+}
+```
+
+| Argument | Required | Description |
+| --- | --- | --- |
+| `attempts` | Yes | How many times an apply tries the step, the first try included, so `attempts = 4` is one try and up to three more. A whole number of at least 1. |
+| `delay` | No | How long to wait after a failed try before the next, as a duration such as `"10s"` or `"1m"`. Defaults to `"5s"`. |
+
+The first try that succeeds ends it. When every try fails, the apply fails with the last try's error, and a warning says how many tries failed and how far apart.
+
+**Applies only.** A plan never retries, and neither does a probe's read. Only the apply of the step does.
+
+**A command runs again.** Each try starts from the same plan. A `command` step checks its guards (`creates`, `removes`, `unless`) again and, if they don't hold, runs its command again, as Ansible's `until` does. A command that did part of its work before it failed starts over, so give it a guard or make it safe to run twice. Other modules converge from wherever the failed try left the host.
+
+**Not a host it can't reach.** A try that can't connect to the host or log in fails the apply straight away, since waiting won't fix that. Ansible's `until` doesn't retry an unreachable host either.
+
+**Only this step.** The other steps in the circuit keep their own setting.
+
+**What the plan shows.** The plan shows the setting as `retry_attempts` and `retry_delay` in the step's `ssh` block. Adding or changing `retry` shows as an in-place update of each step it's on, and applying it changes nothing on the host: a command step doesn't run its command again.
+
+**From Ansible.** `attempts` counts the first try, as ansible-core 2.22 counts `retries`, so `retries: 5` is `attempts = 6`, and `until` without `retries` is `attempts = 4`. `conn3x convert ansible` writes the block for a task that registers a result and retries `until` it succeeded; see [Migrate from Ansible](/guides/migrate-from-ansible).
 
 ## lifecycle
 

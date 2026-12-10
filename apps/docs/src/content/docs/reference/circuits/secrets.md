@@ -47,7 +47,7 @@ circuit "db" {
 | [`windows_ad_domain_controller`](/modules/windows_ad_domain_controller) | `password_wo`, `safe_mode_password_wo` | The password of the account that promotes the host, and its Directory Services Restore Mode password. |
 | [`windows_ad_user`](/modules/windows_ad_user) | `password_wo` | The user's password. A change plans as one `password_hmac` change. |
 
-The `windows_*` modules are [experimental](/reference/maturity), so their arguments may change between releases.
+Windows Server is in [preview](/reference/maturity#preview-and-experimental-together), and 13 `windows_*` modules are experimental. The `windows_ad_*` modules above are out of experimental.
 
 `write_only` takes a literal `true` or `false`, not an expression, because Conn3x needs it before it evaluates anything.
 
@@ -128,13 +128,23 @@ circuit "app" {
 }
 ```
 
-`values` is a map of the file's values: top-level keys as written, nested ones joined with dots, such as `db.password`, and list items by index, such as `hosts.0`. Because the resource is ephemeral, its values never reach state or a plan file, and OpenTofu stops you using one anywhere that would keep it. They go into write-only arguments such as `content_wo`, into ephemeral variables, and into the provider block's [`private_keys`](/reference/circuits/ssh#keys-from-a-secret-store).
+`values` is a map of the file's values: top-level keys as written, nested ones joined with dots, such as `db.password`, and list items by index, such as `hosts.0`. Because the resource is ephemeral, its values never reach state or a plan file, and OpenTofu stops you using one anywhere that would keep it. Before v0.33.0 it didn't: a value passed to an ordinary argument was saved in the plan and in state (see [GHSA-pvv7-6hq6-m2pf](https://github.com/conn3xorg/conn3x/security/advisories/GHSA-pvv7-6hq6-m2pf)). They go into write-only arguments such as `content_wo`, into ephemeral variables, and into the provider block's [`private_keys`](/reference/circuits/ssh#keys-from-a-secret-store).
 
 **Keys.** Conn3x finds your age key where sops does: `SOPS_AGE_KEY`, the file `SOPS_AGE_KEY_FILE` names, or `sops/age/keys.txt` in your config directory. In CI, put the key in the pipeline's secret store as `SOPS_AGE_KEY`. To share the file with a teammate, add their age public key to `.sops.yaml` and run `sops updatekeys`. That's sops's own workflow, and Conn3x doesn't change it.
 
+**AWS KMS.** Since v0.51.0, a file encrypted to an AWS KMS key reads too, so CI and engineers can decrypt with their IAM role and nobody hands round a key file. Conn3x does what sops does: it calls KMS in the key's own region, with credentials from the usual AWS places (environment variables, `~/.aws/config` and `~/.aws/credentials`, or an instance or task role), the profile the file's `aws_profile` names, and the file's `role` assumed first when it has one. A file with an age recipient as well opens with your age key and makes no AWS call. An error names the key's ARN and what AWS said.
+
+**Google Cloud KMS.** Since v0.53.0, the same goes for a file encrypted to a Cloud KMS key: you decrypt with your own Google identity. Conn3x finds credentials in the order sops does. First `GOOGLE_CREDENTIALS`, either the path to a credentials file or the JSON itself. Then an access token in `GOOGLE_OAUTH_ACCESS_TOKEN`. Then Application Default Credentials, which covers `gcloud auth application-default login`, `GOOGLE_APPLICATION_CREDENTIALS`, and the service account of a VM or a CI runner with workload identity. Your identity needs Decrypt on the key, which `roles/cloudkms.cryptoKeyDecrypter` grants. An AWS KMS key in the same file is tried first, and an age recipient before either. An error names the key's resource ID and what Google said.
+
+**Azure Key Vault.** Also since v0.53.0, a file encrypted to a Key Vault key (`sops --azure-kv`) reads with your Azure identity. Conn3x signs in the way sops does, through the Azure SDK's default credential chain: the `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` and `AZURE_CLIENT_SECRET` (or certificate) environment variables, then workload identity, a managed identity, the Azure CLI's `az login`, the Azure Developer CLI, and Azure PowerShell. It decrypts the data key with RSA-OAEP-256 on the key version the file names, so your identity needs the decrypt permission on that key, which the Key Vault Crypto User role grants. AWS and Google keys in the same file are tried first, and an age recipient before them all. An error names the key's URL and what Azure said.
+
+**Vault and OpenBao transit.** And a file encrypted to a transit key on HashiCorp Vault or OpenBao (`sops --hc-vault-transit`) reads with your Vault token, from v0.53.0 too. As in sops, Conn3x calls the server the file's `vault_address` names, and the token is `VAULT_TOKEN` or else the one `vault login` saved in `~/.vault-token`. The other client settings, such as `VAULT_CACERT` and `VAULT_NAMESPACE`, work as the Vault and OpenBao clients read them, and the `BAO_` names work in their place. Your token needs `update` on `<engine_path>/decrypt/<key_name>`. `engine_path` and `key_name` must be plain names, with no `..`, so a file can't point that write anywhere else. A transit key is tried after every other kind but age. An error names the key and what Vault said, never the token.
+
+Here Conn3x is stricter than sops. It sends your token only to the server `VAULT_ADDR` (or `BAO_ADDR`) names, comparing scheme, host and port, because otherwise a SOPS file in a pull request could name its own server and collect your CI run's token. If `vault_address` names any other server, or neither variable is set, the file fails before Conn3x sends a request. To trust other servers, set `SOPS_HC_VAULT_ALLOWLIST` to a comma-separated list of addresses, which Conn3x reads exactly as sops does; `all` restores sops's default.
+
 **Checking.** Conn3x checks the file's MAC as sops does, so a value edited without the key, or moved to another key, stops the plan.
 
-**What it doesn't read yet:** recipients other than age, such as cloud KMS or PGP, and files that choose what to encrypt by comment, with `encrypted_comment_regex`. Writing and re-keying files is sops's job.
+**What it doesn't read yet:** PGP and Huawei Cloud KMS recipients, and files that choose what to encrypt by comment, with `encrypted_comment_regex`. Writing and re-keying files is sops's job.
 
 **From Ansible Vault.** `conn3x convert ansible` leaves each vaulted value as a TODO that says how to move it:
 

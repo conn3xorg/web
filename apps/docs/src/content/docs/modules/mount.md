@@ -19,6 +19,7 @@ step "data" {
     path   = "/srv/data"
     src    = "LABEL=data"
     fstype = "xfs"
+    passno = 2
   }
 }
 ```
@@ -53,9 +54,11 @@ step "scratch" {
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
+| `dump` | number | No | fstab's dump field: 1 lets dump(8) back the file system up, 0 (default) leaves it alone. |
 | `fstype` | string | Yes | File system type, such as xfs, ext4, nfs4 or tmpfs. |
 | `on_remove` | string | No | "forget" (default) leaves it mounted, "delete" unmounts it and removes the fstab entry. |
 | `opts` | string | No | Mount options. Defaults to "defaults". |
+| `passno` | number | No | fstab's fsck pass: 0 (default) never checks the file system at boot, 1 checks it before the others, 2 after them. A data disk wants 2. |
 | `path` | string | Yes | Mount point. Created if missing. |
 | `src` | string | Yes | Device, UUID=..., LABEL=..., host:/export, or tmpfs. |
 
@@ -67,6 +70,22 @@ Conn3x sets these; reference them as `conn3x_mount.<circuit>__<step>["<host>"].<
 | --- | --- | --- |
 | `in_sync` | bool | Whether the fstab entry matches and it is mounted. |
 | `revision` | string | Changes each time Conn3x changes this on the host. Handlers watch it. |
+| `skipped` | bool | true while only_if kept the step from running, so it manages nothing on the host; null otherwise. |
+
+## Deciding at apply
+
+A `mount` step takes `only_if` beside `when`. Use it when whether the step should run depends on something the plan can't know yet, such as the exit code of a probe that reads the host after an earlier step has changed it. When `only_if` is true the step runs as usual. When it's false the step does nothing on the host, records `skipped = true` and manages nothing until `only_if` is true again. While the answer isn't known, the plan shows the step as one that may change. See [Steps that depend on what an earlier step found](/reference/circuits/steps#steps-that-depend-on-what-an-earlier-step-found).
+
+## Retrying
+
+A `mount` step takes a `retry` block beside its module block. When an apply fails, Conn3x tries the step again, up to `attempts` times in all, waiting `delay` (default `"5s"`) between tries; the first success ends it, and the error from the last try fails the apply. Use it for what fails now and then and works on the next try, such as a download from a busy mirror. Plans never retry, and neither does a try that can't connect to the host or log in, as Ansible's `until` doesn't retry a host it can't reach. `attempts` counts the first try, so Ansible's `retries: 5` is `attempts = 6`, and `conn3x convert ansible` writes the block from a task's `until: R is succeeded` (or a list of only that test), `retries` and `delay`. The plan shows the setting as `retry_attempts` and `retry_delay` in the step's `ssh` block. Only that step retries: the circuit's other steps keep their own setting. Changing `retry` shows in the plan as an in-place update on each step it's on, and changes nothing on the host.
+
+```hcl
+retry {
+  attempts = 6
+  delay    = "10s"
+}
+```
 
 A step lowers to the `conn3x_mount` resource, one instance per host, and connects with its circuit's `ssh` block.
 
@@ -74,13 +93,13 @@ A step lowers to the `conn3x_mount` resource, one instance per host, and connect
 
 **Reading.** On every plan, Conn3x reads the `/etc/fstab` entry for `path` and asks `findmnt` what's mounted there. `in_sync` is true when the entry matches, the file system is mounted, and its type is `fstype`. The mounted source is compared with `src` too, except for `UUID=` and `LABEL=` sources, which show as their device once mounted.
 
-**The fstab entry.** Conn3x writes `<src> <path> <fstype> <opts> 0 0`, replacing any existing entry for the same mount point, and leaves the rest of the file alone. Where systemd runs, Conn3x then runs `systemctl daemon-reload`, so systemd picks up the change.
+**The fstab entry.** Conn3x writes `<src> <path> <fstype> <opts> <dump> <passno>`, replacing any existing entry for the same mount point, and leaves the rest of the file alone. The last two fields are dump(8)'s frequency and fsck's pass, both `0` unless you set them, which is what Conn3x wrote before they were arguments. `passno = 2` has fsck check the file system at boot, after the root file system; `dump = 1` has dump(8) back it up, on hosts that run dump at all. Where systemd runs, Conn3x then runs `systemctl daemon-reload`, so systemd picks up the change.
 
 **Mounting.** Conn3x creates the mount point if it's missing, then mounts it. Directly in a directory anyone can create in, such as `/tmp`, the mount point has to be one Conn3x creates or one root already owns. If the right file system is already mounted, it remounts it to apply new options. If a different file system is mounted there, Conn3x unmounts it and mounts the new one.
 
-**Rules.** `path` must be an absolute path other than `/`. `path`, `src`, `fstype` and `opts` can't contain spaces.
+**Rules.** `path` must be an absolute path other than `/`. `path`, `src`, `fstype` and `opts` can't contain spaces. `dump` is `0` or `1`, and `passno` is `0`, `1` or `2`.
 
-**Changes.** Changing `src`, `fstype` or `opts` updates the entry and the mount. Changing `path` replaces the step, and `on_remove` decides what happens to the old mount point.
+**Changes.** Changing `src`, `fstype`, `opts`, `dump` or `passno` updates the entry, and a change to the mount itself remounts it. An entry whose pass number on the host differs from `passno` counts as out of sync. Changing `path` replaces the step, and `on_remove` decides what happens to the old mount point.
 
 ## Removal
 
@@ -88,4 +107,4 @@ When you delete a `mount` step, `on_remove` decides what happens on the host. Th
 
 ## From Ansible
 
-`conn3x convert ansible` turns `ansible.posix.mount` tasks with `state: mounted` into `mount` steps, taking the mount point from `path` or `name`. `dump` and `passno` are dropped; Conn3x writes `0 0`. A task with any other `state`, or with an argument such as `boot` or `backup`, stays a TODO.
+`conn3x convert ansible` turns `ansible.posix.mount` tasks with `state: mounted` into `mount` steps, taking the mount point from `path` or `name`, and `dump` and `passno` when the task sets them. A task with any other `state`, or with an argument such as `boot` or `backup`, stays a TODO.

@@ -108,6 +108,17 @@ Conn3x sets these; reference them as `conn3x_eos_config.<circuit>__<step>["<host
 | `lines_wo_prefixes` | list of string | How each lines_wo line starts, up to its secret, such as "tacacs-server key". A refresh checks these are there, and a removal takes them out. |
 | `revision` | string | Changes each time Conn3x changes this on the host. Handlers watch it. |
 
+## Retrying
+
+A `eos_config` step takes a `retry` block beside its module block. When an apply fails, Conn3x tries the step again, up to `attempts` times in all, waiting `delay` (default `"5s"`) between tries; the first success ends it, and the error from the last try fails the apply. Use it for what fails now and then and works on the next try, such as a download from a busy mirror. Plans never retry, and neither does a try that can't connect to the host or log in, as Ansible's `until` doesn't retry a host it can't reach. `attempts` counts the first try, so Ansible's `retries: 5` is `attempts = 6`, and `conn3x convert ansible` writes the block from a task's `until: R is succeeded` (or a list of only that test), `retries` and `delay`. The plan shows the setting as `retry_attempts` and `retry_delay` in the step's `ssh` block. Only that step retries: the circuit's other steps keep their own setting. Changing `retry` shows in the plan as an in-place update on each step it's on, and changes nothing on the host.
+
+```hcl
+retry {
+  attempts = 6
+  delay    = "10s"
+}
+```
+
 A step lowers to the `conn3x_eos_config` resource, one instance per host, and connects with its circuit's `ssh` block.
 
 ## Secrets in lines_wo
@@ -134,8 +145,12 @@ A line in `lines_wo` must hold a secret Conn3x knows, a key, secret or password;
   aaa authorization exec default local
   ```
 
-  Conn3x never types `enable`: on a switch with an enable password, `enable` would read the next line of the change as the password. Without the `aaa` line, every step fails and says so.
-- EOS has no shell and no sudo, so `become` and `agent` are refused in the circuit's `ssh` block. Log in with a key; password login isn't supported yet.
+  Without `become`, Conn3x never types `enable`: on a switch with an enable password, `enable` would read the next line of the change as the password. Without the `aaa` line, every step fails and says so.
+- EOS has no shell, so `agent` is refused in the circuit's `ssh` block. `become = true` means `enable` (since v0.21.0), with `become_password_file` for an enable password; see [Network devices](/network-devices). Log in with a key; password login isn't supported yet.
 - A line the switch rewrites, such as `int et1` for `interface Ethernet1`, never matches, and the step shows as changed on every plan. Copy lines from `show running-config`.
 - A line can't leave or end the config session, so `end`, `exit`, `configure`, `write`, `copy`, `commit`, `abort`, `reload`, `bash`, `enable`, `disable`, `do`, `run` and `rollback` are refused as a line's first word, and so is any short form of them, such as `conf t` or `wr`. EOS would take the short form for the command, and the lines after it would go live outside the session and its revert timer. Control characters are refused too.
 - Don't put secrets in `lines`: state keeps them as written, so a plan warns about a line that looks like one. Use `lines_wo`. In logs and errors Conn3x hides what follows `secret`, `password`, `key`, `key-string`, `community`, `auth` and `priv` on a line.
+
+## From Ansible
+
+`conn3x convert ansible` turns `arista.eos.eos_config` tasks into `eos_config` steps: `lines` (or its alias `commands`) and `parents` carry over. Ansible's defaults, `match: line` and `replace: line`, are what this step does, so they need nothing. `save_when` becomes a note, since Conn3x saves the running configuration after every change; `confirm` becomes one too, since every change goes in under a revert timer; and `backup` becomes a note to set `device_backup_dir` on the circuit. `src`, and any other `match` or `replace`, stay TODOs. `become: true` with `become_method: enable` becomes the `ssh` block's `become`. A play whose tasks are all network modules takes `connection: network_cli` without a TODO.

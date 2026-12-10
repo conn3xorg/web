@@ -33,7 +33,7 @@ Open source runs on this kind of help, so here's what you can expect in return. 
 
 ## Since then
 
-That plan for #108 became [#116](https://github.com/conn3xorg/conn3x/pull/116), and it's merged. @Dodothereal's key warning shipped in v0.6.3. @dannyward630 cleared the last `tofu` mentions out of the command help in v0.6.4 ([#137](https://github.com/conn3xorg/conn3x/pull/137)). And in v0.6.5, @bfs2021 sent their first Conn3x pull request ([#160](https://github.com/conn3xorg/conn3x/pull/160)), while @coderbhawesh kept going with two `sysctl` fixes. The [release notes](https://github.com/conn3xorg/conn3x/releases) for v0.6.3, v0.6.4 and v0.6.5 thank each of them by name.
+That plan for #108 became [#116](https://github.com/conn3xorg/conn3x/pull/116), and it's merged. @Dodothereal's key warning shipped in v0.6.3. @dannyward630 cleared the last `tofu` mentions out of the command help in v0.6.4 ([#137](https://github.com/conn3xorg/conn3x/pull/137)). And in v0.6.5, @bfs2021 sent their first Conn3x pull request (#160), while @coderbhawesh kept going with two `sysctl` fixes. The [release notes](https://github.com/conn3xorg/conn3x/releases) for v0.6.3, v0.6.4 and v0.6.5 thank each of them by name.
 
 ## Join in
 

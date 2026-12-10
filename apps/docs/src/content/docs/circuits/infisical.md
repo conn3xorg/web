@@ -3,7 +3,7 @@ title: Infisical
 description: "Runs Infisical, the open-source secrets manager, from its official image under Podman, with PostgreSQL and Valkey, keys made on the host."
 ---
 
-<!-- Generated from the README, variables and outputs of conn3xorg/circuit-infisical at v0.1.1. -->
+<!-- Generated from the README, variables and outputs of conn3xorg/circuit-infisical at v0.1.2. -->
 
 [![Conn3x grade](https://conn3x.org/circuits/infisical/grade.svg)](https://conn3x.org/circuits/infisical/grade)
 
@@ -31,7 +31,7 @@ variable "valkey_password" {
 }
 
 module "postgres" {
-  source = "github.com/conn3xorg/circuit-postgres?ref=v0.3.0"
+  source = "github.com/conn3xorg/circuit-postgres?ref=v0.6.0"
 
   hosts                = { secrets = "192.168.1.50" }
   ssh_private_key_file = "~/.ssh/id_ed25519"
@@ -42,7 +42,7 @@ module "postgres" {
 }
 
 module "valkey" {
-  source = "github.com/conn3xorg/circuit-valkey?ref=v0.2.0"
+  source = "github.com/conn3xorg/circuit-valkey?ref=v0.4.0"
 
   hosts                = { secrets = "192.168.1.50" }
   ssh_private_key_file = "~/.ssh/id_ed25519"
@@ -51,7 +51,7 @@ module "valkey" {
 }
 
 module "infisical" {
-  source = "github.com/conn3xorg/circuit-infisical?ref=v0.1.1"
+  source = "github.com/conn3xorg/circuit-infisical?ref=v0.1.2"
 
   depends_on = [module.postgres, module.valkey]
 
@@ -78,7 +78,7 @@ Infisical listens on `127.0.0.1:8080`. Put a reverse proxy in front for TLS, suc
 
 PostgreSQL and Valkey can live elsewhere, such as a managed database. Give their addresses in the two URIs, and leave out `depends_on`.
 
-To try it on a throwaway container first, see [examples/local](https://github.com/conn3xorg/circuit-infisical/tree/v0.1.1/examples/local).
+To try it on a throwaway container first, see [examples/local](https://github.com/conn3xorg/circuit-infisical/tree/v0.1.2/examples/local).
 
 ### The first admin
 
@@ -98,7 +98,7 @@ Infisical offers a Docker image, Docker Compose, a Helm chart, and Linux package
 
 - **It runs on all four distributions, on amd64 and arm64.** The Linux packages are amd64 only for now, and come from a repository you add by piping a setup script into `bash`.
 - **One pin, checked.** `infisical_version` and `image_digest` go into the unit together, and Podman pulls by the digest, so a tag that's re-pushed upstream can't change what your hosts run.
-- **Upgrades are a diff.** Change both inputs and `conn3x plan` shows the new image in the unit file. The apply restarts Infisical on it, and Infisical runs its database migrations as it starts.
+- **Upgrades are a diff.** Change both inputs and `conn3x plan` shows the new image in the unit file. The apply restarts Infisical on it, and Infisical runs its database migrations as it starts. The apply waits for it to listen again before it finishes.
 
 The container keeps nothing of its own. Everything Infisical stores is in PostgreSQL, so there's no volume to back up, only the database and `keys.env`.
 
@@ -111,7 +111,7 @@ On each host, in order:
 1. Creates `/etc/infisical`, mode `0700`, owned by root.
 2. If `/etc/infisical/keys.env` doesn't exist, writes it, mode `0600`: `ENCRYPTION_KEY` as 16 random bytes in hex and `AUTH_SECRET` as 32 random bytes in base64, both from `/dev/urandom`. Once the file exists the circuit never touches it again, so neither key changes under a running instance.
 3. Through [circuit-podman](/circuits/podman) v0.1.0, installs Podman and runs `docker.io/infisical/infisical:VERSION@DIGEST` as `infisical.service`: a Quadlet unit on the host network that reads `keys.env`, with `HOST`, `PORT` and `SITE_URL` in the unit. `db_connection_uri`, `redis_url` and `environment` go to `/etc/containers/env/infisical.env`, mode `0600`, written from ephemeral values so they never reach the plan or state.
-4. Waits up to ten minutes for Infisical to open its port. On a first start it pulls the image, which is about 600 MB compressed, and runs its migrations before it listens.
+4. Waits up to ten minutes for Infisical to open its port. On a first start it pulls the image, which is about 600 MB compressed, and runs its migrations before it listens. After an upgrade or a changed setting restarts it, it waits again.
 
 A change to any input restarts Infisical, which took under a minute in testing.
 
@@ -148,8 +148,8 @@ The circuit sees the file and keeps it. Point `db_connection_uri` at the existin
 | `site_url` | string | Required | The address people and clients reach Infisical at, such as `"https://secrets.example.com"`. Infisical uses it for CORS, links in emails and SSO redirects. |
 | `db_connection_uri` | string, sensitive, ephemeral | Required | PostgreSQL connection URI, such as `"postgres://infisical:PASSWORD@127.0.0.1:5432/infisical"`. PostgreSQL 14 or later. Ephemeral and sensitive: it reaches the host's env file but never the plan or state. |
 | `redis_url` | string, sensitive, ephemeral | Required | Redis or Valkey URL, such as `"redis://:PASSWORD@127.0.0.1:6379"`. Ephemeral and sensitive, like `db_connection_uri`. |
-| `infisical_version` | string | `"v0.167.4"` | Tag of `docker.io/infisical/infisical`. Change `image_digest` with it. |
-| `image_digest` | string | `"sha256:80a3bb51..."` | Digest of the image for `infisical_version`. Podman pulls by the digest. Find it on [Docker Hub](https://hub.docker.com/r/infisical/infisical/tags) or with `skopeo inspect docker://docker.io/infisical/infisical:TAG`. |
+| `infisical_version` | string | `"v0.167.23"` | Tag of `docker.io/infisical/infisical`. Change `image_digest` with it. |
+| `image_digest` | string | `"sha256:5d634283..."` | Digest of the image for `infisical_version`. Podman pulls by the digest. Find it on [Docker Hub](https://hub.docker.com/r/infisical/infisical/tags) or with `skopeo inspect docker://docker.io/infisical/infisical:TAG`. |
 | `listen_address` | string | `"127.0.0.1"` | Address Infisical listens on. `"0.0.0.0"` listens on every address. |
 | `port` | number | `8080` | Port Infisical listens on. |
 | `environment` | map(string), sensitive, ephemeral | `{}` | More of Infisical's [environment variables](https://infisical.com/docs/self-hosting/configuration/envars), such as `SMTP_HOST`, `SMTP_PASSWORD` or `TELEMETRY_ENABLED`. Ephemeral and sensitive: they go into the same env file and never the plan or state. The variables that have inputs of their own, and the two generated keys, aren't allowed here. |
@@ -170,7 +170,7 @@ The whole stack, Infisical with PostgreSQL and Valkey beside it, ran on 2 GB of 
 
 ## Tested on
 
-Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13. CI applies [examples/local](https://github.com/conn3xorg/circuit-infisical/tree/v0.1.1/examples/local) to each on amd64, with circuit-postgres and circuit-valkey on the same host, and checks that the second plan has no changes. It then checks `/api/status` answers `Ok`, bootstraps the first admin through `/api/v1/admin/bootstrap`, uses the admin identity's token to create a project and store a secret, and reads it back. A second bootstrap has to be refused. It restarts Infisical and reads the secret again with the same token, which only works if the database, `ENCRYPTION_KEY` and `AUTH_SECRET` all came through the restart.
+Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13. CI applies [examples/local](https://github.com/conn3xorg/circuit-infisical/tree/v0.1.2/examples/local) to each on amd64, with circuit-postgres and circuit-valkey on the same host, and checks that the second plan has no changes. It then checks `/api/status` answers `Ok`, bootstraps the first admin through `/api/v1/admin/bootstrap`, uses the admin identity's token to create a project and store a secret, and reads it back. A second bootstrap has to be refused. It restarts Infisical and reads the secret again with the same token, which only works if the database, `ENCRYPTION_KEY` and `AUTH_SECRET` all came through the restart.
 
 The same checks passed by hand on an Ubuntu 24.04 droplet and a Rocky Linux 10 droplet with SELinux enforcing, each with 2 GB of memory and the whole stack on one host. From outside, port 8080 didn't answer. After a reboot Infisical came back on its own, the secret read back with the token from before, the second plan was clean, and the Rocky audit log had no denials.
 
@@ -178,10 +178,10 @@ Upgrading from one `infisical_version` to the next hasn't been tried yet.
 
 ## License
 
-MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-infisical/blob/v0.1.1/LICENSE). Infisical itself is under the MIT license, apart from its `ee` directories.
+MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-infisical/blob/v0.1.2/LICENSE). Infisical itself is under the MIT license, apart from its `ee` directories.
 
 ## Source
 
-- Repository: [conn3xorg/circuit-infisical](https://github.com/conn3xorg/circuit-infisical). This page covers [v0.1.1](https://github.com/conn3xorg/circuit-infisical/tree/v0.1.1); the repository's [tags](https://github.com/conn3xorg/circuit-infisical/tags) list every release.
-- Examples: [examples/local](https://github.com/conn3xorg/circuit-infisical/tree/v0.1.1/examples/local).
+- Repository: [conn3xorg/circuit-infisical](https://github.com/conn3xorg/circuit-infisical). This page covers [v0.1.2](https://github.com/conn3xorg/circuit-infisical/tree/v0.1.2); the repository's [tags](https://github.com/conn3xorg/circuit-infisical/tags) list every release.
+- Examples: [examples/local](https://github.com/conn3xorg/circuit-infisical/tree/v0.1.2/examples/local).
 - Related circuits: [PostgreSQL](/circuits/postgres), [Valkey](/circuits/valkey), [Caddy](/circuits/caddy), [Podman](/circuits/podman), [restic](/circuits/restic), [Users](/circuits/users), [Active Directory](/circuits/active-directory), [LLDAP](/circuits/lldap), [OpenLDAP](/circuits/openldap), [FreeIPA](/circuits/freeipa), [Keycloak](/circuits/keycloak), [OpenBao](/circuits/openbao), [authentik](/circuits/authentik), [Passbolt CE](/circuits/passbolt), [Teleport](/circuits/teleport).

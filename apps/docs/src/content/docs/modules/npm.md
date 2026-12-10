@@ -66,6 +66,7 @@ step "old_client" {
 | `on_remove` | string | No | What happens on the host when this step is removed: "forget" (default) leaves the package, "delete" uninstalls it. |
 | `path` | string | No | Absolute path of the project directory, which has to exist. npm runs there and writes its package.json. |
 | `state` | string | No | "present" (default), "latest" or "absent". |
+| `user` | string | No | Who runs npm, through runuser, so the packages, npm's cache and its config are theirs. With global, the install goes to their npm prefix, which they must be able to write. Needs become in the ssh block, unless the login is this user. Defaults to the connecting user, or for path to the directory's owner. |
 | `version` | string | No | Exact version to pin, with state "present". Without it, any installed version is accepted. |
 
 ## Read-only attributes
@@ -77,6 +78,22 @@ Conn3x sets these; reference them as `conn3x_npm.<circuit>__<step>["<host>"].<na
 | `installed_version` | string | Version installed, or null when it isn't there. |
 | `latest_version` | string | The registry's newest version, read when state is "latest". |
 | `revision` | string | Changes each time Conn3x changes this on the host. Handlers watch it. |
+| `skipped` | bool | true while only_if kept the step from running, so it manages nothing on the host; null otherwise. |
+
+## Deciding at apply
+
+A `npm` step takes `only_if` beside `when`. Use it when whether the step should run depends on something the plan can't know yet, such as the exit code of a probe that reads the host after an earlier step has changed it. When `only_if` is true the step runs as usual. When it's false the step does nothing on the host, records `skipped = true` and manages nothing until `only_if` is true again. While the answer isn't known, the plan shows the step as one that may change. See [Steps that depend on what an earlier step found](/reference/circuits/steps#steps-that-depend-on-what-an-earlier-step-found).
+
+## Retrying
+
+A `npm` step takes a `retry` block beside its module block. When an apply fails, Conn3x tries the step again, up to `attempts` times in all, waiting `delay` (default `"5s"`) between tries; the first success ends it, and the error from the last try fails the apply. Use it for what fails now and then and works on the next try, such as a download from a busy mirror. Plans never retry, and neither does a try that can't connect to the host or log in, as Ansible's `until` doesn't retry a host it can't reach. `attempts` counts the first try, so Ansible's `retries: 5` is `attempts = 6`, and `conn3x convert ansible` writes the block from a task's `until: R is succeeded` (or a list of only that test), `retries` and `delay`. The plan shows the setting as `retry_attempts` and `retry_delay` in the step's `ssh` block. Only that step retries: the circuit's other steps keep their own setting. Changing `retry` shows in the plan as an in-place update on each step it's on, and changes nothing on the host.
+
+```hcl
+retry {
+  attempts = 6
+  delay    = "10s"
+}
+```
 
 A step lowers to the `conn3x_npm` resource, one instance per host, and connects with its circuit's `ssh` block.
 
@@ -86,11 +103,13 @@ A step lowers to the `conn3x_npm` resource, one instance per host, and connects 
 
 **Who runs it.** A project install runs what the directory holds: its `.npmrc` picks the registry and the shell for scripts, and the packages' own install scripts run. So a step connected as root checks the path down to the directory first. One that belongs to a user runs as that user, with their permissions and npm settings, and what it installs belongs to them. One anyone can write to is refused, with the path and the reason. A global install runs as the connecting user.
 
+With `user`, npm runs as that user instead, through `runuser`, for both kinds: the packages, npm's cache and its config are theirs. A global install then goes to their npm prefix, which they must be able to write, such as one set in their `~/.npmrc`. That needs `become` in the `ssh` block, unless the login is that user.
+
 **Versions.** `version` is one exact version, compared to what `npm ls` reports. Leave it out and any installed version is accepted, so the plan stays quiet whatever's there. `state = "latest"` asks the registry at every plan for the newest version, which takes network access. It settles until a new release comes out, then the plan shows the change.
 
 **What isn't tracked.** Only the package you name, at the top of the tree. npm installs its dependencies at whatever versions fit, and a change to one isn't drift. A package `package.json` names but `node_modules` lacks reads as not installed.
 
-**Changing a step.** Changing `version` or `state` installs in place, including going down a version. Changing `name`, `global` or `path` replaces the step.
+**Changing a step.** Changing `version` or `state` installs in place, including going down a version. Changing `name`, `global`, `path` or `user` replaces the step.
 
 ## Removal
 
@@ -98,7 +117,7 @@ When you delete an `npm` step, `on_remove` decides what happens on the host. The
 
 ## From Ansible
 
-`conn3x convert ansible` turns `community.general.npm` tasks with a `name` into `npm` steps. `global`, `path`, `version` and `state` carry over, and `path` is dropped from a global install, where it changes nothing.
+`conn3x convert ansible` turns `community.general.npm` tasks with a `name` into `npm` steps. `global`, `path`, `version` and `state` carry over, and `path` is dropped from a global install, where it changes nothing. A task's `become_user` becomes `user`.
 
 A task stays a TODO with the reason when:
 

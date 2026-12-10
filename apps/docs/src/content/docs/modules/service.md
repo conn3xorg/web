@@ -46,12 +46,24 @@ step "fstrim" {
   }
 }
 ```
+Keep a unit from ever starting, as hardening baselines do for `rpcbind` or `avahi-daemon`, even before its package is installed:
+
+```hcl
+step "no_rpcbind" {
+  service {
+    name   = "rpcbind"
+    state  = "stopped"
+    masked = true
+  }
+}
+```
 
 ## Arguments
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | `enabled` | bool | No | Start at boot. Left as is when unset. |
+| `masked` | bool | No | true masks the unit, linking it to /dev/null so nothing can start it, not even a unit that depends on it; false unmasks it. Masking works on a unit that isn't installed yet. Can't go with state = "started" or enabled = true. Left as is when unset. |
 | `name` | string | Yes | Unit name. ".service" is added when there is no suffix. |
 | `on_remove` | string | No | What happens on the host when this resource is removed: "forget" (default) leaves the unit, "delete" stops and disables it. |
 | `state` | string | No | "started" or "stopped". Left as is when unset. |
@@ -63,8 +75,25 @@ Conn3x sets these; reference them as `conn3x_service.<circuit>__<step>["<host>"]
 | Name | Type | Description |
 | --- | --- | --- |
 | `is_enabled` | bool | Whether the unit starts at boot. |
+| `is_masked` | bool | Whether the unit is masked. |
 | `revision` | string | Changes each time Conn3x changes this on the host. Handlers watch it. |
 | `running` | bool | Whether the unit is running. |
+| `skipped` | bool | true while only_if kept the step from running, so it manages nothing on the host; null otherwise. |
+
+## Deciding at apply
+
+A `service` step takes `only_if` beside `when`. Use it when whether the step should run depends on something the plan can't know yet, such as the exit code of a probe that reads the host after an earlier step has changed it. When `only_if` is true the step runs as usual. When it's false the step does nothing on the host, records `skipped = true` and manages nothing until `only_if` is true again. While the answer isn't known, the plan shows the step as one that may change. See [Steps that depend on what an earlier step found](/reference/circuits/steps#steps-that-depend-on-what-an-earlier-step-found).
+
+## Retrying
+
+A `service` step takes a `retry` block beside its module block. When an apply fails, Conn3x tries the step again, up to `attempts` times in all, waiting `delay` (default `"5s"`) between tries; the first success ends it, and the error from the last try fails the apply. Use it for what fails now and then and works on the next try, such as a download from a busy mirror. Plans never retry, and neither does a try that can't connect to the host or log in, as Ansible's `until` doesn't retry a host it can't reach. `attempts` counts the first try, so Ansible's `retries: 5` is `attempts = 6`, and `conn3x convert ansible` writes the block from a task's `until: R is succeeded` (or a list of only that test), `retries` and `delay`. The plan shows the setting as `retry_attempts` and `retry_delay` in the step's `ssh` block. Only that step retries: the circuit's other steps keep their own setting. Changing `retry` shows in the plan as an in-place update on each step it's on, and changes nothing on the host.
+
+```hcl
+retry {
+  attempts = 6
+  delay    = "10s"
+}
+```
 
 A step lowers to the `conn3x_service` resource, one instance per host, and connects with its circuit's `ssh` block.
 
@@ -78,9 +107,11 @@ A step lowers to the `conn3x_service` resource, one instance per host, and conne
 
 **What's left alone.** Leave out `state` and the step doesn't start or stop the unit. Leave out `enabled` and it doesn't change what happens at boot. With both left out, the step only checks that the unit exists.
 
-**Missing units.** The unit has to exist on the host. Install its package in an earlier step; steps run in the order written.
+**Masking.** `masked = true` runs `systemctl mask`, which links the unit to `/dev/null` in `/etc/systemd/system`, so nothing can start it, not even a unit that wants it. It works on a unit that isn't installed, and runs before `state`, so `state = "stopped"` stops a masked unit that was running. `masked = false` runs `systemctl unmask`. A mask leaves an enabled unit's boot links in place, so unmasking brings it back enabled. To keep it off when it's unmasked later, set `enabled = false` with the mask: the step disables the unit first, while systemd still reports it enabled. A masked unit can't be started or enabled, so `masked = true` with `state = "started"` or `enabled = true` fails when you validate. systemd refuses to mask a unit that has its own file in `/etc/systemd/system`, rather than in `/usr/lib/systemd/system` where packages put theirs, and the step fails with systemd's message. A unit reads as masked when systemd says it's masked, so `is_masked` shows it.
 
-**Restarts.** A `service` step never restarts a unit that is already running. When a configuration file changes, notify a handler, which runs `systemctl restart`, or `systemctl reload` with `action = "reload"`, after the circuit's steps.
+**Missing units.** The unit has to exist on the host, unless the step masks it. Install its package in an earlier step; steps run in the order written.
+
+**Restarts.** A `service` step never restarts a unit that is already running. When a configuration file changes, notify a handler, which runs `systemctl restart`, or `systemctl reload` with `action = "reload"`, after the circuit's steps. A unit that isn't running is started instead of reloaded, since systemd can't reload it, as Ansible's `reloaded` does.
 
 ## Removal
 
@@ -88,4 +119,4 @@ When you delete a `service` step, `on_remove` decides what happens on the host. 
 
 ## From Ansible
 
-`conn3x convert ansible` turns `service`, `systemd` and `systemd_service` tasks with `state: started` or `stopped`, or with `enabled`, into `service` steps. `daemon_reload` is dropped, since Conn3x reloads systemd when a unit file changed. A task with `state: restarted` or `reloaded` stays a TODO. A handler that does nothing but restart or reload a service becomes a Conn3x handler, and `notify` carries over.
+`conn3x convert ansible` turns `service`, `systemd` and `systemd_service` tasks with `state: started` or `stopped`, or with `enabled`, into `service` steps, and `masked` carries over. `daemon_reload` is dropped, since Conn3x reloads systemd when a unit file changed. A task with `state: restarted` or `reloaded` stays a TODO. A handler that does nothing but restart or reload a service becomes a Conn3x handler, and `notify` carries over. `meta: flush_handlers` becomes a `flush` where it was, its `when` included, and so does the end of `pre_tasks`, or of the play's roles and tasks, when a notifier comes before it and a step after it. A flush below a notifier that stays a TODO stays one too, since its step has to come first, and that covers a notify of a `listen` topic or of a handler that notifies another, which don't convert.

@@ -175,7 +175,50 @@ const SHIPPED = [
       /Replace `0\.18\.0` with the version/i,
       /\b50 Linux modules/i,
     ],
-  }
+  },
+  {
+    feature: "the Active Directory lab, five network-device families and command handlers (v0.48.0)",
+    stale: [
+      /\b29 host modules/i,
+      /A whole lab from one config is what we're building now/i,
+      /its modules are experimental, so keep it away/i,
+      /the first three network-device circuits/i,
+      /handlers for the restarts your tasks notify/i,
+    ],
+  },
+  {
+    feature: "38 Windows modules, five of them experimental since v0.20.0 (counted at v0.48.1)",
+    stale: [
+      /all 25 `windows_\*` modules have left experimental/i,
+      /\| All 25 `windows_\*` modules/i,
+      /Twenty-five `windows_\*` modules/i,
+      /\b55 Linux modules/i,
+      /25 Windows modules \(all out of experimental\)/i,
+      /15 of which have left \[experimental\]/i,
+    ],
+  },
+  {
+    feature: "script step (v0.26.0), every Windows module out of experimental (v0.52.0), SOPS on cloud keys (v0.53.0), the web UI's sandbox, GitHub sign-in and packages (conn3x-ui v0.3.0, v0.4.0)",
+    stale: [
+      /33 of these modules are out of experimental/i,
+      /`windows_ad_domain` and `windows_ad_group` aren't yet/i,
+      /Still to come: running each run in its own sandbox/i,
+      /A way to write a module without changing Conn3x itself/i,
+      /This adds encrypted variable files/i,
+    ],
+  },
+  {
+    feature: "five Windows modules experimental again (v0.53.0, #1956), the eight from v0.28.0 labelled experimental, and Active Directory in preview",
+    stale: [
+      /none of its modules is experimental/i,
+      /all out of experimental/i,
+      /every `windows_\*` module this lab uses is experimental/i,
+      /The `windows_\*` modules are \[experimental\]/i,
+      /shipped without (?:it|the experimental label)/i,
+      /Classic Cisco IOS is next/i,
+      /running the UI as more than one instance/i,
+    ],
+  },
 ];
 
 function files(dir) {
@@ -275,4 +318,56 @@ test("the check catches the old v0.10.0 lines", () => {
     "The `conn3x` binary has every command OpenTofu 1.13.2 has, and three of its own: [`drift`](/reference/cli/drift).",
   ];
   for (const line of old) assert.ok(SHIPPED.some(({ stale }) => stale.some((re) => re.test(line))), line);
+});
+
+// Module status lives in each module page's description, which moddoc writes from the provider schema.
+// Every count and every maturity row has to agree with it.
+const MODULES = "apps/docs/src/content/docs/modules";
+const moduleNames = readdirSync(MODULES).filter((f) => f.endsWith(".md")).map((f) => f.slice(0, -3));
+const experimental = new Set(
+  moduleNames.filter((m) => /^description: "Experimental\./m.test(readFileSync(join(MODULES, `${m}.md`), "utf8"))),
+);
+const windows = moduleNames.filter((m) => m.startsWith("windows_"));
+const windowsOut = windows.filter((m) => !experimental.has(m)).length;
+const devices = moduleNames.filter((m) => /^(eos|ios|junos|vyos)_/.test(m)).length;
+const WORDS = { seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, "twenty-one": 21, "twenty-two": 22, "twenty-three": 23, "twenty-four": 24, "twenty-five": 25 };
+
+// "N of its M modules ... out of experimental" is about Windows; "N experimental modules" about devices.
+function badCounts(text) {
+  const bad = [];
+  for (const m of text.matchAll(/\b(\d+) of (?:its|the) (\d+)\b(?: `windows_\*`| Windows)? modules\b|\b(\d+) of (?:its|the) (\d+)\b[^.\n]{0,30}out of \[?experimental/gi)) {
+    const [n, total] = [Number(m[1] ?? m[3]), Number(m[2] ?? m[4])];
+    if (n !== windowsOut || total !== windows.length) bad.push(`"${m[0]}": want ${windowsOut} of ${windows.length}`);
+  }
+  for (const m of text.matchAll(/\b([a-z]+(?:-[a-z]+)?|\d+) experimental modules\b/gi)) {
+    const n = WORDS[m[1].toLowerCase()] ?? Number(m[1]);
+    if (!Number.isNaN(n) && n !== devices) bad.push(`"${m[0]}": want ${devices}`);
+  }
+  return bad;
+}
+
+test("counts of modules match the module pages", () => {
+  const hits = [];
+  for (const p of pages) for (const b of badCounts(readFileSync(p, "utf8"))) hits.push(`${p}: ${b}`);
+  assert.deepEqual(hits, []);
+});
+
+test("the count check catches the old counts", () => {
+  assert.ok(badCounts("Windows in Conn3x is a preview, and 38 of its 43 modules are out of experimental.").length);
+  assert.ok(badCounts("tested on cEOS-lab: seventeen experimental modules over the device's own CLI").length);
+  assert.ok(badCounts("Windows modules, 33 of the 38 out of [experimental](/reference/maturity)").length);
+  assert.deepEqual(badCounts(`${windowsOut} of its ${windows.length} modules are out of experimental`), []);
+});
+
+// Named in an Experimental row but stable apart from that row's case: SUSE only, or the ssh setting, not the step.
+const ROW_ONLY = new Set(["repository", "package_sources", "container"]);
+
+test("maturity rows and module pages agree on what's experimental", () => {
+  const rows = readFileSync("apps/docs/src/content/docs/reference/maturity.md", "utf8")
+    .split("\n")
+    .filter((l) => /^\| .* \| Experimental \|/.test(l));
+  const named = new Set(rows.flatMap((l) => [...l.matchAll(/`([a-z0-9_]+)`/g)].map((m) => m[1])).filter((m) => moduleNames.includes(m)));
+  const notInRows = [...experimental].filter((m) => !named.has(m)).sort();
+  const notExperimental = [...named].filter((m) => !experimental.has(m) && !ROW_ONLY.has(m)).sort();
+  assert.deepEqual({ notInRows, notExperimental }, { notInRows: [], notExperimental: [] });
 });

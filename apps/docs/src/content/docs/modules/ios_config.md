@@ -7,7 +7,7 @@ description: "Experimental. Lines of a Cisco IOS XE device's running configurati
 
 Experimental. Lines of a Cisco IOS XE device's running configuration, under parent blocks or at the top level. Only the lines named here are owned; with match = "block" the block must be exactly these.
 
-**Experimental.** Network devices are new, and this module may change between releases. It's tested against IOS XE 17.18 (IOL-XE) in Cisco Modeling Labs on a lab VM, not yet in CI, so try it on a lab device first.
+**Experimental.** Network devices are new, and this module may change between releases. It's tested against IOS XE 17.18 (IOL-XE), IOS XE 26.02 (IOL-L2-XE) and classic IOS 15.9 (IOSv) in Cisco Modeling Labs on a lab VM, not yet in CI and not on hardware, so try it on a lab device first.
 
 Use `ios_config` to own a few lines of a Cisco IOS XE device's running configuration: a description on an interface, an NTP server, a logging host. You write each line the way `show running-config` prints it, under the blocks it sits in, and Conn3x leaves every other line alone.
 
@@ -44,7 +44,7 @@ ip ssh pubkey-chain
    <your public key>
 ```
 
-IOS XE 17 takes Conn3x's SSH defaults. Classic IOS, such as IOS 15.9, only offers SHA-1 SSH, which Conn3x refuses, so classic IOS isn't supported yet.
+IOS XE 17 takes Conn3x's SSH defaults. Classic IOS, such as IOS 15.9, only offers SHA-1 SSH, which Conn3x refuses by default: set `legacy_algorithms = true` on that device's host object, and it applies to that host only, never a jump host. Classic IOS also prints access-list entries without their sequence numbers, so write them without, the way `show running-config` shows them.
 
 ### One commit per device
 
@@ -79,11 +79,24 @@ step "mgmt_acl" {
 }
 ```
 
+Lines that hold a secret go in `lines_wo`, which state never keeps:
+
+```hcl
+step "aaa" {
+  ios_config {
+    parents  = ["tacacs server ise1"]
+    lines    = ["address ipv4 192.0.2.5"]
+    lines_wo = ["key use-an-ephemeral-variable-here"]
+  }
+}
+```
+
 ## Arguments
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `lines` | list of string | No | The lines, exactly as show running-config prints them without their indent, such as "description uplink". A line the device prints differently never shows as in sync. |
+| `lines` | list of string | No | The lines, exactly as show running-config prints them without their indent, such as "description uplink". A line the device prints differently never shows as in sync. State keeps them, so put lines holding a secret in lines_wo. |
+| `lines_wo` | list of string | No | Write-only: lines that hold a secret, such as "tacacs-server key MyKey", "key MyKey" under a tacacs server, or "ntp authentication-key 1 md5 MyKey", never kept in state. The device shows these encrypted or hashed, so each is matched by its start, the line up to its secret ("tacacs-server key", "ntp authentication-key 1"): it owns every line under the parents that starts that way, and is in sync when one is there. A change to any of them sends them all again, and IOS replaces each in place. snmp-server community lines are refused, since the community is its own name. |
 | `match` | string | No | "lines" (default): these lines must be there, and others are left alone. "block": the block under parents must be exactly these lines, so others are removed. Needs parents. |
 | `on_remove` | string | No | What happens on the device when this resource is removed: "forget" (default) leaves the lines, "delete" removes them with their "no" form. |
 | `parents` | list of string | No | The blocks the lines sit in, outermost first, as show running-config prints them, such as ["interface GigabitEthernet1"]. Unset is the top level. |
@@ -95,7 +108,20 @@ Conn3x sets these; reference them as `conn3x_ios_config.<circuit>__<step>["<host
 | Name | Type | Description |
 | --- | --- | --- |
 | `in_sync` | bool | Whether the device had these lines at the last refresh. |
+| `lines_hmac` | string | An HMAC of lines_wo, keyed outside state, so a change plans an update. |
+| `lines_wo_prefixes` | list of string | How each lines_wo line starts, up to its secret, such as "tacacs-server key". A refresh checks these are there, and a removal takes them out. |
 | `revision` | string | Changes each time Conn3x changes this on the host. Handlers watch it. |
+
+## Retrying
+
+A `ios_config` step takes a `retry` block beside its module block. When an apply fails, Conn3x tries the step again, up to `attempts` times in all, waiting `delay` (default `"5s"`) between tries; the first success ends it, and the error from the last try fails the apply. Use it for what fails now and then and works on the next try, such as a download from a busy mirror. Plans never retry, and neither does a try that can't connect to the host or log in, as Ansible's `until` doesn't retry a host it can't reach. `attempts` counts the first try, so Ansible's `retries: 5` is `attempts = 6`, and `conn3x convert ansible` writes the block from a task's `until: R is succeeded` (or a list of only that test), `retries` and `delay`. The plan shows the setting as `retry_attempts` and `retry_delay` in the step's `ssh` block. Only that step retries: the circuit's other steps keep their own setting. Changing `retry` shows in the plan as an in-place update on each step it's on, and changes nothing on the host.
+
+```hcl
+retry {
+  attempts = 6
+  delay    = "10s"
+}
+```
 
 A step lowers to the `conn3x_ios_config` resource, one instance per host, and connects with its circuit's `ssh` block.
 
@@ -107,8 +133,26 @@ A step lowers to the `conn3x_ios_config` resource, one instance per host, and co
 
 **Changes.** Changing `lines` or `match` updates the device in place. Changing `parents` is a different block, so it replaces the step.
 
-**What's refused.** A line that would leave configuration mode or act outside it, such as `end`, `exit`, `do`, `write`, `copy` or a short form of them, or one with a leading space, a newline or a control character. Conn3x enters configuration mode, confirms and saves on its own.
+**What's refused.** A line that would leave configuration mode or act outside it, such as `end`, `exit`, `do`, `write`, `copy` or a short form of them, or one with a leading space, a newline, a control character or a `?`, which the IOS command line takes as a request for help instead of typing it. Conn3x enters configuration mode, confirms and saves on its own.
+
+## Secrets in lines_wo
+
+`lines_wo` is write-only, so a secret line never lands in state or in the plan. State keeps two things instead: `lines_hmac`, an HMAC of the lines keyed outside state, and `lines_wo_prefixes`, where each line starts up to its secret, such as `tacacs-server key`.
+
+IOS prints most secrets encrypted or hashed, as `key 7 <hash>` with `service password-encryption` on, so Conn3x can't compare them with yours. A refresh checks something smaller: that a line starting with each prefix is there. If you change a secret, the HMAC changes and the plan shows an update, and the apply sends your lines again. IOS replaces a key or secret in place when its command is typed again, and applies each line as it arrives. So Conn3x never removes the old line first: that would leave the device without the secret for a moment, and removing it afterwards would take off the new one. If you remove the line by hand, the step shows as out of sync. But a secret changed by hand on the device still looks in sync, because the device can't show which secret it holds.
+
+A prefix owns every line under the parents that starts with it. A number before an algorithm counts as part of the line's name, so `ntp authentication-key 1 md5 MyKey` has the prefix `ntp authentication-key 1`, and the `7` IOS prints at the end of that line doesn't change it. An encryption type such as the `7` in `tacacs-server key 7 <hash>` doesn't count either. Each line in `lines_wo` needs its own prefix, and no line in `lines` can start with one.
+
+`snmp-server community` lines are refused, since the community is both its name and its secret. Use an SNMPv3 user instead. A line in `lines_wo` must hold a secret Conn3x knows, a key, secret or password; other lines belong in `lines`. Planning `lines_wo` needs the HMAC key, `CONN3X_HMAC_KEY` or `~/.config/conn3x/hmac.key`. Pass the secret through a variable file or `TF_VAR_`, not `-var`, since OpenTofu logs its command line.
+
+Tested on IOL-XE 26.02, with and without `service password-encryption`: a TACACS server key sets, plans clean, rotates in place and comes off on removal, and never lands in state.
 
 ## Removal
 
-`on_remove = "forget"`, the default, leaves the lines. `on_remove = "delete"` removes each line with its `no` form, and leaves the parent blocks.
+`on_remove = "forget"`, the default, leaves the lines. `on_remove = "delete"` removes each line with its `no` form, and leaves the parent blocks. A `lines_wo` line is removed as the device prints it, such as `no tacacs-server key 7 <hash>`.
+
+A `username` line comes off as `no username <name>`, since IOS XE refuses the full line with its hash in the `no` form. That removes the whole account, including any other `username <name>` lines the step doesn't own, such as an `autocommand` on a line of its own.
+
+## From Ansible
+
+`conn3x convert ansible` turns `cisco.ios.ios_config` tasks into `ios_config` steps: `lines` (or its alias `commands`) and `parents` carry over. Ansible's defaults, `match: line` and `replace: line`, are what this step does, so they need nothing. `save_when` becomes a note, since Conn3x saves the running configuration after every change; `confirm` becomes one too, since every change goes in under a revert timer; and `backup` becomes a note to set `device_backup_dir` on the circuit. `src`, any other `match` or `replace`, and a line with `prompt` and `answer` stay TODOs. `become` stays a TODO too, since IOS refuses it: log in as a user whose session starts at `#`. A play whose tasks are all network modules takes `connection: network_cli` without a TODO.

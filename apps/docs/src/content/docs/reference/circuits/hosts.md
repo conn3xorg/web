@@ -117,7 +117,7 @@ For a complete example with DigitalOcean droplets and host keys pinned at creati
 
 ### From an Ansible inventory
 
-Already have an inventory? Keep it. `provider::conn3x::inventory` reads one group from an INI or YAML inventory and returns it as host objects, so you don't retype the list. New in v0.16.0.
+Already have an inventory? Keep it. `provider::conn3x::inventory` reads one group from an INI, YAML or JSON inventory and returns it as host objects, so you don't retype the list. New in v0.16.0.
 
 ```ini
 # inventory.ini
@@ -164,6 +164,10 @@ Each host comes back as a [host object](#host-object-fields), keyed by its inven
 | `ansible_ssh_private_key_file` | `private_key_file` |
 | Every variable, `ansible_*` ones included | `vars`, a map of strings |
 
+Since v0.50.0, the older names `ansible_ssh_host`, `ansible_ssh_port` and `ansible_ssh_user` work too. When a host sets both spellings, the `ansible_ssh_` one wins, as in Ansible's ssh plugin. A JSON inventory, or a file with no extension holding a YAML mapping, is read as YAML, as Ansible reads it.
+
+Since v0.50.1, an INI host line ends at a `#` that starts a word, as Ansible reads it, so an address you've commented out no longer wins. A word after the host name without `=` is an error that names the line, and a host written `web2:2222` or `[2001:db8::2]:2222` gets that port, unless the line sets `ansible_port` itself.
+
 A host that doesn't set one of the first four leaves it to the circuit's `ssh` block. Above, `web2` gets `role = "canary"` and `web1` gets `app`.
 
 `vars` also takes in the `group_vars/` and `host_vars/` directories beside the inventory, and resolves everything the way Ansible does:
@@ -173,13 +177,17 @@ A host that doesn't set one of the first four leaves it to the circuit's `ssh` b
 3. The inventory file's host variables.
 4. `host_vars/<host>`.
 
-For each group or host, Conn3x reads a file called `web`, `web.yml`, `web.yaml` or `web.json`, or every such file in a `web/` directory, in name order. Only plain values come through: a list or a map is left out, since `vars` holds strings. So is a value encrypted with Ansible Vault. A whole file encrypted with Vault is an error.
+For each group or host, Conn3x reads a file called `web`, `web.yml`, `web.yaml` or `web.json`, or every such file in a `web/` directory, in name order. Only plain values come through: a list or a map is left out, since `vars` holds strings. So is a value encrypted with Ansible Vault. Since v0.51.0, so is a whole file encrypted with Vault, such as the usual `group_vars/all/vault.yml`: its variables are left unset, and `conn3x run` and `convert ansible` say so once, naming the file. Before, it was an error that stopped the read.
 
 The group takes in its child groups' hosts, and `"all"` takes in every host. An unknown group is an error that lists the groups the file has. A relative path is relative to where you run Conn3x, which is why the example starts with `path.module`.
 
+Since v0.51.0, the path can be a directory, as with `ansible -i inventory/`. Say you keep `hosts.ini` for the fixed machines and `cloud.yml` beside it: Conn3x reads both, plus anything in folders under them, in name order, into one inventory. A group named in two files gets the hosts and variables of both, and `group_vars/` and `host_vars/` come from inside the directory. It passes over what Ansible passes over: hidden files, `group_vars`, `host_vars`, `vars_plugins`, and names ending in `.md`, `.txt`, `.rst`, `.bak`, `.orig`, `.cfg`, `.retry`, `.swp`, `.rpm`, `.pyc`, `.pyo` or `~`.
+
 Host ranges expand as in Ansible: `web[01:20]` is `web01` to `web20`, `db-[a:f]` is `db-a` to `db-f`, and `[1:9:2]` counts in twos.
 
-Not read yet: `group_vars/` beside the playbook rather than the inventory, and dynamic inventory scripts or plugins.
+Not read yet: `group_vars/` beside the playbook rather than the inventory, and inventory plugins. Since v0.51.0, a plugin config such as `aws_ec2.yml` is an error that names it, as Ansible's YAML reader refuses one; before, it read as an empty inventory.
+
+An inventory script, such as `ec2.py`, is an error here too, and that one's on purpose. The function runs at plan, with a path from configuration, and that configuration can come from a module somebody else wrote. Running whatever program it names is more trust than a plan should hand out. Where you name the file yourself, on the command line, it's different: since v0.56.0, [`conn3x run -i`](/reference/cli/run#from-an-inventory-script) and `conn3x convert ansible -i` run the script as Ansible does. For a circuit's hosts, [the cloud's data sources](/guides/hosts-from-cloud-tags) do what a script like `ec2.py` did.
 
 ## Host object fields
 
@@ -273,9 +281,43 @@ step "ntp" {
 - Write the hierarchy as a block list, or quote each path: in a `[ ]` list, YAML reads `{host}` as a mapping.
 - The function refuses a SOPS-encrypted layer, since whatever it returns can land in plan and state. Read a hierarchy with secrets in it through the ephemeral reader below.
 
+### Merging lists and maps across layers
+
+Since v0.51.0, a layer can ask for a key to be built up across layers instead of taken from the first one, with `lookup_options`, as in Hiera. Say every host gets the pool servers and `web1` also needs a local one:
+
+```yaml
+# common.yaml
+lookup_options:
+  ntp_servers:
+    merge: unique
+  admins:
+    merge: hash
+ntp_servers: [0.pool.ntp.org, 1.pool.ntp.org]
+admins:
+  alice: ops
+  bob: dev
+```
+
+```yaml
+# hosts/web1.yaml
+ntp_servers: [ntp.local]
+admins:
+  bob: ops
+```
+
+`web1` gets `ntp_servers = ["ntp.local", "0.pool.ntp.org", "1.pool.ntp.org"]` and `admins = { alice = "ops", bob = "ops" }`. Change `common.yaml` and every host follows, with nothing copied into the host files.
+
+- `unique` combines lists and single values from every layer into one list, highest priority first, with duplicates dropped. A map in any layer is an error.
+- `hash` combines maps. Where two layers set the same key in it, the higher one wins. It doesn't merge any deeper, and a value that isn't a map is an error.
+- `deep` merges maps all the way down. Lists inside combine lowest priority first, without duplicates, the reverse of `unique`'s order, and a single value comes from the higher layer. Puppet's extra `deep` options, such as `knockout_prefix`, aren't supported, and a layer that sets one is refused.
+- `first`, the default, takes the first layer's value.
+- `merge` also takes Hiera's long form, `merge: { strategy: unique }`.
+- A key's setting comes from the highest-priority layer that has one, so `hosts/web1.yaml` can switch a merge back to `first` for itself.
+- `lookup_options` isn't returned in `values`. For a merged key, `from` lists every file it came from, highest priority first, joined by `, `.
+
 ### Encrypted layers
 
-Since v0.19.0, `ephemeral "conn3x_hostdata"` reads the same hierarchy with the same rule, first layer wins, and decrypts the layers that are encrypted with SOPS and age, such as a `common.sops.yaml` holding each environment's database password. It's ephemeral, so its values never reach plan or state. Use them in write-only arguments, such as `content_wo` and `password_wo`.
+Since v0.19.0, `ephemeral "conn3x_hostdata"` reads the same hierarchy with the same rule, first layer wins, and decrypts the layers that are encrypted with SOPS and age, such as a `common.sops.yaml` holding each environment's database password. It's ephemeral, so its values never reach plan or state. Use them in write-only arguments, such as `content_wo` and `password_wo`. Every value it gives is ephemeral, including ones from layers that aren't encrypted, so OpenTofu refuses them in an ordinary argument such as `content`. For values that aren't secret, use `provider::conn3x::hostdata`, which reads the same hierarchy into plain values.
 
 ```hcl
 ephemeral "conn3x_hostdata" "web1" {

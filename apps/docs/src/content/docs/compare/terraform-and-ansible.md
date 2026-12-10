@@ -32,10 +32,10 @@ Conn3x puts both halves in one configuration. The server's address goes straight
 | Taking over what's already running | `import` blocks for the cloud; Ansible keeps no state, so a playbook just runs against the server | `import` and `lifecycle` on cloud resources and on host steps alike |
 | Spotting hand edits | `tofu plan` for the cloud, `--check --diff` for the servers | `conn3x drift`, which exits `2` when either has moved |
 | Ad-hoc commands | `ansible all -a "uptime"` | [`conn3x run -i inventory.ini all -a uptime`](/reference/cli/run), against the same inventory |
-| Windows | Ansible's Windows support is long established | [Preview](/reference/maturity#preview-and-experimental-together), with experimental modules |
-| Network devices | Ansible collections for many vendors' gear | [Arista EOS, Juniper Junos and VyOS](/network-devices) over their own CLI, and three circuits through community OpenTofu providers, all experimental |
-| Ecosystem | The Terraform and OpenTofu registries, plus Ansible Galaxy | The same registries, plus [128 official circuits](/circuits) |
-| Maturity | Ansible and Terraform have been in production use for more than a decade, and OpenTofu carries Terraform's codebase forward | Before 1.0, at v0.10.0 |
+| Windows | Ansible's Windows support is long established | [Preview](/reference/maturity#preview-and-experimental-together) |
+| Network devices | Ansible collections for many vendors' gear | [Arista EOS, Juniper Junos, VyOS and Cisco IOS](/network-devices) over their own CLI, and three circuits through community OpenTofu providers, all experimental |
+| Ecosystem | The Terraform and OpenTofu registries, plus Ansible Galaxy | The same registries, plus [127 official circuits](/circuits) |
+| Maturity | Ansible and Terraform have been in production use for more than a decade, and OpenTofu carries Terraform's codebase forward | Before 1.0, at v0.56.1 |
 
 ## The same job, both ways
 
@@ -360,12 +360,12 @@ That took 51 seconds and worked on the first try. The package step is the first 
 
 ### A hand edit
 
-Then we logged in to the instance and added `access_log off;` to the config by hand. The next `conn3x plan`:
+Then we logged in to the instance and added `access_log off;` to the config by hand. The next `conn3x plan`, rerun with v0.48.0 against a Rocky Linux 10 container with the same circuit, so the address is the container's:
 
 ```text
   # conn3x_file.web__site["web1"] will be updated in-place
   ~ resource "conn3x_file" "web__site" {
-      ~ content    = <<-EOT
+      ~ content   = <<-EOT
             server {
               listen 8080;
           -   access_log off;
@@ -374,34 +374,32 @@ Then we logged in to the instance and added `access_log off;` to the config by h
               }
             }
         EOT
-      ~ content_wo = (write-only attribute)
-        id         = "35.86.128.103:/etc/nginx/conf.d/app.conf"
-      ~ revision   = "831568a96f7ef583" -> (known after apply)
-      ~ sha256     = "87e78eda4bda792140b41a833a7557c84224d0a23ce8831272001228d0b52562" -> "3eb5b493ef0a22f537bc4d4f6fa9151b97161ff194ca2565997fb5bca1adfaa4"
-      ~ validate   = (write-only attribute)
+        id        = "127.0.0.1:38853:/etc/nginx/conf.d/app.conf"
+      ~ revision  = "7680e9de75e95b34" -> (known after apply)
+      ~ sha256    = "87e78eda4bda792140b41a833a7557c84224d0a23ce8831272001228d0b52562" -> "3eb5b493ef0a22f537bc4d4f6fa9151b97161ff194ca2565997fb5bca1adfaa4"
         # (3 unchanged attributes hidden)
 
         # (1 unchanged block hidden)
     }
 
-  # conn3x_service_action.web__reload["web1"] must be replaced
--/+ resource "conn3x_service_action" "web__reload" {
-        id       = "35.86.128.103:service-action:nginx.service"
+  # conn3x_service_action.web__reload["web1"] will be updated in-place
+  ~ resource "conn3x_service_action" "web__reload" {
+        id       = "127.0.0.1:38853:service-action:nginx.service"
         name     = "nginx"
-      ~ revision = "12c74e451fb34ca5" -> (known after apply)
-      ~ triggers = [
-          - "831568a96f7ef583",
-          + (known after apply),
-        ]
+      ~ revision = "5095aa8b8b3e3ea8" -> (known after apply)
+      ~ runs     = false -> (known after apply)
+      ~ triggers = {
+          ~ "conn3x_file.web__site" = "7680e9de75e95b34" -> (known after apply)
+        }
         # (1 unchanged attribute hidden)
 
         # (1 unchanged block hidden)
     }
 
-Plan: 1 to add, 1 to change, 1 to destroy.
+Plan: 0 to add, 2 to change, 0 to destroy.
 ```
 
-Two things in there are worth a second look. The diff is line by line, read from the server, not from a cache. And the reload shows up in the plan too, as the handler being replaced, so you can see that putting the file back will reload nginx before you agree to it. Had someone also changed the security group, it would have been in the same plan.
+Two things in there are worth a second look. The diff is line by line, read from the server, not from a cache. And the reload shows up in the plan too: `runs = false -> (known after apply)` on the handler says that putting the file back will reload nginx, before you agree to it. Had someone also changed the security group, it would have been in the same plan.
 
 `conn3x drift` answered the narrower question, what's moved since the last apply, and exited with code `2`:
 
@@ -427,22 +425,22 @@ We'd rather you pick the right tool than ours. Stay with the pair, or keep part 
 - You lean on their ecosystems. The Terraform and OpenTofu registries and Ansible Galaxy hold years of providers, modules, roles and collections. Conn3x uses every OpenTofu provider and module, but its server-side modules and circuits are a much smaller set than Ansible's collections, and a role you depend on has no automatic equivalent.
 - Your team already knows them. Both tools have long track records, wide hiring pools, books, courses and answers for nearly every error message. Two tools your team understands can beat one tool they'd have to learn, especially for a setup that already works.
 - You live in ad-hoc mode. `conn3x run` does the one-off `systemctl restart nginx` across a group from the same inventory, but if most of your Ansible is `ansible web -m ...` during incidents, Ansible's ad-hoc modules are still broader.
-- You configure network gear. Ansible's network collections cover switches, routers and firewalls from many vendors, over their own CLIs and APIs. Conn3x has three experimental network circuits, and talking to devices over their CLI is only planned.
-- You manage Windows at scale. Ansible's Windows support has been in use for years. Windows in Conn3x is a preview, though since v0.19.0 all 25 of its modules are out of experimental, so their arguments hold between releases.
-- You need a UI, RBAC and scheduling built in. AWX and Red Hat Ansible Automation Platform give you job templates, credentials, access control and a web UI. HCP Terraform and other platforms do the same for Terraform runs. Conn3x is a CLI: CI or cron runs it.
-- You can't take on a pre-1.0 tool. Conn3x is at v0.10.0. Stable parts are tested on every change, but "stable" before 1.0 means tested, not frozen, and a release can change how you write something. [Maturity labels](/reference/maturity) says what each label promises.
+- You configure network gear. Ansible's network collections cover switches, routers and firewalls from many vendors, over their own CLIs and APIs. Conn3x has three experimental network circuits and twenty-three experimental modules that talk to Arista EOS, Juniper Junos, VyOS and Cisco IOS over their own CLI, so it covers far fewer devices.
+- You manage Windows at scale. Ansible's Windows support has been in use for years. Windows in Conn3x is a preview, though 30 of its 43 modules are out of experimental, so their arguments hold between releases. The eight added in v0.28.0 and the five added in v0.53.0 are still experimental.
+- You need a UI, RBAC and scheduling built in. AWX and Red Hat Ansible Automation Platform give you job templates, credentials, access control and a web UI. HCP Terraform and other platforms do the same for Terraform runs. Conn3x is a CLI first. Its [web UI](/guides/web-ui) plans and applies from a browser with an approval in between and keeps credentials and roles per project, but it's experimental and much younger than AWX.
+- You can't take on a pre-1.0 tool. Conn3x is at v0.56.1. Stable parts are tested on every change, but "stable" before 1.0 means tested, not frozen, and a release can change how you write something. [Maturity labels](/reference/maturity) says what each label promises.
 
 None of that has to be all or nothing. Because Conn3x runs your existing configuration unchanged, you can move one group of servers into a circuit and keep running Ansible for the rest.
 
 ## What Conn3x can't do yet
 
-- Windows Server is in preview, with experimental modules. A domain can be built, joined, given more controllers and filled with OUs, groups and users. Since v0.11.0 that includes a child domain, and group members from other domains in the forest, both tested on Azure. Members from across a forest trust haven't been tested.
-- Network devices means Arista EOS, Juniper Junos and VyOS for now: thirteen experimental modules over the device's own CLI, tested on cEOS-lab, vJunos-switch and a VyOS container, and not yet on hardware. Classic Cisco IOS is next.
+- Windows Server is in preview, and 30 of its 43 modules are out of experimental. A domain can be built, joined, given more controllers and filled with OUs, groups and users. Since v0.11.0 that includes a child domain, and group members from other domains in the forest, both tested on Azure. Members from across a forest trust haven't been tested.
+- Network devices means Arista EOS, Juniper Junos, VyOS and Cisco IOS for now: twenty-three experimental modules over the device's own CLI, tested on cEOS-lab, vJunos-switch, a VyOS container and Cisco Modeling Labs images (IOS XE 17.18 and 26.02, classic IOS 15.9). Six newer steps are tested only against parsed configurations, and none on hardware.
 - macOS hosts are planned, not shipped.
-- There's no web UI. There are no dynamic inventory plugins either. `hosts` is an expression: read a static INI or YAML inventory with [`provider::conn3x::inventory`](/reference/circuits/hosts), or build it from resources and data sources.
+- The [web UI](/guides/web-ui) is experimental. There are no dynamic inventory plugins. `hosts` is an expression: read a static INI or YAML inventory with [`provider::conn3x::inventory`](/reference/circuits/hosts), or build it from resources and data sources.
 - Adopting a running server works for 29 Linux modules, the database, storage and container steps among them, and 21 Windows ones, Active Directory included; [Adopt servers](/guides/adopt-servers) lists them.
 - Jinja templates don't carry over. You rewrite them in `templatefile` syntax for a [template](/modules/template) step.
-- Ansible roles, `include_tasks` and `import_tasks` aren't converted by `conn3x convert ansible`. It marks them `TODO(convert)` and you add their tasks as steps.
+- `conn3x convert ansible` reads `import_tasks` files into the play and converts roles it finds, local or fetched from Galaxy with `-role`, into circuits of their own. `include_tasks` and roles it can't find are marked `TODO(convert)`, and you add their tasks as steps.
 
 The [roadmap](/roadmap) says what's being built now and in what order.
 
