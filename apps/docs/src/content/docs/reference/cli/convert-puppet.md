@@ -46,7 +46,7 @@ Hiera picks a node's files with interpolations such as `%{trusted.certname}`. Ho
 | `%{facts.os.distro.codename}` | `{facts_os_distro_codename}` | `os_codename`, on Debian and Ubuntu | Rocky Linux, AlmaLinux, RHEL, Fedora, and any OS not named |
 | `%{facts.os.architecture}` | `{facts_os_architecture}` | `arch`: `amd64` for `x86_64` on Debian and Ubuntu, `x86_64` on the Red Hat family, `aarch64` on both | Any other architecture, such as `i686`, and Windows |
 | `%{facts.processors.count}` | `{facts_processors_count}` | `cpus`, as a string | |
-| `%{facts.networking.ip}` | `{facts_networking_ip}` | `ipv4` | |
+| `%{facts.networking.ip}` | `{facts_networking_ip}` | `ipv4` | A host with no default IPv4 route, where `ipv4` is empty and `hostdata` refuses the empty value |
 
 `%{::trusted.certname}`, with the leading colons, reads the same.
 
