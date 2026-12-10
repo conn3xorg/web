@@ -1,6 +1,6 @@
 ---
 title: script
-description: "A module you write yourself, in any language the host runs. Conn3x keeps the plan, state and drift."
+description: "Experimental. A module you write yourself, in any language the host runs. Conn3x keeps the plan, state and drift."
 ---
 
 When no module does what you need, you can write one. A script step runs a program from your circuit's directory, in Python, shell or anything else the host has, and Conn3x does the rest: it copies the program to the host, runs it with `become`, shows its changes in the plan, keeps its state and notices drift.

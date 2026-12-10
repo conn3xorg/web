@@ -1,10 +1,10 @@
 ---
 title: Network devices
-description: "How Conn3x configures switches and routers over their own CLI: Arista EOS since v0.9.0, Juniper Junos since v0.17.0 and VyOS since v0.18.0, all experimental."
+description: "How Conn3x configures switches and routers over their own CLI: Arista EOS since v0.9.0, Juniper Junos since v0.17.0, VyOS since v0.18.0 and Cisco IOS XE since v0.20.0, all experimental."
 ---
 
 :::note
-The `eos_*` modules are in Conn3x since v0.9.0, and all of them are experimental. `eos_interface`, `eos_user` and one commit per switch are new in v0.10.0. The `junos_*` modules are new in v0.17.0, and the `vyos_*` modules in v0.18.0, experimental too. Earlier releases don't know the modules they lack, so a circuit that uses one fails `conn3x validate`.
+The `eos_*` modules are in Conn3x since v0.9.0, and all of them are experimental. `eos_interface`, `eos_user` and one commit per switch are new in v0.10.0. The `junos_*` modules are new in v0.17.0, the `vyos_*` modules in v0.18.0 and the `ios_*` modules in v0.20.0, experimental too. Earlier releases don't know the modules they lack, so a circuit that uses one fails `conn3x validate`.
 :::
 
 A switch is a host like any other in a circuit. You list it in `hosts`, reach it through the circuit's `ssh` block, and the step's module decides how Conn3x talks to it. A `package` step runs shell commands. An `eos_*`, `junos_*` or `vyos_*` step types into the device's own CLI. There's no shell, no `sudo` and no agent on the switch, and nothing to install there.
@@ -54,6 +54,7 @@ Arista EOS, since v0.17.0 Juniper Junos, and since v0.18.0 VyOS; [Junos](#junipe
 | [`eos_interface`](/modules/eos_interface) | One interface's description, up or down, access or trunk, VLANs and MTU. Every other line under the interface is left alone. Since v0.10.0. |
 | [`eos_user`](/modules/eos_user) | A local account: role, privilege, SSH key, and a password that stays out of state. Since v0.10.0. |
 | [`eos_vlan`](/modules/eos_vlan) | A VLAN and its name. Removing the step deletes the VLAN. |
+| [`eos_static_route`](/modules/eos_static_route) | One static route, owned whole: its next hops and their distance. Since v0.28.0, and tested against parsed configurations only, not yet on cEOS-lab. |
 | [`conn3x_eos_device`](/reference/eos-device) | A data source: model, EOS version, serial and system MAC, for preconditions. |
 
 Plan, `in_sync` and [`conn3x drift`](/guides/drift) work as they do for servers: Conn3x reads `show running-config` and compares only the lines a step owns. Lines no step names aren't drift.
