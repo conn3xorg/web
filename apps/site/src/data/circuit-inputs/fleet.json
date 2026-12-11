@@ -1,6 +1,6 @@
 {
   "name": "fleet",
-  "version": "v0.4.1",
+  "version": "v0.4.2",
   "hostObjects": true,
   "inputs": [
     {
