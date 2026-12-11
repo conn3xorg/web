@@ -7,7 +7,7 @@ In this tutorial one configuration creates two EC2 instances running Ubuntu 24.0
 
 **Time:** 15 minutes.
 
-This page is checked against Conn3x v0.57.1 on macOS: the `init` and `validate` output below comes from v0.57.1. It hasn't been re-run end to end on v0.57.1 yet, so the plan, apply, SSH and destroy output is from an earlier run on v0.10.0. Yours will differ in timings, IDs and addresses.
+The output on this page comes from a real run of Conn3x v0.57.1 on macOS, against two Ubuntu 24.04 instances in `us-west-2`. Yours will differ in timings, IDs and addresses.
 
 :::caution[This tutorial costs money]
 It creates two real instances. In `us-west-2`, each `t3.micro` costs $0.0104 an hour and each public IPv4 address $0.005 an hour, at the on-demand rates in the [AWS Price List API](https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_pricing_GetProducts.html) on 1 November 2026. Two of each for an hour cost about 3 cents, and their 8 GB gp3 disks, at $0.08 per GB-month, add a fraction of a cent. They keep costing money until you destroy them, so finish with [Destroy everything](#destroy-everything).
@@ -193,7 +193,7 @@ The configuration does six things:
 - **Builds the circuit's `hosts` from the instances.** Each host is a [host object](/reference/circuits/hosts#a-map-of-names-to-host-objects) with the instance's address and its pinned `host_key`. Conn3x accepts only that key, so even the first connection to a new instance is verified, and you don't need a `known_hosts` entry.
 - **Configures each instance** with two steps: a [`user`](/modules/user) and an [`authorized_key`](/modules/authorized_key).
 
-`timeout = "5m"` keeps Conn3x retrying while a new instance boots. There's no wait step: both times we ran this, the first connection met the pinned key.
+`timeout = "5m"` keeps Conn3x retrying while a new instance boots. There's no wait step: every time we've run this, the first connection met the pinned key.
 
 ## Set your credentials
 
@@ -229,10 +229,10 @@ conn3x init
 ```text
 Initializing provider plugins...
 - terraform.io/builtin/conn3x is built in to Conn3x
-- Finding hashicorp/tls versions matching "~> 4.0"...
 - Finding hashicorp/aws versions matching "~> 6.0"...
-- Installing hashicorp/aws v6.75.0...
+- Finding hashicorp/tls versions matching "~> 4.0"...
 - Installing hashicorp/tls v4.4.2...
+- Installing hashicorp/aws v6.75.0...
 - Installed hashicorp/tls v4.4.2 (signed, key ID 0C0AF313E5FD9F80)
 - Installed hashicorp/aws v6.75.0 (signed, key ID 0C0AF313E5FD9F80)
 ```
@@ -292,9 +292,16 @@ The instances don't exist yet, so each step's address and host key are unknown u
 conn3x apply
 ```
 
-Type `yes` when asked. It took under 30 seconds when we ran it:
+Type `yes` when asked. It took 28 seconds when we ran it. The instances were up in 14, and Conn3x was configuring them a few seconds after that, with the pinned host key accepted on the first try:
 
 ```text
+aws_instance.app["app-2"]: Creation complete after 14s [id=i-0952f43da9d01acad]
+aws_instance.app["app-1"]: Creation complete after 14s [id=i-0a21f5c40d8ea4d5e]
+conn3x_user.app__deploy_user["app-2"]: Creation complete after 5s [id=34.221.156.137:user:deploy]
+conn3x_user.app__deploy_user["app-1"]: Creation complete after 7s [id=44.249.239.24:user:deploy]
+conn3x_authorized_key.app__deploy_key["app-2"]: Creation complete after 0s [id=34.221.156.137:authorized_key:deploy]
+conn3x_authorized_key.app__deploy_key["app-1"]: Creation complete after 1s [id=44.249.239.24:authorized_key:deploy]
+
 Apply complete! Resources: 11 added, 0 changed, 0 destroyed.
 ```
 
@@ -306,12 +313,12 @@ conn3x output addresses
 
 ```text
 {
-  "app-1" = "203.0.113.10"
-  "app-2" = "203.0.113.11"
+  "app-1" = "44.249.239.24"
+  "app-2" = "34.221.156.137"
 }
 ```
 
-The addresses on this page are examples. Yours are real, public ones.
+These are the run's real addresses. Those instances are gone now, so yours will be different.
 
 ## Check the host keys yourself
 
@@ -327,15 +334,15 @@ ssh-keygen -lf known_hosts
 `ssh-keygen` prints one fingerprint for each instance:
 
 ```text
-256 SHA256:oMyNAtpCLTdn+8BMnuRSWCTvNdv3V8eQKiykMsBauyE 203.0.113.10 (ED25519)
-256 SHA256:r2kWztWqBNA0JJw+e2+r0xXrLGDNcylDdSaFALqawhk 203.0.113.11 (ED25519)
+256 SHA256:lJxee+2Yx/0IRNajmrmNaqhOnXD09tCH+Wet/xxDfwg 44.249.239.24 (ED25519)
+256 SHA256:PfcjlFtsOK2Fn7VXSDRBI//44yJ8/1VRCu8eFi9ckWc 34.221.156.137 (ED25519)
 ```
 
 Log in as `deploy`, with `ssh` told to use only that file and to refuse any other key. Use an address from `conn3x output addresses`:
 
 ```sh
 ssh -o UserKnownHostsFile=known_hosts -o StrictHostKeyChecking=yes \
-  -i ~/.ssh/id_ed25519 deploy@203.0.113.10 \
+  -i ~/.ssh/id_ed25519 deploy@44.249.239.24 \
   'whoami; . /etc/os-release; echo $PRETTY_NAME'
 ```
 
@@ -350,16 +357,16 @@ To see the check do its job, give `ssh` a key the instance doesn't hold. This ma
 
 ```sh
 ssh-keygen -q -t ed25519 -N '' -f wrong_key
-echo "203.0.113.10 $(cat wrong_key.pub)" > wrong_known_hosts
+echo "44.249.239.24 $(cat wrong_key.pub)" > wrong_known_hosts
 ssh -o UserKnownHostsFile=wrong_known_hosts -o StrictHostKeyChecking=yes \
-  -i ~/.ssh/id_ed25519 deploy@203.0.113.10 whoami
+  -i ~/.ssh/id_ed25519 deploy@44.249.239.24 whoami
 ```
 
 `ssh` refuses, exits with status 255 and never runs `whoami`:
 
 ```text
 Offending ED25519 key in wrong_known_hosts:1
-Host key for 203.0.113.10 has changed and you have requested strict checking.
+Host key for 44.249.239.24 has changed and you have requested strict checking.
 Host key verification failed.
 ```
 
@@ -389,6 +396,17 @@ Run `conn3x plan`, then `conn3x apply`. The same plan terminates the `app-2` ins
 
 ```text
 Plan: 0 to add, 0 to change, 4 to destroy.
+```
+
+The apply takes the steps off first, then the instance:
+
+```text
+conn3x_authorized_key.app__deploy_key["app-2"]: Destruction complete after 0s
+conn3x_user.app__deploy_user["app-2"]: Destruction complete after 0s
+aws_instance.app["app-2"]: Destruction complete after 20s
+tls_private_key.host["app-2"]: Destruction complete after 0s
+
+Apply complete! Resources: 0 added, 0 changed, 4 destroyed.
 ```
 
 ## Destroy everything
