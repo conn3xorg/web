@@ -3,9 +3,11 @@ title: Provision and configure on Google Cloud
 description: Create two Debian instances on Google Cloud and configure them in the same plan, with host keys checked from the first connection, then destroy them.
 ---
 
-In this tutorial one configuration creates two Compute Engine instances running Debian 13 and sets each one up: a `deploy` account with your public key. The network, the instances, their SSH host keys and the steps on each instance are planned and applied together, and live in one state file.
+In this tutorial one configuration creates two Compute Engine instances running Debian 13 and sets each one up: a `deploy` account with your public key. The network, the instances, their SSH host keys and the steps on each instance are planned and applied together, and live in one encrypted state file.
 
 **Time:** 15 minutes.
+
+The output on this page comes from a real run of Conn3x v0.57.1 on macOS, against two Debian 13 instances in `us-central1-a`. Yours will differ in timings, IDs and addresses.
 
 :::caution[This tutorial costs money]
 It creates two real instances, each with a disk and a public address. Each `e2-small` costs $0.0168 an hour in `us-central1` at [Google Cloud's prices](https://cloud.google.com/products/compute/pricing/general-purpose), and each [public address](https://cloud.google.com/vpc/network-pricing#ipaddress) $0.005 an hour. Two of each for an hour cost about 4.4 cents, plus a little for their disks. They keep costing money until you destroy them, so finish with [Destroy everything](#destroy-everything).
@@ -13,9 +15,10 @@ It creates two real instances, each with a disk and a public address. Each `e2-s
 
 ## Prerequisites
 
-- Conn3x v0.10.0 [installed](/install).
+- Conn3x v0.57.1 [installed](/install).
 - A Google Cloud project with billing on, and the [`gcloud` CLI](https://cloud.google.com/sdk/docs/install). You need to be able to create instances, networks and firewall rules in the project: `roles/compute.admin` is enough.
 - An SSH key at `~/.ssh/id_ed25519`, with its public half at `~/.ssh/id_ed25519.pub`. Conn3x logs in with it.
+- `openssl` and `curl`.
 
 ## Write the configuration
 
@@ -28,6 +31,29 @@ terraform {
     time   = { source = "hashicorp/time", version = "~> 0.13" }
     tls    = { source = "hashicorp/tls", version = "~> 4.0" }
   }
+
+  # State holds each instance's SSH host private key, and whoever has one can
+  # pass for that host. Keep state encrypted.
+  encryption {
+    key_provider "pbkdf2" "state" {
+      passphrase = var.state_passphrase
+    }
+    method "aes_gcm" "state" {
+      keys = key_provider.pbkdf2.state
+    }
+    state {
+      method = method.aes_gcm.state
+    }
+    plan {
+      method = method.aes_gcm.state
+    }
+  }
+}
+
+variable "state_passphrase" {
+  type        = string
+  sensitive   = true
+  description = "Encrypts state and saved plans. At least 16 characters."
 }
 
 variable "project" {
@@ -175,8 +201,9 @@ output "known_hosts" {
 }
 ```
 
-The configuration does five things:
+The configuration does six things:
 
+- **Encrypts state.** State holds the private half of every host key, so the `encryption` block locks it with a passphrase you pass in. Without it, Conn3x warns at `init` that state isn't encrypted.
 - **Gives the instances a network of their own**, with SSH open to one address. The rules on your project's `default` network, which let SSH in from anywhere, don't apply.
 - **Generates a host key for each instance** with the `tls` provider, and hands it over in a startup script. The instance replaces the image's host keys with that one. Debian's images on Google Cloud have no cloud-init, which is why this is a script rather than the `ssh_keys` setting the [DigitalOcean tutorial](/tutorials/digitalocean) uses.
 - **Makes a `conn3x` user** with your public key and sudo. Debian's image keeps root out of SSH, so Conn3x logs in as this user and uses `become = true`.
@@ -191,12 +218,15 @@ Sign in. The project also needs the [Compute Engine API](https://console.cloud.g
 gcloud auth application-default login
 ```
 
-Pass the project ID and your own address to the configuration:
+Pass the passphrase, the project ID and your own address to the configuration as `TF_VAR_` variables, so every command below picks them up without `-var` flags:
 
 ```sh
+export TF_VAR_state_passphrase="$(openssl rand -hex 16)"
 export TF_VAR_project=<your project ID>
 export TF_VAR_admin_cidr="$(curl -4 -s https://ifconfig.me)/32"
 ```
+
+Write the passphrase down somewhere safe. Every later command needs the same one to read state, and without it the state is unreadable.
 
 The `deploy` user gets the public key in `deploy.pub`, next to `main.tf`. Copy yours there, or any public key you want the account to accept:
 
@@ -216,14 +246,17 @@ conn3x init
 Initializing provider plugins...
 - terraform.io/builtin/conn3x is built in to Conn3x
 - Finding hashicorp/google versions matching "~> 7.0"...
-- Finding hashicorp/tls versions matching "~> 4.0"...
 - Finding hashicorp/time versions matching "~> 0.13"...
-- Installing hashicorp/google v7.46.2...
-- Installing hashicorp/tls v4.4.2...
+- Finding hashicorp/tls versions matching "~> 4.0"...
 - Installing hashicorp/time v0.14.2...
+- Installing hashicorp/tls v4.4.2...
+- Installing hashicorp/google v7.46.2...
+- Installed hashicorp/tls v4.4.2 (signed, key ID 0C0AF313E5FD9F80)
+- Installed hashicorp/time v0.14.2 (signed, key ID 0C0AF313E5FD9F80)
+- Installed hashicorp/google v7.46.2 (signed, key ID 0C0AF313E5FD9F80)
 ```
 
-Your versions may be newer. `init` writes them to `.terraform.lock.hcl`.
+Your versions may be newer. `init` writes them to `.terraform.lock.hcl`. There's no warning about unencrypted state, because the `encryption` block took care of that.
 
 ## Plan
 
@@ -270,11 +303,22 @@ The instances don't exist yet, so each step's address and host key are unknown u
 conn3x apply
 ```
 
-Type `yes` when asked. It took a little under two and a half minutes when we ran it, 90 seconds of that the wait:
+Type `yes` when asked. The network, firewall and instances are up in under half a minute; then comes the 90-second wait, and only after it do the steps run. Here are the completion lines for `app-1`:
 
 ```text
+tls_private_key.host["app-1"]: Creation complete after 0s [id=f7f2ed30a78e71e917e1fc2ad70dd254544a1d9a]
+google_compute_network.tutorial: Creation complete after 11s [id=projects/conn3x-ci-jc/global/networks/conn3x-tutorial]
+google_compute_subnetwork.tutorial: Creation complete after 11s [id=projects/conn3x-ci-jc/regions/us-central1/subnetworks/conn3x-tutorial]
+google_compute_firewall.ssh: Creation complete after 12s [id=projects/conn3x-ci-jc/global/firewalls/conn3x-tutorial-ssh]
+google_compute_instance.app["app-1"]: Creation complete after 17s [id=projects/conn3x-ci-jc/zones/us-central1-a/instances/app-1]
+time_sleep.boot["app-1"]: Creation complete after 1m30s [id=2026-12-11T03:44:20Z]
+conn3x_user.app__deploy_user["app-1"]: Creation complete after 1s [id=34.44.142.233:user:deploy]
+conn3x_authorized_key.app__deploy_key["app-1"]: Creation complete after 1s [id=34.44.142.233:authorized_key:deploy]
+
 Apply complete! Resources: 13 added, 0 changed, 0 destroyed.
 ```
+
+The whole run took about two and a quarter minutes.
 
 List the addresses:
 
@@ -284,12 +328,10 @@ conn3x output addresses
 
 ```text
 {
-  "app-1" = "203.0.113.10"
-  "app-2" = "203.0.113.11"
+  "app-1" = "34.44.142.233"
+  "app-2" = "35.224.54.144"
 }
 ```
-
-The addresses on this page are examples. Yours are real, public ones.
 
 ## Check the host keys yourself
 
@@ -305,15 +347,15 @@ ssh-keygen -lf known_hosts
 `ssh-keygen` prints one fingerprint for each instance:
 
 ```text
-256 SHA256:2REw/97uc0NXTqOFXG4lqO1SSLQl+i04cxvb/nR7/SY 203.0.113.10 (ED25519)
-256 SHA256:7m4fnJ80zcmV+AIdpcVAVdCVdQe4PUlzfZ3z+UYHYDg 203.0.113.11 (ED25519)
+256 SHA256:FrSdfJ48caiRJ6CZq6F3QJnpttk2AZ24pOKTv1uwMFk 34.44.142.233 (ED25519)
+256 SHA256:IcEdDtWfdmLUHuHFRpiA1o4cMz+AtqhhWdVwzauavwM 35.224.54.144 (ED25519)
 ```
 
 Log in as `deploy`, with `ssh` told to use only that file and to refuse any other key. Use an address from `conn3x output addresses`:
 
 ```sh
 ssh -o UserKnownHostsFile=known_hosts -o StrictHostKeyChecking=yes \
-  -i ~/.ssh/id_ed25519 deploy@203.0.113.10 \
+  -i ~/.ssh/id_ed25519 deploy@34.44.142.233 \
   'whoami; . /etc/os-release; echo $PRETTY_NAME'
 ```
 
@@ -340,11 +382,25 @@ locals {
 }
 ```
 
-Run `conn3x plan`, then `conn3x apply`. The same plan destroys the `app-2` instance, its wait and its host key, and removes its two steps. The `authorized_key` step defaults to `on_remove = "delete"`, so Conn3x deletes the deploy key from `app-2` before the instance goes. See [Removal](/reference/circuits/removal) for each module's default.
+Run `conn3x plan`, then `conn3x apply`. The same plan destroys the `app-2` instance, its wait and its host key, and removes its two steps:
 
 ```text
 Plan: 0 to add, 0 to change, 5 to destroy.
 ```
+
+The steps go first, while the instance is still there to connect to. The `authorized_key` step defaults to `on_remove = "delete"`, so Conn3x deletes the deploy key from `app-2` before the instance goes:
+
+```text
+conn3x_authorized_key.app__deploy_key["app-2"]: Destruction complete after 1s
+conn3x_user.app__deploy_user["app-2"]: Destruction complete after 0s
+time_sleep.boot["app-2"]: Destruction complete after 0s
+google_compute_instance.app["app-2"]: Destruction complete after 21s
+tls_private_key.host["app-2"]: Destruction complete after 0s
+
+Apply complete! Resources: 0 added, 0 changed, 5 destroyed.
+```
+
+See [Removal](/reference/circuits/removal) for each module's default.
 
 ## Destroy everything
 
@@ -354,7 +410,11 @@ Destroy everything the configuration created, and type `yes`:
 conn3x destroy
 ```
 
-This deletes the instances and their disks, which stops the charges. Check that none are left:
+```text
+Destroy complete! Resources: 8 destroyed.
+```
+
+That's `app-1`, its wait, host key and two steps, then the subnetwork, the firewall rule and the network. The firewall rule goes after the instance, so `destroy` can still reach it over SSH. Deleting the instance deletes its disk too, and the charges stop. Check that none are left:
 
 ```sh
 gcloud compute instances list --project <your project ID>
@@ -363,16 +423,17 @@ gcloud compute networks list --project <your project ID> --filter='name=conn3x-t
 
 Both print `Listed 0 items.`, unless the project has other instances of its own.
 
-The state file holds each instance's private host key, so delete it as well, with your `known_hosts` file, which no longer points at anything:
+The state is encrypted, but it still holds each instance's private host key, so delete it as well, with your `known_hosts` file, which no longer points at anything:
 
 ```sh
 rm -f terraform.tfstate terraform.tfstate.backup known_hosts
 ```
 
-For a configuration you keep, turn on [state encryption](https://opentofu.org/docs/language/state/encryption/) or store state where you'd store a secret. The private host key also sits in each instance's metadata: anything running on the instance can read it, and so can anyone who can view the instance in your project.
+The private host key also sits in each instance's metadata: anything running on the instance can read it, and so can anyone who can view the instance in your project.
 
 ## Next steps
 
 - [Reach hosts through a bastion](/tutorials/bastion), for servers without a public address.
 - [Create and configure a server in one plan](/guides/provision-and-configure) adds nginx and a firewall to a single server.
 - [Hosts](/reference/circuits/hosts) covers building `hosts` from resources.
+- OpenTofu's [state encryption](https://opentofu.org/docs/language/state/encryption/) docs cover the `encryption` block and its other key providers.
