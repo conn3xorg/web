@@ -1,6 +1,6 @@
 {
   "name": "postgres",
-  "version": "v0.6.1",
+  "version": "v0.6.2",
   "hostObjects": true,
   "inputs": [
     {
