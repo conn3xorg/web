@@ -10,7 +10,7 @@ This command is Conn3x only, and new in v0.10.0. It's [experimental](/reference/
 ## Usage
 
 ```sh
-conn3x lint [-json] [DIR ...]
+conn3x lint [-json | -sarif] [DIR ...]
 ```
 
 With no directory, `lint` checks the current one. It reads the `.hcl`, `.tf` and `.sh` files in each directory, and leaves out `examples/` and `test/`. Since v0.12.0 it does read a directory under those two when the circuit's own code calls it as a module.
@@ -63,6 +63,23 @@ With `-json`, the same findings as a JSON array, for editors and CI:
 ]
 ```
 
+With `-sarif`, `lint` writes a SARIF 2.1.0 document to stdout. It includes the Conn3x driver version and rule metadata, plus each finding's rule ID, severity, message, and location. File paths are relative to the linted directory; locations include the line and column.
+
+```sh
+conn3x lint -sarif > lint.sarif || true
+```
+
+The command still exits with code `1` when it finds an error. In CI, `|| true` lets the workflow continue so it can upload the report:
+
+```yaml
+- run: conn3x lint -sarif > lint.sarif || true
+- uses: github/codeql-action/upload-sarif@<sha>
+  with:
+    sarif_file: lint.sarif
+```
+
+Replace `<sha>` with a vetted commit SHA for the upload action.
+
 ## Ignoring a finding
 
 Some findings are right for your circuit. A default of `0.0.0.0` may be the point when a load balancer sits in front. To keep one you've looked at, say why on its line or the line above:
@@ -88,6 +105,7 @@ So is an ignore that no longer matches anything, so stale ones don't pile up.
 | Option | Description |
 | --- | --- |
 | `-json` | Print the findings as a JSON array. |
+| `-sarif` | Print findings as a SARIF 2.1.0 document. |
 
 ## Exit codes
 
