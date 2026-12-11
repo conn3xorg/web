@@ -3,19 +3,19 @@ title: Active Directory
 description: "Experimental. An Active Directory domain from roles: a new forest, more DCs, joined members, and OUs, users and groups."
 ---
 
-<!-- Generated from the README, variables and outputs of conn3xorg/circuit-active-directory at v0.1.1. -->
+<!-- Generated from the README, variables and outputs of conn3xorg/circuit-active-directory at v0.1.2. -->
 
 [![Conn3x grade](https://conn3x.org/circuits/active-directory/grade.svg)](https://conn3x.org/circuits/active-directory/grade)
 
 A Conn3x circuit that builds an Active Directory domain from roles. One server makes a new forest, any others you list become more domain controllers, member servers join, and the directory gets the OUs, users and groups you describe. Every reboot is a step in the plan, so you see the whole build before anything changes.
 
-**Experimental.** Windows support in Conn3x is new, and the modules this circuit uses may change between releases. It needs Conn3x v0.7.3 or later.
+**Preview.** Windows support in Conn3x is in preview. Since Conn3x v0.19.0, every module this circuit uses is out of experimental, so their arguments hold between releases. The circuit itself needs Conn3x v0.7.3 or later.
 
 ## Usage
 
 ```hcl
 module "ad" {
-  source = "github.com/conn3xorg/circuit-active-directory?ref=v0.1.1"
+  source = "github.com/conn3xorg/circuit-active-directory?ref=v0.1.2"
 
   domain_name  = "lab.example.com"
   netbios_name = "LAB"
@@ -135,9 +135,9 @@ The forest's first admin password becomes the domain admin's. Pass it as `domain
 
 ## License
 
-MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-active-directory/blob/v0.1.1/LICENSE).
+MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-active-directory/blob/v0.1.2/LICENSE).
 
 ## Source
 
-- Repository: [conn3xorg/circuit-active-directory](https://github.com/conn3xorg/circuit-active-directory). This page covers [v0.1.1](https://github.com/conn3xorg/circuit-active-directory/tree/v0.1.1); the repository's [tags](https://github.com/conn3xorg/circuit-active-directory/tags) list every release.
+- Repository: [conn3xorg/circuit-active-directory](https://github.com/conn3xorg/circuit-active-directory). This page covers [v0.1.2](https://github.com/conn3xorg/circuit-active-directory/tree/v0.1.2); the repository's [tags](https://github.com/conn3xorg/circuit-active-directory/tags) list every release.
 - Related circuits: [Users](/circuits/users), [LLDAP](/circuits/lldap), [OpenLDAP](/circuits/openldap), [FreeIPA](/circuits/freeipa), [Keycloak](/circuits/keycloak), [OpenBao](/circuits/openbao), [Infisical](/circuits/infisical), [authentik](/circuits/authentik), [Passbolt CE](/circuits/passbolt), [Teleport](/circuits/teleport).
