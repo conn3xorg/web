@@ -2,7 +2,7 @@
   "name": "java",
   "repo": "conn3xorg/circuit-java",
   "description": "OpenJDK or Eclipse Temurin 21 or 25 on Debian, Ubuntu, Fedora and Rocky, set as the default java with JAVA_HOME exported.",
-  "version": "v0.2.1",
+  "version": "v0.2.2",
   "tags": [
     "java",
     "openjdk",
