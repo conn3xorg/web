@@ -7,9 +7,11 @@ In this tutorial you'll convert a short Ansible playbook into a circuit. The con
 
 **Time:** 15 minutes.
 
+The output on this page comes from a real run of Conn3x v0.57.1 on macOS, against a DigitalOcean droplet running Rocky Linux 9. Yours will differ in timings and addresses.
+
 ## Prerequisites
 
-- Conn3x v0.19.0 [installed](/install). You don't need Ansible.
+- Conn3x v0.57.1 [installed](/install). You don't need Ansible.
 - To apply the result: a Rocky Linux, RHEL, AlmaLinux or Fedora server with firewalld running, and a user with passwordless `sudo`, as in [Configure your first real server](/tutorials/first-server). You can convert and validate without one.
 
 ## The playbook
@@ -182,6 +184,8 @@ conn3x validate
 Success! The configuration is valid.
 ```
 
+`init` also warns that this configuration's state isn't encrypted. Nothing secret goes into it here, but state records what Conn3x reads from your server, so turn on [state encryption](https://opentofu.org/docs/language/state/encryption/) before you point a converted playbook at servers you care about.
+
 ## Finish the TODO
 
 The TODO says why the converter stopped. Decide what the task should mean in Conn3x, then replace the comment.
@@ -253,24 +257,25 @@ Type `yes`. The output here is shortened: Conn3x also prints each resource's ID,
 
 ```text
 conn3x_package.web__install_nginx["web1"]: Creating...
-conn3x_package.web__install_nginx["web1"]: Creation complete after 2s
+conn3x_package.web__install_nginx["web1"]: Creation complete after 5s
 conn3x_file.web__write_the_status_page_config["web1"]: Creating...
 conn3x_file.web__write_the_status_page_config["web1"]: Creation complete after 0s
 conn3x_service.web__start_nginx["web1"]: Creating...
-conn3x_service.web__start_nginx["web1"]: Creation complete after 0s
+conn3x_service.web__start_nginx["web1"]: Creation complete after 2s
 conn3x_package.web__install_tools["web1/jq"]: Creating...
 conn3x_package.web__install_tools["web1/git"]: Creating...
-conn3x_package.web__install_tools["web1/git"]: Creation complete after 4s
-conn3x_package.web__install_tools["web1/jq"]: Creation complete after 5s
+conn3x_package.web__install_tools["web1/jq"]: Creation complete after 0s
+conn3x_package.web__install_tools["web1/git"]: Still creating... [10s elapsed]
+conn3x_package.web__install_tools["web1/git"]: Creation complete after 11s
 conn3x_firewalld.web__open_the_status_port["web1"]: Creating...
-conn3x_firewalld.web__open_the_status_port["web1"]: Creation complete after 1s
+conn3x_firewalld.web__open_the_status_port["web1"]: Creation complete after 2s
 conn3x_service_action.web__reload_nginx["web1"]: Creating...
-conn3x_service_action.web__reload_nginx["web1"]: Creation complete after 0s
+conn3x_service_action.web__reload_nginx["web1"]: Creation complete after 1s
 
 Apply complete! Resources: 7 added, 0 changed, 0 destroyed.
 ```
 
-The `install_tools` step has one instance per host and item, `web1/git` and `web1/jq`. A second `conn3x plan` reports no changes.
+The `install_tools` step has one instance per host and item, `web1/git` and `web1/jq`. A second `conn3x plan` reports no changes, and `curl http://203.0.113.10:8080/status` answers `up`.
 
 ## Clean up
 
