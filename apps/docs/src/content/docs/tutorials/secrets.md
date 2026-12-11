@@ -7,9 +7,11 @@ In this tutorial you'll put a database password on a host without it appearing i
 
 **Time:** 10 minutes.
 
+The output on this page comes from a real run of Conn3x v0.57.1 on macOS, with Podman. Yours will differ in timings, in the `revision` value and in every HMAC, because your key is your own.
+
 ## Prerequisites
 
-- Conn3x v0.10.0 [installed](/install).
+- Conn3x v0.57.1 [installed](/install).
 - The container from [Try Conn3x locally](/tutorials/try-locally), running. If you've removed it, start it again from `conn3x/examples/try-it-locally` with `./up.sh`.
 
 ## The configuration
@@ -23,6 +25,9 @@ cd ../secrets
 `main.circuit.hcl` declares the password as a variable and writes it twice:
 
 ```hcl
+# Writes a password to the try-it-locally container without storing it in
+# state. Start the container with ../try-it-locally/up.sh first.
+
 variable "db_password" {
   type      = string
   ephemeral = true
@@ -90,16 +95,20 @@ conn3x plan
 ```text
   # conn3x_file.db__password["box"] will be created
   + resource "conn3x_file" "db__password" {
-      + content_hmac = "hmac-sha256:11bbc104:9efb1462192d4b074c1b2bead3c85efc3f22423d1762866de0b99f3f6ac8a98a"
+      + content_hmac = "hmac-sha256:b1ea77bc:b8d564a30d5fc5dcf7f3a959bce4de660a5743e8d689ccbb8f9dfa98421c0a27"
       + content_wo   = (write-only attribute)
       + id           = "127.0.0.1:2222:/root/db-password"
       + mode         = "0600"
       + on_remove    = "forget"
+      + only_if      = (write-only attribute)
       + path         = "/root/db-password"
       + revision     = (known after apply)
+      + validate     = (write-only attribute)
 ```
 
-There's no `content`. Instead the plan shows `content_hmac`, an HMAC-SHA256 of the file's path and content. `11bbc104` identifies the key it was made with. Your key, and so your HMAC, will differ. The mode defaults to `0600` for write-only files.
+Look for `content` and you won't find it. What the plan shows instead is `content_hmac`, an HMAC-SHA256 of the file's path and content, and `b1ea77bc` names the key it was made with. Write-only files get mode `0600` unless you say otherwise. The `.pgpass` file plans the same way, with its own HMAC.
+
+`conn3x init` also warns that this configuration's state isn't encrypted. The password stays out either way, but state still records paths and whatever Conn3x reads from your hosts, so a real project should turn on [OpenTofu state encryption](https://opentofu.org/docs/language/state/encryption/).
 
 ## Apply
 
@@ -111,9 +120,9 @@ Type `yes`:
 
 ```text
 conn3x_file.db__password["box"]: Creating...
-conn3x_file.db__password["box"]: Creation complete after 2s [id=127.0.0.1:2222:/root/db-password]
+conn3x_file.db__password["box"]: Creation complete after 0s [id=127.0.0.1:2222:/root/db-password]
 conn3x_file.db__pgpass["box"]: Creating...
-conn3x_file.db__pgpass["box"]: Creation complete after 1s [id=127.0.0.1:2222:/root/.pgpass]
+conn3x_file.db__pgpass["box"]: Creation complete after 0s [id=127.0.0.1:2222:/root/.pgpass]
 
 Apply complete! Resources: 2 added, 0 changed, 0 destroyed.
 ```
@@ -137,8 +146,8 @@ grep content_hmac terraform.tfstate
 
 ```text
 0
-            "content_hmac": "hmac-sha256:11bbc104:9efb1462192d4b074c1b2bead3c85efc3f22423d1762866de0b99f3f6ac8a98a",
-            "content_hmac": "hmac-sha256:11bbc104:ca090d602fa814c9cd8d450237562cae976d530a153f88633faaec46838ee428",
+            "content_hmac": "hmac-sha256:b1ea77bc:b8d564a30d5fc5dcf7f3a959bce4de660a5743e8d689ccbb8f9dfa98421c0a27",
+            "content_hmac": "hmac-sha256:b1ea77bc:421efcdb957ac96571da92817d7723b19f9275bac2615153e22c30aa81a09f6f",
 ```
 
 ## Change the file by hand
@@ -153,11 +162,9 @@ conn3x plan
 ```text
   # conn3x_file.db__password["box"] will be updated in-place
   ~ resource "conn3x_file" "db__password" {
-      ~ content_hmac = "hmac-sha256:11bbc104:4034c4defbb122ac7ca4a301b528cc73423776ec854822711d5dab084ed45452" -> "hmac-sha256:11bbc104:9efb1462192d4b074c1b2bead3c85efc3f22423d1762866de0b99f3f6ac8a98a"
-      ~ content_wo   = (write-only attribute)
+      ~ content_hmac = "hmac-sha256:b1ea77bc:de239562d428522d373195acd85287c4ddc2ff9d949dc61886ba479c8b43b039" -> "hmac-sha256:b1ea77bc:b8d564a30d5fc5dcf7f3a959bce4de660a5743e8d689ccbb8f9dfa98421c0a27"
         id           = "127.0.0.1:2222:/root/db-password"
-      ~ revision     = "2ff8a412f4e0a982" -> (known after apply)
-      ~ validate     = (write-only attribute)
+      ~ revision     = "9d6227f8948da96a" -> (known after apply)
         # (3 unchanged attributes hidden)
 
         # (1 unchanged block hidden)
@@ -166,11 +173,26 @@ conn3x plan
 Plan: 0 to add, 1 to change, 0 to destroy.
 ```
 
-Conn3x read the file, computed the HMAC of what it found, and compared it with the HMAC of your password. They differ, so the plan writes the file back, without printing either value. `conn3x drift` reports the same file as `changed`. Run `conn3x apply` to put the password back.
+Conn3x read the file, hashed what it found, and compared that with the HMAC of your password. They don't match, so the plan writes the file back. Neither value gets printed. `conn3x drift` says the same thing, more briefly:
+
+```sh
+conn3x drift
+```
+
+```text
+Drift found in 1 resource.
+
+Hosts
+  ~ conn3x_file.db__password["box"]  changed
+
+Run conn3x plan to see what Conn3x would change to put them back.
+```
+
+Run `conn3x apply` to put the password back.
 
 ## The HMAC key
 
-The HMAC needs a key, and the key is never stored in state. The first time Conn3x writes a write-only file, it creates `~/.config/conn3x/hmac.key` (under `$XDG_CONFIG_HOME` if that's set). You can also set the key in `CONN3X_HMAC_KEY`, for example in CI:
+The HMAC needs a key, and the key is never stored in state. The first time Conn3x needs one, it creates `~/.config/conn3x/hmac.key` (under `$XDG_CONFIG_HOME` if that's set). You can also set the key in `CONN3X_HMAC_KEY`, for example in CI:
 
 ```sh
 openssl rand -hex 32
@@ -185,15 +207,15 @@ Error: Invalid content_wo
   on main.circuit.hcl line 22, in circuit "db":
   22:       content_wo = var.db_password
 
-this state's write-only content was hashed with key 11bbc104, but the key
-here is ddf12289. Use the same key everywhere you run Conn3x: set
+this state's write-only content was hashed with key b1ea77bc, but the key
+here is 91ce8751. Use the same key everywhere you run Conn3x: set
 CONN3X_HMAC_KEY, or copy
 /home/you/.config/conn3x/hmac.key
 from the machine that applied it. If that key is lost, run conn3x state rm on
 this resource and apply again to rewrite the file with the key here
 ```
 
-Copy the key file's content into `CONN3X_HMAC_KEY` wherever else you run Conn3x. [Secrets in files](/concepts#secrets-in-files) covers sharing and replacing the key.
+With no key at all, the message starts `no HMAC key here` instead, and points at the same two fixes. Copy the key file's content into `CONN3X_HMAC_KEY` wherever else you run Conn3x. [Secrets in files](/concepts#secrets-in-files) covers sharing and replacing the key.
 
 ## Ephemeral values only go to write-only arguments
 
@@ -203,8 +225,8 @@ An ephemeral value can't go into an ordinary argument. In a circuit that sets `c
 Error: Ephemeral value used in non-ephemeral context
 
   with conn3x_file.db__password,
-  on main.circuit.hcl line 17, in circuit "db":
-  17:       content = var.db_password
+  on main.circuit.hcl line 22, in circuit "db":
+  22:       content = var.db_password
 
 Attribute ".content" is referencing an ephemeral value but ephemeral values
 can be referenced only by other ephemeral attributes or by write-only ones.
@@ -214,10 +236,10 @@ That's the guard that keeps the secret from slipping into state through a typo.
 
 ## Clean up
 
-Remove the state and the provider cache from the `secrets` directory, then the container:
+Remove the state from the `secrets` directory, then the container:
 
 ```sh
-rm -rf .terraform .terraform.lock.hcl terraform.tfstate terraform.tfstate.backup
+rm -f terraform.tfstate terraform.tfstate.backup
 ../try-it-locally/down.sh
 unset TF_VAR_db_password
 ```
