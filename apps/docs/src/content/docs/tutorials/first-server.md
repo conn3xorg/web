@@ -13,7 +13,7 @@ The output on this page comes from a real run of Conn3x v0.57.1 on macOS, agains
 
 - Conn3x v0.57.1 [installed](/install). [Try Conn3x locally](/tutorials/try-locally) is a good first step but not required.
 - A Linux server running Rocky Linux, RHEL, AlmaLinux, Fedora, Debian or Ubuntu. Use one you can afford to change, such as a fresh cloud server or a VM. This tutorial uses `203.0.113.10`; use your server's address instead.
-- A user on the server that can run `sudo` without a password, and whose `~/.ssh/authorized_keys` has your public key. This tutorial calls the user `admin` and the key `~/.ssh/id_ed25519`.
+- A user on the server who can run `sudo`, and whose `~/.ssh/authorized_keys` has your public key. Passwordless sudo is the simplest; if your sudo asks for a password, see the note below this list. This tutorial calls the user `admin` and the key `~/.ssh/id_ed25519`.
 - Nothing else listening on port 8080 on the server.
 
 If your user's sudo asks for a password, add `become_password_file` to the `ssh` block in the steps below. [The ssh block](/reference/circuits/ssh#become) explains how Conn3x uses it.
