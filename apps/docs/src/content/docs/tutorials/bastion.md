@@ -7,9 +7,11 @@ In this tutorial you'll configure two servers that you can only reach through a 
 
 **Time:** 15 minutes.
 
+The output on this page comes from a real run of Conn3x v0.57.1 on macOS. The bastion and both servers were Rocky Linux 10 droplets on DigitalOcean, and the cloud firewall let the two servers take SSH only from the private network. Yours will differ in timings and addresses.
+
 ## Prerequisites
 
-- Conn3x v0.10.0 [installed](/install), and [Configure your first real server](/tutorials/first-server) done, or the same knowledge of circuits and the `ssh` block.
+- Conn3x v0.57.1 [installed](/install), and [Configure your first real server](/tutorials/first-server) done, or the same knowledge of circuits and the `ssh` block.
 - A bastion you can reach over SSH. This tutorial uses `bastion.example.com`.
 - Two Linux servers that the bastion can reach on port 22. This tutorial uses `10.0.1.5` and `10.0.1.6`.
 - A user called `admin` on all three machines, with passwordless `sudo` and your key `~/.ssh/id_ed25519` in its `authorized_keys`. Every hop uses the same key.
@@ -27,12 +29,12 @@ ssh -J admin@bastion.example.com admin@10.0.1.6 true
 This records the bastion's key and both servers' keys. If a key is missing, Conn3x stops before it connects:
 
 ```text
-ssh 127.0.0.1:2224: ssh: handshake failed: host key verification failed:
-127.0.0.1:2224 is not in ./known_hosts; verify its key and add it, for
-example with ssh-keyscan
+ssh 167.71.94.114:22: ssh: handshake failed: host key verification failed:
+167.71.94.114:22 is not in /Users/you/.ssh/known_hosts; verify its key and
+add it, for example with ssh-keyscan
 ```
 
-That error came from a test bastion on `127.0.0.1:2224` with its own `known_hosts` file. Yours names your bastion and `~/.ssh/known_hosts`.
+That error came from the run behind this page, where the bastion was `167.71.94.114`. Yours names your bastion and your own home directory. If `~/.ssh/known_hosts` doesn't exist at all, the error says `cannot read known_hosts file` instead, and the fix is the same.
 
 ## Route the circuit through the bastion
 
@@ -71,13 +73,17 @@ Type `yes`. Both servers are configured at the same time:
 
 ```text
 Plan: 2 to add, 0 to change, 0 to destroy.
-conn3x_file.app__motd["app2"]: Creating...
 conn3x_file.app__motd["app1"]: Creating...
+conn3x_file.app__motd["app2"]: Creating...
+conn3x_file.app__motd["app2"]: Creation complete after 2s [id=10.108.0.9:/etc/motd]
+conn3x_file.app__motd["app1"]: Creation complete after 2s [id=10.108.0.8:/etc/motd]
 ```
 
 ```text
 Apply complete! Resources: 2 added, 0 changed, 0 destroyed.
 ```
+
+`init` ends with a warning that the state isn't encrypted. That's fine here, since the state only holds two small files. Before you point Conn3x at servers you care about, turn on [state encryption](https://opentofu.org/docs/language/state/encryption/).
 
 Conn3x opens one connection through the bastion for each host and reuses it for every step in the run.
 
@@ -203,10 +209,11 @@ Apply complete! Resources: 2 added, 0 changed, 0 destroyed.
 conn3x destroy
 ```
 
-Type `yes`. Destroy removes the steps from state and leaves `/etc/motd` as it is on each server, because `file` defaults to `on_remove = "forget"`. Delete or edit `/etc/motd` by hand if you don't want to keep it.
+Type `yes`. It ends with `Destroy complete! Resources: 2 destroyed.` Destroy removes the steps from state and leaves `/etc/motd` as it is on each server, because `file` defaults to `on_remove = "forget"`. Delete or edit `/etc/motd` by hand if you don't want to keep it.
 
 ## Next steps
 
 - [Keep secrets out of state](/tutorials/secrets).
+- [Provision and configure on DigitalOcean](/tutorials/digitalocean) builds `hosts` from the servers it creates, so there's no address to copy by hand.
 - [Reach hosts behind a bastion](/guides/bastions) is the short version of this page.
 - [The ssh block](/reference/circuits/ssh) lists every connection setting and the order they're applied in.
