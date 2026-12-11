@@ -3,7 +3,7 @@ title: OpenTelemetry Collector
 description: "OpenTelemetry Collector from the official packages: host metrics, journald and OTLP out, with configs validated before they go live"
 ---
 
-<!-- Generated from the README, variables and outputs of conn3xorg/circuit-otelcol at v0.4.2. -->
+<!-- Generated from the README, variables and outputs of conn3xorg/circuit-otelcol at v0.4.3. -->
 
 [![Conn3x grade](https://conn3x.org/circuits/otelcol/grade.svg)](https://conn3x.org/circuits/otelcol/grade)
 
@@ -21,7 +21,7 @@ variable "otlp_token" {
 }
 
 module "otelcol" {
-  source = "github.com/conn3xorg/circuit-otelcol?ref=v0.4.2"
+  source = "github.com/conn3xorg/circuit-otelcol?ref=v0.4.3"
 
   hosts = {
     web1 = "203.0.113.10"
@@ -45,7 +45,7 @@ Leave out `otlp_endpoint` and the default config prints a line per batch to the 
 journalctl -u otelcol-contrib -f
 ```
 
-To try it on a throwaway container first, see [examples/local](https://github.com/conn3xorg/circuit-otelcol/tree/v0.4.2/examples/local).
+To try it on a throwaway container first, see [examples/local](https://github.com/conn3xorg/circuit-otelcol/tree/v0.4.3/examples/local).
 
 ### Your own config
 
@@ -53,7 +53,7 @@ To try it on a throwaway container first, see [examples/local](https://github.co
 
 ```hcl
 module "otelcol" {
-  source = "github.com/conn3xorg/circuit-otelcol?ref=v0.4.2"
+  source = "github.com/conn3xorg/circuit-otelcol?ref=v0.4.3"
 
   hosts       = { gw1 = "10.0.0.5" }
   environment = { HONEYCOMB_API_KEY = var.honeycomb_api_key }
@@ -132,7 +132,7 @@ Without `config` or `config_yaml`, the collector gets:
 Set `otelcol_version` and `checksums` together. Each package has a `.sha256` file beside it on the release:
 
 ```sh
-v=0.164.0
+v=0.167.0
 for f in otelcol-contrib_${v}_linux_{amd64,arm64}.{deb,rpm} otelcol_${v}_linux_{amd64,arm64}.{deb,rpm}; do
   echo "$f $(curl -sL https://github.com/open-telemetry/opentelemetry-collector-releases/releases/download/v$v/$f.sha256)"
 done
@@ -140,7 +140,7 @@ done
 
 The new package installs over the old one, keeps the circuit's config, and the collector restarts. The config is validated again by the new version before the apply finishes. Collector releases sometimes rename or drop components, so read the release notes first. The old package file stays in `/var/cache/conn3x-otelcol` until you remove it.
 
-The default config uses component names from 0.164.0, such as `host_metrics` and `otlp_http`. To run an older release, pass a config of your own with the older names.
+The default config uses component names from 0.167.0, such as `host_metrics` and `otlp_http`. To run an older release, pass a config of your own with the older names.
 
 ## Inputs
 
@@ -153,8 +153,8 @@ The default config uses component names from 0.164.0, such as `host_metrics` and
 | `ssh_known_hosts_file` | string | `null` | known_hosts file to check host keys against. When null, `~/.ssh/known_hosts`. Not used for a host object with `host_key`. |
 | `ssh_become` | bool | `false` | Run commands as root through sudo. Set it when `ssh_user` isn't root. |
 | `distribution` | string | `"otelcol-contrib"` | `"otelcol-contrib"` or `"otelcol"`. |
-| `otelcol_version` | string | `"0.164.0"` | Collector release to install, without the leading `v`. |
-| `checksums` | map(string) | The 0.164.0 checksums | SHA-256 of each package, keyed `DISTRIBUTION_ARCH.EXT`, such as `otelcol-contrib_amd64.deb`. |
+| `otelcol_version` | string | `"0.167.0"` | Collector release to install, without the leading `v`. |
+| `checksums` | map(string) | The 0.167.0 checksums | SHA-256 of each package, keyed `DISTRIBUTION_ARCH.EXT`, such as `otelcol-contrib_amd64.deb`. |
 | `config` | any | `null` | The whole collector config as an HCL object, written as YAML. Replaces the default config. |
 | `config_yaml` | string | `null` | The whole collector config as a YAML string. Set this or `config`, not both. |
 | `otlp_endpoint` | string | `null` | Where the default config sends everything over OTLP. When null, it uses the debug exporter. |
@@ -175,15 +175,15 @@ The default config uses component names from 0.164.0, such as `host_metrics` and
 
 ## Requirements
 
-Requires Conn3x v0.36.0 or later, systemd on each host, and outbound HTTPS to github.com. Hosts must be x86_64 or arm64.
+Requires Conn3x v0.36.0 or later, systemd on each host, and outbound HTTPS to github.com. Hosts must be x86_64 or arm64. From 0.167.0 the collector's own systemd unit sandboxes it, with `ProtectKernelTunables`, `ProtectHostname` and similar settings. On a VM or a server that just works. In a container, systemd can't set that up unless the container is privileged, and the collector fails to start with `226/NAMESPACE`; [examples/local](https://github.com/conn3xorg/circuit-otelcol/tree/v0.4.3/examples/local) runs its container privileged for that reason.
 
 Coming from v0.3.0 or earlier, the first plan swaps the old `command` step for a `package` step: 2 to add, 2 to destroy. With the collector already at `otelcol_version`, the apply installs nothing and leaves `config.yaml` alone, but the collector restarts once, because the restart handler follows the new step. Every plan after that is clean.
 
 ## Tested on
 
-Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13. CI applies [examples/local](https://github.com/conn3xorg/circuit-otelcol/tree/v0.4.2/examples/local) to each on amd64, checks that the second plan has no changes, posts a log over OTLP to `127.0.0.1:4318` and finds it in the file exporter's output with a value from `environment`, and reads `system_cpu_` metrics from the Prometheus exporter on `127.0.0.1:8889`.
+Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13. CI applies [examples/local](https://github.com/conn3xorg/circuit-otelcol/tree/v0.4.3/examples/local) to each on amd64, checks that the second plan has no changes, posts a log over OTLP to `127.0.0.1:4318` and finds it in the file exporter's output with a value from `environment`, and reads `system_cpu_` metrics from the Prometheus exporter on `127.0.0.1:8889`.
 
-The example also passes `OTLP_TOKEN` in `environment`, standing in for an exporter's API key, and CI checks it reaches `conn3x.env` and nowhere in `terraform.tfstate`. CI then restarts the container and runs the same checks, with the plan still empty. On a fresh container it installs 0.163.2, then applies the circuit's own pin over it, and checks the second plan is empty, `otelcol-contrib --version` reports 0.164.0 and the checks pass.
+The example also passes `OTLP_TOKEN` in `environment`, standing in for an exporter's API key, and CI checks it reaches `conn3x.env` and nowhere in `terraform.tfstate`. CI then restarts the container and runs the same checks, with the plan still empty. On a fresh container it installs 0.163.2, then applies the circuit's own pin over it, and checks the second plan is empty, `otelcol-contrib --version` reports 0.167.0 and the checks pass.
 
 By hand, on arm64 Rocky Linux 10 and Fedora 45 containers, the default config ran with each `otlp_protocol` and with the core `otelcol` build, switching builds stopped the other one, a config that fails `validate` stopped the apply and left the live config alone, and a secret in `environment` stayed out of the state file.
 
@@ -191,10 +191,10 @@ It was also applied to an Ubuntu 24.04 droplet and a Rocky Linux 10 droplet with
 
 ## License
 
-MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-otelcol/blob/v0.4.2/LICENSE). The OpenTelemetry Collector itself is Apache-2.0.
+MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-otelcol/blob/v0.4.3/LICENSE). The OpenTelemetry Collector itself is Apache-2.0.
 
 ## Source
 
-- Repository: [conn3xorg/circuit-otelcol](https://github.com/conn3xorg/circuit-otelcol). This page covers [v0.4.2](https://github.com/conn3xorg/circuit-otelcol/tree/v0.4.2); the repository's [tags](https://github.com/conn3xorg/circuit-otelcol/tags) list every release.
-- Examples: [examples/local](https://github.com/conn3xorg/circuit-otelcol/tree/v0.4.2/examples/local).
+- Repository: [conn3xorg/circuit-otelcol](https://github.com/conn3xorg/circuit-otelcol). This page covers [v0.4.3](https://github.com/conn3xorg/circuit-otelcol/tree/v0.4.3); the repository's [tags](https://github.com/conn3xorg/circuit-otelcol/tags) list every release.
+- Examples: [examples/local](https://github.com/conn3xorg/circuit-otelcol/tree/v0.4.3/examples/local).
 - Related circuits: [Prometheus](/circuits/prometheus), [node_exporter](/circuits/node-exporter), [Firewall](/circuits/firewall), [Grafana](/circuits/grafana), [Monitoring stack](/circuits/monitoring), [Netdata](/circuits/netdata), [Zabbix](/circuits/zabbix), [Nagios Core](/circuits/nagios), [Uptime Kuma](/circuits/uptimekuma).
