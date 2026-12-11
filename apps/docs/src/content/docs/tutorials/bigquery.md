@@ -7,6 +7,8 @@ One `conn3x apply` creates a BigQuery dataset, a table with a schema, and a serv
 
 The part worth trying comes afterwards. Change the table by hand, and `conn3x drift` tells you.
 
+The output on this page comes from a real run of Conn3x v0.57.1 on macOS, against a Google Cloud project. Yours will differ in timings, and in the project name wherever it shows.
+
 ## What it builds
 
 - A dataset, `conn3x_example`, in the `US` location.
@@ -20,7 +22,7 @@ The reader can read tables in this dataset, but it can't run queries yet. Runnin
 
 ## Before you start
 
-- Conn3x v0.6.10 or later.
+- Conn3x v0.57.1 [installed](/install).
 - A Google Cloud project with the BigQuery and IAM APIs turned on.
 - Credentials that can create datasets and service accounts in it, such as `gcloud auth application-default login`. The `bigquery.admin` and `iam.serviceAccountAdmin` roles are enough.
 - The `bq` command, part of the Google Cloud CLI, for the steps that change things by hand.
@@ -124,7 +126,9 @@ conn3x init
 conn3x apply -var project=my-project
 ```
 
-Put your own project in `project`, and type `yes` when asked. It took about 20 seconds when we ran it.
+Put your own project in `project`, and type `yes` when asked. It took about 20 seconds when we ran it, and most of that was the service account.
+
+`init` also warns that this configuration's state isn't encrypted. Here the state holds the reader's email and the dataset's access list, nothing secret, but a real project should turn on [OpenTofu state encryption](https://opentofu.org/docs/language/state/encryption/).
 
 Check it's settled. The plan says `No changes.`, and `conn3x drift` exits 0:
 
@@ -221,8 +225,14 @@ rm -f terraform.tfstate terraform.tfstate.backup
 
 ## Tested on
 
-Run with `hashicorp/google` v7.46.2 in the `US` location. The apply created 4 resources in about 20 seconds, and the plan said `No changes.` Rows went in with `INSERT`, and a `SELECT` read them back as the account running the example. A description changed with `bq update` made the plan show that one change, and `conn3x apply` put it back with the rows still there. `conn3x destroy` removed all 4 resources, and `bq ls` and `gcloud iam service-accounts list` showed neither the dataset nor the reader.
+Run with Conn3x v0.57.1 and `hashicorp/google` v7.46.2 in the `US` location. The apply created 4 resources in about 20 seconds, and the plan said `No changes.` Rows went in with `INSERT`, and a `SELECT` read them back as the account running the example. A description changed with `bq update` made the plan show that one change, and `conn3x apply` put it back with the rows still there. `conn3x destroy` removed all 4 resources, and `bq ls` and `gcloud iam service-accounts list` showed neither the dataset nor the reader.
 
-With the `drift` change that shipped in v0.6.10, a fresh apply and a row insert each exited 0 with the resources listed, and the hand-changed description exited 2.
+`conn3x drift` exited 0 after the fresh apply and again after the row insert, listing the dataset and the table each time, and exited 2 once the description changed by hand. The two resources don't always come out in the same order.
 
 We checked the reader's access only through the dataset's access list, which showed it with `READER`. We never logged in as the reader, so its read access, and its lack of access to anything else, are what the grant says rather than something we tried.
+
+## Next steps
+
+- [Find drift](/guides/drift) goes further with `conn3x drift`, on servers as well as in the cloud.
+- [Catch drift in CI](/tutorials/drift-in-ci) runs the same check on a schedule in GitHub Actions, so a hand edit fails a job.
+- [Provision and configure on Google Cloud](/tutorials/google-cloud) creates a VM and configures it in the same plan.
