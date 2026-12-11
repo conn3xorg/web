@@ -7,21 +7,21 @@ In this tutorial you'll configure a Rocky Linux 10 container running on your own
 
 **Time:** 10 minutes.
 
-The output on this page comes from a real run of Conn3x v0.56.1 on macOS, with Podman. Yours will differ in timings and in the `revision` value.
+The output on this page comes from a real run of Conn3x v0.57.1 on macOS, with Podman. Yours will differ in timings and in the `revision` value.
 
 ## Prerequisites
 
-- Conn3x v0.56.1 [installed](/install).
+- Conn3x v0.57.1 [installed](/install).
 - [Podman](https://podman.io/docs/installation) or [Docker](https://docs.docker.com/get-docker/), running.
 - `git`, `ssh` and `ssh-keyscan`, which come with macOS and most Linux distributions.
 - Port 2222 free on `127.0.0.1`.
 
 ## Get the example
 
-The example lives in the Conn3x repository. Clone the v0.56.1 release and change into the example's directory:
+The example lives in the Conn3x repository. Clone the v0.57.1 release and change into the example's directory:
 
 ```sh
-git clone --depth 1 --branch v0.56.1 https://github.com/conn3xorg/conn3x
+git clone --depth 1 --branch v0.57.1 https://github.com/conn3xorg/conn3x
 cd conn3x/examples/try-it-locally
 ```
 
@@ -197,7 +197,7 @@ conn3x plan
           + Hello from box, set up by Conn3x.
         EOT
         id        = "127.0.0.1:2222:/etc/motd"
-      ~ revision  = "c8af5cb09cf90464" -> (known after apply)
+      ~ revision  = "836eb99ae71e076f" -> (known after apply)
       ~ sha256    = "68f01b289aedcf28e96fce1f9444365e83b9bfc7e1bf32df20f1f15966835316" -> "06b6c9ebb3b33eb4f680ad4137d2e87d7e45b1cb116381b90b085d6ec0beb65d"
         # (3 unchanged attributes hidden)
 
