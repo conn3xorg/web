@@ -7,14 +7,18 @@ In this tutorial you'll write a circuit from scratch for a server you already ru
 
 **Time:** 15 minutes.
 
+The output on this page comes from a real run of Conn3x v0.57.1 on macOS, against a DigitalOcean droplet running Ubuntu 24.04. Yours will differ in timings and addresses.
+
 ## Prerequisites
 
-- Conn3x v0.10.0 [installed](/install). [Try Conn3x locally](/tutorials/try-locally) is a good first step but not required.
+- Conn3x v0.57.1 [installed](/install). [Try Conn3x locally](/tutorials/try-locally) is a good first step but not required.
 - A Linux server running Rocky Linux, RHEL, AlmaLinux, Fedora, Debian or Ubuntu. Use one you can afford to change, such as a fresh cloud server or a VM. This tutorial uses `203.0.113.10`; use your server's address instead.
 - A user on the server that can run `sudo` without a password, and whose `~/.ssh/authorized_keys` has your public key. This tutorial calls the user `admin` and the key `~/.ssh/id_ed25519`.
 - Nothing else listening on port 8080 on the server.
 
 If your user's sudo asks for a password, add `become_password_file` to the `ssh` block in the steps below. [The ssh block](/reference/circuits/ssh#become) explains how Conn3x uses it.
+
+Setting up `admin` on a fresh Ubuntu server? Plain `useradd admin` fails there, because Ubuntu already has a group called `admin`. Join the user to that group instead: `sudo useradd -m -g admin -G sudo -s /bin/bash admin`.
 
 ## Record the server's host key
 
@@ -103,6 +107,8 @@ conn3x validate
 Success! The configuration is valid.
 ```
 
+`init` ends with a warning that the state isn't encrypted. That's fine for this tutorial. The state holds what Conn3x reads from your server, so turn on [state encryption](https://opentofu.org/docs/language/state/encryption/) before you point Conn3x at servers you care about.
+
 `validate` checks the circuit without connecting to the server. A typo in a module argument or a `notify` that names a missing handler shows up here.
 
 ## Plan
@@ -149,13 +155,14 @@ Type `yes` when asked. The steps run in the order written, then the handler. The
 ```text
 conn3x_package.web__nginx["web1"]: Creating...
 conn3x_package.web__nginx["web1"]: Still creating... [10s elapsed]
-conn3x_package.web__nginx["web1"]: Creation complete after 11s
+conn3x_package.web__nginx["web1"]: Still creating... [20s elapsed]
+conn3x_package.web__nginx["web1"]: Creation complete after 24s
 conn3x_file.web__status_page["web1"]: Creating...
 conn3x_file.web__status_page["web1"]: Creation complete after 0s
 conn3x_service.web__nginx_running["web1"]: Creating...
 conn3x_service.web__nginx_running["web1"]: Creation complete after 0s
 conn3x_service_action.web__reload_nginx["web1"]: Creating...
-conn3x_service_action.web__reload_nginx["web1"]: Creation complete after 0s
+conn3x_service_action.web__reload_nginx["web1"]: Creation complete after 1s
 
 Apply complete! Resources: 4 added, 0 changed, 0 destroyed.
 ```
@@ -266,7 +273,7 @@ conn3x apply
 
 ```text
 conn3x_file.web__status_page["web1"]: Modifying...
-conn3x_file.web__status_page["web1"]: Modifications complete after 0s
+conn3x_file.web__status_page["web1"]: Modifications complete after 1s
 conn3x_service_action.web__reload_nginx["web1"]: Modifying...
 conn3x_service_action.web__reload_nginx["web1"]: Modifications complete after 0s
 
@@ -320,4 +327,5 @@ Type `yes` at each prompt. Destroy ends with `Destroy complete! Resources: 4 des
 
 - [Provision and configure on DigitalOcean](/tutorials/digitalocean), so Conn3x creates the server as well.
 - [Reach hosts through a bastion](/tutorials/bastion), for servers on a private network.
+- [Adopt servers you already run](/guides/adopt-servers), so a circuit takes over what's already on a server instead of starting fresh.
 - Browse the [modules](/modules/file) for users, firewall rules, cron jobs and more.
