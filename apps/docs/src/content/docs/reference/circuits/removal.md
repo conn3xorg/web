@@ -84,6 +84,7 @@ Most modules default to `"forget"`, so deleting a line of configuration can't ta
 | [`ufw`](/modules/ufw) | `"delete"` | Removes the rule, closing the port again. |
 | [`user`](/modules/user) | `"forget"` | Removes the account and keeps its home directory. |
 | [`xml_value`](/modules/xml_value) | `"forget"` | Takes the attribute, or the element, out of the file. |
+| [`yaml_value`](/modules/yaml_value) | `"forget"` | Takes the key out of the file. A mapping it leaves empty stays, as `{}`. Since v0.57.0. |
 | [`windows_file`](/modules/windows_file) | `"forget"` | Deletes the file, or a link standing in its place, but never what a link points to. |
 | [`windows_firewall_rule`](/modules/windows_firewall_rule) | `"delete"` | Deletes the rule. |
 | [`windows_group`](/modules/windows_group) | `"forget"` | Deletes the group. |
