@@ -121,11 +121,13 @@ circuit "web" {
 
   step "apache" {
     package {
-      name = data.conn3x_host.facts[each.key].os_family == "debian" ? "apache2" : "httpd"
+      name = { debian = "apache2", redhat = "httpd" }[data.conn3x_host.facts[each.key].os_family]
     }
   }
 }
 ```
+
+Index a map by family rather than writing `os_family == "debian" ? "apache2" : "httpd"`. With the map, a host from a family the step doesn't name stops the plan with an error. With the condition, it quietly gets `httpd`.
 
 Facts are read fresh on every plan and aren't stored as anything to change, so they never show up as drift.
 
