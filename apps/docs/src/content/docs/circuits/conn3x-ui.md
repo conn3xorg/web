@@ -3,7 +3,7 @@ title: Conn3x web UI
 description: "Runs the Conn3x web UI from pinned, checksummed releases under a locked-down systemd unit, with its credentials key made on the host."
 ---
 
-<!-- Generated from the README, variables and outputs of conn3xorg/circuit-conn3x-ui at v0.1.46. -->
+<!-- Generated from the README, variables and outputs of conn3xorg/circuit-conn3x-ui at v0.1.47. -->
 
 [![Conn3x grade](https://conn3x.org/circuits/conn3x-ui/grade.svg)](https://conn3x.org/circuits/conn3x-ui/grade)
 
@@ -13,7 +13,7 @@ A Conn3x circuit that installs [conn3x-ui](https://github.com/conn3xorg/conn3x-u
 
 ```hcl
 module "conn3x_ui" {
-  source = "github.com/conn3xorg/circuit-conn3x-ui?ref=v0.1.46"
+  source = "github.com/conn3xorg/circuit-conn3x-ui?ref=v0.1.47"
 
   hosts                = { ops1 = "203.0.113.20" }
   ssh_private_key_file = "~/.ssh/id_ed25519"
@@ -36,7 +36,7 @@ journalctl -u conn3x-ui | grep -i password
 
 To serve it to your team, put a TLS proxy in front, such as [circuit-caddy](/circuits/caddy), and keep the UI on loopback. Off localhost, the session cookie needs https, so plain http to another machine won't sign anyone in.
 
-To try it on a throwaway container first, see [examples/local](https://github.com/conn3xorg/circuit-conn3x-ui/tree/v0.1.46/examples/local).
+To try it on a throwaway container first, see [examples/local](https://github.com/conn3xorg/circuit-conn3x-ui/tree/v0.1.47/examples/local).
 
 ## Before you run it for others
 
@@ -71,13 +71,13 @@ Set a version and its checksums together, from the release's `checksums.txt`:
 
 ```hcl
 module "conn3x_ui" {
-  source = "github.com/conn3xorg/circuit-conn3x-ui?ref=v0.1.46"
+  source = "github.com/conn3xorg/circuit-conn3x-ui?ref=v0.1.47"
 
   hosts             = { ops1 = "203.0.113.20" }
   conn3x_ui_version = "0.10.0"
   conn3x_ui_checksums = {
-    amd64 = "b54000633f7089a7a66c0fee3745a4c4ae1a94ef7e3775fdc89e243e7894d523"
-    arm64 = "445090d151eceebe104a79034568f8e708f4af2767ed2c39f68debe49190b469"
+    amd64 = "467987c07bb9f19a88fc696d012c5de750713a4e3dd6cbce2c5d5e54cfd6512c"
+    arm64 = "21ee33083e20196006331671f88114f4a2509e89cc128a4bb76b28541417ecde"
   }
 }
 ```
@@ -149,14 +149,14 @@ Requires Conn3x v0.21.0 or later, systemd on each host, and outbound HTTPS to gi
 
 ## Tested on
 
-CI applies [examples/local](https://github.com/conn3xorg/circuit-conn3x-ui/tree/v0.1.46/examples/local) to Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13 on amd64. It checks that the second plan has no changes, that the sign-in page answers from outside the host, that the first admin password is in the log, that the key is `0640`, and that the UI's user runs the pinned `conn3x`. Then it restarts the UI and checks the sign-in page again. On a fresh host it then installs conn3x-ui 0.1.0, applies the circuit's pin over it, and checks that the plan has no changes, the running UI is the pinned release, and the key is the one it started with.
+CI applies [examples/local](https://github.com/conn3xorg/circuit-conn3x-ui/tree/v0.1.47/examples/local) to Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13 on amd64. It checks that the second plan has no changes, that the sign-in page answers from outside the host, that the first admin password is in the log, that the key is `0640`, and that the UI's user runs the pinned `conn3x`. Then it restarts the UI and checks the sign-in page again. On a fresh host it then installs conn3x-ui 0.1.0, applies the circuit's pin over it, and checks that the plan has no changes, the running UI is the pinned release, and the key is the one it started with.
 
 ## License
 
-MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-conn3x-ui/blob/v0.1.46/LICENSE). conn3x-ui and Conn3x are MPL-2.0 too.
+MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-conn3x-ui/blob/v0.1.47/LICENSE). conn3x-ui and Conn3x are MPL-2.0 too.
 
 ## Source
 
-- Repository: [conn3xorg/circuit-conn3x-ui](https://github.com/conn3xorg/circuit-conn3x-ui). This page covers [v0.1.46](https://github.com/conn3xorg/circuit-conn3x-ui/tree/v0.1.46); the repository's [tags](https://github.com/conn3xorg/circuit-conn3x-ui/tags) list every release.
-- Examples: [examples/local](https://github.com/conn3xorg/circuit-conn3x-ui/tree/v0.1.46/examples/local).
+- Repository: [conn3xorg/circuit-conn3x-ui](https://github.com/conn3xorg/circuit-conn3x-ui). This page covers [v0.1.47](https://github.com/conn3xorg/circuit-conn3x-ui/tree/v0.1.47); the repository's [tags](https://github.com/conn3xorg/circuit-conn3x-ui/tags) list every release.
+- Examples: [examples/local](https://github.com/conn3xorg/circuit-conn3x-ui/tree/v0.1.47/examples/local).
 - Related circuits: [Caddy](/circuits/caddy), [Proxmox VE](/circuits/proxmox), [Forgejo](/circuits/forgejo), [GitLab CE](/circuits/gitlab), [Cockpit](/circuits/cockpit), [n8n](/circuits/n8n), [Fleet](/circuits/fleet), [Homepage](/circuits/homepage), [Home Assistant](/circuits/homeassistant), [Kestra](/circuits/kestra), [Lempa homelab](/circuits/lempa-homelab), [Mini homelab](/circuits/mini-homelab).
