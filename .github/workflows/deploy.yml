@@ -61,3 +61,9 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           WRANGLER_SEND_METRICS: "false"
         run: pnpm exec wrangler deploy
+      # Google keeps a temporarily redirected URL as the real one: 307s put
+      # 720 pages into Search Console's "not indexed" (December 2026). Fail
+      # the deploy, and so tell us, if any spelling of a page stops being a
+      # 301, including /page.html, which Cloudflare's edge answers.
+      - name: Check redirects are permanent
+        run: scripts/check-redirects.sh https://conn3x.org /blog https://conn3x.org /circuits/nginx/grade https://docs.conn3x.org /modules/file https://docs.conn3x.org /circuits/mysql
