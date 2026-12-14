@@ -14,10 +14,15 @@
 # Takes host and page pairs. A docs host (docs.*) is also checked for /page.md.
 set -uo pipefail
 
+if [ $# -eq 0 ] || [ $(($# % 2)) -ne 0 ]; then
+  echo "usage: $0 HOST PAGE [HOST PAGE ...]" >&2
+  exit 2
+fi
+
 fail=0
 # expect URL CODE [LOCATION]: the status, and for a redirect where it goes.
 expect() {
-  local url=$1 code=$2 want=${3:-} got loc
+  local url=$1 code=$2 want=${3:-} got loc try
   for try in 1 2 3 4 5 6; do
     read -r got loc < <(curl -sS -o /dev/null -m 20 -w '%{http_code} %{redirect_url}\n' "$url")
     [ "$got" = "$code" ] && { [ -z "$want" ] || [ "$loc" = "$want" ]; } && { echo "ok   $got $url ${loc}"; return; }
