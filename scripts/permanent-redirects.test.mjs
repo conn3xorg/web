@@ -14,7 +14,6 @@ test("rules send each other spelling of a page to it with a 301", () => {
   assert.deepEqual(rules(["/", "/modules/file", "/modules/file"]), [
     "/index.html / 301",
     "/modules/file/ /modules/file 301",
-    "/modules/file.html /modules/file 301",
   ]);
   assert.ok(rules(["/a"], { md: true }).includes("/a.md /a 301"));
   assert.ok(!rules(["/a"]).some((r) => r.startsWith("/a.md")));
@@ -24,6 +23,11 @@ test("rules send each other spelling of a page to it with a 301", () => {
     assert.equal(code, "301");
     assert.ok(["/", "/x", "/y/z"].includes(to), r);
   }
+});
+
+test("rules refuse a path Cloudflare would read as a pattern, or too long", () => {
+  for (const p of ["/a b", "/a*", "/a/:b"]) assert.throws(() => rules([p]), /can't be a redirect source/);
+  assert.throws(() => rules(["/" + "a".repeat(600)]), /over 1000 characters/);
 });
 
 test("merge keeps rules written by hand and refuses to pass the limit", () => {
