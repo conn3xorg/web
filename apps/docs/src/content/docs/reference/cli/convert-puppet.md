@@ -115,6 +115,7 @@ Each item below goes in `hierarchy.yaml` as a `TODO(convert)` comment and in the
 - An unquoted value Hiera's YAML 1.1 could read differently from host data's YAML, such as `yes`, `0755` or a date. Quote it if it's text, and convert again.
 - An alias (`*name`), a key set twice in one file, or a data file that can't be read as a mapping of keys to values.
 - A data file that's a link, or anything else that isn't a regular file. Links aren't followed.
+- A `hiera.yaml`, a modulepath directory, or a directory on the way to a datadir, that links out of the control repo. Since v0.59.0; before, the converter followed it wherever it went ([GHSA-49x9-pjp3-38rh](https://github.com/conn3xorg/conn3x/security/advisories/GHSA-49x9-pjp3-38rh)).
 - A modulepath entry that isn't a directory in the control repo, such as an absolute path.
 
 These get a note, and don't change the exit code:
