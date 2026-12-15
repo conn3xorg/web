@@ -3,7 +3,7 @@ title: CLI overview
 description: How to run conn3x commands, the global options, the environment variables Conn3x reads, and its exit codes.
 ---
 
-The `conn3x` binary has every command OpenTofu has, from the version it's built on (`conn3x version` names it), and eleven of its own: [`drift`](/reference/cli/drift), [`rollback`](/reference/cli/rollback), [`run`](/reference/cli/run), [`convert ansible`](/reference/cli/convert-ansible), [`convert salt`](/reference/cli/convert-salt), [`convert puppet`](/reference/cli/convert-puppet), [`generate step`](/reference/cli/generate-step), [`each`](/reference/cli/each), [`lint`](/reference/cli/lint), [`lsp`](/reference/cli/lsp) and [`mcp`](/reference/cli/mcp). It also adds to OpenTofu's [`test`](/reference/cli/test). This section documents the current release.
+The `conn3x` binary has every command OpenTofu has, from the version it's built on (`conn3x version` names it), and twelve of its own: [`drift`](/reference/cli/drift), [`rollback`](/reference/cli/rollback), [`run`](/reference/cli/run), [`convert ansible`](/reference/cli/convert-ansible), [`convert salt`](/reference/cli/convert-salt), [`convert puppet`](/reference/cli/convert-puppet), [`convert chef`](/reference/cli/convert-chef), [`generate step`](/reference/cli/generate-step), [`each`](/reference/cli/each), [`lint`](/reference/cli/lint), [`lsp`](/reference/cli/lsp) and [`mcp`](/reference/cli/mcp). It also adds to OpenTofu's [`test`](/reference/cli/test). This section documents the current release.
 
 ## Usage
 
@@ -47,6 +47,7 @@ These are the commands most people use. Each has its own page.
 | [`convert ansible`](/reference/cli/convert-ansible) | Turn an Ansible playbook into circuits. Conn3x only. |
 | [`convert salt`](/reference/cli/convert-salt) | Turn the Salt states one SLS runs into a circuit. Conn3x only. |
 | [`convert puppet`](/reference/cli/convert-puppet) | Turn a Puppet control repo's Hiera data into host data. Conn3x only. |
+| [`convert chef`](/reference/cli/convert-chef) | Turn a Chef cookbook, or a chef-repo's run lists and nodes, into circuits. Conn3x only. |
 | [`generate step`](/reference/cli/generate-step) | Print a step for something a host already has. Conn3x only. |
 | [`each plan`](/reference/cli/each) | Plan every root configuration under a directory in dependency order, or only those a change touched. Conn3x only. |
 | [`lint`](/reference/cli/lint) | Check a circuit's own code for what the circuit grader marks down. Conn3x only. |
@@ -111,5 +112,5 @@ OpenTofu documents the rest in [Environment variables](https://opentofu.org/docs
 | 0 | Success. |
 | 1 | An error, an unknown command, or an option that isn't valid. |
 | 2 | `plan -detailed-exitcode` and `drift`: success, with changes. `fmt`: an error. |
-| 3 | `fmt -check`: some files need formatting. `convert ansible`: some tasks need you. `convert salt`: some states need you. `convert puppet`: some Hiera keys need you. |
+| 3 | `fmt -check`: some files need formatting. `convert ansible`: some tasks need you. `convert salt`: some states need you. `convert puppet`: some Hiera keys need you. `convert chef`: some resources need you. |
 | 127 | A command that only groups subcommands, such as `conn3x state`, run without one. |

@@ -219,6 +219,13 @@ const SHIPPED = [
       /running the UI as more than one instance/i,
     ],
   },
+  {
+    feature: "Chef templates, chef-repos and data bags in convert chef (v0.59.0)",
+    stale: [
+      /`template` resource and data bags don't convert yet/i,
+      /The `template` resource doesn't convert yet/i,
+    ],
+  },
 ];
 
 function files(dir) {
@@ -240,6 +247,13 @@ test("no page calls a shipped feature future work", () => {
       for (const re of stale) if (re.test(text)) hits.push(`${p}: ${feature} matches ${re}`);
   }
   assert.deepEqual(hits, []);
+});
+
+test("the check catches the old Chef converter lines", () => {
+  const old = [
+    "Since v0.58.0, `conn3x convert chef` turns a cookbook's recipes into a circuit without running Ruby, though Chef's `template` resource and data bags don't convert yet.",
+  ];
+  for (const line of old) assert.ok(SHIPPED.some(({ stale }) => stale.some((re) => re.test(line))), line);
 });
 
 test("the check catches the old homepage line", () => {
