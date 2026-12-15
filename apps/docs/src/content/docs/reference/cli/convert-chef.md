@@ -7,7 +7,7 @@ description: Convert a Chef cookbook, or a chef-repo's roles, environments, node
 
 No Ruby runs. The converter reads the static Ruby cookbooks are written in, so you don't need Chef, Cinc or Ruby on the machine, and nothing in the cookbook runs while it converts.
 
-This command is Conn3x only, and new in v0.58.0. Templates, chef-repos and data bags are new in v0.59.0.
+This command is Conn3x only, and new in v0.58.0. Templates, chef-repos, data bags, loops, guards on any resource and `:before` are new in v0.59.0.
 
 <!-- TODO: confirm the version above once the release that ships conn3x#2076, #2081 and #2086 is tagged. -->
 
@@ -242,7 +242,7 @@ These seventeen resource types are the ones the converter knows. "Converts with 
 | `remote_file` | [`download`](/modules/download), from an `http` or `https` source with a 64-digit SHA-256 `checksum` | | Any other source, no `checksum`, `:delete` |
 | `directory` | [`directory`](/modules/directory), with `recursive` | No `mode`: the step sets `0755`. Without `recursive true`, Chef fails when the parent is missing, and the step creates it. | |
 | `link` | A symbolic link, with `to` | | `owner`, `group` and `mode`, a hard link |
-| `execute`, `bash` | [`command`](/modules/command), with `creates` or `not_if` and `only_if` strings as its `unless`; the command, or `bash`'s `code`, runs in `cwd`, or in `/` as Chef runs it, as `user`, with `environment` | Where the command ran and its guards still say to run it, Chef runs it again on the next converge, and Conn3x fails the step. Chef's default timeout of 3600 seconds has no equivalent. | No guard at all, since Chef runs it on every converge and a command step once; a guard Chef would run as another user or with another environment than the resource's |
+| `execute`, `bash` | [`command`](/modules/command), with `creates`, `not_if` and `only_if` strings joined into its `unless` in the order Chef checks them: the `only_if`s, then the `not_if`s, then `creates`; the command, or `bash`'s `code`, runs in `cwd`, or in `/` as Chef runs it, as `user`, with `environment` | Where the command ran and its guards still say to run it, Chef runs it again on the next converge, and Conn3x fails the step. Chef's default timeout of 3600 seconds has no equivalent. | No guard at all, since Chef runs it on every converge and a command step once; a guard Chef would run as another user or with another environment than the resource's |
 | `user` | [`user`](/modules/user), with `uid`, `gid` as a group's name, `home`, `shell`, `comment`, `system`, `manage_home`, and action `:create`, `[:create, :lock]` or `[:create, :unlock]`. A crypt hash in `password` goes in `password_hash_wo`. `create_home` is always written, since Chef's `manage_home` defaults to `false` and the step's `create_home` to `true`. | | A numeric `gid`, `:remove`, `:modify`, `:manage`, `:lock` or `:unlock` alone, a second resource for the same user |
 | `group` | [`group`](/modules/group), with `gid` and `system` | Chef empties a group's members on every converge unless the resource lists them or sets `append true`; a group step leaves them alone. | `members`, the same group without members when it commonly grants privileges, such as `sudo`, `wheel` or `docker`, `:remove`, `:modify`, `:manage`, a second resource for the same group |
 | `cron_d`, `cron` | [`cron`](/modules/cron), a file of its own in `/etc/cron.d`, with `command`, `user`, the five time fields as numbers, `*`, ranges, steps and lists, or `predefined_value` or `time` as an `@` schedule | `cron` keeps the job in the user's crontab: delete it from there once. `cron_d` writes the file Chef does, `0600`. | `%` in the command, a command that looks like it holds a secret, such as `mysql -p`, two resources for one `/etc/cron.d` file |
@@ -252,9 +252,84 @@ These seventeen resource types are the ones the converter knows. "Converts with 
 
 `file`, `cookbook_file`, `remote_file`, `directory` and `link` each take `path`, `owner`, `group` and `mode`, though `link` takes no `owner`, `group` or `mode`, and action `:create`, `:delete` or `:nothing`, though `remote_file` takes no `:delete`.
 
-<!-- TODO(#2088): once PR 12 merges, string not_if and only_if on resources other than execute and bash become a probe above the step; update the guard rows and "What isn't converted yet". -->
+Anything that looks like a secret, in a command, a URL, a name or an attribute, sends its resource to review, and the reason never quotes it. So does `ignore_failure true` or `ignore_failure :quiet`, since Chef carries on past the failure and a failed step stops that host's later steps. `ignore_failure false` converts.
 
-A string `not_if` or `only_if` on any resource other than `execute` and `bash` sends that resource to review. Anything that looks like a secret, in a command, a URL, a name or an attribute, sends its resource to review too, and the reason never quotes it.
+### Guards on other resources
+
+Since v0.59.0, a string `not_if` or `only_if` on a resource other than `execute` and `bash` becomes a [probe](/reference/circuits/steps#probe) right above the step, and the step's `only_if` reads its exit code. The probe checks the guards in the order Chef does: the `only_if`s first, then the `not_if`s. Like Chef's, each runs in a `sh -c` of its own, in `/`.
+
+`tools/recipes/default.rb`:
+
+```ruby
+file '/etc/app/feature.conf' do
+  content "enabled\n"
+  mode '0644'
+  only_if 'test -d /etc/app'
+  not_if 'test -f /etc/app/feature.lock'
+end
+```
+
+```hcl
+  # Chef: tools/recipes/default.rb line 5, file[/etc/app/feature.conf]
+  # TODO(convert): The probe runs on every plan and refresh too.
+  probe "etc_app_feature_conf_file_guards" {
+    command = "cd / || exit; ! sh -c 'test -d /etc/app' || sh -c 'test -f /etc/app/feature.lock'"
+  }
+  step "etc_app_feature_conf_file" {
+    only_if = data.conn3x_command.tools__etc_app_feature_conf_file_guards[each.key].exit_code != 0
+    file {
+      path    = "/etc/app/feature.conf"
+      content = "enabled\n"
+      mode    = "0644"
+    }
+  }
+```
+
+A guard stays for review, with its resource, where a probe can't stand in for it:
+
+- inside an `if` or `case` on the platform, since a probe runs on every host;
+- below a resource with an `:immediately` notification, since Chef runs that notification before it checks the guard, and a probe doesn't wait for it;
+- on a resource that only a notification runs;
+- where it looks like it holds a credential, such as `mysql -p` or `--password=`.
+
+```text
+  tools/recipes/review.rb line 11, file[/etc/app/extra.conf]: has a guard, and a probe doesn't wait for the :immediately notifications Chef runs above it
+  tools/recipes/review.rb line 22, package[policycoreutils-python-utils]: has a guard in an if or case, and a probe runs on every host
+```
+
+### Loops
+
+Since v0.59.0, `.each` over a literal list of text or whole numbers, such as `%w(git curl).each do |p|` or `['a', 'b'].each`, repeats its body for each item, as Chef does. Each item gets steps of its own, in the order Chef converges them. The converter doesn't use `for_each`, because a `for_each` step runs its items together, in no fixed order.
+
+```ruby
+%w(git curl).each do |p|
+  package p
+end
+```
+
+```hcl
+  # Chef: tools/recipes/default.rb line 2, package[git]
+  step "git_package" {
+    package {
+      name = "git"
+    }
+  }
+
+  # Chef: tools/recipes/default.rb line 2, package[curl]
+  step "curl_package" {
+    package {
+      name = "curl"
+    }
+  }
+```
+
+A loop over anything else, such as an attribute, a loop in a loop, `each_with_index`, a `{ |x| }` block, and `include_recipe` in a loop send the whole file to review, as below.
+
+There's a limit on how far loops expand: 10,000 resources and attribute sets, or 16 MiB of values, for the whole run. With `-nodes`, every node's run draws on that one budget, and nodes that converge the same recipes count once. Past it, no recipe of the run converts:
+
+```text
+  tools/recipes/big.rb line 1, recipe[tools::big]: brings what the loops of the run make to more than 10000 resources and attribute sets, or 16777216 bytes, the most the converter expands, so no recipe of the run converts
+```
 
 ### Any other resource
 
@@ -304,14 +379,18 @@ The same whole-file rule covers the rest of what a recipe can do in Ruby:
   ```
 
 - a property, guard or notification written as a Ruby block, such as `not_if { ::File.exist?('/x') }`;
-- an `if` on anything but the platform, and `include_recipe` inside an `if` or `case`;
+- an `if` on anything but the platform, and `include_recipe` inside an `if`, `case` or loop;
+- a loop that isn't `.each` over a literal list, or a loop in a loop:
+
+  ```text
+    tools/recipes/nested.rb line 2, recipe[tools::nested]: has a loop in a loop; that could add, drop or change resources in it or any recipe of the run, so the whole file, with 0 resources, is left for review, and no recipe of the run converts
+  ```
+
 - setting an attribute without `node.`;
 - a node attribute used with a method after it, such as `node['base']['admins'].join(' ')`, or anything other than a node attribute inside `#{}`;
 - Ruby such as `send` or `eval`.
 
 So does Ruby that Chef loads into every run before any recipe, from each cookbook of the run: libraries, custom resources, definitions, Ohai plugins, an attribute file that does more than set attributes, and a `metadata.rb` the converter doesn't follow. Every file read must be in its cookbook's directory: a link out of it, or a FIFO or a device, stops the run with an error.
-
-<!-- TODO(#2088): once PR 12 merges, `.each` over a literal list converts, one step per item; take loops out of the whole-file list. -->
 
 ## Notifications
 
@@ -327,9 +406,47 @@ Handlers run once, in the order Chef first queues them, at the end of the run, o
 
 A notification is matched as Chef matches it, by type and name exactly. One the converter can't match, one to a resource left for review, any other action, and a notification from a resource that does nothing unless notified leave the resource with the notification for review.
 
-<!-- TODO(#2088): once PR 12 merges, :before to an execute or bash with action :nothing becomes a prereq; add a row. -->
+### :before
 
-`:before` stays for review.
+Since v0.59.0, `notifies :run, 'execute[x]', :before`, to an `execute` or `bash` with `action :nothing`, becomes a [`prereq`](/reference/circuits/rescues#prereq) that runs before the notifying step. A note says how the timing differs: Chef runs it just before the resource, and only where the resource changes, while a prereq runs before any step, where the plan shows its step changing, and everywhere on the first apply.
+
+```ruby
+execute 'stop-app' do
+  command 'systemctl stop app'
+  action :nothing
+end
+
+file '/opt/app/release' do
+  content "2.1\n"
+  mode '0644'
+  notifies :run, 'execute[stop-app]', :before
+end
+```
+
+```hcl
+  # Chef: tools/recipes/default.rb line 12, execute[…], does nothing unless notified, and becomes a prereq.
+
+  # Chef: tools/recipes/default.rb line 12, execute[…], when notified to :run
+  # TODO(convert): Chef runs :before just before the resource, where it changes; a prereq runs before any step, where the plan shows its step changing, and everywhere on the first apply. The apply stops if the plan then differs.
+  # TODO(convert): Chef stops the command after 3600 seconds, its default timeout; a command step has no timeout to set.
+  prereq "execute_line_12_before" {
+    before = [step.opt_app_release_file]
+    command {
+      command = "cd / || exit; systemctl stop app"
+    }
+  }
+
+  # Chef: tools/recipes/default.rb line 17, file[/opt/app/release]
+  step "opt_app_release_file" {
+    file {
+      path    = "/opt/app/release"
+      content = "2.1\n"
+      mode    = "0644"
+    }
+  }
+```
+
+`:before` on a resource with guards stays for review, since Chef checks the guards before it decides and a prereq can't. So does `:before` to anything other than an `execute` or `bash`.
 
 ## Templates
 
@@ -690,8 +807,9 @@ Exit code 3 lets a CI job fail until nothing is left to finish.
 Each of these goes to review today:
 
 - **Resource types not in the [table](#resources-it-converts)**, such as `mount`, `apt_update`, `ruby_block`, `log` and custom resources, and properties the converter doesn't know. Each sends its whole run to review.
-- **Ruby beyond what a recipe declares**: blocks, loops, `if` on anything but the platform, method calls on attributes, libraries and definitions.
-- **String guards on resources other than `execute` and `bash`**, and `:before` notifications.
+- **Ruby beyond what a recipe declares**: blocks, loops other than `.each` over a literal list, `if` on anything but the platform, method calls on attributes, libraries and definitions.
+- **`ignore_failure`**, and guards a probe can't stand in for, such as one in a platform branch or below an `:immediately` notification.
+- **`:before`** on a resource with guards, or to anything other than an `execute` or `bash`.
 - **A `package` `version`**, and actions such as `:restart` or `:reload` on a resource itself.
 - **Encrypted data bag items and chef-vault**, and Policyfiles.
 - **A template from another cookbook**, and ERB beyond the tags [above](#templates).
