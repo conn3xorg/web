@@ -1,7 +1,7 @@
 ---
 title: "What \"needs you\" means in a conversion"
 description: "conn3x convert ends with a list: the things that need you, then the notes. They mean different things, they change the exit code differently, and there's an order to working through them that saves a second pass."
-date: 2026-12-23
+date: 2026-12-30
 author: James Conway
 ---
 

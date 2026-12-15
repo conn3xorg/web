@@ -1,7 +1,7 @@
 ---
 title: "Chef to Conn3x: bring the whole chef-repo"
 description: "In v0.58.0, conn3x convert chef read one recipe. In v0.59.0 it reads a chef-repo: roles, environments, nodes, data bags, loops, and templates checked byte for byte against Cinc. Here's what converts, what stays for you, and why."
-date: 2026-12-22
+date: 2026-12-23
 author: James Conway
 ---
 
@@ -156,4 +156,4 @@ With `-nodes`, the first node of each run list spends from that budget. Every ot
 
 `conn3x convert chef` is in preview, and it converts seventeen resource types; everything else is marked for you. Point it at a copy of your chef-repo with `-run-list` for the role you know best, and read the list it prints on standard error before you read the circuit. The [convert chef reference](https://docs.conn3x.org/reference/cli/convert-chef) has every option and every reason, and the [v0.59.0 release notes](https://github.com/conn3xorg/conn3x/releases/tag/v0.59.0) have the rest of the release.
 
-Tomorrow we'll go through that list properly: what "needs you" means, and how to work through one.
+Next week we'll go through that list properly: what "needs you" means, and how to work through one.
