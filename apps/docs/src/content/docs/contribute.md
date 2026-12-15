@@ -60,6 +60,7 @@ Don't open a public issue for a vulnerability. Email [security@conn3x.org](mailt
 
 Published advisories, newest first:
 
+- [GHSA-49x9-pjp3-38rh](https://github.com/conn3xorg/conn3x/security/advisories/GHSA-49x9-pjp3-38rh): `convert ansible`, `convert salt` and `convert puppet` followed links out of the tree they read, so a playbook, state tree or control repo could copy a file from your machine, such as a credential, into the circuit. Fixed in v0.59.0. See [Roles you didn't write](/reference/cli/convert-ansible#roles-you-didnt-write).
 - [GHSA-474c-cggq-928f](https://github.com/conn3xorg/conn3x/security/advisories/GHSA-474c-cggq-928f): `convert ansible` and `convert salt` could write a role's or state's template text into a `.tftpl` as a live `${...}` or `%{...}` directive, which ran on your machine at apply. Fixed in v0.58.0. See [Roles you didn't write](/reference/cli/convert-ansible#roles-you-didnt-write).
 - [GHSA-pvv7-6hq6-m2pf](https://github.com/conn3xorg/conn3x/security/advisories/GHSA-pvv7-6hq6-m2pf): values from `conn3x_secrets`, `conn3x_hostdata` and `conn3x_ssh_tunnel` could be saved in state and plan files. Fixed in v0.33.0.
 - [GHSA-vw46-5wwm-wc8g](https://github.com/conn3xorg/conn3x/security/advisories/GHSA-vw46-5wwm-wc8g): `convert ansible` wrote role strings into HCL unescaped, so a role could make the circuit evaluate an expression. Fixed in v0.24.0.

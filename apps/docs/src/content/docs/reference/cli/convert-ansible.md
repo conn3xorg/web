@@ -160,6 +160,8 @@ Start with `templates/`. `templatefile` renders each `.tftpl` on your machine, a
 
 Before v0.58.0 that didn't always hold. A `$` or `%` split from its `{` by a Jinja comment or tag came out as a live directive, and a role written to do it could read a file on your machine and write it to your hosts ([GHSA-474c-cggq-928f](https://github.com/conn3xorg/conn3x/security/advisories/GHSA-474c-cggq-928f)). If you converted a role you didn't write with v0.41.0 to v0.57.1, convert it again with v0.58.0 or later and diff the new `templates/` against the old. A template that changed held a directive.
 
+Then look at links. Until v0.59.0 some reads followed a link wherever it led. A `group_vars/all.yml` beside the inventory that links to a credentials file in your home directory put that file's values into the circuit, and a role's `vars`, `tasks` or `import_tasks` file could do the same ([GHSA-49x9-pjp3-38rh](https://github.com/conn3xorg/conn3x/security/advisories/GHSA-49x9-pjp3-38rh)). Since v0.59.0 every read stays inside the playbook's directory, or the role's, and `group_vars` and `host_vars` stay inside the inventory's directory. A relative link that stays inside still works. An absolute link isn't followed, even to a file inside. A role or an `import_tasks` file named with `../` or an absolute path, or reached through a link out, goes to review. If you converted a playbook you didn't write with v0.9.0 to v0.58.0, convert it again with v0.59.0 or later and diff the output against the old.
+
 ## Exit codes
 
 | Code | Meaning |
