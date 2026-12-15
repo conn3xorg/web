@@ -136,7 +136,7 @@ So we didn't guess. We recorded what Cinc 19.4.46 printed on Debian 13 and Rocky
 
 `data_bag_item('users', 'deploy')['shell']` reads `data_bags/users/deploy.json` and becomes a literal, in a recipe, an attribute file or a template's variables. Encrypted items, chef-vault items and anything that looks like a secret stay for review, and the reason never quotes the item. The converter decrypts nothing.
 
-`.each` over a literal list becomes one step per item. It doesn't use `for_each`, because a `for_each` step runs its items together in no fixed order, and Chef converges them one after another. A string `not_if` or `only_if` becomes a probe right above the step, or, on `execute` and `bash`, part of the step's own `unless`, checked in Chef's order: `only_if`, then `not_if`, then `creates`. And `notifies :run, 'execute[x]', :before` becomes a `prereq` when the target has `action :nothing` and the notifying resource has no guards, with a note on how its timing differs from Chef's.
+`.each` over a literal list becomes one step per item. It doesn't use `for_each`, because a `for_each` step runs its items together in no fixed order, and Chef converges them one after another. A string `not_if` or `only_if` becomes a probe right above the step, or, on `execute` and `bash`, part of the step's own `unless`, checked in Chef's order: `only_if`, then `not_if`, then `creates`. And `notifies :run, 'execute[x]', :before` becomes a `prereq` when the target has `action :nothing` and neither it nor the notifying resource has guards, with a note on how its timing differs from Chef's.
 
 ## What goes to review, and why
 
