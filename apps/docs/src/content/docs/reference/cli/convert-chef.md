@@ -9,8 +9,6 @@ No Ruby runs. The converter reads the static Ruby cookbooks are written in, so y
 
 This command is Conn3x only, and new in v0.58.0. Templates, chef-repos, data bags, loops, guards on any resource and `:before` are new in v0.59.0.
 
-<!-- TODO: confirm the version above once the release that ships conn3x#2076, #2081 and #2086 is tagged. -->
-
 ## Usage
 
 ```sh
