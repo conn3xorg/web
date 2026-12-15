@@ -11,3 +11,7 @@
   ! Cross-Origin-Resource-Policy
   Cross-Origin-Resource-Policy: cross-origin
   Cache-Control: public, max-age=3600
+
+# Data for the circuit directory and the builder, not a page: keep it out of the index.
+/circuits.json
+  X-Robots-Tag: noindex
