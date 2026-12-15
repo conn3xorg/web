@@ -49,7 +49,7 @@ Managed by the <%= @team %> team.
 <% end -%>
 ```
 
-We ran it with a `conn3x` built from main the week of the release:
+We ran it with v0.59.0, with the template at `templates/motd.erb` in the cookbook:
 
 ```sh
 conn3x convert chef -run-list 'role[web]' -out out/web.circuit.hcl chef-repo
@@ -136,7 +136,7 @@ So we didn't guess. We recorded what Cinc 19.4.46 printed on Debian 13 and Rocky
 
 `data_bag_item('users', 'deploy')['shell']` reads `data_bags/users/deploy.json` and becomes a literal, in a recipe, an attribute file or a template's variables. Encrypted items, chef-vault items and anything that looks like a secret stay for review, and the reason never quotes the item. The converter decrypts nothing.
 
-`.each` over a literal list becomes one step per item. It doesn't use `for_each`, because a `for_each` step runs its items together in no fixed order, and Chef converges them one after another. A string `not_if` or `only_if` on any resource becomes a probe right above the step, checked in Chef's order: `only_if`, then `not_if`, then `creates`. And `notifies :run, 'execute[x]', :before` becomes a `prereq`, with a note on how its timing differs from Chef's.
+`.each` over a literal list becomes one step per item. It doesn't use `for_each`, because a `for_each` step runs its items together in no fixed order, and Chef converges them one after another. A string `not_if` or `only_if` becomes a probe right above the step, or, on `execute` and `bash`, part of the step's own `unless`, checked in Chef's order: `only_if`, then `not_if`, then `creates`. And `notifies :run, 'execute[x]', :before` becomes a `prereq` when the target has `action :nothing` and the notifying resource has no guards, with a note on how its timing differs from Chef's.
 
 ## What goes to review, and why
 
@@ -144,7 +144,7 @@ Here's the change you'll feel most. In v0.58.0, one `log` or `apt_update` sent t
 
 Some things still take the whole file: a name Chef has no resource for, a property Chef doesn't have, Ruby in a block such as `not_if { ::File.exist?('/x') }`, and resources that run at compile time, like `hostname`, unless they set `compile_time false`. The reason is how Chef works. It compiles a recipe by running it, so Ruby the converter can't follow could add, drop or change any resource after it. Rather than convert a run that might not be the run Chef would do, it hands you the file.
 
-`ignore_failure true` stays too. A failed step stops that host's later steps, and nothing in Conn3x carries on past it, so converting it would quietly change what happens on a bad day. Nested loops, `each_with_index`, loops over an attribute, role cycles and Policyfile nodes go to review as well.
+A resource with `ignore_failure true` stays for review on its own. A failed step stops that host's later steps, and nothing in Conn3x carries on past it, so converting it would quietly change what happens on a bad day. Nested loops, `each_with_index`, loops over an attribute, role cycles and Policyfile nodes go to review as well.
 
 ## Big repos, flat memory
 
