@@ -43,6 +43,7 @@ Hiera picks a node's files with interpolations such as `%{trusted.certname}`. Ho
 | `%{facts.os.family}` | `{facts_os_family}` | `os_family`, as `RedHat` or `Debian` | Windows |
 | `%{facts.os.name}` | `{facts_os_name}` | `os_id`, as `Debian`, `Ubuntu`, `Rocky`, `AlmaLinux`, `RedHat` or `Fedora` | Any other OS, such as CentOS Stream or Windows |
 | `%{facts.os.release.full}` | `{facts_os_release_full}` | `os_version`, on Ubuntu, Rocky Linux, AlmaLinux, RHEL and Fedora | Debian, and any OS not named |
+| `%{facts.os.release.major}` | `{facts_os_release_major}` | `os_version`: all of it on Ubuntu, so `24.04`, and the part before the first dot on Debian and the Red Hat family, so `13` or `10` | A host with no `os_version`, such as Debian testing, and any OS not named |
 | `%{facts.os.distro.codename}` | `{facts_os_distro_codename}` | `os_codename`, on Debian and Ubuntu | Rocky Linux, AlmaLinux, RHEL, Fedora, and any OS not named |
 | `%{facts.os.architecture}` | `{facts_os_architecture}` | `arch`: `amd64` for `x86_64` on Debian and Ubuntu, `x86_64` on the Red Hat family, `aarch64` on both | Any other architecture, such as `i686`, and Windows |
 | `%{facts.processors.count}` | `{facts_processors_count}` | `cpus`, as a string | |
@@ -58,15 +59,17 @@ These are the expressions, as `hierarchy.yaml` writes them:
 facts_os_family          = { redhat = "RedHat", debian = "Debian" }[data.conn3x_host.facts[each.key].os_family]
 facts_os_name            = { almalinux = "AlmaLinux", debian = "Debian", fedora = "Fedora", rhel = "RedHat", rocky = "Rocky", ubuntu = "Ubuntu" }[data.conn3x_host.facts[each.key].os_id]
 facts_os_release_full    = { almalinux = data.conn3x_host.facts[each.key].os_version, fedora = data.conn3x_host.facts[each.key].os_version, rhel = data.conn3x_host.facts[each.key].os_version, rocky = data.conn3x_host.facts[each.key].os_version, ubuntu = data.conn3x_host.facts[each.key].os_version }[data.conn3x_host.facts[each.key].os_id]
+facts_os_release_major   = { almalinux = split(".", data.conn3x_host.facts[each.key].os_version)[0], debian = data.conn3x_host.facts[each.key].os_version, fedora = split(".", data.conn3x_host.facts[each.key].os_version)[0], rhel = split(".", data.conn3x_host.facts[each.key].os_version)[0], rocky = split(".", data.conn3x_host.facts[each.key].os_version)[0], ubuntu = data.conn3x_host.facts[each.key].os_version }[data.conn3x_host.facts[each.key].os_version == "" ? "" : data.conn3x_host.facts[each.key].os_id]
 facts_os_distro_codename = { debian = data.conn3x_host.facts[each.key].os_codename, ubuntu = data.conn3x_host.facts[each.key].os_codename }[data.conn3x_host.facts[each.key].os_id]
 facts_os_architecture    = { debian = { x86_64 = "amd64", aarch64 = "aarch64" }, redhat = { x86_64 = "x86_64", aarch64 = "aarch64" } }[data.conn3x_host.facts[each.key].os_family][data.conn3x_host.facts[each.key].arch]
 facts_processors_count   = tostring(data.conn3x_host.facts[each.key].cpus)
 facts_networking_ip      = data.conn3x_host.facts[each.key].ipv4
 ```
 
-Each one looks the host up in an object that names only the hosts where `conn3x_host` gives what Facter gives. Any other host has no key there, so the plan stops with an error instead of reading a file Puppet wouldn't. That's what the last column of the table means. Two cells fail because Facter reads somewhere `conn3x_host` doesn't:
+Each one looks the host up in an object that names only the hosts where `conn3x_host` gives what Facter gives. Any other host has no key there, so the plan stops with an error instead of reading a file Puppet wouldn't. That's what the last column of the table means. Three cells fail because Facter reads somewhere `conn3x_host` doesn't:
 
 - **`os.release.full` on Debian.** Facter reads `/etc/debian_version`, such as `13.1`, where `os_version` is os-release's `13`.
+- **`os.release.major` with no `os_version`.** Debian testing has no `VERSION_ID`, and Facter reads `trixie/sid` from `/etc/debian_version`.
 - **`os.distro.codename` on the Red Hat family.** Facter reads the name in brackets in `/etc/redhat-release`, and `os_codename` is empty there.
 
 If your hierarchy uses one of those on hosts it fails for, set that variable yourself, from a map you keep or a local fact, and check it against what `facter` prints on the host.
