@@ -58,7 +58,7 @@ From a cookbook, the output declares three variables and one circuit named after
 - `<cookbook>_hosts`, a map of host name to address, for you to set. The `site` cookbook gives `site_hosts`.
 - `ssh_user` and `ssh_private_key_file`, for the `ssh` block.
 
-The `ssh` block sets `become = true`, since Chef converges as root. Each step sits under a `# Chef: FILE line N, type[name]` comment that points back at the resource, and is named after the resource's name and type, so `package 'nginx'` gives `nginx_package`. An `execute` or `bash` resource is the exception: its name is often its command, which can hold a password no pattern spots, so it's never shown. The comment says `execute[…]`, and the step is named after its line, as `execute_line_17`.
+The `ssh` block sets `become = true`, since Chef converges as root. Each step sits under a `# Chef: FILE line N, type[name]` comment that points back at the resource, and is named after the resource's name and type, so `package 'nginx'` gives `nginx_package`. An `execute` or `bash` resource is the exception: its name is often its command, which can hold a password no pattern spots, so it's never shown. The comment says `execute[…]`, and the step is named after its line, as `execute_line_17`. The titles of `script`, `ksh`, `csh`, `perl`, `python`, `ruby`, `batch` and `powershell_script` resources, which stay for review, are hidden the same way, as `python[…]`.
 
 From a chef-repo, the hosts come from the nodes with `-nodes`, or a `<run_list>_hosts` variable with `-run-list`: `role[web]` gives `role_web_hosts`.
 
@@ -230,7 +230,7 @@ Beside it, `-out` wrote `files/site/index.html` and `templates/site/site.conf.tf
 
 ## Resources it converts
 
-These seventeen resource types are the ones the converter knows. "Converts with a note" means the step is written, with a `TODO(convert)` comment above it naming something to check or do once. "Stays for review" lists the main reasons. A value the step can't take, such as a `version` on a `package`, sends that one resource to review on its own. A property the converter doesn't know at all, such as `options` on a `package`, is another matter: see [Any other resource](#any-other-resource).
+These seventeen resource types are the ones the converter knows. "Converts with a note" means the step is written, with a `TODO(convert)` comment above it naming something to check or do once. "Stays for review" lists the main reasons. A value the step can't take, such as a `version` on a `package`, sends that one resource to review on its own. So does a property Chef has that the converter doesn't take, such as `options` on a `package`, even on a resource with `action :nothing`, which then doesn't become a handler. A property Chef doesn't have for that resource is another matter: see [Any other resource](#any-other-resource).
 
 | Chef resource | Step | Converts with a note | Stays for review |
 | --- | --- | --- | --- |
@@ -323,7 +323,11 @@ end
   }
 ```
 
-A loop over anything else, such as an attribute, a loop in a loop, `each_with_index`, a `{ |x| }` block, and `include_recipe` in a loop send the whole file to review, as below.
+A loop over anything else, such as an attribute, a loop in a loop, `each_with_index`, a `{ |x| }` block, and `include_recipe` in a loop send the whole file to review, as [below](#any-other-resource). `node['users'].each` gives:
+
+```text
+  tools/recipes/attr.rb line 1, recipe[tools::attr]: loops over an attribute, not a literal list; that could add, drop or change resources in it or any recipe of the run, so the whole file, with 1 resource, is left for review, and no recipe of the run converts
+```
 
 There's a limit on how far loops expand: 10,000 resources and attribute sets, or 16 MiB of values, for the whole run. With `-nodes`, every node's run draws on that one budget, and nodes that converge the same recipes count once. Past it, no recipe of the run converts:
 
@@ -333,7 +337,7 @@ There's a limit on how far loops expand: 10,000 resources and attribute sets, or
 
 ### Any other resource
 
-Any resource type not in the table, such as `mount`, `apt_update` or `ruby_block`, is a call the converter doesn't know. Chef compiles a recipe by running it, so a call it doesn't know could add, drop or change any resource of the run. The converter can't rule that out, so the whole file goes to review, and no recipe of the run converts. Given this recipe:
+Any other resource Chef has, such as `mount`, `apt_update` or `log`, stays for review on its own, and the rest of the run converts around it. Given this recipe:
 
 ```ruby
 package 'nginx' do
@@ -355,37 +359,34 @@ end
 ```
 
 ```text
-Converted 0 resources. 1 thing needs you; each is marked TODO(convert):
-  rev/recipes/default.rb line 9, recipe[rev::default]: calls mount, which the converter doesn't know; that could add, drop or change resources in it or any recipe of the run, so the whole file, with 4 resources, is left for review, and no recipe of the run converts
-```
-
-Take the `mount` out, and each resource is judged on its own:
-
-```text
-Converted 1 resource. 2 things need you; each is marked TODO(convert):
+Converted 1 resource. 3 things need you; each is marked TODO(convert):
   rev/recipes/default.rb line 1, package[nginx]: sets version at line 2, which the converter doesn't convert yet
   rev/recipes/default.rb line 5, service[nginx]: has action :restart, which Chef runs on every converge and a service step never does
+  rev/recipes/default.rb line 9, mount[/data]: is a resource the converter doesn't convert yet
 2 notes on converted steps to act on once, also marked TODO(convert):
-  rev/recipes/default.rb line 9, directory[/srv/app]: Without recursive true, Chef fails when the parent directory is missing; this step creates it, and any missing above it, with mode 0755.
-  rev/recipes/default.rb line 9, directory[/srv/app]: Set mode if this directory isn't meant to be 0755. The resource sets none, so Chef leaves the mode of one that's already there, and Cinc created a new one 0755 under the umask 022 it ran with; this step sets 0755.
+  rev/recipes/default.rb line 14, directory[/srv/app]: Without recursive true, Chef fails when the parent directory is missing; this step creates it, and any missing above it, with mode 0755.
+  rev/recipes/default.rb line 14, directory[/srv/app]: Set mode if this directory isn't meant to be 0755. The resource sets none, so Chef leaves the mode of one that's already there, and Cinc created a new one 0755 under the umask 022 it ran with; this step sets 0755.
 ```
 
-The same whole-file rule covers the rest of what a recipe can do in Ruby:
+A property Chef has that the converter doesn't take is the same, and the reason names it:
 
-- a property the converter doesn't know on a resource it does, such as `options` on a `package`:
+```text
+  rev/recipes/opts.rb line 1, package[nginx]: sets options at line 2, which the converter doesn't convert yet
+```
+
+Some calls leave the whole file for review instead. Chef compiles a recipe by running it, so a call the converter doesn't know could add, drop or change any resource of the run. The converter can't rule that out, so the whole file goes to review, and no recipe of the run converts. That covers:
+
+- a name Chef has no resource for:
 
   ```text
-    rev/recipes/opts.rb line 2, recipe[rev::opts]: calls options in a package block, which the converter doesn't know; that could add, drop or change resources in it or any recipe of the run, so the whole file, with 2 resources, is left for review, and no recipe of the run converts
+    rev/recipes/bogus.rb line 3, recipe[rev::bogus]: calls frobnicate, which the converter doesn't know; that could add, drop or change resources in it or any recipe of the run, so the whole file, with 2 resources, is left for review, and no recipe of the run converts
   ```
 
-- a property, guard or notification written as a Ruby block, such as `not_if { ::File.exist?('/x') }`;
+- a property Chef doesn't have for that resource, such as `colour` on a `package`;
+- a resource that converges while Chef compiles the run, since it can change what later resources read: one that sets `compile_time` to anything but a literal `false`, and `hostname` or `ohai_hint` unless they set `compile_time false`;
+- a resource, property, guard or notification written as a Ruby block, such as `not_if { ::File.exist?('/x') }` or a `ruby_block`'s `block`;
 - an `if` on anything but the platform, and `include_recipe` inside an `if`, `case` or loop;
-- a loop that isn't `.each` over a literal list, or a loop in a loop:
-
-  ```text
-    tools/recipes/nested.rb line 2, recipe[tools::nested]: has a loop in a loop; that could add, drop or change resources in it or any recipe of the run, so the whole file, with 0 resources, is left for review, and no recipe of the run converts
-  ```
-
+- a loop that isn't `.each` over a literal list, or a loop in a loop, as in [Loops](#loops);
 - setting an attribute without `node.`;
 - a node attribute used with a method after it, such as `node['base']['admins'].join(' ')`, or anything other than a node attribute inside `#{}`;
 - Ruby such as `send` or `eval`.
@@ -741,7 +742,12 @@ These stay for review too:
 - a whole item, `data_bag_item('users', 'deploy')` with no key after it;
 - an item that isn't in `data_bags/` by that exact name, since Chef fails the run;
 - a key the item doesn't hold;
-- a value that looks like a secret, or a bag, item or key named like one, so anything read from a bag called `secrets`;
+- a value that looks like a secret, or a bag, item or key named like one, so anything read from a bag called `secrets`, however plain the item:
+
+  ```text
+    accounts/recipes/default.rb line 5, user[deploy]: reads data_bag_item('secrets', 'plain')['shell'] at line 6, which looks like it holds a secret; the converter writes none in the circuit
+  ```
+
 - a number with a fraction.
 
 ### Encrypted items
@@ -806,8 +812,8 @@ Exit code 3 lets a CI job fail until nothing is left to finish.
 
 Each of these goes to review today:
 
-- **Resource types not in the [table](#resources-it-converts)**, such as `mount`, `apt_update`, `ruby_block`, `log` and custom resources, and properties the converter doesn't know. Each sends its whole run to review.
-- **Ruby beyond what a recipe declares**: blocks, loops other than `.each` over a literal list, `if` on anything but the platform, method calls on attributes, libraries and definitions.
+- **Resource types not in the [table](#resources-it-converts)**, such as `mount`, `apt_update` and `log`, and properties Chef has that the converter doesn't take, such as a package's `options`. Each leaves its own resource for review.
+- **Ruby beyond what a recipe declares**: blocks, such as a `ruby_block`, loops other than `.each` over a literal list, `if` on anything but the platform, method calls on attributes, compile-time resources, libraries, custom resources and definitions. Each leaves its whole file for review, and no recipe of the run converts.
 - **`ignore_failure`**, and guards a probe can't stand in for, such as one in a platform branch or below an `:immediately` notification.
 - **`:before`** on a resource with guards, or to anything other than an `execute` or `bash`.
 - **A `package` `version`**, and actions such as `:restart` or `:reload` on a resource itself.
