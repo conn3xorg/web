@@ -335,6 +335,14 @@ There's a limit on how far loops expand: 10,000 resources and attribute sets, or
   tools/recipes/big.rb line 1, recipe[tools::big]: brings what the loops of the run make to more than 10000 resources and attribute sets, or 16777216 bytes, the most the converter expands, so no recipe of the run converts
 ```
 
+A second limit covers every resource, in a loop or not: at most 250,000 resources in a run, holding at most 64 MiB once their attribute reads are settled. That counts the text `"#{}"` builds, each `cookbook_file` and template source read, and a template's source again for each resource that renders it. A cookbook can't make the converter read a big value thousands of times over. Past it, no recipe of the run converts:
+
+```text
+  tools/recipes/default.rb line 1, recipe[tools::default]: brings what the resources of the run hold to more than 250000 resources, or 67108864 bytes once their attribute reads are settled, the most the converter converts, so no recipe of the run converts
+```
+
+With `-nodes`, the first node of each run list counts against those 250,000 resources and 64 MiB. The other nodes that share a run list are compiled only to be compared with the first, and they draw on a separate budget of 1,000,000 resources, or 256 MiB, between them.
+
 ### Any other resource
 
 Any other resource Chef has, such as `mount`, `apt_update` or `log`, stays for review on its own, and the rest of the run converts around it. Given this recipe:
