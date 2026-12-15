@@ -359,8 +359,8 @@ test("the count check catches the old counts", () => {
   assert.deepEqual(badCounts(`${windowsOut} of its ${windows.length} modules are out of experimental`), []);
 });
 
-// Named in an Experimental row but stable apart from that row's case: SUSE only, or the ssh setting, not the step.
-const ROW_ONLY = new Set(["repository", "package_sources", "container"]);
+// Named in an Experimental row but stable apart from that row's case: SUSE or Arch only, or the ssh setting, not the step.
+const ROW_ONLY = new Set(["repository", "package_sources", "container", "package"]);
 
 test("maturity rows and module pages agree on what's experimental", () => {
   const rows = readFileSync("apps/docs/src/content/docs/reference/maturity.md", "utf8")

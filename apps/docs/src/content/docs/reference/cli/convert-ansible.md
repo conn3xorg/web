@@ -152,6 +152,14 @@ When every task converts, the summary is one line:
 Converted all 9 tasks.
 ```
 
+## Roles you didn't write
+
+A converted circuit runs on the machine you apply it from, where your keys and files are. So a role from Ansible Galaxy, or from another team, deserves the review you'd give their code before you apply what the converter wrote.
+
+Start with `templates/`. `templatefile` renders each `.tftpl` on your machine, and it runs any `${...}` or `%{...}` in it as code, `file()` included. The converter writes the role's own text with those escaped, as `$${` and `%%{`. So a live directive in a converted template should come from a `{{ }}` or `{% %}` in the role's template, and nowhere else.
+
+Before v0.58.0 that didn't always hold. A `$` or `%` split from its `{` by a Jinja comment or tag came out as a live directive, and a role written to do it could read a file on your machine and write it to your hosts ([GHSA-474c-cggq-928f](https://github.com/conn3xorg/conn3x/security/advisories/GHSA-474c-cggq-928f)). If you converted a role you didn't write with v0.41.0 to v0.57.1, convert it again with v0.58.0 or later and diff the new `templates/` against the old. A template that changed held a directive.
+
 ## Exit codes
 
 | Code | Meaning |
