@@ -514,6 +514,8 @@ Start with `templates/`. `templatefile` renders each `.tftpl` on your machine, a
 
 Before v0.58.0 that didn't always hold. A `$` or `%` split from its `{` by a Jinja comment or tag came out as a live directive, and a state written to do it could read a file on your machine and write it to your hosts ([GHSA-474c-cggq-928f](https://github.com/conn3xorg/conn3x/security/advisories/GHSA-474c-cggq-928f)). If you converted states you didn't write with v0.54.0 to v0.57.1, convert them again with v0.58.0 or later and diff the new `templates/` against the old. A template that changed held a directive.
 
+Then look at `files/`. Until v0.59.0 a `salt://` source of a `file.managed`, a template or a `pkgrepo` key could be a link out of the state tree, or sit under a linked directory, and the converter copied whatever it pointed at, an SSH key included ([GHSA-49x9-pjp3-38rh](https://github.com/conn3xorg/conn3x/security/advisories/GHSA-49x9-pjp3-38rh)). Since v0.59.0 a source is read the way an SLS is: through the state tree, with absolute links not followed, and a source over 10 MiB stays for review. If you converted states you didn't write with v0.54.0 to v0.58.0, convert them again with v0.59.0 or later and diff the output against the old.
+
 ## The review report
 
 The summary on standard error counts states. Each state left for review is listed with its file, line, ID and function, and why. Notes on converted steps follow under a heading of their own; they don't change the exit code.
