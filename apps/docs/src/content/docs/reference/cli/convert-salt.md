@@ -506,6 +506,14 @@ A requisite or `use` that names a state an if can leave out, where the naming st
 
 A template with other `pillar` or `salt[...]` calls, a filter, `{% for %}`, another grain printed, a name neither `context` nor `defaults` sets, Windows line endings or a `#jinja2:` line stays for review.
 
+### States you didn't write
+
+A converted circuit runs on the machine you apply it from, where your keys and files are. So a formula from GitHub, or states from another team, deserve the review you'd give their code before you apply what the converter wrote.
+
+Start with `templates/`. `templatefile` renders each `.tftpl` on your machine, and it runs any `${...}` or `%{...}` in it as code, `file()` included. The converter writes the template's own text with those escaped, as `$${` and `%%{`. So a live directive in a converted template should come from a `{{ }}` or `{% %}` in the Salt template, and nowhere else.
+
+Before v0.58.0 that didn't always hold. A `$` or `%` split from its `{` by a Jinja comment or tag came out as a live directive, and a state written to do it could read a file on your machine and write it to your hosts ([GHSA-474c-cggq-928f](https://github.com/conn3xorg/conn3x/security/advisories/GHSA-474c-cggq-928f)). If you converted states you didn't write with v0.54.0 to v0.57.1, convert them again with v0.58.0 or later and diff the new `templates/` against the old. A template that changed held a directive.
+
 ## The review report
 
 The summary on standard error counts states. Each state left for review is listed with its file, line, ID and function, and why. Notes on converted steps follow under a heading of their own; they don't change the exit code.

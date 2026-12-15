@@ -58,7 +58,16 @@ There's no contributor licence agreement, and your commits land under your name.
 
 Don't open a public issue for a vulnerability. Email [security@conn3x.org](mailto:security@conn3x.org), or use GitHub's [private vulnerability reporting](https://github.com/conn3xorg/conn3x/security/advisories/new). [SECURITY.md](https://github.com/conn3xorg/conn3x/blob/main/SECURITY.md) has the details.
 
-Published advisories:
+Published advisories, newest first:
 
+- [GHSA-474c-cggq-928f](https://github.com/conn3xorg/conn3x/security/advisories/GHSA-474c-cggq-928f): `convert ansible` and `convert salt` could write a role's or state's template text into a `.tftpl` as a live `${...}` or `%{...}` directive, which ran on your machine at apply. Fixed in v0.58.0. See [Roles you didn't write](/reference/cli/convert-ansible#roles-you-didnt-write).
+- [GHSA-pvv7-6hq6-m2pf](https://github.com/conn3xorg/conn3x/security/advisories/GHSA-pvv7-6hq6-m2pf): values from `conn3x_secrets`, `conn3x_hostdata` and `conn3x_ssh_tunnel` could be saved in state and plan files. Fixed in v0.33.0.
+- [GHSA-vw46-5wwm-wc8g](https://github.com/conn3xorg/conn3x/security/advisories/GHSA-vw46-5wwm-wc8g): `convert ansible` wrote role strings into HCL unescaped, so a role could make the circuit evaluate an expression. Fixed in v0.24.0.
+- [GHSA-jrhv-423m-2qwq](https://github.com/conn3xorg/conn3x/security/advisories/GHSA-jrhv-423m-2qwq): `conn3x mcp`'s `validate` and `summarise_plan` ran Conn3x in any directory an assistant named. Fixed in v0.12.0.
+- [GHSA-88r7-6xcj-vp79](https://github.com/conn3xorg/conn3x/security/advisories/GHSA-88r7-6xcj-vp79): `eos_user` could record a password in state that the switch never accepted. Fixed in v0.12.0.
+- [GHSA-qj6w-8h5x-mgpm](https://github.com/conn3xorg/conn3x/security/advisories/GHSA-qj6w-8h5x-mgpm): `windows_file` and `windows_package` could act outside the folder they checked. Fixed in v0.12.0.
+- [GHSA-mq96-3gxw-qrpg](https://github.com/conn3xorg/conn3x/security/advisories/GHSA-mq96-3gxw-qrpg): the path guard let root act on some paths other accounts can change. Fixed in v0.12.0. See [Paths as root](/guides/paths-as-root).
+- [GHSA-8543-xr34-5mmx](https://github.com/conn3xorg/conn3x/security/advisories/GHSA-8543-xr34-5mmx): `confirm_after` restored a file as root through a path a local user controls. Fixed in v0.12.0.
+- [GHSA-px9w-xcwm-8438](https://github.com/conn3xorg/conn3x/security/advisories/GHSA-px9w-xcwm-8438): `convert ansible` could write playbook text into the circuit as live HCL. Fixed in v0.12.0.
 - [GHSA-vjfh-6jw8-5rq9](https://github.com/conn3xorg/conn3x/security/advisories/GHSA-vjfh-6jw8-5rq9): `directory` and `file` steps followed symlinks a local user could plant. Fixed in v0.6.12. See [Paths as root](/guides/paths-as-root).
 - [GHSA-78rx-v8vx-rjhg](https://github.com/conn3xorg/conn3x/security/advisories/GHSA-78rx-v8vx-rjhg): `authorized_key` followed symlinks in a user's home as root. Fixed in v0.6.10.
