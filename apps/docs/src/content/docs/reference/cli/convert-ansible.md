@@ -162,6 +162,16 @@ Before v0.58.0 that didn't always hold. A `$` or `%` split from its `{` by a Jin
 
 Then look at links. Until v0.59.0 some reads followed a link wherever it led. A `group_vars/all.yml` beside the inventory that links to a credentials file in your home directory put that file's values into the circuit, and a role's `vars`, `tasks` or `import_tasks` file could do the same ([GHSA-49x9-pjp3-38rh](https://github.com/conn3xorg/conn3x/security/advisories/GHSA-49x9-pjp3-38rh)). Since v0.59.0 every read stays inside the playbook's directory, or the role's, and `group_vars` and `host_vars` stay inside the inventory's directory. A relative link that stays inside still works. An absolute link isn't followed, even to a file inside. A role or an `import_tasks` file named with `../` or an absolute path, or reached through a link out, goes to review. If you converted a playbook you didn't write with v0.9.0 to v0.58.0, convert it again with v0.59.0 or later and diff the output against the old.
 
+## Limits
+
+Since v0.60.0, a playbook can't make the converter read a big file or value thousands of times over. A template, copy `src`, script or signing key larger than 10 MiB isn't read, and its task is left for review. Each of those files is read once, however many tasks use it.
+
+The tasks of a run, with the roles it runs, may number at most 250,000 with their loop items, or hold 64 MiB once their variables are filled in. That counts each variable's value filled into a task or template, each file read, and a template's text again for each task that renders it. Past either, no task of the run converts, and the summary says so.
+
+Each of a loop's items is checked on a copy of its task that isn't kept. Those copies may fill in at most 1 GiB of variables for one task, past which that task is left for review, and 8 GiB across the run, past which no task of the run converts.
+
+A role with a file over 10 MiB in `tasks/`, `handlers/`, `templates/`, `defaults/` or `vars/` can't be searched for who reads a `set_fact`, so each `set_fact` in it stays for review, with a reason that names the file.
+
 ## Exit codes
 
 | Code | Meaning |
