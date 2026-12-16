@@ -148,9 +148,9 @@ A resource with `ignore_failure true` stays for review on its own. A failed step
 
 ## Big repos, flat memory
 
-Converting 2,000 resources that each read a 100 KB attribute used to take 93 seconds and 1.8 GB. Now a run has a budget: 250,000 resources, or 64 MiB once the attribute reads are settled. Past that, the run goes to review rather than eat your laptop.
+Converting 2,000 resources that each read a 100 KB attribute used to take well over a minute and 1.8 GB. Now a run has a budget: 250,000 resources, or 64 MiB once the attribute reads are settled. Past that, the run goes to review rather than eat your laptop.
 
-With `-nodes`, the first node of each run list spends from that budget. Every other node with the same run list is compared with it and then dropped, and those share 1,000,000 resources or 256 MiB between them. A fleet of 200 nodes with 5,000 packages each went from 2.24 GB to 165 MB. Loops keep a budget of their own, 10,000 resources or 16 MiB. And each `cookbook_file` or template source is read once per conversion now, which took 2,000 `cookbook_file` resources sharing one 100 KB source from 25 seconds to a tenth of one.
+With `-nodes`, the first node of each run list spends from that budget. Every other node with the same run list is compared with it and then dropped, and those share a separate, larger budget between them. A fleet of 200 nodes with 5,000 packages each went from 2.24 GB to 165 MB. Loops keep a budget of their own, 10,000 resources or 16 MiB. And each `cookbook_file` or template source is read once per conversion now, which took 2,000 `cookbook_file` resources sharing one 100 KB source from 25 seconds to a tenth of one.
 
 ## Try it on your repo
 
