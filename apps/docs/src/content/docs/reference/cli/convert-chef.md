@@ -339,7 +339,7 @@ A second limit covers every resource, in a loop or not: at most 250,000 resource
   tools/recipes/default.rb line 1, recipe[tools::default]: brings what the resources of the run hold to more than 250000 resources, or 67108864 bytes once their attribute reads are settled, the most the converter converts, so no recipe of the run converts
 ```
 
-With `-nodes`, the first node of each run list counts against those 250,000 resources and 64 MiB. The other nodes that share a run list are compiled only to be compared with the first, and they draw on a separate budget of 1,000,000 resources, or 256 MiB, between them.
+With `-nodes`, the first node of each run list counts against those 250,000 resources and 64 MiB. The other nodes that share a run list are compiled only to be compared with the first, and they draw on a separate budget of 20,000,000 resources, or 256 MiB, between them. Since v0.60.0 they keep only the attributes their templates read, so a large fleet no longer needs memory for every node's whole attribute tree.
 
 ### Any other resource
 
