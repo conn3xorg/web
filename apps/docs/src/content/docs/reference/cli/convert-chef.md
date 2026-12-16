@@ -333,7 +333,7 @@ There's a limit on how far loops expand: 10,000 resources and attribute sets, or
   tools/recipes/big.rb line 1, recipe[tools::big]: brings what the loops of the run make to more than 10000 resources and attribute sets, or 16777216 bytes, the most the converter expands, so no recipe of the run converts
 ```
 
-A second limit covers every resource, in a loop or not: at most 250,000 resources in a run, holding at most 64 MiB once their attribute reads are settled. That counts the text `"#{}"` builds, each `cookbook_file` and template source read, and a template's source again for each resource that renders it. A cookbook can't make the converter read a big value thousands of times over. Past it, no recipe of the run converts:
+A second limit covers every resource, in a loop or not: at most 250,000 resources in a run, holding at most 64 MiB once their attribute reads are settled. That counts the text `"#{}"` builds, each `cookbook_file` and template source read, and a template's source again for each distinct render of it: resources that render it with the same variables share one render, and are charged once (since v0.60.0). A cookbook can't make the converter read a big value thousands of times over. Past it, no recipe of the run converts:
 
 ```text
   tools/recipes/default.rb line 1, recipe[tools::default]: brings what the resources of the run hold to more than 250000 resources, or 67108864 bytes once their attribute reads are settled, the most the converter converts, so no recipe of the run converts
