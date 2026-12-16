@@ -2,6 +2,9 @@ name: DCO
 
 on:
   pull_request:
+  # The queue's squash commit is made of commits this job already checked
+  # on the pull request, so a merge group only needs DCO to report.
+  merge_group:
 
 permissions:
   contents: read
@@ -10,11 +13,16 @@ jobs:
   DCO:
     runs-on: ubuntu-24.04
     steps:
+      - name: Checked on the pull request
+        if: github.event_name == 'merge_group'
+        run: echo "Every commit in this merge group was checked when its pull request ran."
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name == 'pull_request'
         with:
           fetch-depth: 0
           persist-credentials: false
       - name: Check Signed-off-by on every commit
+        if: github.event_name == 'pull_request'
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
