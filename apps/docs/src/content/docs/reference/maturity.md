@@ -54,6 +54,7 @@ Experimental is about each module inside it. An experimental module is new, and 
 | The [`iptables_rule` step](/modules/iptables_rule) | Experimental | New in v0.31.0. Tested on every change on Rocky Linux 10 and Ubuntu 24.04, `persist` included. |
 | The [`pam_rule` step](/modules/pam_rule) | Experimental | New in v0.31.0. Tested on every change on Ubuntu 24.04 and Rocky Linux 10. A password login through the edited stack was checked locally; CI checks it only where its containers can verify a password. |
 | The [`yaml_value`](/modules/yaml_value) step | Experimental | New in v0.57.0. Fuzzed and reviewed, but not yet run against real-world config files at scale. |
+| The [`rhel_subscription`](/modules/rhel_subscription) step | Experimental | New in v0.61.0. Registered with a real Red Hat account in a RHEL 9 container, not yet on a RHEL VM or on RHEL 10. |
 | [`package`](/modules/package) on Arch Linux | Experimental | New in v0.58.0. Tested on every change on the official `archlinux` container image, x86_64 only, not on Manjaro or EndeavourOS. |
 | [`repository`](/modules/repository) and [`package_sources`](/modules/package_sources) on SUSE | Experimental | New in v0.28.0. Tested on every change on openSUSE Leap 15.6, not on SUSE Linux Enterprise. |
 | [Containers as hosts](/reference/circuits/ssh#containers-instead-of-ssh): `container` in the `ssh` block or a host object, through `podman`, `docker` or `kubectl exec` | Experimental | New in v0.23.0. Unit-tested only; `kubectl exec` can't choose a user. |
