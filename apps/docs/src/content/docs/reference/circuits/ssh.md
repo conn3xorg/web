@@ -21,7 +21,7 @@ circuit "web" {
 }
 ```
 
-Conn3x uses SSH and nothing else. By default, it installs nothing on the hosts. Each host needs an SSH server, `/bin/sh`, and `sudo` if you set `become`.
+Conn3x uses SSH and nothing else. By default, it installs nothing on the hosts. Each host needs an SSH server, `/bin/sh`, and `sudo` (or `doas`, with `become_method`) if you set `become`.
 
 ## Arguments
 
@@ -33,6 +33,7 @@ Conn3x uses SSH and nothing else. By default, it installs nothing on the hosts. 
 | `known_hosts_file` | string | `~/.ssh/known_hosts` | The known_hosts file to check host keys against. |
 | `host_key` | string | None | A pinned host public key, in authorized_keys format, such as `"ssh-ed25519 AAAA..."`. When set, Conn3x checks the host against this key instead of `known_hosts_file`. |
 | `become` | bool | `false` | Run every command as root through `sudo`. A [`command`](/modules/command) step's `user` runs its command as another user from there, through `runuser`. |
+| `become_method` | string | `"sudo"` | How `become` reaches root: `"sudo"` or `"doas"`. doas needs a `nopass` rule and takes no `become_password_file`. See [doas](#doas). Since v0.61.0. |
 | `become_password_file` | string | None | Path to a file holding the sudo password, for hosts where sudo asks for one. Read only when `become` is `true`. |
 | `timeout` | string | `"3m"` | How long to keep retrying while a host doesn't answer, as a duration such as `"90s"` or `"5m"`. |
 | `confirm_after` | string | `"30s"` | Arista EOS steps only, since v0.9.0. How long to wait after committing a change before logging in again to confirm it, from `"5s"` to under `"4m"`. See [Network devices](/network-devices#why-it-waits-before-confirming). |
@@ -88,7 +89,7 @@ Conn3x builds each host's connection settings from up to three places. The first
 
 When none of them sets a value, the default in the table above applies.
 
-`become`, `become_password_file`, `known_hosts_file`, `timeout`, `confirm_after` and `ssh_config_file` can't be set per host. They come from the `ssh` block for every host in the circuit, with `known_hosts_file` falling back to the config file's `UserKnownHostsFile`.
+`become`, `become_method`, `become_password_file`, `known_hosts_file`, `timeout`, `confirm_after` and `ssh_config_file` can't be set per host. They come from the `ssh` block for every host in the circuit, with `known_hosts_file` falling back to the config file's `UserKnownHostsFile`.
 
 ## Keys from a secret store
 
@@ -248,6 +249,36 @@ circuit "db" {
   }
 }
 ```
+
+### doas
+
+Some hosts have no sudo. On an Alpine box set up the way its wiki suggests, or on a fleet that standardised on doas years ago, set `become_method = "doas"` and Conn3x runs each command with `doas -n` instead. New in v0.61.0.
+
+```hcl
+circuit "edge" {
+  hosts = {
+    gw1 = "10.0.0.9"
+  }
+
+  ssh {
+    user          = "deploy"
+    become        = true
+    become_method = "doas"
+  }
+}
+```
+
+doas reads a password only from a terminal, so it can't take one from Conn3x. You need a rule that lets the login run commands as root without a password, in `/etc/doas.conf` (or `/etc/doas.d/*.conf` on Alpine):
+
+```
+permit nopass deploy as root
+```
+
+Without one, the step stops with an error that names the rule to add. Setting `become_password_file` with doas is refused when the circuit is validated, before anything connects.
+
+doas also resets the environment. Commands get `HOME=/root` and a `PATH` built into doas, which differs by distribution. sudo uses its own `secure_path`. If a command needs anything else, set it in the step's `environment`.
+
+`su` isn't supported yet. `conn3x run` reads `ansible_become_method: doas` from an inventory and refuses `su`.
 
 ## Tunnels to what only the host reaches
 
