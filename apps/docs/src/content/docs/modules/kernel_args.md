@@ -7,7 +7,7 @@ description: "Experimental. Kernel boot arguments the step owns, set in every bo
 
 Experimental. Kernel boot arguments the step owns, set in every boot entry with grubby on the Red Hat family and in GRUB_CMDLINE_LINUX on Debian and Ubuntu. Arguments it doesn't name are left alone.
 
-**Tested in containers, not yet through a reboot.** The e2e test applies it to Rocky Linux 10, Fedora 45, Debian 13 and Ubuntu 24.04 containers and checks the boot entries, `/etc/kernel/cmdline`, `/etc/default/grub` and `grub.cfg`, and a second plan shows no changes. A container doesn't boot, so its boot entries are a fixture and `update-grub` is a stand-in there. See [maturity](/reference/maturity).
+**Tested through a reboot on four VMs.** On DigitalOcean droplets running Rocky Linux 9.8 and 10.2, Ubuntu 24.04 and Debian 13, logged in as a sudo user with `become = true`, the step set its arguments and a second plan showed no changes. After a reboot, `/proc/cmdline` held them, `reboot_required` turned false, and a plan stayed clean. On Rocky, with SELinux enforcing, the files it wrote kept their labels. Removing the step with `on_remove = "delete"` took the arguments out again, and a second reboot confirmed it. On every change, the e2e test checks the same files in Rocky Linux 10, Fedora 45, Debian 13 and Ubuntu 24.04 containers. See [maturity](/reference/maturity).
 
 Use `kernel_args` to set the kernel's boot arguments: cgroup v2, an IOMMU, `mitigations=`, a serial console. The step owns only the arguments you name and leaves the rest of the command line alone.
 
