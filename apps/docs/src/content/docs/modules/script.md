@@ -100,6 +100,8 @@ print(json.dumps(out))
 
 Put secrets in `args_wo`, never in `args`. They reach the program in `apply` only, on stdin, and are never written to the plan or state.
 
+**With `become` through sudo, check the host's sudoers.** If `log_input` or `log_stdin` is set for the account Conn3x logs in as, by a `Defaults` line or a `LOG_INPUT` tag, sudo records the standard input of every command it runs, so `args_wo` ends up in that I/O log. sudoers can set this per user, per command or per host, so Conn3x can't reliably tell from outside and doesn't check. Turn it off for that account, or log in as root. `doas` has no I/O logging, so it doesn't have this problem.
+
 Don't return them. Whatever a program prints as `state` or `changes` is stored, so Conn3x refuses a result that holds an `args_wo` value, whole or inside a longer string such as `TOKEN=...` or a URL, and the step fails without saving it. Return a hash or a placeholder instead. Conn3x can't spot a secret the program has encoded first, such as in base64, so that's yours to avoid.
 
 ## Deciding at apply
