@@ -71,7 +71,7 @@ In a real configuration, set `passphrase_wo` from a variable with `ephemeral = t
 | --- | --- | --- | --- |
 | `crypttab` | bool | No | true keeps a line in /etc/crypttab that opens it at boot, by its LUKS UUID, keeping the options an existing line for it has; false keeps none for name on this device. Unset leaves the file alone. |
 | `device` | string | Yes | The block device, such as /dev/sdb or /dev/disk/by-id/.... |
-| `force` | bool | No | Format a device that holds a file system, a partition table or a LUKS header with no key slot, erasing it. Never one that's mounted or in use, one with a working LUKS header, or one with a LUKS signature cryptsetup can't read. |
+| `force` | bool | No | Format a device that holds a file system, a partition table or a LUKS header with no key slot, erasing it. Never one that's mounted or in use, or one where it or a partition on it has a working LUKS header or a LUKS signature cryptsetup can't read. |
 | `key_file` | string | One of | A file on the host holding the key, such as /root/luks/data.key. Set this or passphrase_wo. |
 | `name` | string | Yes | The name it opens as: /dev/mapper/<name>. |
 | `passphrase_wo` | string | One of | The passphrase. Set this or key_file. Never stored in state, and it reaches the host only on cryptsetup's stdin. |
@@ -86,6 +86,7 @@ Conn3x sets these; reference them as `conn3x_luks_device.<circuit>__<step>["<hos
 | `in_sync` | bool | Whether the device is LUKS with a key slot in use, open or closed as state says, with its /etc/crypttab line. |
 | `revision` | string | Changes each time Conn3x changes this on the host. Handlers watch it. |
 | `skipped` | bool | true while only_if kept the step from running, so it manages nothing on the host; null otherwise. |
+| `uuid` | string | The LUKS header's UUID, as the last read found it. Removing the step finds its /etc/crypttab lines by it when the device is gone. |
 
 ## Deciding at apply
 
@@ -110,7 +111,7 @@ A step lowers to the `conn3x_luks_device` resource, one instance per host, and c
 
 **Tools that fail.** The host needs `cryptsetup`, util-linux's `blkid`, `wipefs`, `lsblk`, `blockdev` and `flock`, and `awk` and `dd`. BusyBox's `blkid` ignores the options the step needs and answers nothing, which would read as an empty disk, so a `blkid` that isn't util-linux's is refused. Any tool that fails fails the read or the apply: `blkid` finding nothing (exit status 2) is the only empty answer it takes, and a `luksDump` that fails is never read as no key slots. A UUID from the header that isn't a UUID, or a value with a newline in it, fails the read too. So does a device that isn't LUKS and holds signatures that disagree, where `blkid` exits 8: every plan, and removing the step, fail until you clean it by hand, with `wipefs` once you know which signature is stale.
 
-**Formatting.** A device that isn't LUKS is formatted with `cryptsetup luksFormat --type luks2`, whatever `state` says. The checks run in the same script, right before it, on the device the path resolves to then. The first and last MiB of the device must read without error, with `dd` and direct I/O where it can, since a device that can't be read would show no signature and look empty. The device must not be mounted, and nothing may be open or mounted on it or its partitions, even with `force`. A device with a working LUKS header is never formatted, even with `force`; if the key doesn't open it, fix the key. Neither is one where `blkid` or `wipefs` sees a LUKS signature that `cryptsetup` can't read: the header may be damaged but repairable. Anything `blkid` or `wipefs` finds, such as a file system, a partition table, or a LUKS header with no key slot, stops the apply and is named in the error. With `force = true`, the device is formatted over it, and every plan warns that the step can destroy data. Take `force` off once the change is applied.
+**Formatting.** A device that isn't LUKS is formatted with `cryptsetup luksFormat --type luks2`, whatever `state` says. The checks run in the same script, right before it, on the device the path resolves to then. The first and last MiB of the device must read without error, with `dd` and direct I/O where it can, since a device that can't be read would show no signature and look empty. The device must not be mounted, and nothing may be open or mounted on it or its partitions, even with `force`. Every partition `lsblk` lists on it is checked too: one with a working LUKS header, or a LUKS signature `cryptsetup` can't read, stops the apply even with `force`, and the error names it, since `/dev/sdb` where you meant `/dev/sdb1` is an easy typo. If a check on a partition fails, the apply stops. A device with a working LUKS header is never formatted, even with `force`; if the key doesn't open it, fix the key. Neither is one where `blkid` or `wipefs` sees a LUKS signature that `cryptsetup` can't read: the header may be damaged but repairable. Anything `blkid` or `wipefs` finds, such as a file system, a partition table, or a LUKS header with no key slot, stops the apply and is named in the error. With `force = true`, the device is formatted over it, and every plan warns that the step can destroy data. Take `force` off once the change is applied.
 
 "Holds something" means a signature `blkid` or `wipefs` knows. Some data has none: the data part of a LUKS volume whose header is kept on another device, a plain dm-crypt volume, or a raw volume a database writes to directly. The step reads any of those as empty and formats it. Point `device` only at a disk you mean to encrypt.
 
@@ -132,7 +133,9 @@ A line with `none` asks for the passphrase at boot, and a headless host waits at
 
 ## Removal
 
-When you delete a `luks_device` step, Conn3x closes `/dev/mapper/<name>` if it's open on `device`, and with `crypttab = true` takes out the lines for `name` on this device, as `crypttab = false` does. The header and the data stay. There's no `on_remove`, since nothing the step does on removal destroys data. Unmount any file system on the device first, or the close fails.
+When you delete a `luks_device` step, Conn3x closes `/dev/mapper/<name>` if it's open on `device`, and with `crypttab = true` takes out the lines for `name` on this device, as `crypttab = false` does.
+
+The step keeps the header's UUID in state as `uuid`, so it finds its line even after the disk is gone, the usual order when a dead disk is pulled and its step deleted after. A line for `name` by `device`'s path is found without it. If the disk can't be read and state has no UUID, as with state from before `uuid` existed that wasn't refreshed while the disk was there, removing the step fails and names the line for `name` instead of leaving it for the next boot to wait on. Take the line out by hand if it's this step's, and remove the step again. The header and the data stay. There's no `on_remove`, since nothing the step does on removal destroys data. Unmount any file system on the device first, or the close fails.
 
 ## From Ansible
 
