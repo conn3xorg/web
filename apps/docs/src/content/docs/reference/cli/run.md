@@ -273,6 +273,7 @@ run "deploy" {
 | `-user` | The user to log in as, where the inventory doesn't set `ansible_user`. |
 | `-port` | The SSH port, where the inventory doesn't set `ansible_port`. Since v0.50.1, a port outside 1-65535 stops the run before any host, with exit code 1. |
 | `-private-key-file` | The key to log in with, where the inventory doesn't set one. Defaults to the SSH agent. |
+| `-password-file` | A file holding the login password, where the inventory doesn't set `ansible_password`, `ansible_ssh_pass` or `ansible_ssh_password`. Keys are tried first, and the file is read only if a host still asks. It must be yours alone and not a symlink. See [Password logins](/reference/circuits/ssh#password-logins). Since v0.61.0. |
 | `-task-timeout` | How many seconds each host's command, module or task may run once it's connected, as `ansible --task-timeout`. A host that runs out fails with `timed out after N seconds`, and the command ends with it, over SSH and on a local host alike. `0`, the default, is no limit. Since v0.51.0. |
 | `-timeout` | How many seconds to keep trying a host that isn't answering, where the inventory doesn't set `ansible_ssh_timeout`. Defaults to 10, as Ansible's does. With `-circuits`, a circuit's own `timeout` wins, and one with none keeps the ssh block's 3 minutes unless you give `-timeout`. Since v0.51.0; before, every host got the 3 minutes, so one that was down held up the whole report. |
 | `-known-hosts-file` | The known_hosts file to check hosts against. Defaults to `~/.ssh/known_hosts`. |
@@ -297,6 +298,8 @@ The ad-hoc flags of `ansible` (ansible-core 2.22) and the `conn3x run` flag that
 | `--private-key` | `-private-key-file` |
 | `-b`, `--become` | `-become` (sudo to root only) |
 | `--become-password-file` | `-become-password-file` |
+| `--connection-password-file`, `--conn-pass-file` | `-password-file` |
+| `-k`, `--ask-pass` | not yet: use `-password-file` |
 | `-K`, `--ask-become-pass` | not yet: use `-become-password-file` |
 | `--become-user` | `-become-user`, for `-a` commands only, so far |
 | `--become-method` | not yet: Conn3x becomes root with sudo |
@@ -310,7 +313,7 @@ The ad-hoc flags of `ansible` (ansible-core 2.22) and the `conn3x run` flag that
 | `--vault-id` | `-vault-id` (since v0.53.0) |
 | `-e`, `--extra-vars` | `-e`, `-extra-vars` (single values only) |
 | `--task-timeout` | `-task-timeout` |
-| `-o`, `-t`, `-B`, `-P`, `-D`, `-k`, `-c`, `-v`, `-M`, `--connection-password-file`, `--playbook-dir`, `--flush-cache`, `--ssh-common-args`, `--ssh-extra-args`, `--scp-extra-args`, `--sftp-extra-args` | not yet |
+| `-o`, `-t`, `-B`, `-P`, `-D`, `-c`, `-v`, `-M`, `--playbook-dir`, `--flush-cache`, `--ssh-common-args`, `--ssh-extra-args`, `--scp-extra-args`, `--sftp-extra-args` | not yet |
 
 ## Exit codes
 
