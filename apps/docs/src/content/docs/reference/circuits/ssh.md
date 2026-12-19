@@ -272,7 +272,7 @@ Conn3x tries your keys first: `private_key_file`, the agent and the provider's k
 - Once a host has accepted the password, logins go to all hosts at once, and a host that refuses it is stopped on its own.
 - A host that has itself accepted the password earlier in the run is treated more gently: its hang-ups don't count, so it gets back in after `reboot`, while its refusals still count, and three in a row stop it, so a password changed partway through a run isn't sent again and again.
 
-Which host is tried first decides what a refusal stops. If hosts have different local passwords, give them separate circuits, or set `ansible_password` per host with `conn3x run`. A host whose PAM stack runs `pam_nologin` while checking passwords, as Ubuntu's can, can answer that a right password is wrong while it's starting up or shutting down; use a key for hosts you reboot.
+Which host is tried first decides what a refusal stops. If hosts have different local passwords, give them separate circuits, or set `ansible_password` per host with `conn3x run`. A host whose PAM stack runs `pam_nologin` while checking passwords, as Ubuntu's may, can answer that a right password is wrong while it's starting up or shutting down; use a key for hosts you reboot.
 
 **The file.** Outside Windows, it must be a regular file you own, with no group or other permissions, and not a symlink: `chmod 600` it. Conn3x refuses anything else. On Windows only its size is checked, so restrict the file with its ACL. Everywhere it must be at most 4096 bytes. Only the path is in state; the password never is, nor in plans, logs or errors.
 
