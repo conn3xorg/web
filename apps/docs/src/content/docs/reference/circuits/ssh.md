@@ -34,7 +34,7 @@ Conn3x uses SSH and nothing else. By default, it installs nothing on the hosts. 
 | `host_key` | string | None | A pinned host public key, in authorized_keys format, such as `"ssh-ed25519 AAAA..."`. When set, Conn3x checks the host against this key instead of `known_hosts_file`. |
 | `become` | bool | `false` | Run every command as root through `sudo`. A [`command`](/modules/command) step's `user` runs its command as another user from there, through `runuser`. |
 | `become_password_file` | string | None | Path to a file holding the sudo password, for hosts where sudo asks for one. Read only when `become` is `true`. |
-| `password_file` | string | None | Path to a file holding the login password, for a host or device that takes no key. Read only if the host still asks for a password after the keys. It must be a regular file you own, readable by no one else, and not a symlink. See [Password logins](#password-logins). Since v0.61.0. |
+| `password_file` | string | None | Path to a file holding the login password, for a host or device that takes no key. Read only if the host still asks for a password after the keys. Outside Windows it must be a regular file you own, readable by no one else, and not a symlink. See [Password logins](#password-logins). Since v0.61.0. |
 | `timeout` | string | `"3m"` | How long to keep retrying while a host doesn't answer, as a duration such as `"90s"` or `"5m"`. |
 | `confirm_after` | string | `"30s"` | Arista EOS steps only, since v0.9.0. How long to wait after committing a change before logging in again to confirm it, from `"5s"` to under `"4m"`. See [Network devices](/network-devices#why-it-waits-before-confirming). |
 | `jump_hosts` | list of strings | None | Hosts to connect through first, in order, like `ssh -J`. See [Jump hosts](#jump-hosts). |
@@ -261,18 +261,19 @@ ssh {
 }
 ```
 
-Conn3x tries your keys first: `private_key_file`, the agent and the provider's keys. It reads the file and sends the password only if the host still asks for one, so where a key works the file is never opened. It offers the `password` method and `keyboard-interactive`. For keyboard-interactive it answers only a round with a single prompt that hides what's typed and reads like `Password:`; an echoed prompt, two questions, or anything that looks like a second factor (a code, an OTP, a token, Duo) stops the login with an error that quotes the prompt. The host key is checked before the password goes anywhere, exactly as for a key login, and a jump host never gets it: give jump hosts a key.
+Conn3x tries your keys first: `private_key_file`, the agent and the provider's keys. It reads the file and sends the password only if the host still asks for one, so where a key works the password is never read. It offers the `password` method and `keyboard-interactive`. For keyboard-interactive it answers only a round with a single prompt that hides what's typed and reads like `Password:`; an echoed prompt, two questions, or anything that looks like a second factor (a code, an OTP, a token, Duo) stops the login with an error, before the password is read. The host key is checked before the password goes anywhere, exactly as for a key login, and a jump host never gets it: give jump hosts a key.
 
 **Locked accounts.** A shared TACACS+ or RADIUS account that locks after a few failures shouldn't be locked by a tool. So within one run:
 
 - The password goes out at most once per connection.
-- Until some host has accepted it, logins with the same user and password go to one host at a time, and the first refusal stops the rest. Twenty switches with a wrong password cost the account one failed login.
+- Until some host has accepted it, logins with the same user and password go to one host at a time, and the first refusal stops the rest. Twenty switches that answer a wrong password cost the account one failed login.
 - A host that hangs up or doesn't answer, instead of refusing, gets up to 3 tries, counted across all hosts until one accepts.
-- Once a host has accepted the password, its hang-ups don't count, so a host coming back from `reboot` gets in. Its refusals still count, and three in a row stop it, so a password changed partway through a run isn't sent again and again.
+- A host that asks for a code after the password, as PAM does with a second factor, is stopped on its own, since its answer doesn't say whether the password was right. Each such host can cost one failed login.
+- Once a host has accepted the password, logins go to all hosts at once, and a host that refuses it is stopped on its own. That host's hang-ups don't count, so a host coming back from `reboot` gets in. Its refusals still count, and three in a row stop it, so a password changed partway through a run isn't sent again and again.
 
-Which host is tried first decides what a refusal stops. If hosts have different local passwords, give them separate circuits, or set `ansible_password` per host with `conn3x run`. A host that takes passwords only by keyboard-interactive answers that a right password is wrong while it's starting up or shutting down; use a key for hosts you reboot.
+Which host is tried first decides what a refusal stops. If hosts have different local passwords, give them separate circuits, or set `ansible_password` per host with `conn3x run`. A host whose PAM stack runs `pam_nologin` while checking passwords, as stock Ubuntu does, can answer that a right password is wrong while it's starting up or shutting down; use a key for hosts you reboot.
 
-**The file.** It must be a regular file you own, with no group or other permissions, not a symlink, and at most 4096 bytes: `chmod 600` it. Conn3x refuses anything else. Windows doesn't have these permission bits, so there, restrict the file with its ACL. Only the path is in state; the password never is, nor in plans, logs or errors.
+**The file.** Outside Windows, it must be a regular file you own, with no group or other permissions, and not a symlink: `chmod 600` it. Conn3x refuses anything else. On Windows only its size is checked, so restrict the file with its ACL. Everywhere it must be at most 4096 bytes. Only the path is in state; the password never is, nor in plans, logs or errors.
 
 `conn3x run` takes the same file with `-password-file`, or reads `ansible_password`, `ansible_ssh_pass` or `ansible_ssh_password` from the inventory, vault-encrypted values included.
 
