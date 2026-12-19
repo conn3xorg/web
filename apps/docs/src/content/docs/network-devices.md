@@ -86,7 +86,7 @@ ssh {
 
 Every command then goes to the CLI after `enable` and the password from the file, which is read at run time and never goes into configuration, state or logs. Leave out `become_password_file` when the switch has no enable password. With a wrong password the switch takes the lines after it as more tries, so nothing runs, and the step fails with "the switch refused the enable password from become_password_file". `become` works on Arista EOS only; Junos, VyOS and IOS XE still need a login that starts privileged.
 
-Password logins aren't supported yet. Use a key, or the SSH agent.
+A switch that takes only a password, such as one that checks logins against TACACS+ or RADIUS, logs in with `password_file` in the `ssh` block (since v0.61.0). Conn3x tries your keys first and sends the password only if the switch still asks. Until a switch has accepted it, a wrong password goes to one switch only, so it costs a shared account one failed login. See [Password logins](/reference/circuits/ssh#password-logins).
 
 ## How a change is made
 
