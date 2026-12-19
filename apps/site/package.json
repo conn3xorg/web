@@ -10,16 +10,16 @@
     "test": "playwright test"
   },
   "dependencies": {
-    "astro": "7.4.14",
-    "@astrojs/sitemap": "3.7.7",
+    "astro": "7.5.2",
+    "@astrojs/sitemap": "3.7.8",
     "@astrojs/rss": "4.0.20"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@emnapi/runtime": "1.11.3",
-    "@lhci/cli": "0.16.1",
-    "@playwright/test": "1.65.2",
+    "@lhci/cli": "0.17.0",
+    "@playwright/test": "1.66.0",
     "typescript": "6.0.3",
-    "wrangler": "4.172.1"
+    "wrangler": "4.175.0"
   }
 }
