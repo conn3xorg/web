@@ -1,6 +1,6 @@
 {
   "name": "containerd",
-  "version": "v0.1.5",
+  "version": "v0.1.6",
   "hostObjects": true,
   "inputs": [
     {
@@ -27,8 +27,8 @@
     {
       "name": "runc_version",
       "type": "string",
-      "default": "1.6.0",
-      "description": "runc release to install, such as \"1.6.0\". Change runc_checksums with it.",
+      "default": "1.6.1",
+      "description": "runc release to install, such as \"1.6.1\". Change runc_checksums with it.",
       "sensitive": false,
       "ephemeral": false,
       "required": false
@@ -37,8 +37,8 @@
       "name": "runc_checksums",
       "type": "map(string)",
       "default": {
-        "amd64": "84da88622bbfa6dcccf52262ef52e81847ff5831190be71fdc7db1358bd199a4",
-        "arm64": "604f08e0fabd63a58853210cee48f1edd16aa79bbef15a1a7d8f07f9f4fe2f72"
+        "amd64": "6365b6142b042ad76e8bee7e9d2e55713f6ff67e7a764590257fc70b1a63fac8",
+        "arm64": "ee5749fa3e7478e8579c4c74db8d83f1a3636ce89f9527a83b573b468ab6eca5"
       },
       "description": "SHA-256 of the runc.amd64 and runc.arm64 binaries, from the release's runc.sha256sum. Change these with runc_version.",
       "sensitive": false,
