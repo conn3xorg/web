@@ -1,6 +1,6 @@
 {
   "name": "passbolt",
-  "version": "v0.1.0",
+  "version": "v0.1.1",
   "hostObjects": true,
   "inputs": [
     {
@@ -50,8 +50,8 @@
     {
       "name": "mariadb_version",
       "type": "string",
-      "default": "10.11.19",
-      "description": "Tag of the docker.io/library/mariadb image for Passbolt's database, such as \"10.11.19\". 10.11 is the series Passbolt's own Compose file uses. Change mariadb_digest with it.",
+      "default": "10.11.20",
+      "description": "Tag of the docker.io/library/mariadb image for Passbolt's database, such as \"10.11.20\". 10.11 is the series Passbolt's own Compose file uses. Change mariadb_digest with it.",
       "sensitive": false,
       "ephemeral": false,
       "required": false
@@ -59,7 +59,7 @@
     {
       "name": "mariadb_digest",
       "type": "string",
-      "default": "sha256:d769e37960821dfdcf096954f6e7ac89f747e116c1bba98e48edd265dfc7deae",
+      "default": "sha256:c337adf7a93246ddfda55015e45c8c7a0c7cb04674e4fcde7f8c471dd4f1cf71",
       "description": "Digest of docker.io/library/mariadb for mariadb_version.",
       "sensitive": false,
       "ephemeral": false,
