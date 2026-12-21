@@ -34,6 +34,7 @@ Conn3x uses SSH and nothing else. By default, it installs nothing on the hosts. 
 | `host_key` | string | None | A pinned host public key, in authorized_keys format, such as `"ssh-ed25519 AAAA..."`. When set, Conn3x checks the host against this key instead of `known_hosts_file`. |
 | `become` | bool | `false` | Run every command as root through `sudo`. A [`command`](/modules/command) step's `user` runs its command as another user from there, through `runuser`. |
 | `become_password_file` | string | None | Path to a file holding the sudo password, for hosts where sudo asks for one. Read only when `become` is `true`. |
+| `password_file` | string | None | Path to a file holding the login password, for a host or device that takes no key. Read only if the host still asks for a password after the keys. Outside Windows it must be a regular file you own, readable by no one else, and not a symlink. See [Password logins](#password-logins). Since v0.61.0. |
 | `timeout` | string | `"3m"` | How long to keep retrying while a host doesn't answer, as a duration such as `"90s"` or `"5m"`. |
 | `confirm_after` | string | `"30s"` | Arista EOS steps only, since v0.9.0. How long to wait after committing a change before logging in again to confirm it, from `"5s"` to under `"4m"`. See [Network devices](/network-devices#why-it-waits-before-confirming). |
 | `jump_hosts` | list of strings | None | Hosts to connect through first, in order, like `ssh -J`. See [Jump hosts](#jump-hosts). |
@@ -47,7 +48,7 @@ Conn3x uses SSH and nothing else. By default, it installs nothing on the hosts. 
 
 Paths that start with `~/` are relative to your home directory. Other relative paths are relative to the working directory, which `-chdir` sets.
 
-There is no argument for an inline private key or password, because resource arguments are stored in state. Point `private_key_file` at a key, use the agent, or, since v0.16.0, give keys from a secret store to the provider block: see [Keys from a secret store](#keys-from-a-secret-store). A key file protected by a passphrase can't be read; load it into the agent instead and leave `private_key_file` unset.
+There is no argument for an inline private key or password, because resource arguments are stored in state. Point `private_key_file` at a key, use the agent, or, since v0.16.0, give keys from a secret store to the provider block: see [Keys from a secret store](#keys-from-a-secret-store). A key file protected by a passphrase can't be read; load it into the agent instead and leave `private_key_file` unset. For a host or switch that takes only a password, point `password_file` at a file holding it: only the path is stored.
 
 Every argument takes an expression, such as a variable. `conn3x validate` rejects a `timeout` that isn't a valid duration. A missing `user`, a port outside 1 to 65535, and a key file that can't be read are reported when Conn3x first connects, during `plan` or `apply`.
 
@@ -88,7 +89,7 @@ Conn3x builds each host's connection settings from up to three places. The first
 
 When none of them sets a value, the default in the table above applies.
 
-`become`, `become_password_file`, `known_hosts_file`, `timeout`, `confirm_after` and `ssh_config_file` can't be set per host. They come from the `ssh` block for every host in the circuit, with `known_hosts_file` falling back to the config file's `UserKnownHostsFile`.
+`become`, `become_password_file`, `password_file`, `known_hosts_file`, `timeout`, `confirm_after` and `ssh_config_file` can't be set per host. They come from the `ssh` block for every host in the circuit, with `known_hosts_file` falling back to the config file's `UserKnownHostsFile`.
 
 ## Keys from a secret store
 
@@ -249,6 +250,34 @@ circuit "db" {
 }
 ```
 
+## Password logins
+
+Plenty of switches and routers check SSH logins against TACACS+ or RADIUS, where there's no key to give, and a fresh Raspberry Pi image has only a password until the first step installs a key. For those, set `password_file`:
+
+```hcl
+ssh {
+  user          = "netops"
+  password_file = "~/.config/conn3x/tacacs-pass"
+}
+```
+
+Conn3x tries your keys first: `private_key_file`, the agent and the provider's keys. It reads the file and sends the password only if the host still asks for one, so where a key works the password is never read. It offers the `password` method and `keyboard-interactive`. For keyboard-interactive it answers only a round with a single prompt that hides what's typed and reads like `Password:`; an echoed prompt, two questions, or anything that looks like a second factor (a code, an OTP, a token, Duo) stops the login with an error instead of being answered. The host key is checked before the password goes anywhere, exactly as for a key login, and a jump host never gets it: give jump hosts a key.
+
+**Locked accounts.** A shared TACACS+ or RADIUS account that locks after a few failures shouldn't be locked by a tool. So within one run:
+
+- The password goes out at most once per connection.
+- Until some host has accepted it, logins with the same user and password go to one host at a time, and the first refusal stops the rest. Twenty switches that answer a wrong password cost the account one failed login.
+- A host that hangs up or doesn't answer, instead of refusing, gets up to 3 tries, counted across all hosts until one accepts.
+- A host that asks for a code after the password, as PAM does with a second factor, is stopped on its own, since its answer doesn't say whether the password was right. Each such host can cost one failed login.
+- Once a host has accepted the password, logins go to all hosts at once, and a host that refuses it is stopped on its own.
+- A host that has itself accepted the password earlier in the run is treated more gently: its hang-ups don't count, so it gets back in after `reboot`, while its refusals still count, and three in a row stop it, so a password changed partway through a run isn't sent again and again.
+
+Which host is tried first decides what a refusal stops. If hosts have different local passwords, give them separate circuits, or set `ansible_password` per host with `conn3x run`. A host whose PAM stack runs `pam_nologin` while checking passwords, as Ubuntu's may, can answer that a right password is wrong while it's starting up or shutting down; use a key for hosts you reboot.
+
+**The file.** Outside Windows, it must be a regular file you own, with no group or other permissions, and not a symlink: `chmod 600` it. Conn3x refuses anything else. On Windows only its size is checked, so restrict the file with its ACL. Everywhere it must be at most 4096 bytes. Only the path is in state; the password never is, nor in plans, logs or errors.
+
+`conn3x run` takes the same file with `-password-file`, or reads `ansible_password`, `ansible_ssh_pass` or `ansible_ssh_password` from the inventory, vault-encrypted values included.
+
 ## Tunnels to what only the host reaches
 
 New in v0.18.0. A circuit installs PostgreSQL on a private host, and then the `postgresql` provider has to create its databases, but it can't reach the private address. `ephemeral "conn3x_ssh_tunnel"` opens a port on the machine Conn3x runs on, for the length of the run, and forwards it over SSH to an address the host can reach, the way `ssh -L` does:
@@ -293,7 +322,7 @@ Commands run with `/bin/sh` in the C locale (`LC_ALL=C`), so the output Conn3x r
 
 Each step instance records the `ssh` settings it used in state, and `conn3x state show` displays them. When a plan refreshes an instance, it connects with the settings in state. Changes are applied with the settings in the configuration. When you remove a step or a host, Conn3x uses the settings in state to reach the host and carry out [`on_remove`](/reference/circuits/removal).
 
-Changing how Conn3x logs in isn't a change on the host. When only `user`, `private_key_file`, `host_key`, `known_hosts_file`, `jump_hosts`, `become`, `become_password_file` or `timeout` changes, each step keeps its [`revision`](/reference/circuits/handlers#the-revision-attribute), so handlers don't run. The host's address, `port` and `ssh_config_file` decide which machine Conn3x reaches, so changing one of those does count.
+Changing how Conn3x logs in isn't a change on the host. When only `user`, `private_key_file`, `host_key`, `known_hosts_file`, `jump_hosts`, `become`, `become_password_file`, `password_file` or `timeout` changes, each step keeps its [`revision`](/reference/circuits/handlers#the-revision-attribute), so handlers don't run. The host's address, `port` and `ssh_config_file` decide which machine Conn3x reaches, so changing one of those does count.
 
 ### Moving a host to another address or port
 

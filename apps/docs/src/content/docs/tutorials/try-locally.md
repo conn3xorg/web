@@ -7,21 +7,21 @@ In this tutorial you'll configure a Rocky Linux 10 container running on your own
 
 **Time:** 10 minutes.
 
-The output on this page comes from a real run of Conn3x v0.60.0 on macOS, with Podman. Yours will differ in timings and in the `revision` value.
+The output on this page comes from a real run of Conn3x v0.61.0 on macOS, with Podman. Yours will differ in timings and in the `revision` value.
 
 ## Prerequisites
 
-- Conn3x v0.60.0 [installed](/install).
+- Conn3x v0.61.0 [installed](/install).
 - [Podman](https://podman.io/docs/installation) or [Docker](https://docs.docker.com/get-docker/), running.
 - `git`, `ssh` and `ssh-keyscan`, which come with macOS and most Linux distributions.
 - Port 2222 free on `127.0.0.1`.
 
 ## Get the example
 
-The example lives in the Conn3x repository. Clone the v0.60.0 release and change into the example's directory:
+The example lives in the Conn3x repository. Clone the v0.61.0 release and change into the example's directory:
 
 ```sh
-git clone --depth 1 --branch v0.60.0 https://github.com/conn3xorg/conn3x
+git clone --depth 1 --branch v0.61.0 https://github.com/conn3xorg/conn3x
 cd conn3x/examples/try-it-locally
 ```
 
