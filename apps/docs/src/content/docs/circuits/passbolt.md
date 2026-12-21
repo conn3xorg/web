@@ -3,7 +3,7 @@ title: Passbolt CE
 description: "Passbolt CE, the team password manager, under Podman with its own MariaDB and every secret made on the host."
 ---
 
-<!-- Generated from the README, variables and outputs of conn3xorg/circuit-passbolt at v0.1.0. -->
+<!-- Generated from the README, variables and outputs of conn3xorg/circuit-passbolt at v0.1.1. -->
 
 [![Conn3x grade](https://conn3x.org/circuits/passbolt/grade.svg)](https://conn3x.org/circuits/passbolt/grade)
 
@@ -17,7 +17,7 @@ Passbolt and its MariaDB database run from their official images under Podman as
 
 ```hcl
 module "passbolt" {
-  source = "github.com/conn3xorg/circuit-passbolt?ref=v0.1.0"
+  source = "github.com/conn3xorg/circuit-passbolt?ref=v0.1.1"
 
   hosts                = { vault = "192.168.1.50" }
   ssh_private_key_file = "~/.ssh/id_ed25519"
@@ -37,7 +37,7 @@ ssh root@192.168.1.50 cat /etc/passbolt/admin-invite.txt
 
 The extension makes your own key, asks for a passphrase and a recovery kit, and you're the admin. The link works once. The circuit registers the admin only while that file is missing, so to take it off the host, set `admin = null` first, apply, and then delete it.
 
-To try it on a throwaway container first, see [examples/local](https://github.com/conn3xorg/circuit-passbolt/tree/v0.1.0/examples/local).
+To try it on a throwaway container first, see [examples/local](https://github.com/conn3xorg/circuit-passbolt/tree/v0.1.1/examples/local).
 
 ### public_url, and TLS in front
 
@@ -149,8 +149,8 @@ MariaDB's `mariadb_version` can move within 10.11 the same way. Moving to a newe
 | `environment` | map(string), sensitive, ephemeral | `{}` | More of Passbolt's environment variables, such as the `EMAIL_TRANSPORT_DEFAULT_*` ones. Ephemeral and sensitive: they go into a root-only env file and never the plan or state. `DATASOURCES_*` and the variables the circuit sets itself aren't allowed. |
 | `passbolt_version` | string | `"5.17.0-1-ce-non-root"` | Tag of `docker.io/passbolt/passbolt`. Only `ce-non-root` tags fit. Change `image_digest` with it. |
 | `image_digest` | string | `"sha256:ef8f2cb5..."` | Digest of the Passbolt image for `passbolt_version`. Find it on [Docker Hub](https://hub.docker.com/r/passbolt/passbolt/tags). |
-| `mariadb_version` | string | `"10.11.19"` | Tag of `docker.io/library/mariadb`. Change `mariadb_digest` with it. |
-| `mariadb_digest` | string | `"sha256:d769e379..."` | Digest of the MariaDB image for `mariadb_version`. |
+| `mariadb_version` | string | `"10.11.20"` | Tag of `docker.io/library/mariadb`. Change `mariadb_digest` with it. |
+| `mariadb_digest` | string | `"sha256:c337adf7..."` | Digest of the MariaDB image for `mariadb_version`. |
 
 ## Outputs
 
@@ -168,18 +168,18 @@ Requires Conn3x v0.7.0 or later and systemd on each host. The images are built f
 
 ## Tested on
 
-Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13. CI applies [examples/local](https://github.com/conn3xorg/circuit-passbolt/tree/v0.1.0/examples/local) to each on amd64, with Passbolt 5.16.0 first, then upgrades to 5.17.0 and checks that the next plan has no changes. Through an SSH tunnel, the check does what the browser extension does: it opens the admin's invitation, completes the setup with a new OpenPGP key, and checks the invitation can't be opened again. Then it signs in over Passbolt's GPG challenge, reads the admin's profile with the token it gets back, and checks a challenge signed by another key is refused. It runs after the first apply, after the upgrade, and after CI restarts the host. The generated database passwords and the invitation token aren't in state.
+Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13. CI applies [examples/local](https://github.com/conn3xorg/circuit-passbolt/tree/v0.1.1/examples/local) to each on amd64, with Passbolt 5.16.0 first, then upgrades to 5.17.0 and checks that the next plan has no changes. Through an SSH tunnel, the check does what the browser extension does: it opens the admin's invitation, completes the setup with a new OpenPGP key, and checks the invitation can't be opened again. Then it signs in over Passbolt's GPG challenge, reads the admin's profile with the token it gets back, and checks a challenge signed by another key is refused. It runs after the first apply, after the upgrade, and after CI restarts the host. The generated database passwords and the invitation token aren't in state.
 
 By hand, on two DigitalOcean droplets with 2 GB of memory, Ubuntu 24.04 and Rocky Linux 10 with SELinux enforcing, each running this circuit next to circuit-portainer and circuit-semaphore: the same upgrade from 5.16.0, the same checks, and a reboot after which Passbolt and MariaDB came back on their own, the admin signed in again with the same key, and the plan was clean. The Rocky audit log had no SELinux denials, and no generated secret was in state.
 
 ## License
 
-MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-passbolt/blob/v0.1.0/LICENSE).
+MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-passbolt/blob/v0.1.1/LICENSE).
 
 Passbolt Community Edition is under the [AGPL-3.0](https://github.com/passbolt/passbolt_api/blob/master/LICENSE.txt). Running it for your own team is fine; if you change Passbolt's code and let others use it over a network, the AGPL asks you to offer them your changes. MariaDB is under the GPL-2.0. Passbolt is a trademark of Passbolt SA; this circuit isn't affiliated with Passbolt SA.
 
 ## Source
 
-- Repository: [conn3xorg/circuit-passbolt](https://github.com/conn3xorg/circuit-passbolt). This page covers [v0.1.0](https://github.com/conn3xorg/circuit-passbolt/tree/v0.1.0); the repository's [tags](https://github.com/conn3xorg/circuit-passbolt/tags) list every release.
-- Examples: [examples/local](https://github.com/conn3xorg/circuit-passbolt/tree/v0.1.0/examples/local).
+- Repository: [conn3xorg/circuit-passbolt](https://github.com/conn3xorg/circuit-passbolt). This page covers [v0.1.1](https://github.com/conn3xorg/circuit-passbolt/tree/v0.1.1); the repository's [tags](https://github.com/conn3xorg/circuit-passbolt/tags) list every release.
+- Examples: [examples/local](https://github.com/conn3xorg/circuit-passbolt/tree/v0.1.1/examples/local).
 - Related circuits: [Caddy](/circuits/caddy), [Podman](/circuits/podman), [restic](/circuits/restic), [Users](/circuits/users), [Active Directory](/circuits/active-directory), [LLDAP](/circuits/lldap), [OpenLDAP](/circuits/openldap), [FreeIPA](/circuits/freeipa), [Keycloak](/circuits/keycloak), [OpenBao](/circuits/openbao), [Infisical](/circuits/infisical), [authentik](/circuits/authentik), [Teleport](/circuits/teleport).

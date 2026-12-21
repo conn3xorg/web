@@ -1,13 +1,13 @@
 {
   "name": "netdata",
-  "version": "v0.1.4",
+  "version": "v0.1.5",
   "hostObjects": true,
   "inputs": [
     {
       "name": "netdata_version",
       "type": "string",
-      "default": "2.12.2",
-      "description": "Netdata Agent release to install from Netdata's stable repository, such as \"2.12.2\". Raising it upgrades Netdata in place.",
+      "default": "2.13.1",
+      "description": "Netdata Agent release to install from Netdata's stable repository, such as \"2.13.1\". Raising it upgrades Netdata in place.",
       "sensitive": false,
       "ephemeral": false,
       "required": false
