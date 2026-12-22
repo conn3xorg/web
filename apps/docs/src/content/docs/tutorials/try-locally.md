@@ -7,7 +7,7 @@ In this tutorial you'll configure a Rocky Linux 10 container running on your own
 
 **Time:** 10 minutes.
 
-The output on this page comes from a real run of Conn3x v0.62.0 on macOS, with Podman. Yours will differ in timings and in the `revision` value.
+The output on this page comes from a real run of Conn3x v0.61.0 on macOS, with Podman. Yours will differ in timings and in the `revision` value.
 
 ## Prerequisites
 
