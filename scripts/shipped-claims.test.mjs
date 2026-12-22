@@ -339,7 +339,8 @@ test("the check catches the old v0.10.0 lines", () => {
 const MODULES = "apps/docs/src/content/docs/modules";
 const moduleNames = readdirSync(MODULES).filter((f) => f.endsWith(".md")).map((f) => f.slice(0, -3));
 const experimental = new Set(
-  moduleNames.filter((m) => /^description: "Experimental\./m.test(readFileSync(join(MODULES, `${m}.md`), "utf8"))),
+  // moddoc marks a page experimental in its description, its banner, or both (pipx has only the banner at v0.62.0).
+  moduleNames.filter((m) => /^description: "Experimental\.|^\*\*Experimental\.\*\*/m.test(readFileSync(join(MODULES, `${m}.md`), "utf8"))),
 );
 const windows = moduleNames.filter((m) => m.startsWith("windows_"));
 const windowsOut = windows.filter((m) => !experimental.has(m)).length;
