@@ -34,7 +34,7 @@ Conn3x uses SSH and nothing else. By default, it installs nothing on the hosts. 
 | `host_key` | string | None | A pinned host public key, in authorized_keys format, such as `"ssh-ed25519 AAAA..."`. When set, Conn3x checks the host against this key instead of `known_hosts_file`. |
 | `become` | bool | `false` | Run every command as root through `sudo`. A [`command`](/modules/command) step's `user` runs its command as another user from there, through `runuser`. |
 | `become_method` | string | `"sudo"` | How `become` reaches root: `"sudo"` or `"doas"`. doas needs a `nopass` rule and takes no `become_password_file`. See [doas](#doas). Since v0.61.0. |
-| `become_password_file` | string | None | Path to a file holding the sudo password, for hosts where sudo asks for one. Read only when `become` is `true`. |
+| `become_password_file` | string | None | Path to a file holding the sudo password, for hosts where sudo asks for one, or the enable secret on Arista EOS and Cisco IOS XE. One line only: since v0.63.0 a file with a second line is refused. Read only when `become` is `true`. |
 | `password_file` | string | None | Path to a file holding the login password, for a host or device that takes no key. Read only if the host still asks for a password after the keys. Outside Windows it must be a regular file you own, readable by no one else, and not a symlink. See [Password logins](#password-logins). Since v0.61.0. |
 | `timeout` | string | `"3m"` | How long to keep retrying while a host doesn't answer, as a duration such as `"90s"` or `"5m"`. |
 | `confirm_after` | string | `"30s"` | Arista EOS steps only, since v0.9.0. How long to wait after committing a change before logging in again to confirm it, from `"5s"` to under `"4m"`. See [Network devices](/network-devices#why-it-waits-before-confirming). |
@@ -228,7 +228,7 @@ With `become = true`, every command Conn3x runs on the host runs as root through
 The first time Conn3x uses a host in a run, it asks whether sudo needs a password, by running `sudo -n true`:
 
 - If sudo needs no password, Conn3x runs commands with `sudo -n`.
-- If sudo needs a password, Conn3x reads it from `become_password_file` and runs each command with `sudo -k -S`. It writes the password to standard input only after sudo has printed its prompt, and the command's own input only after the command has started, so the password can't end up as input to the command. A wrong password stops the step at the prompt. A trailing newline in the file is ignored. Without `become_password_file`, Conn3x stops with an error that says sudo needs a password.
+- If sudo needs a password, Conn3x reads it from `become_password_file` and runs each command with `sudo -k -S`. It writes the password to standard input only after sudo has printed its prompt, and the command's own input only after the command has started, so the password can't end up as input to the command. A wrong password stops the step at the prompt. A trailing newline in the file is ignored, but since v0.63.0 any other line break is refused (`holds more than one line; put only the password in it`), since a second line would be typed after the password, as a command. Without `become_password_file`, Conn3x stops with an error that says sudo needs a password.
 
 Two things follow that you may notice on the host:
 
