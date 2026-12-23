@@ -74,7 +74,7 @@ The file has the wrong enable password. The switch took the lines after it as mo
 
 **`enable needs a password: set become_password_file`** (Cisco IOS XE)
 
-The circuit sets `become = true`, and the device's `enable` asked for a secret. Point `become_password_file` at a file holding it; see [Network devices](/network-devices#the-login).
+The circuit sets `become = true`, and the device's `enable` asked for a secret. Point `become_password_file` at a file holding it; see [Network devices](/network-devices#the-login-3).
 
 **`the device refused the enable password from become_password_file`** (Cisco IOS XE)
 

@@ -41,7 +41,7 @@ circuit "leafs" {
 }
 ```
 
-Keep switches in their own circuit. An `ssh` block that suits a Linux server, with `become` for example, is refused on an `eos_*`, `junos_*` or `vyos_*` step, and `confirm_after` (below) is refused on everything else.
+Keep switches in their own circuit. An `ssh` block that suits a Linux server, with `become` for example, is refused on a `junos_*` or `vyos_*` step (Arista EOS and Cisco IOS XE take `become`, below), and `confirm_after` (below) is refused on everything else.
 
 ## What works today
 
@@ -84,7 +84,7 @@ ssh {
 }
 ```
 
-Every command then goes to the CLI after `enable` and the password from the file, which is read at run time and never goes into configuration, state or logs. Leave out `become_password_file` when the switch has no enable password. With a wrong password the switch takes the lines after it as more tries, so nothing runs, and the step fails with "the switch refused the enable password from become_password_file". `become` works on Arista EOS only; Junos, VyOS and IOS XE still need a login that starts privileged.
+Every command then goes to the CLI after `enable` and the password from the file, which is read at run time and never goes into configuration, state or logs. Leave out `become_password_file` when the switch has no enable password. With a wrong password the switch takes the lines after it as more tries, so nothing runs, and the step fails with "the switch refused the enable password from become_password_file". `become` works on Arista EOS and, since v0.63.0, Cisco IOS XE; Junos and VyOS still need a login that starts privileged.
 
 A switch that takes only a password, such as one that checks logins against TACACS+ or RADIUS, logs in with `password_file` in the `ssh` block (since v0.61.0). Conn3x tries your keys first and sends the password only if the switch still asks. Until a switch has accepted it, a wrong password goes to one switch only, so it costs a shared account one failed login, or at most 3 from switches that hang up instead of answering. See [Password logins](/reference/circuits/ssh#password-logins).
 
