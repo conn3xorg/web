@@ -21,7 +21,9 @@ const url = new URL(`/blog/${post.id}`, Astro.site).href;
 const series = post.data.series
   ? (await getCollection("blog", (p) => p.data.series === post.data.series && isPublished(p))).sort((a, b) => a.data.date.valueOf() - b.data.date.valueOf())
   : [];
-const date = post.data.date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const day = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const date = day(post.data.date);
+const updated = post.data.updated;
 const webp = webpFor(post.data.image);
 ---
 <Base title={post.data.title} description={post.data.description} path={`/blog/${post.id}`} image={post.data.image} imageAlt={post.data.imageAlt} lcpImage={webp ?? post.data.image}>
@@ -33,7 +35,7 @@ const webp = webpFor(post.data.image);
         <a class="label back" href="/blog">Blog</a>
         <h1>{post.data.title}</h1>
         <p class="desc">{post.data.description}</p>
-        <p class="meta"><time datetime={post.data.date.toISOString().slice(0, 10)}>{date}</time><span aria-hidden="true">·</span>{post.data.author}<span aria-hidden="true">·</span>{minutes} min read</p>
+        <p class="meta"><time datetime={post.data.date.toISOString().slice(0, 10)}>{date}</time>{updated && <><span aria-hidden="true">·</span><span>Updated <time datetime={updated.toISOString().slice(0, 10)}>{day(updated)}</time></span></>}<span aria-hidden="true">·</span>{post.data.author}<span aria-hidden="true">·</span>{minutes} min read</p>
       </header>
       {post.data.image && (
         <picture>
