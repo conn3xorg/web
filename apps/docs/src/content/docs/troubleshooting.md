@@ -72,6 +72,14 @@ The SSH login landed in unprivileged mode. Give the user privilege 15 and add `a
 
 The file has the wrong enable password. The switch took the lines after it as more tries, so nothing ran.
 
+**`enable needs a password: set become_password_file`** (Cisco IOS XE)
+
+The circuit sets `become = true`, and the device's `enable` asked for a secret. Point `become_password_file` at a file holding it; see [Network devices](/network-devices#the-login).
+
+**`the device refused the enable password from become_password_file`** (Cisco IOS XE)
+
+The file has the wrong enable secret. Conn3x ended the session at the first refusal, before any line of the step was typed.
+
 ## Converted Ansible
 
 **`TODO(convert)` lines in the output**

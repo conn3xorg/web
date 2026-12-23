@@ -280,11 +280,23 @@ As with Junos and EOS, a router's steps in a circuit share one commit per apply,
 
 ## Cisco IOS XE
 
-New in v0.20.0, and experimental. [`ios_config`](/modules/ios_config) owns lines of an IOS XE device's running configuration, under the blocks they sit in, the way `eos_config` does on Arista. It's tested against IOS XE 17.18 and 26.02 (IOL-XE and IOL-L2-XE) and classic IOS 15.9 (IOSv) in Cisco Modeling Labs on a lab VM, not yet in CI and not on hardware. Alongside it are steps that own one thing each: [`ios_hostname`](/modules/ios_hostname), [`ios_interface`](/modules/ios_interface), [`ios_vlan`](/modules/ios_vlan), [`ios_static_route`](/modules/ios_static_route) and, since v0.52.0, [`ios_banner`](/modules/ios_banner) for a login warning over several lines.
+New in v0.20.0, and experimental. [`ios_config`](/modules/ios_config) owns lines of an IOS XE device's running configuration, under the blocks they sit in, the way `eos_config` does on Arista. It's tested against IOS XE 17.18 and 26.02 (IOL-XE and IOL-L2-XE) and classic IOS 15.9 (IOSv) in Cisco Modeling Labs on a lab VM, not yet in CI and not on hardware. Alongside it are steps that own one thing each: [`ios_hostname`](/modules/ios_hostname), [`ios_interface`](/modules/ios_interface), [`ios_vlan`](/modules/ios_vlan), [`ios_static_route`](/modules/ios_static_route) and, since v0.52.0, [`ios_banner`](/modules/ios_banner) for a login warning over several lines. Since v0.63.0, [`ios_user`](/modules/ios_user) keeps the device's local accounts: privilege, password and SSH keys.
 
 ### The login
 
-Log in as a user with privilege 15, so the session starts at `#`, with an SSH key. `become` and `agent` are refused. IOS XE closes the connection after each command, so Conn3x opens a login per command, one at a time per device, which keeps it well inside `ip ssh maxstartups` and a five-line `line vty 0 4`.
+Log in as a user with privilege 15, so the session starts at `#`, with an SSH key. `agent` is refused.
+
+If your estate logs everyone in at privilege 1 and keeps the enable secret apart, use `become` instead (since v0.63.0). As on EOS, it means `enable`:
+
+```hcl
+ssh {
+  user                 = "ops"
+  become               = true
+  become_password_file = "~/.ios-enable"
+}
+```
+
+The file holds the enable secret on one line, and only you can read it (`chmod 600`). Conn3x sends it only after IOS asks for `Password:`, never on a command line, and it never goes into configuration, state, the plan or logs. A login already at `#` carries on without it. A wrong secret gets one try: the session ends before any line of the step is typed. [`ios_config`](/modules/ios_config) has the details. IOS XE closes the connection after each command, so Conn3x opens a login per command, one at a time per device, which keeps it well inside `ip ssh maxstartups` and a five-line `line vty 0 4`.
 
 ### How a change goes in
 
