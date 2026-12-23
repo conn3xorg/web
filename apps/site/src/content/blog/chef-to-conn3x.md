@@ -1,13 +1,13 @@
 ---
 title: "Chef to Conn3x: bring the whole chef-repo"
-description: "In v0.58.0, conn3x convert chef read one recipe. In v0.59.0 it reads a chef-repo: roles, environments, nodes, data bags, loops, and templates checked byte for byte against Cinc. Here's what converts, what stays for you, and why."
+description: "conn3x convert chef started out reading one recipe. Now it reads a chef-repo: roles, environments, nodes, data bags, loops, and templates checked byte for byte against Cinc. Here's what converts, what stays for you, and why."
 date: 2026-12-23
 author: James Conway
 ---
 
-Nobody runs one recipe. You run a role, on a node, in an environment, with an attribute the role overrides and a shell that comes out of a data bag. So when `conn3x convert chef` arrived in v0.58.0 and read one recipe from one cookbook, it was a start, and you probably noticed how much of your repo it couldn't see.
+Nobody runs one recipe. You run a role, on a node, in an environment, with an attribute the role overrides and a shell that comes out of a data bag. So when `conn3x convert chef` first arrived and read one recipe from one cookbook, it was a start, and you probably noticed how much of your repo it couldn't see.
 
-v0.59.0 points it at the repo.
+Now you point it at the repo.
 
 ```sh
 conn3x convert chef -run-list 'role[web],recipe[ntp]' ./chef-repo
@@ -49,7 +49,7 @@ Managed by the <%= @team %> team.
 <% end -%>
 ```
 
-We ran it with v0.59.0, with the template at `templates/motd.erb` in the cookbook:
+We ran it with v0.62.1, with the template at `templates/motd.erb` in the cookbook:
 
 ```sh
 conn3x convert chef -run-list 'role[web]' -out out/web.circuit.hcl chef-repo
@@ -140,20 +140,22 @@ So we didn't guess. We recorded what Cinc 19.4.46 printed on Debian 13 and Rocky
 
 ## What goes to review, and why
 
-Here's the change you'll feel most. In v0.58.0, one `log` or `apt_update` sent the whole file to review. Now a resource Chef has and the converter doesn't take stays for review on its own, and the rest converts around it. A property it doesn't take, like `options` on a `package` or `retries` on anything, does the same to its own resource.
+Here's the change you'll feel most. When the converter first shipped, one `log` or `apt_update` sent the whole file to review. Now a resource Chef has and the converter doesn't take stays for review on its own, and the rest converts around it. A property it doesn't take, like `options` on a `package` or `retries` on anything, does the same to its own resource.
 
 Some things still take the whole file: a name Chef has no resource for, a property Chef doesn't have, Ruby in a block such as `not_if { ::File.exist?('/x') }`, and resources that run at compile time, like `hostname`, unless they set `compile_time false`. The reason is how Chef works. It compiles a recipe by running it, so Ruby the converter can't follow could add, drop or change any resource after it. Rather than convert a run that might not be the run Chef would do, it hands you the file.
 
-A resource with `ignore_failure true` stays for review on its own. A failed step stops that host's later steps, and nothing in Conn3x carries on past it, so converting it would quietly change what happens on a bad day. Nested loops, `each_with_index`, loops over an attribute, role cycles and Policyfile nodes go to review as well.
+A resource with `ignore_failure true` stays for review on its own. A failed step stops that host's later steps, and nothing in Conn3x carries on past it, so converting it would quietly change what happens on a bad day. Nested loops, `each_with_index`, loops over an attribute, role cycles and Policyfile nodes go to review as well. So does a resource that would fight an earlier one over a path, say a `directory` and a `file` both at `/srv/x`: the later one waits for you, and its reason says which resource it clashes with.
 
 ## Big repos, flat memory
 
 Converting 2,000 resources that each read a 100 KB attribute used to take well over a minute and 1.8 GB. Now a run has a budget: 250,000 resources, or 64 MiB once the attribute reads are settled. Past that, the run goes to review rather than eat your laptop.
 
-With `-nodes`, the first node of each run list spends from that budget. Every other node with the same run list is compared with it and then dropped, and those share a separate, larger budget between them. A fleet of 200 nodes with 5,000 packages each went from 2.24 GB to 165 MB. Loops keep a budget of their own, 10,000 resources or 16 MiB. And each `cookbook_file` or template source is read once per conversion now, which took 2,000 `cookbook_file` resources sharing one 100 KB source from 25 seconds to a tenth of one.
+With `-nodes`, the first node of each run list spends from that budget. Every other node with the same run list is compared with it, cut down to what makes it different, and dropped. Those share a separate budget of their own: 20,000,000 resources, or 256 MiB. On 1,000 nodes that read a 0.96 MB attribute file through their templates, that took a run from 12.9 GB to 162 MB. A fleet of 20,001 nodes with 1,000 packages each converts in about 41 seconds, at 180 MB.
+
+Loops keep a budget of their own, 10,000 resources or 16 MiB. Each `cookbook_file` or template source is read once per conversion, which took 2,000 `cookbook_file` resources sharing one 100 KB source from 25 seconds to a tenth of one. Two thousand resources that render one 100 KB template with the same variables are a single render, charged once, so they convert where they used to blow the 64 MiB budget. And a data bag item is parsed once, however often you read it.
 
 ## Try it on your repo
 
-`conn3x convert chef` is in preview, and it converts seventeen resource types; everything else is marked for you. Point it at a copy of your chef-repo with `-run-list` for the role you know best, and read the list it prints on standard error before you read the circuit. The [convert chef reference](https://docs.conn3x.org/reference/cli/convert-chef) has every option and every reason, and the [v0.59.0 release notes](https://github.com/conn3xorg/conn3x/releases/tag/v0.59.0) have the rest of the release.
+`conn3x convert chef` is in preview, and it converts seventeen resource types; everything else is marked for you. Point it at a copy of your chef-repo with `-run-list` for the role you know best, and read the list it prints on standard error before you read the circuit. The [convert chef reference](https://docs.conn3x.org/reference/cli/convert-chef) has every option and every reason.
 
 Next week we'll go through that list properly: what "needs you" means, and how to work through one.

@@ -10,6 +10,8 @@ const blog = defineCollection({
     title: z.string(),
     description: z.string(),
     date: z.coerce.date(),
+    // Set when a published post is brought up to date; shown beside the date.
+    updated: z.coerce.date().optional(),
     author: z.string().default("The Conn3x team"),
     image: z.string().optional(),
     imageAlt: z.string().optional(),

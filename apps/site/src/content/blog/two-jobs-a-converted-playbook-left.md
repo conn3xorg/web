@@ -1,11 +1,12 @@
 ---
 title: "The two jobs a converted playbook still left for review"
-description: "Conn3x v0.31.0 adds iptables_rule and pam_rule, so the firewall rules and PAM edits in a hardening playbook convert into steps instead of TODOs. Here's what converts, what still doesn't, and why the converter would rather hand you a task than guess."
+description: "Conn3x has iptables_rule and pam_rule steps, so the firewall rules and PAM edits in a hardening playbook convert into steps instead of TODOs. Here's what converts, what still doesn't, and why the converter would rather hand you a task than guess."
 date: 2026-12-22
+updated: 2026-12-22
 author: James Conway
 ---
 
-Until v0.31.0, running `conn3x convert ansible` on a hardening playbook left the same two jobs at the bottom of the file, commented out. One was the firewall on a host with neither firewalld nor ufw, kept in plain iptables. The other was the handful of lines in `/etc/pam.d` that lock an account after a few bad passwords. Conn3x had no step for either, so every `ansible.builtin.iptables` and `community.general.pamd` task went to you.
+Running `conn3x convert ansible` on a hardening playbook used to leave the same two jobs at the bottom of the file, commented out. One was the firewall on a host with neither firewalld nor ufw, kept in plain iptables. The other was the handful of lines in `/etc/pam.d` that lock an account after a few bad passwords. Conn3x had no step for either, so every `ansible.builtin.iptables` and `community.general.pamd` task went to you.
 
 Now each has a step: `iptables_rule` and `pam_rule`. Most of those tasks convert. The ones that don't still tell you why, and the reasons are worth a minute, because each marks a place where a step would have done more than your playbook did.
 
@@ -57,7 +58,7 @@ Here's a small one, the kind that lives in a role called `harden`:
         state: args_absent
 ```
 
-The v0.31.0 converter exits 3, meaning it converted what it could and left the rest for you, and says so up front:
+We ran it through v0.62.1. The converter exits 3, meaning it converted what it could and left the rest for you, and says so up front:
 
 ```text
 Converted 2 tasks. 2 things need you; each is marked TODO(convert):
@@ -185,6 +186,6 @@ Both steps are [experimental](https://docs.conn3x.org/reference/maturity) for no
 
 ## Try it
 
-Run `conn3x convert ansible` on your own hardening playbook and read the TODO lines; they're the to-do list. The [`iptables_rule`](https://docs.conn3x.org/modules/iptables_rule) and [`pam_rule`](https://docs.conn3x.org/modules/pam_rule) pages have every argument, and the [v0.31.0 release notes](https://github.com/conn3xorg/conn3x/releases/tag/v0.31.0) have the rest of the release.
+Run `conn3x convert ansible` on your own hardening playbook and read the TODO lines; they're the to-do list. Every argument is on the [`iptables_rule`](https://docs.conn3x.org/modules/iptables_rule) and [`pam_rule`](https://docs.conn3x.org/modules/pam_rule) pages.
 
 Thanks to Foothills Digital, who reviewed both steps against real iptables and real `/etc/pam.d` files from Debian 13 and Rocky 10.

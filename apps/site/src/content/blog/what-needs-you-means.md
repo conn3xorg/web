@@ -35,7 +35,7 @@ service 'nginx' do
 end
 ```
 
-Converted with v0.59.0's `conn3x convert chef -out out/app.circuit.hcl app`, standard error says this (we've shortened the middle note):
+Converted with v0.62.1's `conn3x convert chef -out out/app.circuit.hcl app`, standard error says this (we've shortened the middle note):
 
 ```text
 Converted 2 resources. 3 things need you; each is marked TODO(convert):

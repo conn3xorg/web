@@ -14,6 +14,14 @@ test("a post shows its byline", async ({ page }) => {
   await expect(page.locator(".meta")).toContainText("The Conn3x team");
 });
 
+test("an updated post shows when it was updated", async ({ page }) => {
+  await page.goto("/blog/two-jobs-a-converted-playbook-left");
+  await expect(page.locator(".meta time[datetime='2026-12-22']")).toHaveCount(2);
+  await expect(page.locator(".meta")).toContainText("Updated 22 December 2026");
+  await page.goto("/blog/conn3x-v0-1");
+  await expect(page.locator(".meta")).not.toContainText("Updated");
+});
+
 test("a post without an image uses the site card", async ({ page }) => {
   await page.goto("/blog/conn3x-v0-1");
   expect(await meta(page, "og:image")).toMatch(/\/og\.png$/);
