@@ -9,7 +9,7 @@ It's experimental, so expect things to change between releases. This page shows 
 
 ## Before you start
 
-- **A server of its own.** Every run executes a project's circuits on the UI's server, as the UI's user, and that user can read every project's credentials. Anyone who can push to a project's repository can run commands there. Read the [trust model](https://github.com/conn3xorg/conn3x-ui#trust-model) before you give anyone access.
+- **A server of its own.** Every run executes a project's circuits on the UI's server, so anyone who can push to a project's repository can run commands there. On Linux, each run is sandboxed with [Landlock](https://landlock.io): it writes only in its own temporary directory, and of the UI's files it reads only its own credentials. The database, the credentials key, saved plans and other runs are out of its reach. That needs kernel 5.13 or later with Landlock turned on, and the default, `-sandbox auto`, uses it whenever the kernel can. Without it, on macOS, an older kernel or with `-sandbox=off`, a run can read the database and the key, and through them every project's credentials. Read the [trust model](https://github.com/conn3xorg/conn3x-ui#trust-model) before you give anyone access.
 - **A remote state backend** for each project, such as S3, Azure Blob, GCS, `pg` or `http`. The UI keeps no state, and a plan of a configuration with local state fails and says so.
 - **TLS in front of it** when people reach it from other machines. The session cookie needs https off localhost.
 
@@ -19,7 +19,7 @@ The quickest way onto a Linux server is [circuit-conn3x-ui](/circuits/conn3x-ui)
 
 ```hcl
 module "conn3x_ui" {
-  source = "github.com/conn3xorg/circuit-conn3x-ui?ref=v0.1.8"
+  source = "github.com/conn3xorg/circuit-conn3x-ui?ref=v0.3.0"
 
   hosts                = { ops1 = "203.0.113.20" }
   ssh_private_key_file = "~/.ssh/id_ed25519"
@@ -30,7 +30,7 @@ Or run the container image, which carries `conn3x`, `git` and an ssh client:
 
 ```sh
 docker run -d --name conn3x-ui -v ui-data:/data -p 127.0.0.1:8080:8080 \
-  ghcr.io/conn3xorg/conn3x-ui:v0.4.0 serve -listen 0.0.0.0:8080 -data /data
+  ghcr.io/conn3xorg/conn3x-ui:v0.12.0 serve -listen 0.0.0.0:8080 -data /data
 ```
 
 Or install the package, from the same apt and dnf repositories, Homebrew tap and Scoop bucket as [Conn3x](/install), and run it however you run services: `apt install conn3x-ui`, `dnf install conn3x-ui`, `brew install --cask conn3xorg/tap/conn3x-ui` or `scoop install conn3x/conn3x-ui`. It needs `git` and `conn3x` beside it. The [README](https://github.com/conn3xorg/conn3x-ui#install) has the full commands.
@@ -62,7 +62,7 @@ What a check does about drift is a site admin's choice:
 - **Correct it** plans, and applies the plan with nobody approving only when every change in it puts back something that drifted.
 - **Converge** applies any plan with no delete or replace in it.
 
-Whichever you pick, a plan that deletes or replaces anything, or makes more changes than the project's limit, waits for an approver. A splay starts each check up to a number of minutes late, so projects on the same schedule don't all start at once. More in [Drift](/guides/drift) for how drift works in Conn3x itself.
+Whichever you pick, a plan that deletes or replaces anything, or makes more changes than the project's limit, waits for an approver. So does one that would run a handler, unless a site admin lets the schedule run them. A splay starts each check up to a number of minutes late, so projects on the same schedule don't all start at once. More in [Drift](/guides/drift) for how drift works in Conn3x itself.
 
 ## Single sign-on and groups
 
@@ -79,13 +79,16 @@ Groups are checked at every sign-in. A role an admin set by hand stays as it is,
 
 ## The fleet store
 
-As runs finish, the UI keeps each step's result on each host, and the latest facts each project's `conn3x_host`, `conn3x_packages` and `conn3x_services` data sources read. A read-only API answers across them, for the projects you can view:
+As runs finish, the UI keeps each step's result on each host, and the latest facts each project's `conn3x_host`, `conn3x_packages` and `conn3x_services` data sources read. A read-only API answers across them, for the projects you can view. Make an API token on your **Account** page, copy it while it's shown, and send it as a bearer token:
 
 ```sh
-curl -b session=... 'https://conn3x.example.com/api/v1/hosts?fact=os_id:rocky&fact=packages:openssl'
-curl -b session=... 'https://conn3x.example.com/api/v1/hosts/db3/changes?since=2026-11-10'
-curl -b session=... 'https://conn3x.example.com/api/v1/steps?circuit=hardening&outcome=failed'
+H="Authorization: Bearer $CONN3X_UI_TOKEN"
+curl -H "$H" 'https://conn3x.example.com/api/v1/hosts?fact=os_id:rocky&fact=packages:openssl'
+curl -H "$H" 'https://conn3x.example.com/api/v1/hosts/db3/changes?since=2026-11-10'
+curl -H "$H" 'https://conn3x.example.com/api/v1/steps?circuit=hardening&outcome=failed'
 ```
+
+A token works on `/api/` and nothing else, and it sees what your roles let you see. Make it with the **run** scope and it can start plans and drift checks too, never an apply; the README shows [starting runs from CI](https://github.com/conn3xorg/conn3x-ui#starting-runs-from-ci).
 
 Step results are kept for 90 days by default, and the latest facts per host for good. Nothing a plan marks sensitive is stored.
 
