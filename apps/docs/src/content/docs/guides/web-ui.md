@@ -30,7 +30,7 @@ Or run the container image, which carries `conn3x`, `git` and an ssh client:
 
 ```sh
 docker run -d --name conn3x-ui -v ui-data:/data -p 127.0.0.1:8080:8080 \
-  ghcr.io/conn3xorg/conn3x-ui:v0.12.0 serve -listen 0.0.0.0:8080 -data /data
+  ghcr.io/conn3xorg/conn3x-ui:v0.13.1 serve -listen 0.0.0.0:8080 -data /data
 ```
 
 Or install the package, from the same apt and dnf repositories, Homebrew tap and Scoop bucket as [Conn3x](/install), and run it however you run services: `apt install conn3x-ui`, `dnf install conn3x-ui`, `brew install --cask conn3xorg/tap/conn3x-ui` or `scoop install conn3x/conn3x-ui`. It needs `git` and `conn3x` beside it. The [README](https://github.com/conn3xorg/conn3x-ui#install) has the full commands.
@@ -44,7 +44,7 @@ conn3x-ui v0.13.1 has two security fixes, and both show up when you upgrade:
 - **Everyone signs in once more.** Over TLS, or with an `https://` `-public-url`, the cookies now carry the `__Host-` prefix, and the old ones are ignored. Plain HTTP on localhost is unchanged.
 - **Browse with the https URL.** With an `https://` `-public-url`, some browsers won't store the new cookies over plain `http://localhost`, such as through an SSH tunnel.
 - **IDs are never reused.** A deleted project's, run's, user's, event rule's or API token's ID no longer goes to the next one made, so an old link can't land on something else.
-- **SQLite gets a one-off migration** on the first start, which copies those five tables. Back up `/var/lib/conn3x-ui` first. A big store pauses briefly, needs free disk space about the size of those tables, and doesn't shrink afterwards. If a row points at one that no longer exists, the upgrade stops and leaves the store at the old version. The error gives a `sqlite3` command, for sqlite3 3.38 or later, that fixes the row: back up, run it, and start the UI again.
+- **SQLite gets a one-off migration** on the first start, which copies those five tables. Back up the UI's data directory first: `/var/lib/conn3x-ui` with the circuit, the volume mounted at `/data` with the container, or wherever `-data` points for a package. A big store pauses briefly, needs free disk space about the size of those tables, and doesn't shrink afterwards. If a row points at one that no longer exists, the upgrade stops and leaves the store at the old version. The error gives a `sqlite3` command, for sqlite3 3.38 or later, that fixes the row: back up, run it, and start the UI again.
 - **PostgreSQL** needs no migration.
 
 The [v0.13.1 notes](https://github.com/conn3xorg/conn3x-ui/releases/tag/v0.13.1) have the details.
