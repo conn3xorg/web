@@ -8,6 +8,7 @@ import Base from "../../layouts/Base.astro";
 import SiteHeader from "../../components/SiteHeader.astro";
 import SiteFooter from "../../components/SiteFooter.astro";
 import PostAside from "../../components/PostAside.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
 
 export async function getStaticPaths() {
   return (await getCollection("blog", (p) => isPublished(p))).map((post) => ({ params: { slug: post.id }, props: { post } }));
@@ -32,7 +33,7 @@ const webp = webpFor(post.data.image);
   <main id="main" class="wrap">
     <article class="post">
       <header class="head">
-        <a class="label back" href="/blog">Blog</a>
+        <Breadcrumbs items={[{ label: "Blog", href: "/blog" }, { label: post.data.title }]} />
         <h1>{post.data.title}</h1>
         <p class="desc">{post.data.description}</p>
         <p class="meta"><time datetime={post.data.date.toISOString().slice(0, 10)}>{date}</time>{updated && <><span aria-hidden="true">·</span><span>Updated <time datetime={updated.toISOString().slice(0, 10)}>{day(updated)}</time></span></>}<span aria-hidden="true">·</span>{post.data.author}<span aria-hidden="true">·</span>{minutes} min read</p>
@@ -109,11 +110,15 @@ const webp = webpFor(post.data.image);
     margin-inline: auto;
     text-align: center;
   }
-  .back {
+  .head :global(.crumbs ol) {
+    justify-content: center;
+  }
+  .head :global(.crumbs a) {
+    color: var(--c-text-muted);
     text-decoration: none;
   }
-  .back:hover {
-    color: var(--c-text);
+  .head :global(.crumbs a:hover) {
+    color: var(--c-link);
   }
   h1 {
     font-size: clamp(2.25rem, 5.5vw, 4rem);

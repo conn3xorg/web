@@ -47,6 +47,7 @@ export default defineConfig({
       components: {
         ThemeProvider: "./src/components/ThemeProvider.astro",
         ThemeSelect: "./src/components/ThemeSelect.astro",
+        PageTitle: "./src/components/PageTitle.astro",
       },
       lastUpdated: false,
       routeMiddleware: "./src/routeData.ts",

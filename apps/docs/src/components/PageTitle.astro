@@ -1,0 +1,74 @@
+---
+// Copyright (c) The Conn3x Authors
+// SPDX-License-Identifier: MPL-2.0
+
+// Starlight's page title, with breadcrumbs above it: Docs › Section › Page,
+// where Section is the top-level sidebar group holding the page. A page the
+// sidebar doesn't list, such as the home page, gets none.
+import Default from "@astrojs/starlight/components/PageTitle.astro";
+import { jsonLd as safeJson } from "../../../../scripts/json-ld.mjs";
+
+type Entry = { type: "link"; label: string; href: string; isCurrent: boolean } | { type: "group"; label: string; entries: Entry[] };
+const { sidebar, entry } = Astro.locals.starlightRoute;
+const has = (e: Entry): boolean => (e.type === "link" ? e.isCurrent : e.entries.some(has));
+const first = (e: Entry): string | undefined => (e.type === "link" ? e.href : e.entries.map(first).find(Boolean));
+const section = (sidebar as Entry[]).find((e) => e.type === "group" && has(e));
+const bare = (href: string) => href.replace(/\/index\.html$/, "/").replace(/\.html$/, "");
+const site = "https://docs.conn3x.org";
+const crumbs = section
+  ? [
+      { label: "Docs", href: "/" },
+      { label: section.label, href: bare(first(section) ?? "/") },
+      { label: entry.data.title },
+    ]
+  : [];
+const jsonLd = crumbs.length && {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: crumbs.map((c, i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    name: c.label,
+    ...(c.href ? { item: new URL(c.href, site).href } : {}),
+  })),
+};
+---
+{crumbs.length > 0 && (
+  <nav aria-label="Breadcrumb" class="crumbs">
+    <ol>
+      {crumbs.map((c) => (
+        <li>{c.href ? <a href={c.href}>{c.label}</a> : <span aria-current="page">{c.label}</span>}</li>
+      ))}
+    </ol>
+    <script type="application/ld+json" set:html={safeJson(jsonLd)} />
+  </nav>
+)}
+<Default />
+
+<style>
+  .crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-3);
+  }
+  .crumbs li + li::before {
+    content: "›";
+    margin-inline-end: 0.5rem;
+    color: var(--sl-color-gray-4);
+  }
+  .crumbs a {
+    color: var(--sl-color-gray-2);
+    text-decoration: none;
+  }
+  .crumbs a:hover {
+    color: var(--sl-color-text-accent);
+  }
+  .crumbs [aria-current="page"] {
+    color: var(--sl-color-white);
+  }
+</style>
