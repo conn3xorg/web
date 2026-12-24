@@ -2,7 +2,8 @@
  * SPDX-License-Identifier: MPL-2.0 */
 
 /* Base styles and the shared building blocks every page uses.
- * Tokens live in ../brand/tokens.css. */
+ * Tokens live in packages/brand/tokens.css; ../brand/tokens.css maps the
+ * site's older names onto them. */
 
 *,
 *::before,

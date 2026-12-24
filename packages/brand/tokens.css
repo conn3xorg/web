@@ -1,0 +1,213 @@
+/* Copyright (c) The Conn3x Authors
+ * SPDX-License-Identifier: MPL-2.0 */
+
+/* The Conn3x design tokens, shared by conn3x.org and docs.conn3x.org.
+ *
+ * Three colour layers, so a component never names a hex:
+ *   primitives  the raw ramps (--ink-*, --mist-*, --navy-*, --orange-*, status)
+ *   semantic    what a colour is for (--color-bg, --color-text, ...), per theme
+ *   component   grade and maturity colours, built on the semantic layer
+ * Then type, spacing, radius, shadow, motion and layout.
+ *
+ * Dark is :root; light is [data-theme="light"]. Each property's first-visit
+ * script picks the theme from prefers-color-scheme, and a stored choice from
+ * the header toggle wins after that. scripts/contrast.test.mjs checks every
+ * text pair here at 4.5:1 in both themes. */
+
+:root {
+  /* Primitives ------------------------------------------------------------ */
+
+  /* Ink: the cool near-black to off-white ramp. ink-100 is the logo's ink. */
+  --ink-950: #0b0e13;
+  --ink-900: #11161d;
+  --ink-850: #171d26;
+  --ink-800: #222a35;
+  --ink-700: #343e4b;
+  --ink-500: #8590a0;
+  --ink-400: #a3adbb;
+  --ink-200: #dbe4ef;
+  --ink-100: #e6ecf3;
+
+  /* Mist: the cool light ramp the light theme sits on. */
+  --mist-0: #ffffff;
+  --mist-50: #f5f7f9;
+  --mist-100: #eef1f5;
+  --mist-200: #e1e5ea;
+  --mist-300: #c5ccd5;
+
+  /* Navy: light-theme text. navy-900 is the logo's ink on light. */
+  --navy-900: #13233a;
+  --navy-700: #4a5567;
+  --navy-600: #5f6a7c;
+
+  /* Orange: the logo's node. 500 on dark, 600 for the node on light, 700 for
+   * text and the primary button on light. */
+  --orange-300: #ffc9a3;
+  --orange-400: #ff9a5c;
+  --orange-500: #ff7a2e;
+  --orange-600: #e85d0c;
+  --orange-700: #b8430b;
+
+  /* Status, two steps each: 400 on dark, 700 on light. */
+  --green-400: #7fd3a7;
+  --green-700: #1a7a4b;
+  --blue-400: #79b8ff;
+  --blue-700: #1f5fbf;
+  --amber-400: #f2c14e;
+  --amber-700: #8a5a00;
+  --red-400: #ff7b72;
+  --red-700: #c22e1f;
+
+  /* Semantic, dark ------------------------------------------------------- */
+  color-scheme: dark;
+  --color-bg: var(--ink-950);
+  --color-surface: var(--ink-900);
+  --color-surface-raised: var(--ink-850);
+  --color-border: var(--ink-800);
+  --color-border-strong: var(--ink-700);
+  --color-text: var(--ink-100);
+  --color-text-muted: var(--ink-400);
+  --color-text-subtle: var(--ink-500);
+  --color-link: var(--orange-400);
+  --color-accent: var(--orange-500);
+  --color-on-accent: var(--ink-950);
+  --color-action: var(--orange-500);
+  --color-on-action: var(--ink-950);
+  --color-focus: var(--orange-400);
+  --color-logo-ink: var(--ink-100);
+  --color-logo-node: var(--orange-500);
+  --color-success: var(--green-400);
+  --color-info: var(--blue-400);
+  --color-warning: var(--amber-400);
+  --color-danger: var(--red-400);
+  /* Code and terminal panels stay dark in both themes. */
+  --color-code-bg: #0d1117;
+  --color-code-text: var(--ink-200);
+  --color-code-muted: #8a97a8;
+  --color-code-border: var(--ink-800);
+  --color-code-add: var(--green-400);
+  --color-code-change: var(--orange-400);
+
+  /* Component ------------------------------------------------------------ */
+  --grade-a: var(--green-400);
+  --grade-b: #b5d67a;
+  --grade-c: var(--amber-400);
+  --grade-d: var(--orange-400);
+  --grade-f: var(--red-400);
+  --status-stable: var(--color-success);
+  --status-preview: var(--color-info);
+  --status-experimental: var(--color-warning);
+  --status-planned: var(--color-text-muted);
+
+  /* Type ----------------------------------------------------------------- */
+  --font-sans: var(--font-schibsted, "Schibsted Grotesk"), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains, "JetBrains Mono"), ui-monospace, monospace;
+
+  --text-display: clamp(2.75rem, 6vw, 4.5rem);
+  --text-h1: clamp(2rem, 4vw, 2.75rem);
+  --text-h2: 1.75rem;
+  --text-h3: 1.25rem;
+  --text-h4: 1.0625rem;
+  --text-lead: 1.25rem;
+  --text-body: 1rem;
+  --text-small: 0.875rem;
+  --text-caption: 0.8125rem;
+  --text-overline: 0.8125rem;
+
+  --leading-display: 1.05;
+  --leading-h1: 1.15;
+  --leading-h2: 1.2;
+  --leading-h3: 1.3;
+  --leading-h4: 1.4;
+  --leading-lead: 1.55;
+  --leading-body: 1.65;
+  --leading-small: 1.5;
+  --leading-caption: 1.4;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  /* Three letter-spacings only. */
+  --tracking-tight: -0.02em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.04em;
+
+  /* Spacing: a 4px base. */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-24: 6rem;
+  --space-32: 8rem;
+  --section-sm: var(--space-12);
+  --section: var(--space-24);
+  --section-lg: var(--space-32);
+
+  /* Layout. */
+  --width-prose: 44rem;
+  --width-content: 64rem;
+  --width-wide: 78rem;
+  --gutter: 1.25rem;
+
+  /* Radius: sm for badges and inline code, md for controls, lg for cards
+   * and panels, full for avatars and status dots only. */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-full: 999px;
+
+  /* Shadow: none, a hairline lift, and menus. No coloured glows. */
+  --shadow-1: 0 1px 0 var(--color-border), 0 2px 8px rgb(0 0 0 / 0.18);
+  --shadow-2: 0 12px 32px rgb(0 0 0 / 0.4);
+
+  /* Motion: two durations, one easing, nothing loops. */
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (min-width: 768px) {
+  :root {
+    --gutter: 2rem;
+  }
+}
+
+/* Semantic, light -------------------------------------------------------- */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-bg: var(--mist-0);
+  --color-surface: var(--mist-50);
+  --color-surface-raised: var(--mist-0);
+  --color-border: var(--mist-200);
+  --color-border-strong: var(--mist-300);
+  --color-text: var(--navy-900);
+  --color-text-muted: var(--navy-700);
+  --color-text-subtle: var(--navy-600);
+  --color-link: var(--orange-700);
+  --color-accent: var(--orange-600);
+  --color-on-accent: var(--navy-900);
+  --color-action: var(--orange-700);
+  --color-on-action: var(--mist-0);
+  --color-focus: var(--orange-700);
+  --color-logo-ink: var(--navy-900);
+  --color-logo-node: var(--orange-600);
+  --color-success: var(--green-700);
+  --color-info: var(--blue-700);
+  --color-warning: var(--amber-700);
+  --color-danger: var(--red-700);
+  --color-code-muted: #8ea0b6;
+
+  --grade-a: var(--green-700);
+  --grade-b: #4d6b12;
+  --grade-c: #7a5600;
+  --grade-d: #a84300;
+  --grade-f: var(--red-700);
+
+  --shadow-1: 0 1px 0 var(--color-border), 0 2px 8px rgb(19 35 58 / 0.06);
+  --shadow-2: 0 12px 32px rgb(19 35 58 / 0.14);
+}
