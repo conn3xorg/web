@@ -75,10 +75,10 @@ test("directory page labels held-out entries", (t) => {
   if (!existsSync(page)) return t.skip("apps/site isn't built");
   const all = readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(new URL(f, dir), "utf8")));
   const held = all.filter((c) => c.counted === false);
-  const cards = readFileSync(page, "utf8").split(/<li class="card[ "]/).slice(1);
+  const cards = readFileSync(page, "utf8").split(/<li class="cell[ "]/).slice(1);
   assert.equal(cards.length, all.filter((c) => c.counted !== false).length + held.length, "cards = counted + held out");
   for (const c of all) {
-    const card = cards.find((h) => h.includes(`href="https://github.com/${c.repo}"`));
+    const card = cards.find((h) => h.includes(`href="/circuits/${c.name}"`));
     assert.ok(card, `${c.name} has a card`);
     assert.equal(card.includes("Not in the official count"), c.counted === false, `${c.name} is labelled only if held out`);
   }

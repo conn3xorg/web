@@ -1,0 +1,145 @@
+---
+// Copyright (c) The Conn3x Authors
+// SPDX-License-Identifier: MPL-2.0
+
+// One circuit as a card: a small dot mark drawn from its name, so every
+// card looks different but the same family, then its name, description and
+// repository. The homepage and the Circuits page both use it, and the whole
+// card links to the circuit's page.
+import GradeTile from "../GradeTile.astro";
+import { mark } from "../../lib/mark";
+
+interface Props {
+  name: string;
+  repo: string;
+  description: string;
+  version: string;
+  // The heading level the card's name takes on its page.
+  heading?: "h2" | "h3";
+  grade?: string;
+  // Shown under the name, such as "Not in the official count".
+  note?: string;
+}
+const { name, repo, description, version, heading = "h3", grade, note } = Astro.props;
+const H = heading;
+---
+<a class="card" href={`/circuits/${name}`}>
+  <svg class="mark" viewBox="0 0 50 50" aria-hidden="true">
+    {mark(name).map(([x, y]) => <circle cx={5 + x * 10} cy={5 + y * 10} r="3.2" />)}
+  </svg>
+  {grade ? <span class="corner"><GradeTile grade={grade} size="sm" /></span> : <span class="v corner">{version}</span>}
+  <H class="name">{name}</H>
+  {note && <span class="note">{note}</span>}
+  <span class="d">{description}</span>
+  <code>{repo}{grade && <span class="vv"> {version}</span>}</code>
+</a>
+
+<style>
+  .card {
+    position: relative;
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+    height: 100%;
+    padding: 1.5rem;
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius);
+    background: var(--c-surface);
+    color: var(--c-text);
+    text-decoration: none;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.25s var(--ease-out);
+  }
+  .card::after {
+    content: "";
+    position: absolute;
+    inset: auto -30% -60% auto;
+    width: 70%;
+    aspect-ratio: 1;
+    background: radial-gradient(circle, var(--c-glow), transparent 65%);
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+  .card:hover {
+    border-color: var(--c-border-strong);
+    transform: translateY(-3px);
+  }
+  .card:focus-visible {
+    outline: 2px solid var(--c-accent);
+    outline-offset: 3px;
+  }
+  .card:hover::after {
+    opacity: 1;
+  }
+  .mark {
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-bottom: 1.25rem;
+  }
+  circle {
+    fill: var(--c-accent);
+    transition: opacity 0.3s;
+  }
+  circle:nth-child(3n) {
+    opacity: 0.45;
+  }
+  .card:hover circle {
+    animation: blink 1.2s steps(2, jump-none) infinite;
+  }
+  .card:hover circle:nth-child(2n) {
+    animation-delay: 0.3s;
+  }
+  .card:hover circle:nth-child(3n) {
+    animation-delay: 0.6s;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card,
+    .card:hover {
+      transform: none;
+    }
+    .card:hover circle {
+      animation: none;
+    }
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0.25;
+    }
+  }
+  .corner {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+  }
+  .v {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--c-text-muted);
+  }
+  .name {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .note {
+    justify-self: start;
+    padding: 0.1rem 0.5rem;
+    border: 1px solid var(--c-border-strong);
+    border-radius: 999px;
+    font-size: 0.75rem;
+    color: var(--c-text-muted);
+  }
+  .d {
+    font-size: 0.875rem;
+    color: var(--c-text-muted);
+    line-height: 1.5;
+  }
+  code {
+    margin-top: 0.5rem;
+    font-size: 0.75rem;
+    color: var(--c-text-muted);
+    overflow-wrap: anywhere;
+  }
+</style>

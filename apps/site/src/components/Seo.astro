@@ -7,11 +7,13 @@ interface Props {
   path: string;
   image?: string;
   imageAlt?: string;
+  // More schema.org data for this page, such as a circuit's SoftwareSourceCode.
+  schema?: Record<string, unknown>[];
 }
 
 import { jsonLd as safeJson } from "../../../../scripts/json-ld.mjs";
 
-const { title, description, path, image = "/og.png", imageAlt } = Astro.props;
+const { title, description, path, image = "/og.png", imageAlt, schema = [] } = Astro.props;
 const site = "https://conn3x.org";
 const url = new URL(path, site).href;
 const imageUrl = new URL(image, site).href;
@@ -31,6 +33,7 @@ const jsonLd = [
     name: "Conn3x",
     url: site,
   },
+  ...schema,
 ];
 ---
 <title>{title}</title>
