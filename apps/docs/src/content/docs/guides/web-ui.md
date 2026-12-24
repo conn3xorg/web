@@ -52,6 +52,14 @@ Who may do what is a role per project:
 
 Site admins are admin on every project. SSH keys, `become` passwords and cloud keys go in each project's **Credentials**, sealed with the UI's key and handed to a run as a file or an environment variable.
 
+### Cancel and Stop now
+
+Since conn3x-ui v0.13.0, **Cancel** on a running plan or apply works like a first Ctrl-C in [`conn3x apply`](/reference/cli/apply). No new step starts, the steps already running finish, and Conn3x saves what finished. That can take as long as the slowest running step: Conn3x gives them up to 10 minutes, and the UI kills the run if it's still going 11 minutes after Cancel. If you can't wait, press **Stop now**, which appears on the run page after Cancel. It kills the running steps at once, part way through, and still saves every step that finished. Anyone who can cancel a run can stop it now: a planner for a plan or drift check, an approver for an apply.
+
+Stopping the UI with Ctrl-C (`SIGINT`) stops its runs the way Stop now does, and so does an instance losing its lease on a project. `systemctl stop` sends `SIGTERM`, which still skips this graceful path; [circuit-conn3x-ui#107](https://github.com/conn3xorg/circuit-conn3x-ui/issues/107) tracks it.
+
+On a shared PostgreSQL database, v0.13.0 runs migration 6 when its first instance starts. Upgrade every instance before you rely on Stop now: a 0.12.x instance ignores it and kills its run 30 seconds after Cancel. A 0.12.x instance won't start against the new schema either, so one that restarts mid-rollout stays down until you upgrade it, and there's no rolling back to 0.12.x. SQLite needs no migration.
+
 ## Drift
 
 Give a project a drift check schedule, an interval such as `6h` or five cron fields in UTC, and the UI runs `conn3x plan -refresh-only` on it. A check that finds a host no longer matching the state ends `drift`, and the project's webhook, email addresses, or both hear about it. **Check drift now** runs one straight away.
