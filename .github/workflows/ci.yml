@@ -51,9 +51,10 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Build first: some tests read the built pages, and fail in CI without them.
+      - run: pnpm build
       - run: pnpm test
       - run: bash scripts/dco-check_test.sh
-      - run: pnpm build
       - name: Browser tests
         working-directory: apps/site
         run: |

@@ -7,6 +7,11 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { externalLinks, isExternal } from "./external-links.mjs";
 
+// Locally a test of built pages skips until you build; in CI, where the build
+// runs first, a missing build fails it rather than passing it silently.
+const unbuilt = (p) => !existsSync(p) && !process.env.CI && "not built";
+const needBuilt = (p) => assert.ok(existsSync(p), `${p} is missing: run pnpm build first`);
+
 const NEW_TAB = /\starget="_blank"/;
 const REL = /\srel="[^"]*\bnoopener\b[^"]*\bnoreferrer\b[^"]*"/;
 
@@ -57,7 +62,8 @@ test("conn3x.org and docs.conn3x.org are internal; look-alikes aren't", () => {
 
 // After a build, check the real pages too.
 for (const dist of ["apps/site/dist", "apps/docs/dist"]) {
-  test(`built pages in ${dist}`, { skip: !existsSync(dist) && "not built" }, () => {
+  test(`built pages in ${dist}`, { skip: unbuilt(dist) }, () => {
+    needBuilt(dist);
     const bad = [];
     const walk = (d) => {
       for (const e of readdirSync(d, { withFileTypes: true })) {
@@ -79,7 +85,8 @@ const fromMarkdown = [
   ["apps/site/dist/blog/a-server-for-every-test.html", null],
 ];
 for (const [file, href] of fromMarkdown) {
-  test(`links from Markdown in ${file}`, { skip: !existsSync(file) && "not built" }, () => {
+  test(`links from Markdown in ${file}`, { skip: unbuilt(file) }, () => {
+    needBuilt(file);
     const links = anchors(readFileSync(file, "utf8")).filter(([h]) => isExternal(h) && (!href || h === href));
     assert.ok(links.length > 0, "the page has an external link");
     for (const [, tag] of links) assert.ok(NEW_TAB.test(tag) && REL.test(tag), tag);

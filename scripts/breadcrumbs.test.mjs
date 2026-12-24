@@ -7,7 +7,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 
+// Locally these skip until you build; in CI, where the build runs first, a
+// missing build fails them rather than passing them silently.
+const unbuilt = (p) => !existsSync(p) && !process.env.CI && "not built";
+
 function trail(file) {
+  assert.ok(existsSync(file), `${file} is missing: run pnpm build first`);
   const html = readFileSync(file, "utf8");
   const nav = /<nav aria-label="Breadcrumb"[^>]*>([\s\S]*?)<\/nav>/.exec(html)?.[1];
   assert.ok(nav, `${file} has no breadcrumb nav`);
@@ -26,5 +31,5 @@ const cases = [
   ["apps/docs/dist/reference/cli/state.html", ["Docs", "CLI", "conn3x state"]],
 ];
 for (const [file, names] of cases) {
-  test(`breadcrumbs on ${file}`, { skip: !existsSync(file) && "not built" }, () => assert.deepEqual(trail(file), names));
+  test(`breadcrumbs on ${file}`, { skip: unbuilt(file) }, () => assert.deepEqual(trail(file), names));
 }
