@@ -1,0 +1,31 @@
+---
+// Copyright (c) The Conn3x Authors
+// SPDX-License-Identifier: MPL-2.0
+
+// Where a nested page sits, such as Circuits › k3s › Grade, with the same
+// trail as schema.org BreadcrumbList data for search engines. The last item
+// is the page itself and has no link.
+interface Props {
+  items: { label: string; href?: string }[];
+}
+const { items } = Astro.props;
+const site = "https://conn3x.org";
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: items.map((c, i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    name: c.label,
+    ...(c.href ? { item: new URL(c.href, site).href } : {}),
+  })),
+};
+---
+<nav aria-label="Breadcrumb" class="crumbs">
+  <ol>
+    {items.map((c, i) => (
+      <li>{i === items.length - 1 ? <span aria-current="page">{c.label}</span> : c.href ? <a href={c.href}>{c.label}</a> : <span>{c.label}</span>}</li>
+    ))}
+  </ol>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+</nav>

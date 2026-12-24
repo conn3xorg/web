@@ -4,11 +4,15 @@
 
 // The top of every inner page: a label, a big title, a lead, and room for
 // actions, over a faint grid that glows orange at the top.
+import Breadcrumbs from "./Breadcrumbs.astro";
+
 interface Props {
   label: string;
   title: string;
+  // Where a nested page sits, shown above the label.
+  crumbs?: { label: string; href?: string }[];
 }
-const { label, title } = Astro.props;
+const { label, title, crumbs } = Astro.props;
 
 // The home page's honeycomb, held still: a grid drawn by a CSS mask (the
 // cell below, edge 26), and a few lit traces on it, anchored to the right
@@ -37,6 +41,7 @@ const traces = [trace(1, 1, [1, 0, 0, 1, 0, 1, 1]), trace(5, 2, [0, 1, 1, 0, 0, 
     ))}
   </svg>
   <div class="wrap">
+    {crumbs && <Breadcrumbs items={crumbs} />}
     <p class="label">{label}</p>
     <h1>{title}</h1>
     <div class="lead-in"><slot /></div>
