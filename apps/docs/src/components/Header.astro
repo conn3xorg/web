@@ -1,0 +1,35 @@
+---
+// Copyright (c) The Conn3x Authors
+// SPDX-License-Identifier: MPL-2.0
+
+// Starlight's header with the section tabs under it on wide screens. The
+// header's height (--sl-nav-height) grows to fit them in styles/brand.css.
+import Default from "@astrojs/starlight/components/Header.astro";
+import SectionTabs from "./SectionTabs.astro";
+---
+<div class="stack">
+  <div class="top"><Default /></div>
+  <div class="row"><SectionTabs variant="tabs" /></div>
+</div>
+
+<style>
+  .stack {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    height: 100%;
+  }
+  .row {
+    display: none;
+  }
+  @media (min-width: 50em) {
+    .stack {
+      grid-template-rows: minmax(0, 1fr) var(--c3-tabs-height);
+    }
+    .row {
+      display: block;
+      height: calc(var(--c3-tabs-height) + var(--sl-nav-pad-y));
+      /* Down to the header's bottom border, so the current tab's underline sits on it. */
+      margin-bottom: calc(-1 * var(--sl-nav-pad-y));
+    }
+  }
+</style>

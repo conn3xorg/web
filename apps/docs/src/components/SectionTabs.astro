@@ -1,0 +1,90 @@
+---
+// Copyright (c) The Conn3x Authors
+// SPDX-License-Identifier: MPL-2.0
+
+// The docs' sections as links: a row of tabs under the header on wide
+// screens, a list at the top of the menu on narrow ones. The current
+// section is marked with aria-current, which is what the styles key on.
+interface Props {
+  variant: "tabs" | "list";
+}
+const { variant } = Astro.props;
+const { sections } = Astro.locals.conn3xNav;
+---
+<nav class:list={["sections", variant]} aria-label="Docs sections">
+  <ul>
+    {sections.map((s) => (
+      <li><a href={s.href} aria-current={s.current ? "true" : undefined}>{s.label}</a></li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  .sections ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+  }
+  .sections a {
+    display: block;
+    color: var(--sl-color-gray-2);
+    text-decoration: none;
+    font-size: var(--sl-text-sm);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .sections a:hover {
+    color: var(--sl-color-white);
+  }
+  .sections a[aria-current="true"] {
+    color: var(--sl-color-white);
+  }
+  .sections a:focus-visible {
+    outline: 2px solid var(--sl-color-text-accent);
+    outline-offset: -2px;
+    border-radius: 2px;
+  }
+
+  /* Tabs: a row along the bottom of the header, the current one underlined in the accent. */
+  .tabs {
+    height: 100%;
+  }
+  .tabs ul {
+    gap: 1.75rem;
+    height: 100%;
+    align-items: stretch;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs li {
+    display: flex;
+  }
+  .tabs a {
+    display: flex;
+    align-items: center;
+    border-bottom: 2px solid transparent;
+  }
+  .tabs a[aria-current="true"] {
+    border-bottom-color: var(--sl-color-text-accent);
+  }
+
+  /* List: the menu's first block on narrow screens. */
+  .list {
+    margin: 0 0 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--sl-color-hairline-shade);
+  }
+  .list ul {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .list a {
+    padding: 0.35rem 0.75rem;
+    border: 1px solid var(--sl-color-hairline-light);
+    border-radius: 999px;
+  }
+  .list a[aria-current="true"] {
+    border-color: var(--sl-color-text-accent);
+  }
+</style>

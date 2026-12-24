@@ -131,3 +131,13 @@ h1#_top {
   opacity: 0.7;
   text-decoration: none;
 }
+
+/* Room in the header for the section tabs, on screens wide enough for them. */
+:root {
+  --c3-tabs-height: 2.75rem;
+}
+@media (min-width: 50em) {
+  :root {
+    --sl-nav-height: calc(4rem + var(--c3-tabs-height));
+  }
+}
