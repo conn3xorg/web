@@ -1,12 +1,12 @@
 {
   "name": "conn3x-ui",
-  "version": "v0.5.0",
+  "version": "v0.5.2",
   "hostObjects": true,
   "inputs": [
     {
       "name": "conn3x_ui_version",
       "type": "string",
-      "default": "0.13.0",
+      "default": "0.13.1",
       "description": "conn3x-ui release to install, without the leading v. Null means the default.",
       "sensitive": false,
       "ephemeral": false,
@@ -16,8 +16,8 @@
       "name": "conn3x_ui_checksums",
       "type": "map(string)",
       "default": {
-        "amd64": "339523d7d6d2bd4f29b91c7c8c2e55273e4dac37528a901eafd92b5a314eeae9",
-        "arm64": "dcb912749a1d18fc21801b5e89e4198a6c84de29d74404b491b8ec8d87fd19f9"
+        "amd64": "951fb17e953963f4e4d94bb0190920ee859cbc874d148aa758e1d8ef5f1a3b1b",
+        "arm64": "f4e40f7378c93cccf054819b8a62bafe61a880f84edc8b52e85cac8d66051735"
       },
       "description": "SHA-256 of the conn3x-ui release archive for each architecture, from the release's checksums.txt. Change these with conn3x_ui_version. Null means the default.",
       "sensitive": false,

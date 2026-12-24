@@ -30,12 +30,24 @@ Or run the container image, which carries `conn3x`, `git` and an ssh client:
 
 ```sh
 docker run -d --name conn3x-ui -v ui-data:/data -p 127.0.0.1:8080:8080 \
-  ghcr.io/conn3xorg/conn3x-ui:v0.12.0 serve -listen 0.0.0.0:8080 -data /data
+  ghcr.io/conn3xorg/conn3x-ui:v0.13.1 serve -listen 0.0.0.0:8080 -data /data
 ```
 
 Or install the package, from the same apt and dnf repositories, Homebrew tap and Scoop bucket as [Conn3x](/install), and run it however you run services: `apt install conn3x-ui`, `dnf install conn3x-ui`, `brew install --cask conn3xorg/tap/conn3x-ui` or `scoop install conn3x/conn3x-ui`. It needs `git` and `conn3x` beside it. The [README](https://github.com/conn3xorg/conn3x-ui#install) has the full commands.
 
 Either way, the first start creates an `admin` account and prints its password to the log once. Sign in with it, then make accounts for everyone else, or turn on single sign-on.
+
+### Upgrading to v0.13.1
+
+conn3x-ui v0.13.1 has two security fixes, and both show up when you upgrade:
+
+- **Everyone signs in once more.** Over TLS, or with an `https://` `-public-url`, the cookies now carry the `__Host-` prefix, and the old ones are ignored. Plain HTTP on localhost is unchanged.
+- **Browse with the https URL.** With an `https://` `-public-url`, some browsers won't store the new cookies over plain `http://localhost`, such as through an SSH tunnel.
+- **IDs are never reused.** A deleted project's, run's, user's, event rule's or API token's ID no longer goes to the next one made, so an old link can't land on something else.
+- **SQLite gets a one-off migration** on the first start, which copies those five tables. Back up the UI's data directory first: `/var/lib/conn3x-ui` with the circuit, the volume mounted at `/data` with the container, or wherever `-data` points for a package. A big store pauses briefly, needs free disk space about the size of those tables, and doesn't shrink afterwards. If a row points at one that no longer exists, the upgrade stops and leaves the store at the old version. The error gives a `sqlite3` command, for sqlite3 3.38 or later, that fixes the row: back up, run it, and start the UI again.
+- **PostgreSQL** needs no migration.
+
+The [v0.13.1 notes](https://github.com/conn3xorg/conn3x-ui/releases/tag/v0.13.1) have the details.
 
 ## Plan and apply
 
@@ -56,7 +68,7 @@ Site admins are admin on every project. SSH keys, `become` passwords and cloud k
 
 Since conn3x-ui v0.13.0, **Cancel** on a running plan or apply works like a first Ctrl-C in [`conn3x apply`](/reference/cli/apply#interrupting-an-apply). No new step starts, the steps already running finish, and Conn3x saves what finished. That can take as long as the slowest running step: Conn3x gives them up to 10 minutes, and the UI kills the run if it's still going 11 minutes after Cancel. If you can't wait, press **Stop now**, which appears on the run page after Cancel. It kills the running steps at once, part way through, and still saves every step that finished. Anyone who can cancel a run can stop it now: a planner for a plan or drift check, an approver for an apply.
 
-Stopping the UI with Ctrl-C (`SIGINT`) stops its runs the way Stop now does, and so does an instance losing its lease on a project. `systemctl stop` sends `SIGTERM`, which still skips this graceful path; [circuit-conn3x-ui#107](https://github.com/conn3xorg/circuit-conn3x-ui/issues/107) tracks it.
+Stopping the UI with Ctrl-C (`SIGINT`) stops its runs the way Stop now does, and so does an instance losing its lease on a project. With [circuit-conn3x-ui](/circuits/conn3x-ui) v0.5.1 or later, `systemctl stop` and `systemctl restart` do the same: the unit sends the UI `SIGINT` and gives it 60 seconds. The UI doesn't catch `SIGTERM`, systemd's default, so a unit of your own needs `KillSignal=SIGINT` for this.
 
 On a shared PostgreSQL database, v0.13.0 runs migration 6 when its first instance starts. Upgrade every instance before you rely on Stop now: a 0.12.x instance ignores it and kills its run 30 seconds after Cancel. A 0.12.x instance won't start against the new schema either, so one that restarts mid-rollout stays down until you upgrade it, and there's no rolling back to 0.12.x. SQLite needs no migration.
 
