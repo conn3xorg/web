@@ -48,6 +48,8 @@ export default defineConfig({
         ThemeProvider: "./src/components/ThemeProvider.astro",
         ThemeSelect: "./src/components/ThemeSelect.astro",
         PageTitle: "./src/components/PageTitle.astro",
+        Header: "./src/components/Header.astro",
+        Sidebar: "./src/components/Sidebar.astro",
       },
       lastUpdated: false,
       routeMiddleware: "./src/routeData.ts",
@@ -75,7 +77,8 @@ export default defineConfig({
           label: "Tutorials",
           items: [
             { slug: "tutorials", label: "Overview" },
-            ...["try-locally", "first-server", "digitalocean", "google-cloud", "azure", "aws", "bastion", "secrets", "drift-in-ci", "migrate-ansible", "bigquery", "private-ai-box", "active-directory-lab"].map((page) => `tutorials/${page}`),
+            // try-locally and first-server are under Get started, so each page sits in one section.
+            ...["digitalocean", "google-cloud", "azure", "aws", "bastion", "secrets", "drift-in-ci", "migrate-ansible", "bigquery", "private-ai-box", "active-directory-lab"].map((page) => `tutorials/${page}`),
           ],
         },
         {
@@ -136,6 +139,7 @@ export default defineConfig({
             },
           ],
         },
+        { label: "Get involved", items: ["contribute", "style", "roadmap"] },
         {
           label: "Internals",
           collapsed: true,
@@ -143,7 +147,6 @@ export default defineConfig({
         },
         "reference/glossary",
         { slug: "reference/maturity", label: "Maturity labels" },
-        { label: "Get involved", items: ["contribute", "style", "roadmap"] },
       ],
     }),
   ],

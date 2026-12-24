@@ -29,7 +29,8 @@ function trail(file) {
 const cases = [
   ["apps/site/dist/circuits/k3s/grade.html", ["Circuits", "k3s", "Grade"]],
   ["apps/site/dist/community/giving-back.html", ["Community", "Giving back"]],
-  ["apps/docs/dist/reference/cli/state.html", ["Docs", "CLI", "conn3x state"]],
+  ["apps/docs/dist/reference/cli/state.html", ["Docs", "Reference", "CLI", "conn3x state"]],
+  ["apps/docs/dist/guides/drift.html", ["Docs", "Guides", "Find drift"]],
 ];
 for (const [file, names] of cases) {
   test(`breadcrumbs on ${file}`, { skip: unbuilt(file) }, () => assert.deepEqual(trail(file), names));

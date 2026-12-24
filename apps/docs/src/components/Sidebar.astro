@@ -1,0 +1,20 @@
+---
+// Copyright (c) The Conn3x Authors
+// SPDX-License-Identifier: MPL-2.0
+
+// Starlight's sidebar, which src/routeData.ts has already cut down to the
+// current section. On narrow screens, where there are no tabs, the menu
+// starts with the list of sections.
+import Default from "@astrojs/starlight/components/Sidebar.astro";
+import SectionTabs from "./SectionTabs.astro";
+---
+<div class="narrow"><SectionTabs variant="list" /></div>
+<Default />
+
+<style>
+  @media (min-width: 50em) {
+    .narrow {
+      display: none;
+    }
+  }
+</style>
