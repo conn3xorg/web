@@ -66,6 +66,15 @@ const [latest] = (await getCollection("blog", (p) => isPublished(p)))
     void brand.getBoundingClientRect();
     brand.classList.add("draw");
   });
+
+  // Escape closes the mobile menu and puts focus back on its button.
+  const menu = document.querySelector<HTMLDetailsElement>(".site-header .menu");
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && menu?.open) {
+      menu.open = false;
+      menu.querySelector("summary")?.focus();
+    }
+  });
 </script>
 
 <style>

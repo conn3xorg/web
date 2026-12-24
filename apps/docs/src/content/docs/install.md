@@ -180,7 +180,7 @@ gh attestation verify "conn3x_${VERSION}_${OS}_${ARCH}.tar.gz" --repo conn3xorg/
 
 ## Check a release tag
 
-Since v0.22.0 the release workflow signs each tag through Sigstore with [gitsign](https://docs.sigstore.dev/cosign/signing/gitsign/), so you can check that a tag in your clone is the one the workflow made:
+Since v0.22.0 the release workflow signs each tag through Sigstore with [gitsign](https://github.com/sigstore/gitsign), so you can check that a tag in your clone is the one the workflow made:
 
 ```sh
 git fetch origin tag v0.64.0

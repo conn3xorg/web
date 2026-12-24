@@ -21,7 +21,7 @@ const posts = (await getCollection("blog", (p) => isPublished(p)))
 const date = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
 const features = [
-  ["Keep your providers", "Built on OpenTofu, so every Terraform and OpenTofu provider works as it is, and so do your modules and state."],
+  ["Keep your providers", "Conn3x runs providers as OpenTofu does, so anything in the OpenTofu Registry installs the same way, and your modules and state carry over. We test AWS, Azure, Google Cloud and DigitalOcean end to end."],
   ["Install nothing on your servers", "No Python, no agent. Conn3x connects over SSH, checks the host key every time, and runs plain shell commands."],
   ["Repeat a step for every item", "<code>for_each</code> runs a step once per package, user or file. Drop an item and the next plan stops managing just that one."],
   ["Keep secrets out of state", "Write a password with <code>content_wo</code> and it reaches the server, not the plan or the state. State keeps an HMAC."],
@@ -85,7 +85,7 @@ const compare = [
         ))}
       </ul>
       <p class="more"><a href={`${docs}/modules/package`}>Every module in the docs →</a></p>
-      <p class="more">Windows Server 2022 and 2025 are in <a href={`${docs}/reference/maturity`}>preview</a> today, and so is Active Directory, from one domain to a whole lab with its OUs, groups and users, in one config. Windows at scale is what we're building now. Arista, Cisco, Juniper and VyOS devices work too, as experimental. <a href={`${docs}/roadmap`}>See the roadmap →</a></p>
+      <p class="more">Windows Server 2022 and 2025 are in <a href={`${docs}/reference/maturity`}>preview</a> today, and so is Active Directory, from one domain to a whole lab with its OUs, groups and users, in one config. Windows at scale is what we're building now. Modules for Arista EOS, Cisco IOS XE and IOS, Juniper Junos and VyOS are <a href={`${docs}/network-devices`}>experimental</a>, tested on lab images, not yet in CI and not on hardware. <a href={`${docs}/roadmap`}>See the roadmap →</a></p>
     </section>
 
     <section class="sec wrap" aria-labelledby="s5">
@@ -167,7 +167,7 @@ const compare = [
 
     <section class="closing" aria-labelledby="close">
       <div class="wrap">
-        <h2 id="close">Fifteen minutes to your<br />first circuit.</h2>
+        <h2 id="close">Your first circuit<br />in about ten minutes.</h2>
         <p>Start on your own machine. A throwaway container plays the server, so there's nothing to rent and nothing you can break, and it takes about ten minutes. Then do it for real, on a server of your own.</p>
         <div class="cta">
           <a class="btn" href={`${docs}/tutorials/try-locally`}>Try it locally</a>
