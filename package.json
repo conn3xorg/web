@@ -13,8 +13,8 @@
   },
   "devDependencies": {
     "@fontsource/schibsted-grotesk": "5.3.1",
-    "@playwright/test": "1.65.2",
-    "opentype.js": "2.0.0",
+    "@playwright/test": "1.66.1",
+    "opentype.js": "2.0.2",
     "parse5": "8.1.1",
     "svgo": "4.1.0"
   }

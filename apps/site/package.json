@@ -17,9 +17,9 @@
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@emnapi/runtime": "1.11.3",
-    "@lhci/cli": "0.16.1",
-    "@playwright/test": "1.65.2",
+    "@lhci/cli": "0.18.0",
+    "@playwright/test": "1.66.1",
     "typescript": "6.0.3",
-    "wrangler": "4.172.1"
+    "wrangler": "4.176.2"
   }
 }
