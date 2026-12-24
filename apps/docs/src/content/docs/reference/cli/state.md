@@ -30,6 +30,20 @@ The subcommands below only change state. None of them connects to a host or chan
 
 With local state, `state mv` and `state rm` write a timestamped backup, such as `terraform.tfstate.1792974433.backup`, before they change anything.
 
+## Copies left by an interrupted write
+
+Since the next release (after v0.63.0), Conn3x writes a full copy of local state beside the state file before it rewrites the file. For `terraform.tfstate`, the copy is a hidden file named `.terraform.tfstate.<32 hex characters>.tmp`, created with mode 0600, and Conn3x removes it once the write lands. If the write fails partway, the error names the copy, which then holds the only complete state.
+
+If a run stops mid-write and leaves the state file empty or damaged, the next run reads state from that copy and prints a warning naming the file it used. When several copies match this state's lineage, it takes the one with the highest serial. Its next state write replaces the state file and removes the copy.
+
+Conn3x leaves a copy in place, and names it in a warning, when it can't trust it:
+
+- its lineage isn't this state's;
+- on Linux and macOS, it's owned by another user, has more than one hard link, or is writable by group or others;
+- it can't be read or doesn't parse.
+
+To use a kept copy, inspect it, then run `conn3x state push FILE` or copy it over the state file. To discard one, delete it. A later write of the same lineage removes any copy Conn3x trusts.
+
 ## state list
 
 ```sh
