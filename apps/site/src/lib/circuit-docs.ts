@@ -22,16 +22,15 @@ const MAX_STEPS = 6;
 
 const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-/** Markdown inline text as safe HTML: code spans and emphasis kept, links reduced to their text. */
+/** Markdown inline text as safe HTML: code spans and bold kept, links reduced to their text. */
 export function inline(md: string): string {
-  const parts = md.split(/(`[^`]+`)/);
-  return parts
-    .map((p) =>
-      p.startsWith("`") && p.endsWith("`") && p.length > 1
-        ? `<code>${escape(p.slice(1, -1))}</code>`
-        : escape(p.replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>"),
-    )
-    .join("");
+  // Code spans go out first, as placeholders, so bold can wrap one and
+  // nothing inside one is read as Markdown.
+  const codes: string[] = [];
+  const text = md.replace(/`([^`]+)`/g, (_, c) => `\u0000${codes.push(c) - 1}\u0000`);
+  return escape(text.replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1"))
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${escape(codes[+i])}</code>`);
 }
 
 /** The first sentence of a list item, so a long step stays one line or two. */
@@ -64,13 +63,17 @@ export function parseCircuitDocs(md: string, repo: string): CircuitDocs {
   const head = body.split(/^## /m)[0];
   const intro = paragraphs(head)[0];
 
-  const what = section(body, "What it does") ?? "";
+  // Only the section's own text: a ### subsection, such as "What it doesn't
+  // do", is never read as what it sets up.
+  const what = (section(body, "What it does") ?? "").split(/^### /m)[0];
   // The first list in the section: its items, joined across wrapped lines.
   const lines = what.split("\n");
   const items: string[] = [];
   let ordered = false;
   let started = false;
+  let leadIn = "";
   for (const line of lines) {
+    if (!started && line.trim() && !/^(\d+\.|[-*]) /.test(line)) leadIn = line;
     const m = /^(\d+\.|[-*]) (.*)$/.exec(line);
     if (m) {
       if (!started) ordered = /\d/.test(m[1]);
@@ -79,6 +82,15 @@ export function parseCircuitDocs(md: string, repo: string): CircuitDocs {
     } else if (started && /^\s{2,}\S/.test(line)) items[items.length - 1] += ` ${line.trim()}`;
     else if (started && line.trim() !== "") break;
     else if (started && line.trim() === "" && items.length) continue;
+  }
+  // A list introduced as what's left out isn't what it sets up.
+  if (/\b(doesn't|does not|won't|will not|not|left out|isn't|never)\b/i.test(leadIn)) items.length = 0;
+  // A table instead of a list: its first column, with the first sentence of the second.
+  if (!items.length && /^\|/m.test(what)) {
+    for (const row of what.split("\n").filter((l) => /^\|/.test(l)).slice(2)) {
+      const cells = row.split("|").slice(1, -1).map((c) => c.trim());
+      if (cells[0]) items.push(cells[1] ? `**${cells[0]}**: ${cells[1]}` : cells[0]);
+    }
   }
   const overview = items.length ? undefined : paragraphs(what)[0];
 
