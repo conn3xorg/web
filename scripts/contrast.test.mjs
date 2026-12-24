@@ -39,6 +39,8 @@ const text = [
   ["--c-add", "--c-surface"], ["--c-change", "--c-surface"], ["--c-destroy", "--c-surface"],
   ["--c-code-text", "--c-code-bg"], ["--c-code-dim", "--c-code-bg"], ["--c-code-add", "--c-code-bg"],
   ["--c-paper-text", "--c-paper"], ["--c-paper-muted", "--c-paper"], ["--c-paper-text", "--c-mark"],
+  // GradeTile: the letter on the tile's face, and its ring against the page.
+  ...["a", "b", "c", "d", "f"].flatMap((g) => [[`--c-grade-${g}`, "--c-surface"], [`--c-grade-${g}`, "--c-bg"]]),
 ];
 
 for (const [name, t] of Object.entries(themes)) {

@@ -5,6 +5,7 @@ import Base from "../../../layouts/Base.astro";
 import SiteHeader from "../../../components/SiteHeader.astro";
 import SiteFooter from "../../../components/SiteFooter.astro";
 import PageHero from "../../../components/PageHero.astro";
+import GradeTile from "../../../components/GradeTile.astro";
 import { allGrades } from "../../../lib/grade-data";
 import { RUBRIC, PASS_MARK } from "../../../lib/grades.js";
 import allCredits from "../../../data/credits.json";
@@ -43,14 +44,15 @@ const blocker = g.gateFailed?.length
   <SiteHeader />
 
   <main id="main">
-    <PageHero label="Circuit grade" title={`${g.name}: ${g.grade}`} crumbs={crumbs}>
+    <PageHero label="Circuit grade" title={g.name} crumbs={crumbs}>
+      <GradeTile slot="mark" grade={g.grade} score={g.score} />
       <p>
         {g.score}% of the points that apply, read from <a href={`https://github.com/${g.repo}/tree/${g.tag}`}>{g.repo} at {g.tag}</a> on {checked}.
         {g.passing
           ? " That's a pass."
           : blocker.length
             ? ` That's not a pass, and no score could make it one until this changes: ${blocker.join("; ")}.`
-            : ` That's not a pass: it takes ${PASS_MARK}%.`}
+            : ` That's not a pass: it takes ${PASS_MARK}%.`}{" "}
         This tells you what we checked. It doesn't tell you the circuit is safe, because no grade can: it runs as root on
         your servers, so read it before you run it.
       </p>
