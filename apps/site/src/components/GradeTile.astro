@@ -1,0 +1,81 @@
+---
+// Copyright (c) The Conn3x Authors
+// SPDX-License-Identifier: MPL-2.0
+
+// A circuit's grade as a tile: the letter inside a hexagon, one cell of
+// the site's honeycomb, ringed in the grade's colour. "lg" is for a page's
+// hero and shows the score under the letter; "sm" is for cards. The colours
+// are tokens, checked for contrast in both themes by scripts/contrast.test.mjs.
+interface Props {
+  grade?: string;
+  score?: number;
+  size?: "lg" | "sm";
+}
+const { grade, score, size = "lg" } = Astro.props;
+const known = ["A", "B", "C", "D", "F"].includes(grade ?? "");
+const letter = known ? grade : "–";
+const showScore = size === "lg" && typeof score === "number";
+const label = known ? `Grade: ${grade}${typeof score === "number" ? `, ${score}% of the points that apply` : ""}` : "Not graded yet";
+---
+<span class:list={["grade-tile", size]} data-grade={known ? grade : "none"} role="img" aria-label={label}>
+  <span class="letter" aria-hidden="true">{letter}</span>
+  {showScore && <span class="score" aria-hidden="true">{score}%</span>}
+</span>
+
+<style>
+  .grade-tile {
+    --g: var(--c-text-muted);
+    --ring: 3px;
+    --hex: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    align-content: center;
+    flex: none;
+    aspect-ratio: 2 / 1.7320508;
+    background: var(--g);
+    clip-path: var(--hex);
+  }
+  .grade-tile::before {
+    content: "";
+    position: absolute;
+    inset: var(--ring);
+    background: var(--c-surface);
+    clip-path: var(--hex);
+  }
+  .grade-tile > span {
+    position: relative;
+  }
+  .letter {
+    color: var(--g);
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+  .score {
+    margin-top: 0.3rem;
+    color: var(--c-text-muted);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .lg {
+    width: 8.5rem;
+  }
+  .lg .letter {
+    font-size: 3.5rem;
+  }
+  .sm {
+    --ring: 2px;
+    width: 3.25rem;
+  }
+  .sm .letter {
+    font-size: 1.375rem;
+    font-weight: 700;
+  }
+  [data-grade="A"] { --g: var(--c-grade-a); }
+  [data-grade="B"] { --g: var(--c-grade-b); }
+  [data-grade="C"] { --g: var(--c-grade-c); }
+  [data-grade="D"] { --g: var(--c-grade-d); }
+  [data-grade="F"] { --g: var(--c-grade-f); }
+</style>

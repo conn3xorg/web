@@ -42,8 +42,20 @@ const traces = [trace(1, 1, [1, 0, 0, 1, 0, 1, 1]), trace(5, 2, [0, 1, 1, 0, 0, 
   </svg>
   <div class="wrap">
     {crumbs && <Breadcrumbs items={crumbs} />}
-    <p class="label">{label}</p>
-    <h1>{title}</h1>
+    {Astro.slots.has("mark") ? (
+      <div class="titled">
+        <slot name="mark" />
+        <div>
+          <p class="label">{label}</p>
+          <h1>{title}</h1>
+        </div>
+      </div>
+    ) : (
+      <>
+        <p class="label">{label}</p>
+        <h1>{title}</h1>
+      </>
+    )}
     <div class="lead-in"><slot /></div>
   </div>
 </header>
@@ -106,6 +118,17 @@ const traces = [trace(1, 1, [1, 0, 0, 1, 0, 1, 1]), trace(5, 2, [0, 1, 1, 0, 0, 
     line-height: 1.02;
     letter-spacing: -0.04em;
     margin: 1.25rem 0 1.25rem;
+  }
+  /* A mark, such as a grade tile, beside the label and title. */
+  .titled {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: clamp(1.25rem, 3vw, 2rem);
+    margin-bottom: 1.25rem;
+  }
+  .titled h1 {
+    margin-bottom: 0;
   }
   .lead-in {
     max-width: 44rem;

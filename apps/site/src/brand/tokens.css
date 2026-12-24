@@ -30,6 +30,12 @@
   --c-code-change: #ff9a5c;
   --c-code-dim: #8a97a8;
   --c-glow: rgba(255, 122, 46, 0.35);
+  /* Circuit grades: each is text on --c-surface, so 4.5:1 there. */
+  --c-grade-a: #7fd3a7;
+  --c-grade-b: #b5d67a;
+  --c-grade-c: #f2c14e;
+  --c-grade-d: #ff9a5c;
+  --c-grade-f: #ff6b6b;
 
   /* The warm contrast band, the same in both themes. */
   --c-paper: #f4f1ea;
@@ -66,6 +72,11 @@
   --c-add: #1a7a4b;
   --c-change: #b8430b;
   --c-destroy: #c73a2b;
+  --c-grade-a: #1a7a4b;
+  --c-grade-b: #4d6b12;
+  --c-grade-c: #7a5600;
+  --c-grade-d: #a84300;
+  --c-grade-f: #c22e1f;
   --c-code-bg: #0f1a2b;
   --c-code-border: #0f1a2b;
   --c-code-text: #dbe4ef;

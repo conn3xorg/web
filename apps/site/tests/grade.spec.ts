@@ -6,7 +6,8 @@ test("a grade page says what was checked, when, and what a grade isn't", async (
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/circuits/postgres/grade");
-  await expect(page.locator("h1")).toContainText(/postgres: [A-F]/);
+  await expect(page.locator("h1")).toHaveText("postgres");
+  await expect(page.getByRole("img", { name: /^Grade: [A-F], \d+% of the points that apply$/ })).toBeVisible();
   await expect(page.locator(".page-hero")).toContainText("conn3xorg/circuit-postgres at v");
   await expect(page.locator(".page-hero")).toContainText("doesn't tell you the circuit is safe");
   await expect(page.locator("tbody tr")).toHaveCount(16);
@@ -33,7 +34,8 @@ test("a circuit that fails a must-pass check says so and isn't a pass", async ({
   const href = (await failing.getAttribute("href"))!;
   const name = href.split("/")[2];
   await page.goto(href);
-  await expect(page.locator("h1")).toContainText(`${name}: F`);
+  await expect(page.locator("h1")).toHaveText(name);
+  await expect(page.getByRole("img", { name: /^Grade: F,/ })).toBeVisible();
   await expect(page.locator(".page-hero")).toContainText("That's not a pass");
 });
 
