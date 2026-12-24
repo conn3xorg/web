@@ -1,0 +1,7 @@
+# How to report a security problem in Conn3x. Contacts and policy: SECURITY.md.
+Contact: https://github.com/conn3xorg/conn3x/security/advisories/new
+Contact: mailto:security@conn3x.org
+Policy: https://github.com/conn3xorg/conn3x/security/policy
+Expires: 2027-12-24T00:00:00Z
+Preferred-Languages: en
+Canonical: https://conn3x.org/.well-known/security.txt

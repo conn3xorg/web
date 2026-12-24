@@ -6,10 +6,11 @@ import Traces from "./Traces.astro";
 
 const docs = "https://docs.conn3x.org";
 const install = "brew install conn3xorg/tap/conn3x";
-const marks = [
-  ...providers.map((p) => p.name).filter((n) => n !== "Cloudflare" && n !== "TLS"),
-  "Rocky Linux", "RHEL", "AlmaLinux", "Fedora", "Debian", "Ubuntu",
-];
+// Only what's tested: the clouds with a tutorial applied end to end, and the
+// systems every change is tested on (docs reference/maturity). The rest of
+// the providers are on /providers.
+const clouds = providers.filter((p) => p.tutorial).map((p) => p.name);
+const systems = ["Rocky Linux 10", "Fedora 45", "Ubuntu 24.04", "Debian 13"];
 ---
 <section class="hero">
   <div class="fx" aria-hidden="true">
@@ -33,11 +34,11 @@ const marks = [
       <button type="button" class="copy" data-copy={install} hidden>Copy</button>
     </div>
   </div>
-  <div class="strip" aria-label="Works with">
-    <div class="track">
-      <ul>{marks.map((m) => <li>{m}</li>)}</ul>
-      <ul aria-hidden="true">{marks.map((m) => <li>{m}</li>)}</ul>
-    </div>
+  <div class="strip">
+    <dl class="wrap tested">
+      <div><dt>Tested end to end</dt><dd><ul>{clouds.map((m) => <li>{m}</li>)}</ul></dd></div>
+      <div><dt>Tested on every change</dt><dd><ul>{systems.map((m) => <li>{m}</li>)}</ul></dd></div>
+    </dl>
   </div>
 </section>
 
@@ -139,32 +140,41 @@ const marks = [
   .strip {
     position: relative;
     border-top: 1px solid var(--c-border);
-    overflow: hidden;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
   }
-  .track {
-    display: flex;
-    width: max-content;
-    animation: marquee 45s linear infinite;
+  .tested {
+    margin: 0;
+    padding-block: 1.25rem;
+    display: grid;
+    gap: 0.6rem;
   }
-  .strip ul {
+  .tested div {
     display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+  }
+  .tested dt {
+    min-width: 12rem;
+    font-size: 0.875rem;
+    color: var(--c-text-muted);
+  }
+  .tested dd {
+    margin: 0;
+  }
+  .tested ul {
+    display: flex;
+    flex-wrap: wrap;
     list-style: none;
     margin: 0;
-    padding: 1.4rem 0;
+    padding: 0;
   }
-  .strip li {
-    padding-inline: 2rem;
-    font-size: 1.0625rem;
+  .tested li {
     font-weight: 600;
-    letter-spacing: -0.01em;
-    color: var(--c-text-muted);
-    white-space: nowrap;
+    color: var(--c-text);
   }
-  @keyframes marquee {
-    to {
-      transform: translateX(-50%);
-    }
+  .tested li + li::before {
+    content: "·";
+    margin-inline: 0.6rem;
+    color: var(--c-text-muted);
   }
 </style>

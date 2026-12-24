@@ -1,1 +1,5 @@
 /sitemap.xml /sitemap-index.xml 301
+# Short URLs people try, to where the answer is.
+/security https://docs.conn3x.org/reference/security-model 301
+/roadmap https://docs.conn3x.org/roadmap 301
+/install https://docs.conn3x.org/install 301

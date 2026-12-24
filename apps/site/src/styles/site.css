@@ -102,6 +102,10 @@ main.home + .site-footer {
 .label .n {
   color: var(--c-accent);
 }
+/* The light accent is 3.2:1 on the page; the light link colour clears 4.5:1 for this small text. */
+:root[data-theme="light"] .label .n {
+  color: var(--c-link);
+}
 
 /* A big outlined section number: 01 */
 .num {

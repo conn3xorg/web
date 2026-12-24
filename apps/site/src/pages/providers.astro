@@ -43,7 +43,7 @@ module "web" {
 }`;---
 <Base
   title="Providers: Conn3x"
-  description="Every OpenTofu and Terraform provider works with Conn3x, unchanged. Create servers with any of them and configure them in the same plan."
+  description="Conn3x runs providers as OpenTofu does, so anything in the OpenTofu Registry installs the same way. AWS, Azure, Google Cloud and DigitalOcean are tested end to end."
   path="/providers"
 >
   <a class="skip" href="#main">Skip to content</a>
@@ -52,9 +52,10 @@ module "web" {
   <main id="main">
     <PageHero label="Works with" title="Providers">
       <p>
-        Conn3x is built on OpenTofu, so every provider in the OpenTofu Registry works, as it is.
-        Create the server with whichever cloud you already use, and hand its address to a circuit
-        in the same plan.
+        Conn3x runs providers as OpenTofu does, so anything in the OpenTofu Registry installs the
+        same way, and your modules and state carry over. We test AWS, Azure, Google Cloud and
+        DigitalOcean end to end. Create the server with the cloud you use, and hand its address
+        to a circuit in the same plan.
       </p>
       <a class="btn" href={search}>Search every provider</a>
     </PageHero>
@@ -76,6 +77,12 @@ module "web" {
         </li>
       ))}
     </ul>
+    <p class="intro">
+      On the servers themselves, Conn3x configures Rocky Linux, RHEL, AlmaLinux, Fedora, Debian
+      and Ubuntu. Every change is tested on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+      RHEL and AlmaLinux aren't in our CI; Rocky Linux 10 stands in for them. See
+      <a href="https://docs.conn3x.org/reference/maturity">maturity labels</a>.
+    </p>
     <h2 class="sub">Works the same way</h2>
     <p class="intro">
       Any other provider plugs in exactly as it does in OpenTofu. These are the ones people
