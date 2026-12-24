@@ -226,6 +226,10 @@ const SHIPPED = [
       /The `template` resource doesn't convert yet/i,
     ],
   },
+  {
+    feature: "copies of local state beside the state file, and the stop on a newer copy (v0.64.0)",
+    stale: [/Since the next release \(after v0\.63\.0\)/i],
+  },
 ];
 
 function files(dir) {
