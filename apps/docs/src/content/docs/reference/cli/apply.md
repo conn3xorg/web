@@ -140,6 +140,14 @@ In both cases, a step that finished on a host isn't run there again. What `strat
 
 Conn3x doesn't print a line for each host it has nothing to do on. To see where an apply did something, and where it didn't, use [`-report`](#-report): after the `per_host` run above, the report of the second apply lists `web3` and no other host.
 
+## Interrupting an apply
+
+Since v0.64.0, a first Ctrl-C stops the run between steps rather than in the middle of one. No new step starts, and the steps already running finish, or run until their own timeouts end them. A step still connecting to its host when you press it hasn't changed anything, so it ends at once. Every step that finished is saved to state, and a step that reaches its host after the interrupt fails with `Step not started`, saying the host has none of its changes. The next plan picks up the rest, as in [When a step fails](#when-a-step-fails).
+
+Press Ctrl-C a second time to kill the running steps at once. Apply still saves every step that finished, including those that finished between the two presses. If steps are still running 10 minutes after the first Ctrl-C, Conn3x kills them as a second press would; 10 minutes is a reboot step's default wait, the longest a built-in step waits by default.
+
+Before v0.64.0, the first Ctrl-C killed running steps. With that change alone, a hard cancel would have taken three presses, because of how Conn3x reads interrupts since its OpenTofu v1.13.11 sync. v0.64.0 fixes that too, so the second press always counts.
+
 ## Options
 
 | Option | Description |
