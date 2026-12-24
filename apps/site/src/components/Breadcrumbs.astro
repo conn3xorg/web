@@ -5,6 +5,8 @@
 // Where a nested page sits, such as Circuits › k3s › Grade, with the same
 // trail as schema.org BreadcrumbList data for search engines. The last item
 // is the page itself and has no link.
+import { jsonLd as safeJson } from "../../../../scripts/json-ld.mjs";
+
 interface Props {
   items: { label: string; href?: string }[];
 }
@@ -27,5 +29,5 @@ const jsonLd = {
       <li>{i === items.length - 1 ? <span aria-current="page">{c.label}</span> : c.href ? <a href={c.href}>{c.label}</a> : <span>{c.label}</span>}</li>
     ))}
   </ol>
-  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  <script type="application/ld+json" set:html={safeJson(jsonLd)} />
 </nav>

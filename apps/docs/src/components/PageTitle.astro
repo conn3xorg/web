@@ -6,6 +6,7 @@
 // where Section is the top-level sidebar group holding the page. A page the
 // sidebar doesn't list, such as the home page, gets none.
 import Default from "@astrojs/starlight/components/PageTitle.astro";
+import { jsonLd as safeJson } from "../../../../scripts/json-ld.mjs";
 
 type Entry = { type: "link"; label: string; href: string; isCurrent: boolean } | { type: "group"; label: string; entries: Entry[] };
 const { sidebar, entry } = Astro.locals.starlightRoute;
@@ -39,7 +40,7 @@ const jsonLd = crumbs.length && {
         <li>{c.href ? <a href={c.href}>{c.label}</a> : <span aria-current="page">{c.label}</span>}</li>
       ))}
     </ol>
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <script type="application/ld+json" set:html={safeJson(jsonLd)} />
   </nav>
 )}
 <Default />

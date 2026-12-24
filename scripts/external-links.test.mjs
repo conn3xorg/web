@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { externalLinks, isExternal } from "./external-links.mjs";
+import { externalLinks, hrefOf, isExternal } from "./external-links.mjs";
 
 // Locally a test of built pages skips until you build; in CI, where the build
 // runs first, a missing build fails it rather than passing it silently.
@@ -15,8 +15,8 @@ const needBuilt = (p) => assert.ok(existsSync(p), `${p} is missing: run pnpm bui
 const NEW_TAB = /\starget="_blank"/;
 const REL = /\srel="[^"]*\bnoopener\b[^"]*\bnoreferrer\b[^"]*"/;
 
-// Every <a> in html with an href: [href, the opening tag].
-const anchors = (html) => [...html.matchAll(/<a\b[^>]*\shref="([^"]*)"[^>]*>/gi)].map((m) => [m[1].replace(/&amp;/g, "&"), m[0]]);
+// Every <a> start tag in html with an href: [href, the tag].
+const anchors = (html) => [...html.matchAll(/<a(?=[\s>\/])[^>]*>/gi)].map((m) => [hrefOf(m[0]), m[0]]).filter(([h]) => h != null);
 
 function check(html) {
   const bad = [];
@@ -58,6 +58,33 @@ test("text links get an arrow and a note; cards and icons get only the note", ()
 test("conn3x.org and docs.conn3x.org are internal; look-alikes aren't", () => {
   for (const h of ["/", "#x", "mailto:a@b", "https://conn3x.org/", "https://docs.conn3x.org/a", "https://www.conn3x.org"]) assert.equal(isExternal(h), false, h);
   for (const h of ["https://github.com/", "http://example.com", "https://docs.conn3x.org.evil.com/", "https://conn3x.org.example/"]) assert.equal(isExternal(h), true, h);
+});
+
+test("hrefs are read and resolved as a browser would", () => {
+  const cases = [
+    ['<a href="//evil.com/x">a</a>', true],
+    ['<a href="https:\\\\evil.com">a</a>', true],
+    ['<a href="  https://evil.com">a</a>', true],
+    ["<a href='https://evil.com'>a</a>", true],
+    ["<a href=https://evil.com/>a</a>", true],
+    ['<a href="ht&#x74;ps://evil.com">a</a>', true],
+    ['<a href="//docs.conn3x.org/x">a</a>', false],
+    ["<a href='/circuits'>a</a>", false],
+    ["<a href=../x>a</a>", false],
+  ];
+  for (const [html, ext] of cases) {
+    const out = externalLinks(html);
+    assert.equal(NEW_TAB.test(out) && REL.test(out), ext, `${html} -> ${out}`);
+    assert.deepEqual(check(out), [], out);
+  }
+  assert.ok(externalLinks("<a href=https://evil.com/>a</a>").includes("href=https://evil.com/ target"), "an unquoted href keeps its slash");
+});
+
+test("only real anchors match, and an unclosed one doesn't take the next one's text", () => {
+  assert.equal(externalLinks('<a-foo href="https://evil.com">x</a-foo>'), '<a-foo href="https://evil.com">x</a-foo>');
+  assert.equal(externalLinks('<abbr title="https://evil.com">x</abbr>'), '<abbr title="https://evil.com">x</abbr>');
+  const out = externalLinks('<a href="https://one.example">one <a href="/two">two</a>');
+  assert.match(out, /^<a href="https:\/\/one.example" target="_blank" rel="noopener noreferrer">one <a href="\/two">two<\/a>$/);
 });
 
 // After a build, check the real pages too.
