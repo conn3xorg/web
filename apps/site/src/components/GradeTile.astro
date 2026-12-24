@@ -14,7 +14,7 @@ interface Props {
 const { grade, score, size = "lg" } = Astro.props;
 const known = ["A", "B", "C", "D", "F"].includes(grade ?? "");
 const letter = known ? grade : "–";
-const showScore = size === "lg" && typeof score === "number";
+const showScore = known && size === "lg" && typeof score === "number";
 const label = known ? `Grade: ${grade}${typeof score === "number" ? `, ${score}% of the points that apply` : ""}` : "Not graded yet";
 ---
 <span class:list={["grade-tile", size]} data-grade={known ? grade : "none"} role="img" aria-label={label}>

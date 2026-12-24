@@ -9,7 +9,6 @@ import GradeTile from "../../../components/GradeTile.astro";
 import { allGrades } from "../../../lib/grade-data";
 import { RUBRIC, PASS_MARK } from "../../../lib/grades.js";
 import allCredits from "../../../data/credits.json";
-import { existsSync } from "node:fs";
 
 export async function getStaticPaths() {
   const all = await allGrades();
@@ -19,9 +18,7 @@ export async function getStaticPaths() {
 const { g } = Astro.props as { g: any };
 const credit = (allCredits as Record<string, { text: string; links: string[][] }>)[g.name];
 const rubric = "https://docs.conn3x.org/reference/circuit-grades";
-// The circuit's crumb links to its docs page, when it has one.
-const docs = existsSync(`../docs/src/content/docs/circuits/${g.name}.md`) ? `https://docs.conn3x.org/circuits/${g.name}` : undefined;
-const crumbs = [{ label: "Circuits", href: "/circuits" }, { label: g.name, href: docs }, { label: "Grade" }];
+const crumbs = [{ label: "Circuits", href: "/circuits" }, { label: g.name, href: `/circuits/${g.name}` }, { label: "Grade" }];
 const url = `https://conn3x.org/circuits/${g.name}/grade`;
 const snippet = `[![Conn3x grade](${url}.svg)](${url})`;
 const checked = new Date(g.checkedAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });

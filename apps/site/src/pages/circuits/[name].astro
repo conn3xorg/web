@@ -1,0 +1,275 @@
+---
+// Copyright (c) The Conn3x Authors
+// SPDX-License-Identifier: MPL-2.0
+
+// One circuit's page: what it is and what it sets up, a usage example, and
+// where to go next: the full docs page, the grade, and the repository. The
+// detail comes from the circuit's directory entry, its grade, and its docs
+// page (generated from the README at its tag), so this page says nothing
+// those don't.
+import Base from "../../layouts/Base.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+import PageHero from "../../components/PageHero.astro";
+import GradeTile from "../../components/GradeTile.astro";
+import { allGrades } from "../../lib/grade-data";
+import { circuitDocs } from "../../lib/circuit-docs";
+import { DISTROS } from "../../lib/distros";
+import allCredits from "../../data/credits.json";
+
+type Circuit = {
+  name: string;
+  repo: string;
+  description: string;
+  version: string;
+  tags: string[];
+  tested: string[];
+  device?: { tested: string; provider: string; providerVersion: string; maintainer: string };
+  category: string;
+  official: boolean;
+  counted?: false;
+};
+
+export async function getStaticPaths() {
+  const files = import.meta.glob<{ default: Circuit }>("../../data/circuits/*.json", { eager: true });
+  return Object.values(files).map((f) => ({ params: { name: f.default.name }, props: { c: f.default } }));
+}
+
+const { c } = Astro.props as { c: Circuit };
+const g = ((await allGrades()) as Record<string, { grade: string; score: number }>)[c.name];
+const docs = circuitDocs(c.name, c.repo);
+const docsUrl = docs ? `https://docs.conn3x.org/circuits/${c.name}` : undefined;
+const repoUrl = `https://github.com/${c.repo}`;
+const credit = (allCredits as Record<string, { text: string; links: string[][] }>)[c.name];
+const tested = c.device ? `${c.device.tested}, virtual, not hardware` : c.tested.map((t) => DISTROS[t] ?? t).join(", ");
+const source = `module "${c.name.replace(/-/g, "_")}" {\n  source = "github.com/${c.repo}?ref=${c.version}"\n  hosts  = { web1 = "203.0.113.10" }\n}`;
+
+const schema = [
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    name: c.name,
+    description: c.description,
+    url: `https://conn3x.org/circuits/${c.name}`,
+    codeRepository: repoUrl,
+    version: c.version,
+    programmingLanguage: "HCL",
+    keywords: c.tags.join(", "),
+    ...(docsUrl ? { sameAs: [docsUrl] } : {}),
+  },
+];
+---
+<Base title={`${c.name} circuit: Conn3x`} description={c.description} path={`/circuits/${c.name}`} schema={schema}>
+  <a class="skip" href="#main">Skip to content</a>
+  <SiteHeader />
+
+  <main id="main">
+    <PageHero label="Circuit" title={c.name} crumbs={[{ label: "Circuits", href: "/circuits" }, { label: c.name }]}>
+      {g && <GradeTile slot="mark" grade={g.grade} score={g.score} />}
+      <p class="desc">{c.description}</p>
+      {c.counted === false && <p class="note">Not in the official count: listed here, and left out of the number of official circuits.</p>}
+      {c.device && <p class="note"><a href="https://docs.conn3x.org/reference/maturity">Experimental</a>.</p>}
+    </PageHero>
+
+    <div class="wrap page">
+      <div class="body">
+        <div class="main">
+          {docs?.intro && <p class="intro" set:html={docs.intro} />}
+          {credit && (
+            <p class="credit">
+              {credit.text}: {credit.links.map(([label, href], i) => (
+                <>{i > 0 && (i === credit.links.length - 1 ? " and " : ", ")}<a href={href}>{label}</a></>
+              ))}.
+            </p>
+          )}
+
+          {docs && (docs.steps.length > 0 || docs.overview) && (
+            <section aria-labelledby="sets-up">
+              <h2 id="sets-up">What it sets up</h2>
+              {docs.steps.length > 0 ? (
+                docs.ordered ? (
+                  <ol class="steps">{docs.steps.map((s) => <li set:html={s} />)}</ol>
+                ) : (
+                  <ul class="steps">{docs.steps.map((s) => <li set:html={s} />)}</ul>
+                )
+              ) : (
+                <p set:html={docs.overview} />
+              )}
+              {docs.more > 0 && <p class="more">And {docs.more} more in <a href={`${docsUrl}#what-it-does`}>the docs</a>.</p>}
+            </section>
+          )}
+
+          <section aria-labelledby="use-it">
+            <h2 id="use-it">Use it</h2>
+            <pre><code>{docs?.usage ?? source}</code></pre>
+            <p class="more">Then run <code>conn3x init</code> and <code>conn3x plan</code>. The plan shows every step it will take on every host.</p>
+          </section>
+        </div>
+
+        <aside aria-label={`About ${c.name}`}>
+          <dl>
+            <dt>Version</dt>
+            <dd>{c.version}</dd>
+            <dt>Tested on</dt>
+            <dd>{tested}</dd>
+            {c.device && (
+              <>
+                <dt>Provider</dt>
+                <dd>{c.device.provider} {c.device.providerVersion}, maintained by {c.device.maintainer}</dd>
+              </>
+            )}
+            <dt>Category</dt>
+            <dd>{c.category}</dd>
+            {c.tags.length > 0 && (
+              <>
+                <dt>Tags</dt>
+                <dd><ul class="tags">{c.tags.map((t) => <li>{t}</li>)}</ul></dd>
+              </>
+            )}
+          </dl>
+          <ul class="links">
+            {docsUrl && <li><a class="btn" href={docsUrl}>Read the full docs</a></li>}
+            {g && <li><a class="btn btn-ghost" href={`/circuits/${c.name}/grade`}>See the grade</a></li>}
+            <li><a class="btn btn-ghost" href={repoUrl}>View the source on GitHub</a></li>
+          </ul>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <SiteFooter />
+</Base>
+
+<style>
+  .desc {
+    font-size: clamp(1.125rem, 1.8vw, 1.375rem);
+    color: var(--c-text);
+  }
+  .desc + .note {
+    margin-top: 0.75rem;
+    font-size: 0.9375rem;
+  }
+  .page {
+    padding-block: clamp(2.5rem, 6vw, 4rem);
+  }
+  .body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: start;
+  }
+  .main {
+    max-width: 44rem;
+  }
+  .intro {
+    margin: 0 0 1.5rem;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    color: var(--c-text);
+  }
+  .credit {
+    margin: 0 0 2rem;
+    color: var(--c-text-muted);
+  }
+  section + section,
+  .credit + section,
+  .intro + section {
+    margin-top: 2.5rem;
+  }
+  h2 {
+    margin: 0 0 1rem;
+    font-size: 1.375rem;
+    font-weight: 600;
+  }
+  .steps {
+    margin: 0;
+    padding-left: 1.5rem;
+    display: grid;
+    gap: 0.6rem;
+    line-height: 1.55;
+  }
+  .steps li::marker {
+    color: var(--c-text-muted);
+  }
+  .more {
+    margin: 1rem 0 0;
+    font-size: 0.9375rem;
+    color: var(--c-text-muted);
+  }
+  :global(.page) code {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+  }
+  pre {
+    margin: 0;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--c-code-border);
+    border-radius: var(--radius);
+    background: var(--c-code-bg);
+    color: var(--c-code-text);
+    overflow-x: auto;
+    font-size: 0.8125rem;
+    line-height: 1.6;
+  }
+  pre code {
+    font-size: inherit;
+  }
+  aside {
+    position: sticky;
+    top: 6rem;
+    padding: 1.5rem;
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius);
+    background: var(--c-surface);
+  }
+  dl {
+    margin: 0;
+    display: grid;
+    gap: 0.25rem;
+  }
+  dt {
+    font-size: 0.8125rem;
+    color: var(--c-text-muted);
+  }
+  dt:not(:first-child) {
+    margin-top: 0.75rem;
+  }
+  dd {
+    margin: 0;
+  }
+  .tags {
+    list-style: none;
+    padding: 0;
+    margin: 0.25rem 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .tags li {
+    font-size: 0.8125rem;
+    padding: 0.1rem 0.5rem;
+    border: 1px solid var(--c-border);
+    border-radius: 999px;
+    color: var(--c-text-muted);
+  }
+  .links {
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0 0;
+    display: grid;
+    gap: 0.6rem;
+  }
+  .links .btn {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+  }
+  @media (max-width: 900px) {
+    .body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    aside {
+      position: static;
+    }
+  }
+</style>

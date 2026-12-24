@@ -161,9 +161,16 @@ const [latest] = (await getCollection("blog", (p) => isPublished(p)))
     top: 0;
     z-index: 50;
     background: color-mix(in srgb, var(--c-bg) 82%, transparent);
-    backdrop-filter: blur(12px);
+    /* Prefixed first: Lightning CSS drops an unprefixed property that a
+       prefixed one after it repeats, which left Chromium with no blur. */
     -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--c-border);
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .site-header {
+      background: color-mix(in srgb, var(--c-bg) 96%, transparent);
+    }
   }
   .bar {
     display: flex;
