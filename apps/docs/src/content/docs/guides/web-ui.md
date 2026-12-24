@@ -54,7 +54,7 @@ Site admins are admin on every project. SSH keys, `become` passwords and cloud k
 
 ### Cancel and Stop now
 
-Since conn3x-ui v0.13.0, **Cancel** on a running plan or apply works like a first Ctrl-C in [`conn3x apply`](/reference/cli/apply). No new step starts, the steps already running finish, and Conn3x saves what finished. That can take as long as the slowest running step: Conn3x gives them up to 10 minutes, and the UI kills the run if it's still going 11 minutes after Cancel. If you can't wait, press **Stop now**, which appears on the run page after Cancel. It kills the running steps at once, part way through, and still saves every step that finished. Anyone who can cancel a run can stop it now: a planner for a plan or drift check, an approver for an apply.
+Since conn3x-ui v0.13.0, **Cancel** on a running plan or apply works like a first Ctrl-C in [`conn3x apply`](/reference/cli/apply#interrupting-an-apply). No new step starts, the steps already running finish, and Conn3x saves what finished. That can take as long as the slowest running step: Conn3x gives them up to 10 minutes, and the UI kills the run if it's still going 11 minutes after Cancel. If you can't wait, press **Stop now**, which appears on the run page after Cancel. It kills the running steps at once, part way through, and still saves every step that finished. Anyone who can cancel a run can stop it now: a planner for a plan or drift check, an approver for an apply.
 
 Stopping the UI with Ctrl-C (`SIGINT`) stops its runs the way Stop now does, and so does an instance losing its lease on a project. `systemctl stop` sends `SIGTERM`, which still skips this graceful path; [circuit-conn3x-ui#107](https://github.com/conn3xorg/circuit-conn3x-ui/issues/107) tracks it.
 
