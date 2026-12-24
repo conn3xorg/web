@@ -18,7 +18,7 @@ const built = (p) => {
   return read(p);
 };
 
-const OLD_CLAIM = /every (Terraform and OpenTofu |OpenTofu and Terraform )?provider (in the OpenTofu Registry )?works|provider works as it is/i;
+const OLD_CLAIM = /every (Terraform and OpenTofu |OpenTofu and Terraform )?provider (in the OpenTofu Registry )?works|provider works as it is|>any provider</i;
 const NEW_CLAIM = /runs providers as OpenTofu does, so anything in the OpenTofu Registry installs the same way/;
 const CLAIM_PAGES = ["apps/site/src/pages/index.astro", "apps/site/src/pages/providers.astro", "apps/site/src/pages/faq.astro", "apps/site/public/llms.txt"];
 
@@ -29,6 +29,10 @@ test("the provider claim says how providers run and names the tested clouds", ()
     assert.match(s, NEW_CLAIM, p);
     assert.match(s, /AWS, Azure, Google Cloud and DigitalOcean/, p);
   }
+});
+
+test("the home diagram doesn't claim any provider", () => {
+  assert.doesNotMatch(read("apps/site/src/components/home/Band.astro"), OLD_CLAIM);
 });
 
 test("the hero has no marquee, only what's tested", () => {
@@ -48,10 +52,11 @@ test("built home page: two tested rows, one first-run time", { skip: unbuilt }, 
   assert.match(text, /tested on lab images, not yet in CI and not on hardware/);
 });
 
-test("fingerprinted files are cached for a year, and HSTS is a year without preload", { skip: unbuilt }, () => {
+test("HSTS is a year without preload, and no path rule makes a 404 immutable", { skip: unbuilt }, () => {
   for (const dist of [SITE, DOCS]) {
     const h = built(join(dist, "_headers"));
-    assert.match(h, /\/_astro\/\*\n\s+Cache-Control: public, max-age=31536000, immutable/, dist);
+    // _headers path rules apply to 404s too, so an immutable rule would let a missing file be cached for a year.
+    assert.doesNotMatch(h, /immutable/, dist);
     assert.match(h, /Strict-Transport-Security: max-age=31536000; includeSubDomains\n/, dist);
     assert.doesNotMatch(h, /preload/, dist);
   }
@@ -74,7 +79,8 @@ test("short URLs redirect to pages that exist", { skip: unbuilt }, () => {
     ...read("apps/site/public/_redirects").split("\n").map((l) => ["site", l]),
     ...read("apps/docs/public/_redirects").split("\n").map((l) => ["docs", l]),
   ].filter(([, l]) => l && !l.startsWith("#") && !l.includes("sitemap"));
-  const want = { site: ["/security", "/roadmap", "/install"], docs: ["/modules", "/guides", "/reference", "/compare"] };
+  const both = (paths) => paths.flatMap((p) => [p, `${p}/`]);
+  const want = { site: both(["/security", "/roadmap", "/install"]), docs: both(["/modules", "/guides", "/reference", "/compare"]) };
   for (const [app, sources] of Object.entries(want)) {
     for (const from of sources) {
       const rule = rules.find(([a, l]) => a === app && l.split(/\s+/)[0] === from);
@@ -83,7 +89,7 @@ test("short URLs redirect to pages that exist", { skip: unbuilt }, () => {
       assert.equal(code, "301");
       const url = new URL(to, app === "site" ? "https://conn3x.org" : "https://docs.conn3x.org");
       const dist = url.hostname === "docs.conn3x.org" ? DOCS : SITE;
-      assert.ok(!page(app === "site" ? SITE : DOCS, from.slice(1)), `${from} is a real page, so it doesn't need a redirect`);
+      assert.ok(!page(app === "site" ? SITE : DOCS, from.slice(1).replace(/\/$/, "")), `${from} is a real page, so it doesn't need a redirect`);
       assert.ok(page(dist, url.pathname.slice(1)), `${from} -> ${to} lands on a page`);
     }
   }

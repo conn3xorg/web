@@ -16,7 +16,3 @@
 # Data for the circuit directory and the builder, not a page: keep it out of the index.
 /circuits.json
   X-Robots-Tag: noindex
-
-# Astro fingerprints these file names, so a changed file is a new URL: cache for a year.
-/_astro/*
-  Cache-Control: public, max-age=31536000, immutable

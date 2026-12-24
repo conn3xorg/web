@@ -1,6 +1,10 @@
 /sitemap.xml /sitemap-index.xml 301
 # Section URLs without an index page yet: each to its first page.
 /modules /modules/file 301
+/modules/ /modules/file 301
 /guides /guides/provision-and-configure 301
+/guides/ /guides/provision-and-configure 301
 /reference /reference/circuits 301
+/reference/ /reference/circuits 301
 /compare /compare/terraform-and-ansible 301
+/compare/ /compare/terraform-and-ansible 301
