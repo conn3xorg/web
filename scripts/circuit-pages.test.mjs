@@ -4,11 +4,12 @@
 // After a build: every circuit in the directory data has a page with its
 // breadcrumb and its three links, the Circuits page's tiles link to those
 // pages, the public count leaves out what the data says not to count, and
-// lastrack is nowhere on either site.
+// the unlisted circuit is nowhere on either site (scripts/unlisted.mjs).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { isUnlisted, containsUnlisted } from "./unlisted.mjs";
 
 const DATA = "apps/site/src/data/circuits";
 const SITE = "apps/site/dist";
@@ -54,8 +55,8 @@ test("the circuit pages are in the sitemap", { skip: unbuilt }, () => {
   assert.deepEqual(missing, []);
 });
 
-test("the public count leaves out lempa-homelab and lastrack", { skip: unbuilt }, () => {
-  const counted = circuits.filter((c) => c.counted !== false && c.name !== "lastrack");
+test("the public count leaves out circuits marked not to count", { skip: unbuilt }, () => {
+  const counted = circuits.filter((c) => c.counted !== false && !isUnlisted(c.name));
   assert.ok(circuits.some((c) => c.name === "lempa-homelab" && c.counted === false), "lempa-homelab is listed and not counted");
   const all = /class="chip[^"]*"[^>]*>All <span[^>]*>(\d+)/.exec(read(join(SITE, "circuits.html")))?.[1];
   assert.equal(Number(all), counted.length, "the All chip on /circuits");
@@ -63,13 +64,21 @@ test("the public count leaves out lempa-homelab and lastrack", { skip: unbuilt }
   assert.equal(Number(build), counted.length, "the count on /build");
 });
 
-test("lastrack is nowhere on either site", { skip: unbuilt }, () => {
+test("the unlisted circuit has no data file", () => {
+  const files = readdirSync(DATA).filter((f) => f.endsWith(".json"));
+  assert.deepEqual(files.filter((f) => isUnlisted(f.slice(0, -5))), []);
+  assert.deepEqual(circuits.filter((c) => isUnlisted(c.name)).map((c) => c.repo), []);
+});
+
+test("the unlisted circuit has no page and no mention on either site", { skip: unbuilt }, () => {
   const hits = [];
+  const seen = new Set();
   const walk = (d) => {
     for (const e of readdirSync(d, { withFileTypes: true })) {
       const p = join(d, e.name);
+      if (e.name.split(".").some((part) => isUnlisted(part))) hits.push(`${p}: path`);
       if (e.isDirectory()) walk(p);
-      else if (/\.(html|xml|json|txt|js|svg)$/.test(e.name) && /lastrack/i.test(readFileSync(p, "utf8"))) hits.push(p);
+      else if (/\.(html|xml|json|txt|js|svg)$/.test(e.name) && containsUnlisted(readFileSync(p, "utf8"), seen)) hits.push(`${p}: text`);
     }
   };
   for (const d of [SITE, "apps/docs/dist"]) {

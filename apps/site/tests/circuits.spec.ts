@@ -16,12 +16,26 @@ test("the chips count official circuits, and held-out cards say why", async ({ p
   if (held) await expect(page.locator(".extra")).toContainText(`Plus ${held} more`);
 });
 
-test("filtering says how many circuits are showing", async ({ page }) => {
+test("the count speaks once, after you stop typing, in the chips' terms", async ({ page }) => {
   await page.goto("/circuits");
-  await page.locator("#q").fill("nginx");
-  const shown = await page.locator("#list > li:visible").count();
-  await expect(page.locator("#shown")).toHaveText(`${shown} ${shown === 1 ? "circuit" : "circuits"} shown`);
-  await expect(page.locator("#shown")).toHaveAttribute("aria-live", "polite");
+  const live = page.locator("#shown");
+  await expect(live).toHaveAttribute("aria-live", "polite");
+  await page.evaluate(() => {
+    (window as unknown as { __said: string[] }).__said = [];
+    new MutationObserver(() => (window as unknown as { __said: string[] }).__said.push(document.getElementById("shown")!.textContent!)).observe(document.getElementById("shown")!, { childList: true, characterData: true, subtree: true });
+  });
+  await page.locator("#q").pressSequentially("post", { delay: 60 });
+  await expect(live).not.toHaveText("");
+  await page.waitForTimeout(600);
+  const said = await page.evaluate(() => (window as unknown as { __said: string[] }).__said);
+  expect(said).toHaveLength(1);
+  const official = await page.locator("#list > li:visible:not([data-extra])").count();
+  expect(said[0]).toBe(`${official} ${official === 1 ? "circuit" : "circuits"} shown`);
+
+  // A chip speaks at once; with nothing typed, "All" says official and extra apart.
+  await page.locator("#q").fill("");
+  await page.locator(".chip").first().click();
+  await expect(live).toHaveText(held ? `${counted} official circuits shown, plus ${held} more` : `${counted} circuits shown`);
 });
 
 test("each card names its category instead of a dot pattern", async ({ page }) => {
