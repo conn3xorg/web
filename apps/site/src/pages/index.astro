@@ -12,6 +12,7 @@ import SiteHeader from "../components/SiteHeader.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import Hero from "../components/home/Hero.astro";
 import PlanFlow from "../components/home/PlanFlow.astro";
+import Card from "../components/Card.astro";
 import CircuitCard from "../components/circuits/CircuitCard.astro";
 import { getCollection } from "astro:content";
 import { isPublished } from "../lib/published.js";
@@ -190,22 +191,22 @@ const maturity = [
       </div>
       <ul class="ways">
         <li>
-          <a href={`${repo}/issues?q=is%3Aopen+label%3A%22good+first+issue%22%2C%22help+wanted%22`}>
-            <strong>Pick up an issue</strong>
+          <Card href={`${repo}/issues?q=is%3Aopen+label%3A%22good+first+issue%22%2C%22help+wanted%22`}>
+            <strong class="card-title">Pick up an issue</strong>
             <span>Ones marked good first issue come with the files to touch and how to test.</span>
-          </a>
+          </Card>
         </li>
         <li>
-          <a href="https://github.com/conn3xorg/web">
-            <strong>Fix the docs</strong>
+          <Card href="https://github.com/conn3xorg/web">
+            <strong class="card-title">Fix the docs</strong>
             <span>Every page has an edit link. Spotted something wrong? That's a pull request.</span>
-          </a>
+          </Card>
         </li>
         <li>
-          <a href={`${repo}/issues/new/choose`}>
-            <strong>Tell us what broke</strong>
+          <Card href={`${repo}/issues/new/choose`}>
+            <strong class="card-title">Tell us what broke</strong>
             <span>A plan that surprised you is a bug report we want, with the output.</span>
-          </a>
+          </Card>
         </li>
       </ul>
     </section>
@@ -436,21 +437,6 @@ const maturity = [
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-4);
-  }
-  .ways a {
-    display: grid;
-    gap: var(--space-2);
-    height: 100%;
-    padding: var(--space-6);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    color: var(--color-text);
-    text-decoration: none;
-    transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
-  }
-  .ways a:hover {
-    border-color: var(--color-border-strong);
-    box-shadow: var(--shadow-1);
   }
   .ways strong {
     font-size: var(--text-h4);

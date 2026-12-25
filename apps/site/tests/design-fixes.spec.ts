@@ -33,7 +33,7 @@ for (const path of ["/", "/circuits"]) {
     const look = () => card.evaluate((el) => { const s = getComputedStyle(el); return [s.borderColor, s.backgroundColor].join(" "); });
     const rest = await look();
     await card.hover();
-    expect(await look()).not.toBe(rest);
+    await expect.poll(look).not.toBe(rest);
     // The hover edge has to show against the page (WCAG 1.4.11), not just change.
     // Read it once the 120 ms transition has finished.
     await page.waitForTimeout(250);

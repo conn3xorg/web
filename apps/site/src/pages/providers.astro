@@ -5,6 +5,7 @@ import Base from "../layouts/Base.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import PageHero from "../components/PageHero.astro";
+import Card from "../components/Card.astro";
 import providers from "../data/providers.json";
 import nginx from "../data/circuits/nginx.json";
 
@@ -68,12 +69,12 @@ module "web" {
     <ul class="grid">
       {tested.map((p) => (
         <li>
-          <a href={`https://docs.conn3x.org/tutorials/${p.tutorial}`}>
-            <strong>{p.name}</strong>
+          <Card href={`https://docs.conn3x.org/tutorials/${p.tutorial}`}>
+            <strong class="card-title">{p.name}</strong>
             <span class="src">{p.source}</span>
             <span class="desc">{p.description}</span>
             <span class="note">Read the {p.name} tutorial</span>
-          </a>
+          </Card>
         </li>
       ))}
     </ul>
@@ -91,11 +92,11 @@ module "web" {
     <ul class="grid">
       {others.map((p) => (
         <li>
-          <a href={`https://search.opentofu.org/provider/${p.source}/latest`}>
-            <strong>{p.name}</strong>
+          <Card href={`https://search.opentofu.org/provider/${p.source}/latest`}>
+            <strong class="card-title">{p.name}</strong>
             <span class="src">{p.source}</span>
             <span class="desc">{p.description}</span>
-          </a>
+          </Card>
         </li>
       ))}
     </ul>
@@ -110,7 +111,7 @@ module "web" {
       <pre><code>{example}</code></pre>
       <p>
         The <a href="https://docs.conn3x.org/tutorials/google-cloud">Google Cloud tutorial</a> walks
-        through it end to end. Using a provider that isn't listed here? It works the same way, and
+        through it end to end. Using a provider that isn't listed here? It installs the same way, and
         a <a href="https://github.com/conn3xorg/web/blob/main/apps/site/src/data/providers.json">pull request</a> adding
         it is welcome.
       </p>
@@ -152,22 +153,6 @@ module "web" {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1rem;
-  }
-  .grid a {
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-    height: 100%;
-    padding: 1.1rem;
-    border: 1px solid var(--c-border);
-    border-radius: 8px;
-    background: var(--c-surface);
-    color: var(--c-text);
-    text-decoration: none;
-  }
-  .grid a:hover strong {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
   }
   .src {
     font-family: var(--font-mono);

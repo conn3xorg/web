@@ -5,6 +5,7 @@ import Base from "../layouts/Base.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import PageHero from "../components/PageHero.astro";
+import Card from "../components/Card.astro";
 import CircuitCard from "../components/circuits/CircuitCard.astro";
 
 type Circuit = {
@@ -29,8 +30,9 @@ const circuits = Object.values(files)
   .map((f) => f.default)
   .sort((a, b) => Number(b.official) - Number(a.official) || a.name.localeCompare(b.name));
 
-// An entry with "counted": false is listed, labelled, and left out of the
-// official count, so a chip reads "127 + 1" when it shows one.
+// An entry with "counted": false is listed, labelled on its card, and left
+// out of the official count: the chips count official circuits only, and a
+// line under them says how many more are listed.
 const tally = (cs: Circuit[]) => ({ n: cs.filter((c) => c.counted !== false).length, extra: cs.filter((c) => c.counted === false).length });
 const all = tally(circuits);
 const counts = Object.fromEntries(categoryList.map((k) => [k, tally(circuits.filter((c) => c.category === k))]));
@@ -52,8 +54,8 @@ const nginx = circuits.find((c) => c.name === "nginx")!;
   <main id="main">
     <PageHero title="Circuits">
       <p>
-        Somebody has already set up nginx, locked down SSH and added the deploy users. Here's
-        their circuit. Add one <code>module</code> block, point it at your hosts, and plan.
+        {all.n} circuits for the jobs every server needs, each pinned to a release and graded A to F
+        from its tag and its CI. Add one <code>module</code> block, point it at your hosts, and plan.
       </p>
       <div class="tools">
         <label class="search">
@@ -65,11 +67,15 @@ const nginx = circuits.find((c) => c.name === "nginx")!;
       </div>
       <div class="filters" role="group" aria-label="Filter by category">
         {[["", "All", all] as const, ...categories.map((k) => [k, k, counts[k]] as const)].map(([cat, label, t]) => (
-          <button type="button" class="chip" data-cat={cat} aria-pressed={cat === "" ? "true" : "false"} title={t.extra ? `${t.n} official, plus ${t.extra} not in the official count` : undefined}>
-            {label} <span>{t.n}{t.extra > 0 && <><span aria-hidden="true"> + {t.extra}</span><span class="visually-hidden">, plus {t.extra} not in the official count</span></>}</span>
+          <button type="button" class="chip" data-cat={cat} aria-pressed={cat === "" ? "true" : "false"}>
+            {label} <span>{t.n}</span>
           </button>
         ))}
       </div>
+      {all.extra > 0 && (
+        <p class="extra">The counts are official circuits. Plus {all.extra} more {all.extra === 1 ? "is" : "are"} listed and marked "Not in the official count" on {all.extra === 1 ? "its card" : "their cards"}.</p>
+      )}
+      <p id="shown" class="visually-hidden" aria-live="polite"></p>
     </PageHero>
     <div class="wrap page">
     <ol class="grid" id="list">
@@ -106,14 +112,14 @@ const nginx = circuits.find((c) => c.name === "nginx")!;
         tagged release and a README, then list it here, either way:
       </p>
       <div class="ways">
-        <a href={form}>
-          <strong>Fill in the form</strong>
+        <Card href={form}>
+          <strong class="card-title">Fill in the form</strong>
           <span>Tell us the repo and we'll check it and add it.</span>
-        </a>
-        <a href="https://github.com/conn3xorg/web/tree/main/apps/site/src/data/circuits">
-          <strong>Open a pull request</strong>
+        </Card>
+        <Card href="https://github.com/conn3xorg/web/tree/main/apps/site/src/data/circuits">
+          <strong class="card-title">Open a pull request</strong>
           <span>Add one JSON file next to the others. That's the whole change.</span>
-        </a>
+        </Card>
       </div>
       <p class="fine">
         <a href={guide}>Share a circuit</a> in the docs covers writing one to share: variables
@@ -141,6 +147,8 @@ const nginx = circuits.find((c) => c.name === "nginx")!;
       if (hit) shown++;
     }
     none.hidden = shown > 0;
+    // Say how many are showing, for people who can't see the grid change.
+    document.getElementById("shown")!.textContent = `${shown} ${shown === 1 ? "circuit" : "circuits"} shown`;
   };
   q.addEventListener("input", apply);
   for (const b of chips) {
@@ -182,13 +190,18 @@ const nginx = circuits.find((c) => c.name === "nginx")!;
   }
   .chip {
     font: inherit;
-    font-size: 0.875rem;
-    padding: 0.4rem 0.8rem;
-    border: 1px solid var(--c-border);
-    border-radius: 999px;
-    background: var(--c-bg);
-    color: var(--c-text);
+    font-size: var(--text-small);
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--color-border-control);
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+    color: var(--color-text);
     cursor: pointer;
+  }
+  .extra {
+    margin: calc(-1 * var(--space-4)) 0 var(--space-8);
+    font-size: var(--text-small);
+    color: var(--color-text-muted);
   }
   .chip > span {
     color: var(--c-text-muted);
@@ -297,15 +310,6 @@ const nginx = circuits.find((c) => c.name === "nginx")!;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1rem;
-  }
-  .ways a {
-    display: block;
-    padding: 1.1rem;
-    border: 1px solid var(--c-border);
-    border-top: 3px solid var(--c-accent);
-    border-radius: 8px;
-    color: var(--c-text);
-    text-decoration: none;
   }
   .ways strong {
     display: block;
