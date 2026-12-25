@@ -1,57 +1,158 @@
 ---
 // Copyright (c) The Conn3x Authors
 // SPDX-License-Identifier: MPL-2.0
+
+// The home hero: the headline, what Conn3x does in plain words, one primary
+// action, the install command per OS, and the logo's junction drawn large,
+// over the animated honeycomb. Then the proof row: only what's tested.
+//
+// Motion: the honeycomb's signals loop, so the hero carries a pause button
+// (WCAG 2.2.2); its choice is stored and applied before first paint by
+// layouts/Base. The junction draws once and holds. Under reduced motion
+// both start still and the button isn't shown.
 import providers from "../../data/providers.json";
 import Traces from "./Traces.astro";
 
 const docs = "https://docs.conn3x.org";
-const install = "brew install conn3xorg/tap/conn3x";
+// From docs/install: the dnf and apt repositories (v0.20.0 and later) and the Homebrew tap.
+const installs = [
+  { id: "dnf", label: "Fedora, Rocky", lines: ["sudo curl -fsSL -o /etc/yum.repos.d/conn3x.repo https://conn3xorg.github.io/packages/rpm/conn3x.repo", "sudo dnf install conn3x"] },
+  {
+    id: "apt",
+    label: "Debian, Ubuntu",
+    lines: [
+      "sudo install -d -m 0755 /etc/apt/keyrings",
+      "curl -fsSL https://conn3xorg.github.io/packages/conn3x.asc | sudo tee /etc/apt/keyrings/conn3x.asc >/dev/null",
+      "curl -fsSL https://conn3xorg.github.io/packages/apt/conn3x.sources | sudo tee /etc/apt/sources.list.d/conn3x.sources >/dev/null",
+      "sudo apt update && sudo apt install conn3x",
+    ],
+  },
+  { id: "brew", label: "macOS", lines: ["brew install conn3xorg/tap/conn3x"] },
+];
 // Only what's tested: the clouds with a tutorial applied end to end, and the
 // systems every change is tested on (docs reference/maturity). The rest of
 // the providers are on /providers.
 const clouds = providers.filter((p) => p.tutorial).map((p) => p.name);
 const systems = ["Rocky Linux 10", "Fedora 45", "Ubuntu 24.04", "Debian 13"];
+type Circuit = { counted?: false };
+const counted = Object.values(import.meta.glob<{ default: Circuit }>("../../data/circuits/*.json", { eager: true })).filter((f) => f.default.counted !== false).length;
 ---
-<section class="hero">
+<section class="hero" aria-labelledby="hero-title">
   <div class="fx" aria-hidden="true">
     <Traces />
     <span class="glow"></span>
   </div>
-  <div class="wrap inner">
-    <p class="label">Open source · Built on OpenTofu</p>
-    <h1>Provision it. Configure it.<br /><span>One plan.</span></h1>
-    <p class="sub">
-      Today that's Terraform, Ansible, and a drawer of glue scripts holding them together.
-      Conn3x is an IaCC tool, infrastructure as code and configuration management in one:
-      one binary, one plan, one state, for your cloud and every server it creates.
-    </p>
-    <div class="cta">
-      <a class="btn" href={`${docs}/tutorials/try-locally`}>Try it locally</a>
-      <a class="btn btn-ghost" href={`${docs}/guides/migrate-from-ansible`}>Migrate from Ansible</a>
+  <div class="wrap grid">
+    <div class="copy">
+      <h1 id="hero-title">Provision it.<br /> Configure it.<br /> One plan.</h1>
+      <p class="sub">
+        Conn3x provisions your infrastructure and configures the servers on it in one workflow:
+        one binary, one plan, one state. It does the job you'd otherwise split between Terraform
+        or OpenTofu and Ansible. We call that IaCC, infrastructure as code and configuration.
+      </p>
+      <div class="cta">
+        <a class="btn" href={`${docs}/tutorials/try-locally`}>Try it locally</a>
+        <a class="btn btn-ghost" href={`${docs}/guides/migrate-from-ansible`}>Migrate from Ansible</a>
+      </div>
+
+      <div class="install">
+        <div class="tabs" hidden>
+          <div class="tablist" role="tablist" aria-label="Install on">
+            {installs.map((t, i) => (
+              <button type="button" role="tab" id={`os-${t.id}`} aria-controls={`osp-${t.id}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1}>{t.label}</button>
+            ))}
+          </div>
+          <a class="all" href={`${docs}/install`}>All install options</a>
+        </div>
+        {installs.map((t) => (
+          <div class="pane" role="tabpanel" id={`osp-${t.id}`} aria-labelledby={`os-${t.id}`} tabindex="0">
+            <p class="nojs">{t.label}</p>
+            <pre><code>{t.lines.map((l) => <span class="ln"><span class="p" aria-hidden="true">$ </span>{l}</span>)}</code></pre>
+          </div>
+        ))}
+      </div>
     </div>
-    <div class="install">
-      <code><span class="p" aria-hidden="true">$</span> {install}</code>
-      <button type="button" class="copy" data-copy={install} hidden>Copy</button>
-    </div>
+
+    <figure class="junction" aria-hidden="true">
+      <svg viewBox="0 0 520 380">
+        <path class="trace t1" pathLength="1" d="M24 96H236L300 190" />
+        <path class="trace t2" pathLength="1" d="M24 284H236L300 190" />
+        <path class="trace out" pathLength="1" d="M300 190H496" />
+        <circle class="node" cx="300" cy="190" r="13" />
+        <text x="24" y="74" class="k">Provision</text>
+        <text x="24" y="128" class="v">servers, networks, DNS</text>
+        <text x="24" y="262" class="k">Configure</text>
+        <text x="24" y="316" class="v">packages, files, services</text>
+        <text x="496" y="168" class="k end">One plan</text>
+        <text x="496" y="222" class="v end">one state, one apply</text>
+      </svg>
+    </figure>
   </div>
+
+  <button type="button" class="motion" hidden aria-label="Pause the background animation">
+    <svg class="i-pause" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M4 3h3v10H4zM9 3h3v10H9z" /></svg>
+    <svg class="i-play" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M5 3l8 5-8 5z" /></svg>
+    <span class="t">Pause animation</span>
+  </button>
+
   <div class="strip">
     <dl class="wrap tested">
-      <div><dt>Tested end to end</dt><dd><ul>{clouds.map((m) => <li>{m}</li>)}</ul></dd></div>
-      <div><dt>Tested on every change</dt><dd><ul>{systems.map((m) => <li>{m}</li>)}</ul></dd></div>
+      <div><dt><a href="/providers">Tested end to end</a></dt><dd><ul>{clouds.map((m) => <li>{m}</li>)}</ul></dd></div>
+      <div><dt><a href={`${docs}/reference/maturity`}>Tested on every change</a></dt><dd><ul>{systems.map((m) => <li>{m}</li>)}</ul></dd></div>
+      <div><dt><a href="/circuits">Circuits in the directory</a></dt><dd><ul><li>{counted}, each graded A to F</li></ul></dd></div>
     </dl>
   </div>
 </section>
 
 <script>
-  for (const b of document.querySelectorAll<HTMLButtonElement>("button[data-copy]")) {
-    if (!navigator.clipboard) continue;
-    b.hidden = false;
-    b.addEventListener("click", async () => {
+  // Tabs for the install command. Without JavaScript every pane shows,
+  // each under its own label.
+  const list = document.querySelector<HTMLElement>(".hero .tabs");
+  if (list) {
+    const tabs = [...list.querySelectorAll<HTMLButtonElement>("[role=tab]")];
+    const select = (t: HTMLButtonElement, focus = false) => {
+      for (const x of tabs) {
+        const on = x === t;
+        x.setAttribute("aria-selected", String(on));
+        x.tabIndex = on ? 0 : -1;
+        document.getElementById(x.getAttribute("aria-controls")!)!.hidden = !on;
+      }
+      if (focus) t.focus();
+    };
+    list.hidden = false;
+    document.querySelector(".hero .install")!.classList.add("js");
+    select(tabs[0]);
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => select(t));
+      t.addEventListener("keydown", (e) => {
+        const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (d) select(tabs[(i + d + tabs.length) % tabs.length], true);
+      });
+    });
+  }
+
+  // Pause or play the honeycomb. The choice is stored as "paused" or
+  // "playing"; layouts/Base reads it back before first paint and ignores
+  // anything else. Storage can be off or full: the button still works.
+  const motion = document.querySelector<HTMLButtonElement>(".hero .motion");
+  if (motion) {
+    const root = document.documentElement;
+    const sync = () => {
+      const paused = root.dataset.motion === "paused";
+      motion.setAttribute("aria-label", paused ? "Play the background animation" : "Pause the background animation");
+      motion.querySelector(".t")!.textContent = paused ? "Play animation" : "Pause animation";
+      motion.classList.toggle("is-paused", paused);
+    };
+    motion.hidden = false;
+    sync();
+    motion.addEventListener("click", () => {
+      const paused = root.dataset.motion !== "paused";
+      if (paused) root.dataset.motion = "paused";
+      else delete root.dataset.motion;
       try {
-        await navigator.clipboard.writeText(b.dataset.copy!);
-        b.textContent = "Copied";
-        setTimeout(() => (b.textContent = "Copy"), 1600);
+        localStorage.setItem("motion", paused ? "paused" : "playing");
       } catch {}
+      sync();
     });
   }
 </script>
@@ -60,7 +161,7 @@ const systems = ["Rocky Linux 10", "Fedora 45", "Ubuntu 24.04", "Debian 13"];
   .hero {
     position: relative;
     overflow: hidden;
-    border-bottom: 1px solid var(--c-border);
+    border-bottom: 1px solid var(--color-border);
   }
   .fx {
     position: absolute;
@@ -75,106 +176,298 @@ const systems = ["Rocky Linux 10", "Fedora 45", "Ubuntu 24.04", "Debian 13"];
   .glow {
     position: absolute;
     inset: 0;
-    background: radial-gradient(45% 55% at 72% 10%, color-mix(in srgb, var(--c-accent) 14%, transparent), transparent 70%);
+    background: radial-gradient(45% 55% at 72% 10%, color-mix(in srgb, var(--color-accent) 10%, transparent), transparent 70%);
   }
-  .inner {
+  .grid {
     position: relative;
-    padding-block: clamp(8rem, 18vw, 13rem) 3.5rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: var(--space-12);
+    align-items: center;
+    padding-block: var(--space-24) var(--space-16);
   }
   h1 {
-    font-size: clamp(2.6rem, 6.4vw, 5.25rem);
-    font-weight: 500;
-    line-height: 1.02;
-    letter-spacing: -0.04em;
-    margin: 1.25rem 0 1.5rem;
-    text-wrap: balance;
-  }
-  h1 span {
-    color: var(--c-accent);
+    font-size: var(--text-display);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-display);
+    letter-spacing: var(--tracking-tight);
+    margin: 0 0 var(--space-6);
   }
   .sub {
-    max-width: 38rem;
-    font-size: clamp(1.0625rem, 1.6vw, 1.25rem);
-    color: var(--c-text-muted);
-    margin: 0 0 2rem;
+    max-width: 36rem;
+    font-size: var(--text-lead);
+    line-height: var(--leading-lead);
+    color: var(--color-text-muted);
+    margin: 0 0 var(--space-8);
   }
   .cta {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
+    gap: var(--space-3);
   }
+
   .install {
-    display: inline-flex;
+    margin-top: var(--space-8);
+    max-width: 36rem;
+    border: 1px solid var(--color-code-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-code-bg);
+    color: var(--color-code-text);
+    overflow: hidden;
+  }
+  .tabs {
+    display: flex;
     align-items: center;
-    gap: 1rem;
-    margin-top: 1.5rem;
-    padding: 0.35rem 0.35rem 0.35rem 1rem;
-    border: 1px solid var(--c-border);
-    border-radius: 10px;
-    background: color-mix(in srgb, var(--c-surface) 80%, transparent);
-    max-width: 100%;
+    gap: var(--space-1);
+    padding: var(--space-2) var(--space-2) 0;
+    border-bottom: 1px solid rgb(255 255 255 / 0.08);
+    font-size: var(--text-caption);
   }
-  .install code {
-    font-size: 0.8125rem;
-    color: var(--c-text);
-    overflow-x: auto;
-    white-space: nowrap;
-  }
-  .install .p {
-    color: var(--c-link);
-  }
-  .copy {
-    flex: none;
-    font: inherit;
-    font-size: 0.75rem;
-    padding: 0.35rem 0.8rem;
-    border-radius: 999px;
-    border: 1px solid var(--c-border-strong);
-    background: var(--c-raised);
-    color: var(--c-text);
-    cursor: pointer;
-  }
-  .copy[hidden] {
+  .tabs[hidden] {
     display: none;
   }
+  .tablist {
+    display: flex;
+    gap: var(--space-1);
+  }
+  .tabs button {
+    font: inherit;
+    font-weight: var(--weight-medium);
+    padding: var(--space-2) var(--space-3);
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--color-code-muted);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .tabs button[aria-selected="true"] {
+    color: var(--color-code-text);
+    border-bottom-color: var(--orange-500);
+  }
+  .tabs button:focus-visible,
+  .pane:focus-visible,
+  .all:focus-visible {
+    outline: 2px solid var(--orange-400);
+    outline-offset: -2px;
+  }
+  .all {
+    margin-left: auto;
+    padding: var(--space-2) var(--space-3);
+    color: var(--color-code-muted);
+  }
+  .all:hover {
+    color: var(--color-code-text);
+  }
+  .pane {
+    padding: var(--space-4);
+    overflow-x: auto;
+  }
+  .pane + .pane {
+    border-top: 1px solid rgb(255 255 255 / 0.08);
+  }
+  .js .pane + .pane {
+    border-top: 0;
+  }
+  .js .nojs {
+    display: none;
+  }
+  .nojs {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-caption);
+    color: var(--color-code-muted);
+  }
+  pre {
+    font-size: var(--text-caption);
+    line-height: 1.7;
+  }
+  .ln {
+    display: block;
+    white-space: pre;
+  }
+  .p {
+    color: var(--color-code-change);
+    user-select: none;
+  }
+
+  .junction {
+    margin: 0;
+  }
+  .junction svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .trace {
+    fill: none;
+    stroke: var(--color-logo-ink);
+    stroke-width: 14;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .node {
+    fill: var(--color-logo-node);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  text {
+    font-family: var(--font-sans);
+  }
+  .k {
+    font-size: 22px;
+    font-weight: 600;
+    fill: var(--color-text);
+  }
+  .v {
+    font-size: 16px;
+    fill: var(--color-text-muted);
+  }
+  .end {
+    text-anchor: end;
+  }
+  /* The junction draws once on load and holds. */
+  @media (prefers-reduced-motion: no-preference) {
+    .trace {
+      stroke-dasharray: 1 2;
+      animation: draw 0.8s var(--ease) both;
+    }
+    .t2 {
+      animation-delay: 0.1s;
+    }
+    .out {
+      animation-delay: 0.75s;
+      animation-duration: 0.5s;
+    }
+    .node {
+      animation: land 0.4s var(--ease) 0.6s both;
+    }
+  }
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1.05;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes land {
+    from {
+      transform: scale(0);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+
+  .motion {
+    position: absolute;
+    top: var(--space-4);
+    right: var(--gutter);
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: color-mix(in srgb, var(--color-bg) 85%, transparent);
+    color: var(--color-text-muted);
+    font: inherit;
+    font-size: var(--text-caption);
+    cursor: pointer;
+  }
+  .motion:hover {
+    color: var(--color-text);
+    border-color: var(--color-border-control);
+  }
+  .motion:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  .motion[hidden],
+  .motion .i-play,
+  .motion.is-paused .i-pause {
+    display: none;
+  }
+  .motion.is-paused .i-play {
+    display: block;
+  }
+  /* Nothing moves under reduced motion, so there's nothing to pause. */
+  @media (prefers-reduced-motion: reduce) {
+    .motion {
+      display: none;
+    }
+  }
+
   .strip {
     position: relative;
-    border-top: 1px solid var(--c-border);
+    border-top: 1px solid var(--color-border);
+    background: var(--color-surface);
   }
   .tested {
-    margin: 0;
-    padding-block: 1.25rem;
     display: grid;
-    gap: 0.6rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-block: 0;
   }
   .tested div {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.25rem 1rem;
+    padding: var(--space-6) var(--space-6) var(--space-6) 0;
+  }
+  .tested div + div {
+    padding-left: var(--space-6);
+    border-left: 1px solid var(--color-border);
   }
   .tested dt {
-    min-width: 12rem;
-    font-size: 0.875rem;
-    color: var(--c-text-muted);
+    font-size: var(--text-caption);
+    font-weight: var(--weight-medium);
+  }
+  .tested dt a {
+    color: var(--color-text-muted);
+    text-decoration: none;
+  }
+  .tested dt a:hover {
+    color: var(--color-link);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
   .tested dd {
-    margin: 0;
+    margin: var(--space-2) 0 0;
   }
   .tested ul {
-    display: flex;
-    flex-wrap: wrap;
     list-style: none;
     margin: 0;
     padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    font-weight: var(--weight-medium);
   }
-  .tested li {
-    font-weight: 600;
-    color: var(--c-text);
+
+  @media (max-width: 1023px) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+      padding-block: var(--space-16) var(--space-12);
+    }
+    .junction {
+      max-width: 30rem;
+    }
   }
-  .tested li + li::before {
-    content: "·";
-    margin-inline: 0.6rem;
-    color: var(--c-text-muted);
+  @media (max-width: 767px) {
+    .tested {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .tested div,
+    .tested div + div {
+      padding: var(--space-4) 0;
+      border-left: 0;
+    }
+    .tested div + div {
+      border-top: 1px solid var(--color-border);
+    }
+  }
+  @media (max-width: 479px) {
+    .junction,
+    .all {
+      display: none;
+    }
   }
 </style>

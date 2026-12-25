@@ -289,9 +289,31 @@ pre code {
   stroke-dashoffset: 1;
 }
 
-.rewind [data-at] {
-  opacity: 0 !important;
-  transition: opacity 0.4s ease;
+/* The button play.ts adds once a diagram has finished. */
+[data-play] {
+  position: relative;
+}
+
+.replay {
+  position: absolute;
+  right: 0;
+  bottom: calc(-1 * var(--space-8));
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--text-caption);
+  cursor: pointer;
+}
+
+.replay:hover {
+  color: var(--color-text);
+  text-decoration: underline;
+}
+
+.replay[hidden] {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,17 +1,21 @@
 ---
 // Copyright (c) The Conn3x Authors
 // SPDX-License-Identifier: MPL-2.0
+
+// The homepage, in the growth plan's message order: what it does (the hero,
+// with the proof row), why it matters, how it works, what it covers and how
+// mature each part is, why believe it (graded circuits), how to try it,
+// and how to join in. Headings state the capability; the sentence under
+// each may talk. Every claim here is checked against the docs.
 import Base from "../layouts/Base.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import Hero from "../components/home/Hero.astro";
 import PlanFlow from "../components/home/PlanFlow.astro";
-import DriftFlow from "../components/home/DriftFlow.astro";
-import ConvertFlow from "../components/home/ConvertFlow.astro";
-import Band from "../components/home/Band.astro";
-import CircuitCards from "../components/home/CircuitCards.astro";
+import CircuitCard from "../components/circuits/CircuitCard.astro";
 import { getCollection } from "astro:content";
 import { isPublished } from "../lib/published.js";
+import { allGrades } from "../lib/grade-data";
 
 const repo = "https://github.com/conn3xorg/conn3x";
 const docs = "https://docs.conn3x.org";
@@ -20,14 +24,15 @@ const posts = (await getCollection("blog", (p) => isPublished(p)))
   .slice(0, 3);
 const date = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
-const features = [
-  ["Keep your providers", "Conn3x runs providers as OpenTofu does, so anything in the OpenTofu Registry installs the same way, and your modules and state carry over. We test AWS, Azure, Google Cloud and DigitalOcean end to end."],
-  ["Install nothing on your servers", "No Python, no agent. Conn3x connects over SSH, checks the host key every time, and runs plain shell commands."],
-  ["Repeat a step for every item", "<code>for_each</code> runs a step once per package, user or file. Drop an item and the next plan stops managing just that one."],
-  ["Keep secrets out of state", "Write a password with <code>content_wo</code> and it reaches the server, not the plan or the state. State keeps an HMAC."],
-  ["Reach hosts behind a bastion", "Chain jump hosts, or point at your SSH config and use its aliases. Each host can log in its own way."],
-  ["Over a hundred modules", "Packages, files, templates, services, users, cron, sysctl, mounts, firewalls and SELinux on Linux, plus Windows Server and network devices."],
-];
+type Circuit = { name: string; repo: string; description: string; version: string; official: boolean; counted?: false };
+const files = import.meta.glob<{ default: Circuit }>("../data/circuits/*.json", { eager: true });
+const circuits = Object.values(files).map((f) => f.default);
+const counted = circuits.filter((c) => c.counted !== false).length;
+const grades = (await allGrades()) as Record<string, { grade: string }>;
+const featured = ["nginx", "postgres", "docker", "hardening"]
+  .map((n) => circuits.find((c) => c.official && c.name === n))
+  .filter((c): c is Circuit => !!c);
+
 const compare = [
   ["To install", "Two tools, and Python on the controller and every host", "One binary"],
   ["State", "Terraform state for the cloud, none for the hosts", "One state for both"],
@@ -35,10 +40,27 @@ const compare = [
   ["Cloud addresses in host config", "Inventory scripts or plugins", "An expression"],
   ["Finding drift on hosts", "Run the playbook in check mode", "<code>conn3x drift</code>, both layers"],
 ];
+
+const features = [
+  ["Keep your providers", "Conn3x runs providers as OpenTofu does, so anything in the OpenTofu Registry installs the same way, and your modules and state carry over. We test AWS, Azure, Google Cloud and DigitalOcean end to end."],
+  ["Install nothing on your servers", "No Python and no agent by default. Conn3x connects over SSH, checks the host key every time, and runs plain shell commands."],
+  ["Repeat a step for every item", "<code>for_each</code> runs a step once per package, user or file. Drop an item and the next plan stops managing just that one."],
+  ["Keep secrets out of state", "Write a password with <code>content_wo</code> and it reaches the server, not the plan or the state. State keeps an HMAC."],
+  ["Reach hosts behind a bastion", "Chain jump hosts, or point at your SSH config and use its aliases. Each host can log in its own way."],
+  ["Over a hundred modules", "Packages, files, templates, services, users, cron, sysctl, mounts, firewalls and SELinux on Linux, plus Windows Server and network devices."],
+];
+
+// The maturity of each area, in the words of docs/reference/maturity.
+const maturity = [
+  ["Stable", "Linux hosts and most Linux modules, the CLI, <code>conn3x drift</code> and <code>conn3x convert ansible</code>", "Tested on every change on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13."],
+  ["Preview", "Windows Server 2022 and 2025, with Active Directory", "From a standalone server to a whole domain with its OUs, groups and users, in one config."],
+  ["Preview", "The Chef, Salt and Puppet (Hiera data) converters", "Each checked on every change against a real run: Cinc Client for Chef, Salt 3008.6, and OpenVox for Puppet's Hiera data."],
+  ["Experimental", "Modules for Arista EOS, Cisco IOS XE and IOS, Juniper Junos and VyOS", "All four are tested on lab images, not yet in CI and not on hardware."],
+];
 ---
 <Base
   title="Conn3x: one plan for your cloud and the servers it creates"
-  description="Conn3x is an open-source IaCC tool: infrastructure as code and configuration management in one binary and one plan, for your cloud and the servers it creates."
+  description="Conn3x provisions your infrastructure and configures the servers on it in one workflow: one binary, one plan, one state. Open source, built on OpenTofu."
   path="/"
 >
   <a class="skip" href="#main">Skip to content</a>
@@ -47,65 +69,19 @@ const compare = [
   <main id="main" class="home">
     <Hero />
 
-    <section class="sec wrap" aria-labelledby="s1">
-      <div class="sec-head">
-        <p class="label"><span class="n">01</span> One plan</p>
-        <h2 class="lead" id="s1"><strong>One plan for the cloud and the servers in it.</strong> Point a circuit at a resource and the plan shows the server about to be created next to every package, file and service headed for it.</h2>
+    <section class="sec wrap" aria-labelledby="s-why">
+      <div class="head">
+        <h2 id="s-why">One plan for the cloud and the servers on it.</h2>
+        <p>
+          Point a circuit at a resource, and the plan shows the server about to be created next to every
+          package, file and service headed for it. You review one plan, apply it once, and nothing gets
+          handed from one tool to the next.
+        </p>
       </div>
-      <PlanFlow />
-    </section>
-
-    <section class="sec wrap" aria-labelledby="s2">
-      <div class="sec-head">
-        <p class="label"><span class="n">02</span> Drift</p>
-        <h2 class="lead" id="s2"><strong>Hear about the 3 a.m. fix at breakfast.</strong> <code>conn3x drift</code> checks the cloud and the servers, and fails the job when either has moved.</h2>
-      </div>
-      <DriftFlow />
-    </section>
-
-    <section class="sec wrap" aria-labelledby="s3">
-      <div class="sec-head">
-        <p class="label"><span class="n">03</span> Bring your playbooks</p>
-        <h2 class="lead" id="s3"><strong>Your playbooks come with you.</strong> The converter rewrites each task it can prove, and marks the rest with the reason. Nothing gets guessed.</h2>
-      </div>
-      <ConvertFlow />
-      <p class="more"><a href={`${docs}/guides/migrate-from-ansible`}>Migrate from Ansible →</a> · Comparing first? <a href={`${docs}/compare/ansible`}>Conn3x vs Ansible</a>, or <a href={`${docs}/compare/terraform-and-ansible`}>vs Terraform and Ansible</a>.</p>
-    </section>
-
-    <Band />
-
-    <section class="sec wrap" aria-labelledby="s4">
-      <div class="sec-head">
-        <p class="label"><span class="n">04</span> Everyday work</p>
-        <h2 class="lead" id="s4"><strong>Everything a server needs.</strong> Linux first: every change is tested on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.</h2>
-      </div>
-      <ul class="features">
-        {features.map(([t, d]) => (
-          <li><h3>{t}</h3><p set:html={d} /></li>
-        ))}
-      </ul>
-      <p class="more"><a href={`${docs}/modules/package`}>Every module in the docs →</a></p>
-      <p class="more">Windows Server 2022 and 2025 are in <a href={`${docs}/reference/maturity`}>preview</a> today, and so is Active Directory, from one domain to a whole lab with its OUs, groups and users, in one config. Windows at scale is what we're building now. Modules for Arista EOS, Cisco IOS XE and IOS, Juniper Junos and VyOS are <a href={`${docs}/network-devices`}>experimental</a>, tested on lab images, not yet in CI and not on hardware. <a href={`${docs}/roadmap`}>See the roadmap →</a></p>
-    </section>
-
-    <section class="sec wrap" aria-labelledby="s5">
-      <div class="sec-head">
-        <p class="label"><span class="n">05</span> Circuits</p>
-        <h2 class="lead" id="s5"><strong>Don't write the nginx setup again.</strong> Borrow a circuit with one <code>module</code> block, or share your own on the directory.</h2>
-      </div>
-      <CircuitCards />
-      <p class="more"><a href="/circuits">Browse every circuit →</a> · <a href="/build">Build a configuration →</a></p>
-    </section>
-
-    <section class="sec wrap" aria-labelledby="s6">
-      <div class="sec-head">
-        <p class="label"><span class="n">06</span> Compare</p>
-        <h2 class="lead" id="s6"><strong>Two tools, or one.</strong> The same job, with one less handoff.</h2>
-      </div>
-      <div class="table-wrap">
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Two tools compared with Conn3x">
         <table>
           <thead>
-            <tr><th scope="col"><span class="sr">Aspect</span></th><th scope="col">Terraform or OpenTofu, plus Ansible</th><th scope="col" class="us">Conn3x</th></tr>
+            <tr><th scope="col"><span class="sr-only">Aspect</span></th><th scope="col">Terraform or OpenTofu, plus Ansible</th><th scope="col" class="us">Conn3x</th></tr>
           </thead>
           <tbody>
             {compare.map(([k, a, b]) => (
@@ -114,41 +90,128 @@ const compare = [
           </tbody>
         </table>
       </div>
-    </section>
-
-    <section class="sec wrap" aria-labelledby="s7">
-      <div class="sec-head">
-        <p class="label"><span class="n">07</span> Open source</p>
-        <h2 class="lead" id="s7"><strong>Built with the people who use it.</strong> Every fix from outside the project ships with the name of whoever wrote it, right there in the release notes.</h2>
-      </div>
-      <div class="ways">
-        <a href={`${repo}/issues?q=is%3Aopen+label%3A%22good+first+issue%22%2C%22help+wanted%22`}>
-          <span class="label">Code</span>
-          <strong>Pick up an issue</strong>
-          <span class="d">Ones marked good first issue come with the files to touch and how to test.</span>
-        </a>
-        <a href="https://github.com/conn3xorg/web">
-          <span class="label">Docs</span>
-          <strong>Fix the docs</strong>
-          <span class="d">Every page has an edit link. Spotted something wrong? That's a pull request.</span>
-        </a>
-        <a href={`${repo}/issues/new/choose`}>
-          <span class="label">Feedback</span>
-          <strong>Tell us what broke</strong>
-          <span class="d">A plan that surprised you is a bug report we want, with the output.</span>
-        </a>
-      </div>
-      <p class="fine">
-        MPL-2.0, no CLA, and no feature held back for sponsors. <a href="/community">Meet the people</a>{" "}
-        building it, or start with the <a href={`${repo}/blob/main/CONTRIBUTING.md`}>contributing guide</a>.
+      <p class="more">
+        Read the full comparisons: <a href={`${docs}/compare/terraform-and-ansible`}>Terraform and Ansible</a>, and <a href={`${docs}/compare/ansible`}>Ansible alone</a>.
       </p>
     </section>
 
+    <section class="sec wrap" aria-labelledby="s-how">
+      <div class="head">
+        <h2 id="s-how">One binary, one plan, one state.</h2>
+        <p>
+          Conn3x is OpenTofu with a circuit engine inside. Providers talk to cloud APIs, steps reach your
+          servers over SSH, and both land in the same state file. The terminal shows lines from a
+          real apply that created two EC2 instances and configured nginx on both.
+        </p>
+      </div>
+      <PlanFlow />
+    </section>
+
+    <section class="sec wrap" aria-labelledby="s-drift">
+      <div class="head split">
+        <h2 id="s-drift">Find drift in the cloud and on the servers.</h2>
+        <div>
+          <p>
+            <code>conn3x drift</code> checks both and exits 2 when either has moved, so the nightly job
+            tells you about last night's hand edit before anyone else trips over it.
+          </p>
+          <p class="more"><a href={`${docs}/tutorials/drift-in-ci`}>Catch drift in CI</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec wrap" aria-labelledby="s-what">
+      <div class="head">
+        <h2 id="s-what">Everything a server needs.</h2>
+        <p>Linux comes first, and every area carries the label it's earned, so you know what to run in production and what to try in a lab.</p>
+      </div>
+      <ul class="features">
+        {features.map(([t, d]) => (
+          <li><h3>{t}</h3><p set:html={d} /></li>
+        ))}
+      </ul>
+      <table class="maturity">
+        <caption class="sr-only">How mature each area is</caption>
+        <tbody>
+          {maturity.map(([label, what, why]) => (
+            <tr>
+              <td><span class="status" data-status={label.toLowerCase()}>{label}</span></td>
+              <th scope="row" set:html={what} />
+              <td>{why}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p class="more"><a href={`${docs}/reference/maturity`}>What each label means</a>, and <a href={`${docs}/roadmap`}>what we're building next</a>.</p>
+    </section>
+
+    <section class="sec wrap" aria-labelledby="s-circuits">
+      <div class="head">
+        <h2 id="s-circuits">Circuits for the jobs every server needs.</h2>
+        <p>
+          {counted} circuits, each pinned to a release and graded A to F from its tag and its CI, not its README.
+          Add one <code>module</code> block, point it at your hosts, and plan. A grade tells you what we
+          checked. It doesn't tell you a circuit is safe, because no grade can.
+        </p>
+      </div>
+      <ul class="cards">
+        {featured.map((c) => (
+          <li><CircuitCard {...c} grade={grades[c.name]?.grade} /></li>
+        ))}
+      </ul>
+      <p class="more"><a href="/circuits">Browse every circuit</a>, or <a href="/build">build a configuration</a> from them.</p>
+    </section>
+
+    <section class="closing" aria-labelledby="s-try">
+      <div class="wrap">
+        <h2 id="s-try">Your first plan in about ten minutes.</h2>
+        <p>
+          Start on your own machine. A throwaway container plays the server, so there's nothing to rent
+          and nothing you can break. Then do it for real, on a server of your own.
+        </p>
+        <div class="cta">
+          <a class="btn" href={`${docs}/tutorials/try-locally`}>Try it locally</a>
+          <a class="btn btn-ghost" href={`${docs}/tutorials/first-server`}>Configure your first server</a>
+        </div>
+        <p class="watch">Rather watch first? <a href="https://www.youtube.com/watch?v=eXrAK-ah4Ek">What is Conn3x, in four minutes</a>.</p>
+      </div>
+    </section>
+
+    <section class="sec wrap" aria-labelledby="s-join">
+      <div class="head">
+        <h2 id="s-join">Built in the open.</h2>
+        <p>
+          MPL-2.0, no CLA, and no feature held back for sponsors. We credit outside contributors by name
+          in our release posts. <a href="/community">Meet the people</a> building it.
+        </p>
+      </div>
+      <ul class="ways">
+        <li>
+          <a href={`${repo}/issues?q=is%3Aopen+label%3A%22good+first+issue%22%2C%22help+wanted%22`}>
+            <strong>Pick up an issue</strong>
+            <span>Ones marked good first issue come with the files to touch and how to test.</span>
+          </a>
+        </li>
+        <li>
+          <a href="https://github.com/conn3xorg/web">
+            <strong>Fix the docs</strong>
+            <span>Every page has an edit link. Spotted something wrong? That's a pull request.</span>
+          </a>
+        </li>
+        <li>
+          <a href={`${repo}/issues/new/choose`}>
+            <strong>Tell us what broke</strong>
+            <span>A plan that surprised you is a bug report we want, with the output.</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+
     {posts.length > 0 && (
-      <section class="sec wrap" aria-labelledby="s8">
+      <section class="sec wrap" aria-labelledby="s-blog">
         <div class="blog-head">
-          <h2 class="lead" id="s8"><strong>From the blog.</strong></h2>
-          <a class="btn btn-ghost" href="/blog">All posts</a>
+          <h2 id="s-blog">From the blog</h2>
+          <a class="btn btn-ghost btn-sm" href="/blog">All posts</a>
         </div>
         <ol class="posts">
           {posts.map((p) => (
@@ -164,174 +227,255 @@ const compare = [
         </ol>
       </section>
     )}
-
-    <section class="closing" aria-labelledby="close">
-      <div class="wrap">
-        <h2 id="close">Your first circuit<br />in about ten minutes.</h2>
-        <p>Start on your own machine. A throwaway container plays the server, so there's nothing to rent and nothing you can break, and it takes about ten minutes. Then do it for real, on a server of your own.</p>
-        <div class="cta">
-          <a class="btn" href={`${docs}/tutorials/try-locally`}>Try it locally</a>
-          <a class="btn btn-ghost" href={`${docs}/tutorials/first-server`}>Configure your first server</a>
-          <a class="btn btn-ghost" href={`${docs}/guides/migrate-from-ansible`}>Migrate from Ansible</a>
-        </div>
-        <p class="watch">Rather watch first? <a href="https://www.youtube.com/watch?v=eXrAK-ah4Ek">What is Conn3x, in four minutes</a>.</p>
-      </div>
-    </section>
   </main>
 
   <SiteFooter />
 </Base>
 
 <style>
-  .sec-head code {
-    font-size: 0.8em;
-    color: var(--c-text);
+  /* Sections: a short heading and the sentence under it. */
+  .sec {
+    padding-block: var(--section) 0;
   }
-  .features {
-    list-style: none;
-    margin: clamp(3rem, 6vw, 4.5rem) 0 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1px;
-    background: var(--c-border);
-    border: 1px solid var(--c-border);
-    border-radius: var(--radius);
-    overflow: hidden;
+  .head {
+    max-width: var(--width-prose);
   }
-  .features li {
-    background: var(--c-bg);
-    padding: 2rem 1.75rem;
-    transition: background 0.2s;
-  }
-  .features li:hover {
-    background: var(--c-surface);
-  }
-  .features h3 {
-    font-size: 1rem;
-    font-weight: 600;
-    margin: 0 0 0.4rem;
-  }
-  .features p {
+  .head h2,
+  .closing h2,
+  .blog-head h2 {
+    font-size: var(--text-h1);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-h1);
+    letter-spacing: var(--tracking-tight);
     margin: 0;
-    font-size: 0.9375rem;
-    color: var(--c-text-muted);
-    line-height: 1.55;
+    text-wrap: balance;
+  }
+  .head p {
+    margin: var(--space-4) 0 0;
+    font-size: var(--text-lead);
+    line-height: var(--leading-lead);
+    color: var(--color-text-muted);
+  }
+  .head.split {
+    max-width: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-12);
+    align-items: start;
+    padding-top: var(--space-12);
+    border-top: 1px solid var(--color-border);
+  }
+  .head.split p:first-child {
+    margin-top: 0;
+  }
+  .head code,
+  .more code,
+  .maturity code {
+    font-size: 0.875em;
+    color: var(--color-text);
   }
   .more {
-    margin: 1.25rem 0 0;
-    font-size: 0.9375rem;
+    margin: var(--space-6) 0 0;
+    font-size: var(--text-small);
+    color: var(--color-text-muted);
   }
-  .more a,
-  .fine a {
-    color: var(--c-link);
+  .head p.more {
+    font-size: var(--text-small);
   }
+
   .table-wrap {
-    margin-top: clamp(3rem, 6vw, 4.5rem);
+    margin-top: var(--space-12);
     overflow-x: auto;
-    border: 1px solid var(--c-border);
-    border-radius: var(--radius);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+  }
+  .table-wrap:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
   }
   table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.9375rem;
+    font-size: var(--text-small);
+  }
+  .table-wrap table {
     min-width: 40rem;
   }
   th,
   td {
     text-align: left;
-    padding: 1rem 1.25rem;
-    border-bottom: 1px solid var(--c-border);
+    padding: var(--space-4) var(--space-6);
+    border-bottom: 1px solid var(--color-border);
     vertical-align: top;
   }
   tbody tr:last-child > * {
     border-bottom: 0;
   }
   thead th {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    font-weight: 500;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--c-text-muted);
+    font-weight: var(--weight-semibold);
+    color: var(--color-text-muted);
+    background: var(--color-surface);
   }
   tbody th {
-    font-weight: 600;
-    width: 22%;
+    font-weight: var(--weight-semibold);
+    width: 24%;
   }
   td {
-    color: var(--c-text-muted);
+    color: var(--color-text-muted);
   }
-  .us {
-    background: color-mix(in srgb, var(--c-accent) 7%, transparent);
-    color: var(--c-text);
-    font-weight: 600;
+  td.us,
+  th.us {
+    color: var(--color-text);
+    font-weight: var(--weight-semibold);
+    border-left: 1px solid var(--color-border);
   }
-  thead .us {
-    color: var(--c-link);
-  }
-  .sr {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  .ways {
-    margin-top: clamp(3rem, 6vw, 4.5rem);
+
+  .features {
+    list-style: none;
+    margin: var(--space-12) 0 0;
+    padding: 0;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem;
+    gap: var(--space-8) var(--space-12);
+  }
+  .features h3 {
+    font-size: var(--text-h4);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-h4);
+    margin: 0 0 var(--space-2);
+  }
+  .features p {
+    margin: 0;
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+    color: var(--color-text-muted);
+  }
+  .features code {
+    color: var(--color-text);
+  }
+  .maturity {
+    margin-top: var(--space-12);
+    border-top: 1px solid var(--color-border);
+  }
+  .maturity td:first-child {
+    width: 9rem;
+    padding-left: 0;
+  }
+  .maturity th {
+    width: 40%;
+    font-weight: var(--weight-medium);
+    color: var(--color-text);
+  }
+  .maturity tbody tr:last-child > * {
+    border-bottom: 1px solid var(--color-border);
+  }
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-caption);
+    font-weight: var(--weight-semibold);
+    color: var(--s);
+  }
+  .status::before {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: var(--radius-full);
+    background: currentColor;
+  }
+  .status[data-status="stable"] {
+    --s: var(--status-stable);
+  }
+  .status[data-status="preview"] {
+    --s: var(--status-preview);
+  }
+  .status[data-status="experimental"] {
+    --s: var(--status-experimental);
+  }
+
+  .cards {
+    list-style: none;
+    margin: var(--space-12) 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  .closing {
+    margin-top: var(--section);
+    padding-block: var(--space-16);
+    border-block: 1px solid var(--color-border);
+    background: var(--color-surface);
+  }
+  .closing p {
+    max-width: var(--width-prose);
+    color: var(--color-text-muted);
+    font-size: var(--text-lead);
+    line-height: var(--leading-lead);
+    margin: var(--space-4) 0 var(--space-8);
+  }
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+  .closing p.watch {
+    margin: var(--space-6) 0 0;
+    font-size: var(--text-small);
+  }
+
+  .ways {
+    list-style: none;
+    margin: var(--space-12) 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
   }
   .ways a {
     display: grid;
-    gap: 0.5rem;
-    align-content: start;
-    padding: 1.5rem;
-    border: 1px solid var(--c-border);
-    border-radius: var(--radius);
-    background: var(--c-surface);
-    color: var(--c-text);
+    gap: var(--space-2);
+    height: 100%;
+    padding: var(--space-6);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    color: var(--color-text);
     text-decoration: none;
-    transition: border-color 0.2s, transform 0.2s var(--ease-out);
+    transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
   }
   .ways a:hover {
-    border-color: var(--c-border-strong);
-    transform: translateY(-2px);
+    border-color: var(--color-border-strong);
+    box-shadow: var(--shadow-1);
   }
   .ways strong {
-    font-size: 1.125rem;
-    font-weight: 600;
-    margin-top: 0.75rem;
+    font-size: var(--text-h4);
+    font-weight: var(--weight-semibold);
   }
-  .ways .d {
-    font-size: 0.9375rem;
-    color: var(--c-text-muted);
+  .ways span {
+    font-size: var(--text-small);
+    color: var(--color-text-muted);
   }
-  .fine {
-    margin: 1.5rem 0 0;
-    font-size: 0.9375rem;
-    color: var(--c-text-muted);
-  }
+
   .blog-head {
     display: flex;
     justify-content: space-between;
     align-items: end;
-    gap: 1rem;
+    gap: var(--space-4);
   }
   .posts {
     list-style: none;
-    margin: 2.5rem 0 0;
+    margin: var(--space-8) 0 0;
     padding: 0;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.5rem;
+    gap: var(--space-6);
   }
   .posts a {
     display: grid;
-    gap: 0.5rem;
-    color: var(--c-text);
+    gap: var(--space-2);
+    color: var(--color-text);
     text-decoration: none;
   }
   .posts img {
@@ -339,67 +483,64 @@ const compare = [
     height: auto;
     aspect-ratio: 1200 / 630;
     object-fit: cover;
-    border: 1px solid var(--c-border);
-    border-radius: var(--radius);
-    margin-bottom: 0.5rem;
-    transition: border-color 0.2s;
-  }
-  .posts a:hover img {
-    border-color: var(--c-border-strong);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    margin-bottom: var(--space-2);
   }
   .posts a:hover strong {
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
   .posts time {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    color: var(--c-text-muted);
+    font-size: var(--text-caption);
+    color: var(--color-text-muted);
   }
   .posts strong {
-    font-size: 1.125rem;
-    font-weight: 600;
-    line-height: 1.3;
+    font-size: var(--text-h4);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-h4);
   }
   .posts span {
-    font-size: 0.9375rem;
-    color: var(--c-text-muted);
+    font-size: var(--text-small);
+    color: var(--color-text-muted);
   }
-  .closing {
-    margin-top: clamp(6rem, 12vw, 10rem);
-    padding-block: clamp(5rem, 10vw, 8rem);
-    border-block: 1px solid var(--c-border);
-    background:
-      radial-gradient(40rem 26rem at 85% 0%, color-mix(in srgb, var(--c-accent) 16%, transparent), transparent 70%),
-      var(--c-surface);
+
+  @media (max-width: 1023px) {
+    .cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .features {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
-  .closing h2 {
-    font-size: clamp(2.25rem, 5.5vw, 4.25rem);
-    font-weight: 500;
-    line-height: 1.04;
-    letter-spacing: -0.035em;
-    margin: 0;
-  }
-  .closing p {
-    max-width: 34rem;
-    color: var(--c-text-muted);
-    font-size: 1.125rem;
-    margin: 1.5rem 0 2rem;
-  }
-  .cta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-  }
-  .closing p.watch {
-    margin: 1.5rem 0 0;
-    font-size: 1rem;
-  }
-  @media (max-width: 860px) {
+  @media (max-width: 767px) {
     .features,
     .ways,
-    .posts {
+    .posts,
+    .cards,
+    .head.split {
       grid-template-columns: minmax(0, 1fr);
+    }
+    .head.split {
+      gap: 0;
+    }
+    .maturity,
+    .maturity tbody,
+    .maturity tr,
+    .maturity th,
+    .maturity td {
+      display: block;
+      width: auto;
+    }
+    .maturity tr {
+      padding: var(--space-4) 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+    .maturity th,
+    .maturity td,
+    .maturity tbody tr:last-child > * {
+      padding: var(--space-1) 0;
+      border: 0;
     }
   }
 </style>
