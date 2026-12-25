@@ -80,7 +80,7 @@ const nginx = circuits.find((c) => c.name === "nginx")!;
     <div class="wrap page">
     <ol class="grid" id="list">
       {circuits.map((c) => (
-        <li class="cell" data-cat={c.category} data-text={`${c.name} ${c.description} ${c.tags.join(" ")}`.toLowerCase()}>
+        <li class="cell" data-cat={c.category} data-extra={c.counted === false ? "" : undefined} data-text={`${c.name} ${c.description} ${c.tags.join(" ")}`.toLowerCase()}>
           <CircuitCard {...c} heading="h2" grade={grades[c.name]?.grade} note={c.counted === false ? "Not in the official count" : c.device ? "Experimental" : undefined} />
         </li>
       ))}
@@ -138,24 +138,37 @@ const nginx = circuits.find((c) => c.name === "nginx")!;
   const none = document.getElementById("none")!;
   const chips = [...document.querySelectorAll<HTMLButtonElement>(".chip")];
   let cat = "";
-  const apply = () => {
+  // Say how many are showing, for people who can't see the grid change, in
+  // the chips' terms: official circuits, plus any listed one that isn't
+  // counted. Typing waits until you pause; a chip says it straight away.
+  // The same words twice aren't announced twice.
+  const live = document.getElementById("shown")!;
+  let timer = 0;
+  const announce = (official: number, extra: number) => {
+    const n = (k: number) => `${k} ${k === 1 ? "circuit" : "circuits"}`;
+    const text = extra ? `${official} official ${official === 1 ? "circuit" : "circuits"} shown, plus ${extra} more` : `${n(official)} shown`;
+    if (live.textContent !== text) live.textContent = text;
+  };
+  const apply = (now: boolean) => {
     const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
-    let shown = 0;
+    let official = 0;
+    let extra = 0;
     for (const c of cards) {
       const hit = (!cat || c.dataset.cat === cat) && words.every((w) => c.dataset.text!.includes(w));
       c.hidden = !hit;
-      if (hit) shown++;
+      if (hit) "extra" in c.dataset ? extra++ : official++;
     }
-    none.hidden = shown > 0;
-    // Say how many are showing, for people who can't see the grid change.
-    document.getElementById("shown")!.textContent = `${shown} ${shown === 1 ? "circuit" : "circuits"} shown`;
+    none.hidden = official + extra > 0;
+    clearTimeout(timer);
+    if (now) announce(official, extra);
+    else timer = window.setTimeout(() => announce(official, extra), 400);
   };
-  q.addEventListener("input", apply);
+  q.addEventListener("input", () => apply(false));
   for (const b of chips) {
     b.addEventListener("click", () => {
       cat = b.dataset.cat!;
       for (const o of chips) o.setAttribute("aria-pressed", String(o === b));
-      apply();
+      apply(true);
     });
   }
 </script>
