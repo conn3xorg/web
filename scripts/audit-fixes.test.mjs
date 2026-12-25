@@ -18,7 +18,7 @@ const built = (p) => {
   return read(p);
 };
 
-const OLD_CLAIM = /every (Terraform and OpenTofu |OpenTofu and Terraform )?provider (in the OpenTofu Registry )?works|provider works as it is|>any provider</i;
+const OLD_CLAIM = /every (Terraform and OpenTofu |OpenTofu and Terraform )?provider (in the OpenTofu Registry )?works|every provider[^.]{0,60}\bworks?\b|provider works as it is|>any provider</i;
 const NEW_CLAIM = /runs providers as OpenTofu does, so anything in the OpenTofu Registry installs the same way/;
 const CLAIM_PAGES = ["apps/site/src/pages/index.astro", "apps/site/src/pages/providers.astro", "apps/site/src/pages/faq.astro", "apps/site/public/llms.txt"];
 
