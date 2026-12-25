@@ -1,0 +1,50 @@
+---
+// Copyright (c) The Conn3x Authors
+// SPDX-License-Identifier: MPL-2.0
+
+// The one card: a whole-surface link with the same padding, edge, radius,
+// hover and focus everywhere. Circuit, provider and "ways to join in" cards
+// are this with their own content. Give the card's title the class
+// "card-title" and it underlines on hover.
+//
+// Hover takes a 3:1 edge (--color-border-control), the raised surface and a
+// hairline lift, with no movement; transitions are off under reduced motion
+// (styles/site.css).
+interface Props {
+  href: string;
+  // Extra classes for the caller's own layout, such as "circuit".
+  class?: string;
+}
+const { href, class: extra } = Astro.props;
+---
+<a class:list={["card", extra]} href={href}><slot /></a>
+
+<style>
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    height: 100%;
+    padding: var(--space-6);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    color: var(--color-text);
+    text-decoration: none;
+    transition: border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+  }
+  .card:hover {
+    border-color: var(--color-border-control);
+    background: var(--color-surface-raised);
+    box-shadow: var(--shadow-1);
+  }
+  .card:hover :global(.card-title) {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .card:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+</style>

@@ -2,114 +2,85 @@
 // Copyright (c) The Conn3x Authors
 // SPDX-License-Identifier: MPL-2.0
 
-// One circuit as a card: a small dot mark drawn from its name, so every
-// card looks different but the same family, then its name, description and
-// repository. The homepage and the Circuits page both use it, and the whole
-// card links to the circuit's page.
+// One circuit as a card: its category, grade, name, description and
+// repository, on the shared Card. The homepage and the Circuits page both
+// use it, and the whole card links to the circuit's page.
+import Card from "../Card.astro";
 import GradeTile from "../GradeTile.astro";
-import { mark } from "../../lib/mark";
 
 interface Props {
   name: string;
   repo: string;
   description: string;
   version: string;
+  category?: string;
   // The heading level the card's name takes on its page.
   heading?: "h2" | "h3";
   grade?: string;
   // Shown under the name, such as "Not in the official count".
   note?: string;
 }
-const { name, repo, description, version, heading = "h3", grade, note } = Astro.props;
+const { name, repo, description, version, category, heading = "h3", grade, note } = Astro.props;
 const H = heading;
 ---
-<a class="card" href={`/circuits/${name}`}>
-  <svg class="mark" viewBox="0 0 50 50" aria-hidden="true">
-    {mark(name).map(([x, y]) => <circle cx={5 + x * 10} cy={5 + y * 10} r="3.2" />)}
-  </svg>
-  {grade ? <span class="corner"><GradeTile grade={grade} size="sm" /></span> : <span class="v corner">{version}</span>}
-  <H class="name">{name}</H>
+<Card href={`/circuits/${name}`} class="circuit">
+  <span class="top">
+    {category && <span class="cat">{category}</span>}
+    {grade ? <GradeTile grade={grade} size="sm" /> : <span class="v">{version}</span>}
+  </span>
+  <H class="name card-title">{name}</H>
   {note && <span class="note">{note}</span>}
   <span class="d">{description}</span>
   <code>{repo}{grade && <span class="vv"> {version}</span>}</code>
-</a>
+</Card>
 
 <style>
-  .card {
-    position: relative;
-    display: grid;
-    gap: 0.5rem;
-    align-content: start;
-    height: 100%;
-    padding: 1.5rem;
-    border: 1px solid var(--c-border);
-    border-radius: var(--radius);
-    background: var(--c-surface);
-    color: var(--c-text);
-    text-decoration: none;
-    overflow: hidden;
-    transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--space-3);
+    min-height: 3rem;
+    margin-bottom: var(--space-2);
   }
-  /* Hover: a 3:1 edge, the raised surface and an underlined name, so it
-     shows in both themes. No movement; transitions are off under reduced
-     motion (styles/site.css). */
-  .card:hover {
-    border-color: var(--color-border-control);
-    background: var(--color-surface-raised);
-    box-shadow: var(--shadow-1);
+  .cat {
+    font-size: var(--text-caption);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-caption);
+    color: var(--color-text-muted);
   }
-  .card:hover .name {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-  .card:focus-visible {
-    outline: 2px solid var(--color-focus);
-    outline-offset: 3px;
-  }
-  .mark {
-    width: 2.75rem;
-    height: 2.75rem;
-    margin-bottom: 1.25rem;
-  }
-  circle {
-    fill: var(--c-accent);
-  }
-  circle:nth-child(3n) {
-    opacity: 0.45;
-  }
-  .corner {
-    position: absolute;
-    top: 1.5rem;
-    right: 1.5rem;
+  .top > :global(:last-child) {
+    margin-left: auto;
   }
   .v {
     font-family: var(--font-mono);
-    font-size: 0.75rem;
-    color: var(--c-text-muted);
+    font-size: var(--text-caption);
+    color: var(--color-text-muted);
   }
   .name {
     margin: 0;
-    font-size: 1.125rem;
-    font-weight: 600;
-    line-height: 1.3;
+    font-size: var(--text-h4);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-h4);
   }
   .note {
-    justify-self: start;
-    padding: 0.1rem 0.5rem;
-    border: 1px solid var(--c-border-strong);
-    border-radius: 999px;
-    font-size: 0.75rem;
-    color: var(--c-text-muted);
+    align-self: flex-start;
+    padding: 0.1rem var(--space-2);
+    border: 1px solid var(--color-border-control);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-caption);
+    color: var(--color-text-muted);
   }
   .d {
-    font-size: 0.875rem;
-    color: var(--c-text-muted);
-    line-height: 1.5;
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+    color: var(--color-text-muted);
   }
   code {
-    margin-top: 0.5rem;
-    font-size: 0.75rem;
-    color: var(--c-text-muted);
+    margin-top: auto;
+    padding-top: var(--space-2);
+    font-size: var(--text-caption);
+    color: var(--color-text-muted);
     overflow-wrap: anywhere;
   }
 </style>
