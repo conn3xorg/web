@@ -30,7 +30,7 @@ test("no page links a stylesheet from its body", { skip: unbuilt }, () => {
       const s = readFileSync(f, "utf8");
       const body = s.indexOf("<body");
       if (body === -1) continue;
-      if (/<link\b[^>]*rel="?stylesheet/i.test(s.slice(body))) bad.push(f);
+      if (/<link\b[^>]*\brel\s*=\s*["']?stylesheet\b/i.test(s.slice(body))) bad.push(f);
     }
   }
   assert.deepEqual(bad, []);

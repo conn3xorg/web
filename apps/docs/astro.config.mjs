@@ -72,6 +72,12 @@ export default defineConfig({
         // and each is named by the heading above it (the page title if there's
         // none), so a screen reader doesn't land on an unnamed table.
         { tag: "script", content: 'addEventListener("DOMContentLoaded",()=>{const t=[...document.querySelectorAll(".sl-markdown-content table")],h=[...document.querySelectorAll(".sl-markdown-content :is(h2,h3)[id]")],n=e=>{let l=document.getElementById("_top");for(const x of h)if(x.compareDocumentPosition(e)&Node.DOCUMENT_POSITION_FOLLOWING)l=x;return l},f=()=>{for(const e of t){if(e.scrollWidth>e.clientWidth){e.setAttribute("tabindex","0");const l=n(e);l&&e.setAttribute("aria-labelledby",l.id)}else{e.removeAttribute("tabindex");e.removeAttribute("aria-labelledby")}}};f();let r=0;addEventListener("resize",()=>{clearTimeout(r);r=setTimeout(f,200)})})' },
+        // Expressive Code makes a code block that overflows a focusable region,
+        // and drops the role again when it fits, but gives it no name. Several
+        // unnamed regions on a page are indistinguishable landmarks, so each one
+        // is named while it has the role: "Terminal" or "Code", the heading
+        // above it, and a number when a heading has more than one block.
+        { tag: "script", content: 'let L;new MutationObserver(m=>{for(const{target:e}of m){if(e.tagName!=="PRE"||!e.closest(".expressive-code"))continue;if(!L){L=new Map;const h=[...document.querySelectorAll(".sl-markdown-content :is(h2,h3)[id]")],c=new Map,p=[...document.querySelectorAll(".expressive-code pre")].map(x=>{let l=document.getElementById("_top");for(const y of h)if(y.compareDocumentPosition(x)&Node.DOCUMENT_POSITION_FOLLOWING)l=y;const t=l?l.textContent.trim():document.title;c.set(t,(c.get(t)||0)+1);return[x,t,c.get(t)]});for(const[x,t,k]of p)L.set(x,(x.closest(".is-terminal")?"Terminal":"Code")+(c.get(t)>1?" "+k:"")+": "+t)}e.getAttribute("role")==="region"?e.setAttribute("aria-label",L.get(e)):e.removeAttribute("aria-label")}}).observe(document.documentElement,{subtree:true,attributeFilter:["role"]})' },
         { tag: "meta", attrs: { property: "og:image", content: "https://docs.conn3x.org/og.png" } },
         { tag: "meta", attrs: { name: "twitter:card", content: "summary_large_image" } },
         { tag: "meta", attrs: { name: "twitter:image", content: "https://docs.conn3x.org/og.png" } },
