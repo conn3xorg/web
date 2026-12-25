@@ -3,18 +3,19 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // A circuit's grade as a tile: the letter inside a hexagon, one cell of
-// the site's honeycomb, ringed in the grade's colour. "lg" is for a page's
-// hero and shows the score under the letter; "sm" is for cards. The colours
-// are tokens, checked for contrast in both themes by scripts/contrast.test.mjs.
+// the site's honeycomb, ringed in the grade's colour. "lg" and "md" show
+// the score under the letter, md for a page's compact header; "sm" is for
+// cards. The colours are tokens, checked for contrast in both themes by
+// scripts/contrast.test.mjs.
 interface Props {
   grade?: string;
   score?: number;
-  size?: "lg" | "sm";
+  size?: "lg" | "md" | "sm";
 }
 const { grade, score, size = "lg" } = Astro.props;
 const known = ["A", "B", "C", "D", "F"].includes(grade ?? "");
 const letter = known ? grade : "–";
-const showScore = known && size === "lg" && typeof score === "number";
+const showScore = known && size !== "sm" && typeof score === "number";
 const label = known ? `Grade: ${grade}${typeof score === "number" ? `, ${score}% of the points that apply` : ""}` : "Not graded yet";
 ---
 <span class:list={["grade-tile", size]} data-grade={known ? grade : "none"} role="img" aria-label={label}>
@@ -64,6 +65,16 @@ const label = known ? `Grade: ${grade}${typeof score === "number" ? `, ${score}%
   }
   .lg .letter {
     font-size: 3.5rem;
+  }
+  /* md: beside an h1-sized title in a page's compact header. */
+  .md {
+    width: 5.75rem;
+  }
+  .md .letter {
+    font-size: 2.25rem;
+  }
+  .md .score {
+    font-size: 0.6875rem;
   }
   .sm {
     --ring: 2px;

@@ -1,4 +1,7 @@
 /sitemap.xml /sitemap-index.xml 301
+# The blog's first page is /blog itself.
+/blog/1 /blog 301
+/blog/1/ /blog 301
 # Short URLs people try, to where the answer is.
 /security https://docs.conn3x.org/reference/security-model 301
 /security/ https://docs.conn3x.org/reference/security-model 301

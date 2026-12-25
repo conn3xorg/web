@@ -64,8 +64,8 @@ const schema = [
   <SiteHeader />
 
   <main id="main">
-    <PageHero label="Circuit" title={c.name} crumbs={[{ label: "Circuits", href: "/circuits" }, { label: c.name }]}>
-      {g && <GradeTile slot="mark" grade={g.grade} score={g.score} />}
+    <PageHero title={c.name} crumbs={[{ label: "Circuits", href: "/circuits" }, { label: c.name }]}>
+      {g && <GradeTile slot="mark" size="md" grade={g.grade} score={g.score} />}
       <p class="desc">{c.description}</p>
       {c.counted === false && <p class="note">Not in the official count: listed here, and left out of the number of official circuits.</p>}
       {c.device && <p class="note"><a href="https://docs.conn3x.org/reference/maturity">Experimental</a>.</p>}

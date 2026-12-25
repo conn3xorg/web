@@ -41,8 +41,8 @@ const blocker = g.gateFailed?.length
   <SiteHeader />
 
   <main id="main">
-    <PageHero label="Circuit grade" title={g.name} crumbs={crumbs}>
-      <GradeTile slot="mark" grade={g.grade} score={g.score} />
+    <PageHero title={g.name} crumbs={crumbs}>
+      <GradeTile slot="mark" size="md" grade={g.grade} score={g.score} />
       <p>
         {g.score}% of the points that apply, read from <a href={`https://github.com/${g.repo}/tree/${g.tag}`}>{g.repo} at {g.tag}</a> on {checked}.
         {g.passing
