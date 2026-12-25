@@ -57,7 +57,7 @@ const counted = Object.values(import.meta.glob<{ default: Circuit }>("../../data
       </div>
 
       <div class="install">
-        <div class="tabs" hidden>
+        <div class="tabs">
           <div class="tablist" role="tablist" aria-label="Install on">
             {installs.map((t, i) => (
               <button type="button" role="tab" id={`os-${t.id}`} aria-controls={`osp-${t.id}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1}>{t.label}</button>
@@ -65,8 +65,8 @@ const counted = Object.values(import.meta.glob<{ default: Circuit }>("../../data
           </div>
           <a class="all" href={`${docs}/install`}>All install options</a>
         </div>
-        {installs.map((t) => (
-          <div class="pane" role="tabpanel" id={`osp-${t.id}`} aria-labelledby={`os-${t.id}`} tabindex="0">
+        {installs.map((t, i) => (
+          <div class:list={["pane", { on: i === 0 }]} role="tabpanel" id={`osp-${t.id}`} aria-labelledby={`os-${t.id}`} tabindex="0">
             <p class="nojs">{t.label}</p>
             <pre><code>{t.lines.map((l) => <span class="ln"><span class="p" aria-hidden="true">$ </span>{l}</span>)}</code></pre>
           </div>
@@ -106,7 +106,9 @@ const counted = Object.values(import.meta.glob<{ default: Circuit }>("../../data
 </section>
 
 <script>
-  // Tabs for the install command. Without JavaScript every pane shows,
+  // Tabs for the install command. The root's "js" class (set before first
+  // paint in layouts/Base) already shows the tabs and the first pane, so
+  // nothing shifts when this runs. Without JavaScript every pane shows,
   // each under its own label.
   const list = document.querySelector<HTMLElement>(".hero .tabs");
   if (list) {
@@ -116,13 +118,10 @@ const counted = Object.values(import.meta.glob<{ default: Circuit }>("../../data
         const on = x === t;
         x.setAttribute("aria-selected", String(on));
         x.tabIndex = on ? 0 : -1;
-        document.getElementById(x.getAttribute("aria-controls")!)!.hidden = !on;
+        document.getElementById(x.getAttribute("aria-controls")!)!.classList.toggle("on", on);
       }
       if (focus) t.focus();
     };
-    list.hidden = false;
-    document.querySelector(".hero .install")!.classList.add("js");
-    select(tabs[0]);
     tabs.forEach((t, i) => {
       t.addEventListener("click", () => select(t));
       t.addEventListener("keydown", (e) => {
@@ -223,7 +222,13 @@ const counted = Object.values(import.meta.glob<{ default: Circuit }>("../../data
     border-bottom: 1px solid rgb(255 255 255 / 0.08);
     font-size: var(--text-caption);
   }
-  .tabs[hidden] {
+  .tabs {
+    display: none;
+  }
+  :global(.js) .tabs {
+    display: flex;
+  }
+  :global(.js) .pane:not(.on) {
     display: none;
   }
   .tablist {
@@ -269,10 +274,10 @@ const counted = Object.values(import.meta.glob<{ default: Circuit }>("../../data
   .pane + .pane {
     border-top: 1px solid rgb(255 255 255 / 0.08);
   }
-  .js .pane + .pane {
+  :global(.js) .pane + .pane {
     border-top: 0;
   }
-  .js .nojs {
+  :global(.js) .nojs {
     display: none;
   }
   .nojs {

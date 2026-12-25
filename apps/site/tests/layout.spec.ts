@@ -27,3 +27,19 @@ test("the three install tabs fit at 320px", async ({ page }) => {
   ]);
   expect(last).toBeLessThanOrEqual(list);
 });
+
+// The install tabs are laid out for script before first paint (the root's
+// "js" class), so the hero doesn't shift when the tab script runs. A shift
+// here cost a point of Lighthouse performance.
+test("the homepage doesn't shift as it loads", async ({ page }) => {
+  await page.addInitScript(() => {
+    (window as unknown as { __cls: number }).__cls = 0;
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[]) if (!e.hadRecentInput) (window as unknown as { __cls: number }).__cls += e.value;
+    }).observe({ type: "layout-shift", buffered: true });
+  });
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBe(0);
+});
