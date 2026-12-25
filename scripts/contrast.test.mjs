@@ -8,13 +8,25 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const css = readFileSync(new URL("../apps/site/src/brand/tokens.css", import.meta.url), "utf8");
+const css = readFileSync(new URL("../packages/brand/tokens.css", import.meta.url), "utf8");
 
 function block(selector) {
   const start = css.indexOf(`${selector} {`);
   assert.notEqual(start, -1, `missing ${selector} block`);
   const body = css.slice(start, css.indexOf("}", start));
-  return Object.fromEntries([...body.matchAll(/(--c-[\w-]+):\s*(#[0-9a-fA-F]{6})/g)].map((m) => [m[1], m[2]]));
+  return Object.fromEntries([...body.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
+}
+
+// A token's hex, following var() through the primitives.
+function resolve(vars, name, seen = new Set()) {
+  assert.ok(!seen.has(name), `var() loop at ${name}`);
+  seen.add(name);
+  const v = vars[name];
+  assert.ok(v, `missing ${name}`);
+  const ref = v.match(/^var\((--[\w-]+)\)$/);
+  if (ref) return resolve(vars, ref[1], seen);
+  assert.match(v, /^#[0-9a-fA-F]{6}$/, `${name} is ${v}, not a hex or a var()`);
+  return v;
 }
 
 function luminance(hex) {
@@ -28,31 +40,47 @@ export function ratio(a, b) {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-// Dark is the default; light overrides it, so light inherits anything it doesn't set.
+// Dark is :root; light overrides it, so light inherits anything it doesn't set.
 const dark = block(":root");
-const themes = { dark, light: { ...dark, ...block(':root[data-theme="light"]') } };
+const vars = { dark, light: { ...dark, ...block(':root[data-theme="light"]') } };
 const text = [
-  ["--c-text", "--c-bg"], ["--c-text", "--c-surface"],
-  ["--c-text-muted", "--c-bg"], ["--c-text-muted", "--c-surface"],
-  ["--c-text-muted", "--c-raised"], ["--c-link", "--c-bg"], ["--c-link", "--c-surface"],
-  ["--c-accent-contrast", "--c-accent"], ["--c-button-text", "--c-button"],
-  ["--c-add", "--c-surface"], ["--c-change", "--c-surface"], ["--c-destroy", "--c-surface"],
-  ["--c-code-text", "--c-code-bg"], ["--c-code-dim", "--c-code-bg"], ["--c-code-add", "--c-code-bg"],
-  ["--c-paper-text", "--c-paper"], ["--c-paper-muted", "--c-paper"], ["--c-paper-text", "--c-mark"],
+  ...["--color-bg", "--color-surface", "--color-surface-raised"].flatMap((bg) => [
+    ["--color-text", bg], ["--color-text-muted", bg], ["--color-text-subtle", bg], ["--color-link", bg],
+    ["--color-success", bg], ["--color-info", bg], ["--color-warning", bg], ["--color-danger", bg],
+  ]),
+  ["--color-on-accent", "--color-accent"], ["--color-on-action", "--color-action"],
+  ["--color-code-text", "--color-code-bg"], ["--color-code-muted", "--color-code-bg"],
+  ["--color-code-add", "--color-code-bg"], ["--color-code-change", "--color-code-bg"],
   // GradeTile: the letter on the tile's face, and its ring against the page.
-  ...["a", "b", "c", "d", "f"].flatMap((g) => [[`--c-grade-${g}`, "--c-surface"], [`--c-grade-${g}`, "--c-bg"]]),
+  ...["a", "b", "c", "d", "f"].flatMap((g) => [[`--grade-${g}`, "--color-surface"], [`--grade-${g}`, "--color-bg"]]),
 ];
+// UI colours that must stand out from the page at 3:1: the accent, the focus ring and the logo's node.
+const ui = [["--color-accent", "--color-bg"], ["--color-focus", "--color-bg"], ["--color-logo-node", "--color-bg"], ["--color-action", "--color-bg"]];
 
-for (const [name, t] of Object.entries(themes)) {
+for (const [name, v] of Object.entries(vars)) {
   for (const [fg, bg] of text) {
     test(`${name}: ${fg} on ${bg} is at least 4.5:1`, () => {
-      const r = ratio(t[fg], t[bg]);
-      assert.ok(r >= 4.5, `${t[fg]} on ${t[bg]} is ${r.toFixed(2)}:1`);
+      const r = ratio(resolve(v, fg), resolve(v, bg));
+      assert.ok(r >= 4.5, `${resolve(v, fg)} on ${resolve(v, bg)} is ${r.toFixed(2)}:1`);
     });
   }
-  test(`${name}: --c-accent on --c-bg is at least 3:1`, () => {
-    const r = ratio(t["--c-accent"], t["--c-bg"]);
-    assert.ok(r >= 3, `${t["--c-accent"]} on ${t["--c-bg"]} is ${r.toFixed(2)}:1`);
+  for (const [fg, bg] of ui) {
+    test(`${name}: ${fg} on ${bg} is at least 3:1`, () => {
+      const r = ratio(resolve(v, fg), resolve(v, bg));
+      assert.ok(r >= 3, `${resolve(v, fg)} on ${resolve(v, bg)} is ${r.toFixed(2)}:1`);
+    });
+  }
+}
+
+// The warm band on the homepage isn't in the design system yet; its hexes
+// still live in the site's compatibility layer, the same in both themes.
+const site = readFileSync(new URL("../apps/site/src/brand/tokens.css", import.meta.url), "utf8");
+const paper = Object.fromEntries([...site.matchAll(/(--c-(?:paper[\w-]*|mark)):\s*(#[0-9a-fA-F]{6})/g)].map((m) => [m[1], m[2]]));
+for (const [fg, bg] of [["--c-paper-text", "--c-paper"], ["--c-paper-muted", "--c-paper"], ["--c-paper-text", "--c-mark"]]) {
+  test(`band: ${fg} on ${bg} is at least 4.5:1`, () => {
+    assert.ok(paper[fg] && paper[bg], `missing ${fg} or ${bg}`);
+    const r = ratio(paper[fg], paper[bg]);
+    assert.ok(r >= 4.5, `${paper[fg]} on ${paper[bg]} is ${r.toFixed(2)}:1`);
   });
 }
 

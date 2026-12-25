@@ -88,13 +88,14 @@ test.describe("reduced motion on interaction", () => {
 });
 
 // One logo, coloured by the theme: light ink on dark, navy ink on light.
+// The dark ink is the logo's own, #e6ecf3, which is also the text colour now.
 const logoInk = (page: Page) => page.locator(".site-header .logo").evaluate((el) => getComputedStyle(el).color);
 
 test("the logo is light on the default dark theme, even in a light system", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/");
   await expect(page.locator(".site-header .logo")).toBeVisible();
-  expect(await logoInk(page)).toBe("rgb(238, 242, 246)");
+  expect(await logoInk(page)).toBe("rgb(230, 236, 243)");
 });
 
 test("an explicit light theme draws the logo in navy in a dark system", async ({ page }) => {
