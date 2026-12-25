@@ -23,6 +23,7 @@
   --ink-850: #171d26;
   --ink-800: #222a35;
   --ink-700: #343e4b;
+  --ink-600: #5f6a7a;
   --ink-500: #8590a0;
   --ink-400: #a3adbb;
   --ink-200: #dbe4ef;
@@ -34,6 +35,7 @@
   --mist-100: #eef1f5;
   --mist-200: #e1e5ea;
   --mist-300: #c5ccd5;
+  --mist-500: #7b8594;
 
   /* Navy: light-theme text. navy-900 is the logo's ink on light. */
   --navy-900: #13233a;
@@ -65,6 +67,9 @@
   --color-surface-raised: var(--ink-850);
   --color-border: var(--ink-800);
   --color-border-strong: var(--ink-700);
+  /* A form control's edge: 3:1 on every surface (WCAG 1.4.11). The two
+   * borders above are hairlines, under 3:1, for things a label explains. */
+  --color-border-control: var(--ink-600);
   --color-text: var(--ink-100);
   --color-text-muted: var(--ink-400);
   --color-text-subtle: var(--ink-500);
@@ -87,6 +92,7 @@
   --color-code-border: var(--ink-800);
   --color-code-add: var(--green-400);
   --color-code-change: var(--orange-400);
+  --color-code-danger: var(--red-400);
 
   /* Component ------------------------------------------------------------ */
   --grade-a: var(--green-400);
@@ -100,8 +106,10 @@
   --status-planned: var(--color-text-muted);
 
   /* Type ----------------------------------------------------------------- */
-  --font-sans: var(--font-schibsted, "Schibsted Grotesk"), system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains, "JetBrains Mono"), ui-monospace, monospace;
+  /* The site's Font API variables already end in the generic fallbacks;
+   * the docs don't set them, so the fallback lists here are the whole stack. */
+  --font-sans: var(--font-schibsted, "Schibsted Grotesk", system-ui, sans-serif);
+  --font-mono: var(--font-jetbrains, "JetBrains Mono", ui-monospace, monospace);
 
   --text-display: clamp(2.75rem, 6vw, 4.5rem);
   --text-h1: clamp(2rem, 4vw, 2.75rem);
@@ -185,6 +193,7 @@
   --color-surface-raised: var(--mist-0);
   --color-border: var(--mist-200);
   --color-border-strong: var(--mist-300);
+  --color-border-control: var(--mist-500);
   --color-text: var(--navy-900);
   --color-text-muted: var(--navy-700);
   --color-text-subtle: var(--navy-600);

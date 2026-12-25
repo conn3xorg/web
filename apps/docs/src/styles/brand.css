@@ -1,7 +1,7 @@
 /* Copyright (c) The Conn3x Authors
  * SPDX-License-Identifier: MPL-2.0 */
 
-/* The Junction brand on Starlight's theme variables. */
+/* The Conn3x design system on Starlight's theme variables. */
 
 /* Both fonts hold only what the docs print: ASCII plus a few letters and
  * marks, about 22 KB less than the Latin files, which Lighthouse's mobile
@@ -23,57 +23,50 @@
   font-display: swap;
 }
 
+/* Starlight's colours, from the shared tokens (packages/brand/tokens.css,
+ * loaded first). Starlight declares its own in a cascade layer, so these
+ * unlayered ones win in both themes, and the brand tokens switch with
+ * data-theme underneath. No hex of our own here, so the docs and
+ * conn3x.org can't drift apart. Type moves to the shared scale later. */
 :root {
-  --sl-font: "Schibsted Grotesk", system-ui, sans-serif;
-  --sl-font-mono: "JetBrains Mono", ui-monospace, monospace;
-  /* Dark, the default: the same ink as conn3x.org. */
-  --sl-color-accent-low: #3a1c08;
-  --sl-color-accent: #ff7a2e;
-  --sl-color-accent-high: #ffd2b5;
-  --sl-color-white: #ffffff;
-  --sl-color-gray-1: #eef2f6;
-  --sl-color-gray-2: #c3cdd8;
-  --sl-color-gray-3: #8c98a8;
-  --sl-color-gray-4: #5d6878;
-  --sl-color-gray-5: #1a2230;
-  --sl-color-gray-6: #0c1118;
-  --sl-color-black: #07090d;
-  --sl-color-bg-nav: rgba(7, 9, 13, 0.82);
-  --sl-color-bg-sidebar: #07090d;
-  --sl-color-hairline: #1a2230;
-  --sl-color-hairline-light: #27313f;
-  --c3-glow: rgba(255, 122, 46, 0.35);
-}
+  --sl-font: var(--font-sans);
+  --sl-font-mono: var(--font-mono);
 
-:root[data-theme="light"] {
-  --sl-color-accent-low: #fde3d2;
-  --sl-color-accent: #b8430b;
-  --sl-color-accent-high: #5c2205;
-  --sl-color-white: #13233a;
-  --sl-color-gray-1: #1d2e47;
-  --sl-color-gray-2: #33445d;
-  --sl-color-gray-3: #4f5b6b;
-  --sl-color-gray-4: #8a93a0;
-  --sl-color-gray-5: #e0dbd0;
-  --sl-color-gray-6: #fbfaf7;
-  --sl-color-gray-7: #f6f4ef;
-  --sl-color-black: #ffffff;
-  --sl-color-bg-nav: rgba(246, 244, 239, 0.85);
-  --sl-color-bg-sidebar: #f6f4ef;
-  --sl-color-hairline: #e0dbd0;
-  --sl-color-hairline-light: #c9c2b4;
-  --c3-glow: rgba(232, 93, 12, 0.18);
+  --sl-color-white: var(--color-text);
+  --sl-color-gray-1: var(--color-text);
+  --sl-color-gray-2: var(--color-text);
+  --sl-color-gray-3: var(--color-text-muted);
+  --sl-color-gray-4: var(--color-text-subtle);
+  --sl-color-gray-5: var(--color-border);
+  --sl-color-gray-6: var(--color-surface);
+  --sl-color-gray-7: var(--color-surface);
+  --sl-color-black: var(--color-bg);
+  --sl-color-accent-low: color-mix(in srgb, var(--color-accent) 16%, var(--color-bg));
+  --sl-color-accent: var(--color-accent);
+  --sl-color-accent-high: var(--color-link);
+  --sl-color-text: var(--color-text);
+  --sl-color-text-accent: var(--color-link);
+  --sl-color-text-invert: var(--color-on-action);
+  --sl-color-bg: var(--color-bg);
+  --sl-color-bg-nav: color-mix(in srgb, var(--color-bg) 95%, transparent);
+  --sl-color-bg-sidebar: var(--color-bg);
+  --sl-color-bg-inline-code: var(--color-surface);
+  --sl-color-bg-accent: var(--color-action);
+  --sl-color-hairline: var(--color-border);
+  --sl-color-hairline-light: var(--color-border-strong);
+  --sl-color-hairline-shade: var(--color-border);
+
+  /* The same header height and gutter as conn3x.org. */
+  --sl-nav-height: 4rem;
+  --sl-nav-pad-x: var(--gutter);
 }
 
 /* The header: translucent and blurred, like the site's. */
 header.header {
-  backdrop-filter: blur(12px);
+  /* Prefixed first: Lightning CSS drops an unprefixed property that a
+     prefixed one after it repeats, which left Chromium with no blur. */
   -webkit-backdrop-filter: blur(12px);
-}
-
-/* Page titles: lighter and larger, with a faint orange glow above. */
-.content-panel:first-of-type {
-  background: radial-gradient(36rem 9rem at 20% 0%, color-mix(in srgb, var(--c3-glow) 45%, transparent), transparent 75%);
+  backdrop-filter: blur(12px);
 }
 
 h1#_top {
@@ -115,10 +108,11 @@ h1#_top {
   border-radius: 10px;
 }
 
-/* The logo at the same size as on conn3x.org. */
-.site-title img {
-  height: 1.375rem;
-  width: auto;
+/* On a phone the primary action gives way to Starlight's menu button. */
+@media (max-width: 49.99em) {
+  .c3-bar .start {
+    display: none;
+  }
 }
 
 /* The arrow scripts/external-links.mjs puts after a link to another site. */

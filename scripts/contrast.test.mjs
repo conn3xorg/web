@@ -50,12 +50,14 @@ const text = [
   ]),
   ["--color-on-accent", "--color-accent"], ["--color-on-action", "--color-action"],
   ["--color-code-text", "--color-code-bg"], ["--color-code-muted", "--color-code-bg"],
-  ["--color-code-add", "--color-code-bg"], ["--color-code-change", "--color-code-bg"],
+  ["--color-code-add", "--color-code-bg"], ["--color-code-change", "--color-code-bg"], ["--color-code-danger", "--color-code-bg"],
   // GradeTile: the letter on the tile's face, and its ring against the page.
   ...["a", "b", "c", "d", "f"].flatMap((g) => [[`--grade-${g}`, "--color-surface"], [`--grade-${g}`, "--color-bg"]]),
 ];
 // UI colours that must stand out from the page at 3:1: the accent, the focus ring and the logo's node.
-const ui = [["--color-accent", "--color-bg"], ["--color-focus", "--color-bg"], ["--color-logo-node", "--color-bg"], ["--color-action", "--color-bg"]];
+const ui = [
+  ["--color-border-control", "--color-bg"], ["--color-border-control", "--color-surface"], ["--color-border-control", "--color-surface-raised"],
+  ["--color-accent", "--color-bg"], ["--color-focus", "--color-bg"], ["--color-logo-node", "--color-bg"], ["--color-action", "--color-bg"]];
 
 for (const [name, v] of Object.entries(vars)) {
   for (const [fg, bg] of text) {
@@ -76,13 +78,35 @@ for (const [name, v] of Object.entries(vars)) {
 // still live in the site's compatibility layer, the same in both themes.
 const site = readFileSync(new URL("../apps/site/src/brand/tokens.css", import.meta.url), "utf8");
 const paper = Object.fromEntries([...site.matchAll(/(--c-(?:paper[\w-]*|mark)):\s*(#[0-9a-fA-F]{6})/g)].map((m) => [m[1], m[2]]));
-for (const [fg, bg] of [["--c-paper-text", "--c-paper"], ["--c-paper-muted", "--c-paper"], ["--c-paper-text", "--c-mark"]]) {
+for (const [fg, bg] of [["--c-paper-text", "--c-paper"], ["--c-paper-muted", "--c-paper"], ["--c-paper-text", "--c-mark"], ["--c-paper-accent", "--c-paper"], ["--c-paper-accent", "--c-paper-raised"]]) {
   test(`band: ${fg} on ${bg} is at least 4.5:1`, () => {
     assert.ok(paper[fg] && paper[bg], `missing ${fg} or ${bg}`);
     const r = ratio(paper[fg], paper[bg]);
     assert.ok(r >= 4.5, `${paper[fg]} on ${paper[bg]} is ${r.toFixed(2)}:1`);
   });
 }
+
+// --color-border and --color-border-strong are hairlines, under 3:1 on the
+// page in both themes. That's fine beside a label, but WCAG 1.4.11 needs 3:1
+// when an edge is all that shows a form control is there, so input, select
+// and textarea rules take --color-border-control, and never the hairlines
+// (new or old names).
+test("no form control's only edge is a hairline border", async () => {
+  const { readdirSync, statSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const roots = ["../apps/site/src", "../apps/docs/src", "../packages/brand"].map((r) => new URL(r, import.meta.url).pathname);
+  const files = [];
+  const walk = (d) => readdirSync(d).forEach((f) => { const p = join(d, f); statSync(p).isDirectory() ? walk(p) : /\.(css|astro)$/.test(f) && files.push(p); });
+  roots.forEach(walk);
+  const bad = [];
+  for (const f of files) {
+    for (const [, sel, body] of readFileSync(f, "utf8").matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      if (/\b(input|select|textarea)\b/.test(sel) && /border(-color)?\s*:[^;]*--c(olor)?-border(-strong)?\)/.test(body)) bad.push(`${f}: ${sel.trim()}`);
+    }
+  }
+  assert.deepEqual(bad, []);
+  for (const t of ["dark", "light"]) assert.ok(ratio(resolve(vars[t], "--color-border-strong"), resolve(vars[t], "--color-bg")) < 3, "border-strong reached 3:1: this test can relax");
+});
 
 test("ratio matches the WCAG reference values", () => {
   assert.equal(ratio("#000000", "#ffffff").toFixed(2), "21.00");

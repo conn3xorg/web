@@ -7,7 +7,8 @@
  * code uses --color-*, --text-*, --space-* and friends directly. Delete a
  * line once nothing reads it.
  *
- * The site is still dark unless the footer toggle sets data-theme="light". */
+ * The theme follows the OS on a first visit; the header toggle's stored
+ * choice wins after that (layouts/Base.astro). */
 
 :root {
   --c-bg: var(--color-bg);
@@ -16,6 +17,7 @@
   --c-grid: var(--color-border);
   --c-border: var(--color-border);
   --c-border-strong: var(--color-border-strong);
+  --c-border-control: var(--color-border-control);
   --c-text: var(--color-text);
   --c-text-muted: var(--color-text-muted);
   --c-dim: var(--color-text-subtle);
@@ -32,6 +34,7 @@
   --c-code-text: var(--color-code-text);
   --c-code-add: var(--color-code-add);
   --c-code-change: var(--color-code-change);
+  --c-code-destroy: var(--color-code-danger);
   --c-code-dim: var(--color-code-muted);
   --c-grade-a: var(--grade-a);
   --c-grade-b: var(--grade-b);
@@ -48,6 +51,8 @@
   --c-paper-border: #ded8cb;
   --c-paper-text: #13233a;
   --c-paper-muted: #55606f;
+  /* Small orange text on the band: the theme accent is 2.5 to 3.3:1 there. */
+  --c-paper-accent: #b8430b;
   --c-mark: #ffc9a3;
 
   --font-display: var(--font-sans);

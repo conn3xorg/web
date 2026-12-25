@@ -43,6 +43,9 @@ importers:
       '@astrojs/starlight':
         specifier: 0.43.4
         version: 0.43.4(astro@7.5.3(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(supports-color@10.2.2)(typescript@6.0.3)
+      '@conn3x/brand':
+        specifier: workspace:*
+        version: link:../../packages/brand
       astro:
         specifier: 7.5.3
         version: 7.5.3(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)

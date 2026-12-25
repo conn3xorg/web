@@ -1,0 +1,122 @@
+---
+// Copyright (c) The Conn3x Authors
+// SPDX-License-Identifier: MPL-2.0
+
+// The footer both properties share: the same five columns and licence line
+// on conn3x.org and docs.conn3x.org.
+import Lockup from "./Lockup.astro";
+import { SITE, DOCS, footer, local } from "./nav.mjs";
+
+interface Props {
+  here: "site" | "docs";
+}
+const origin = Astro.props.here === "site" ? SITE : DOCS;
+const year = new Date().getFullYear();
+---
+<footer class="c3-footer">
+  <div class="inner top">
+    <div class="about">
+      <a href={local(SITE, origin)} aria-label="Conn3x home"><Lockup size="sm" reuse /></a>
+      <p>Provision your infrastructure and configure the servers on it, in one plan. Open source, built on OpenTofu.</p>
+    </div>
+    {footer.map(([title, items]) => (
+      <nav aria-label={title as string}>
+        <p class="h">{title}</p>
+        <ul>
+          {(items as string[][]).map(([t, h]) => <li><a href={local(h, origin)}>{t}</a></li>)}
+        </ul>
+      </nav>
+    ))}
+  </div>
+  <div class="inner bottom">
+    <p>© {year} The Conn3x Authors. Licensed under <span class="nowrap">MPL-2.0</span>.</p>
+    <p>Built on <a href="https://opentofu.org">OpenTofu</a>.</p>
+  </div>
+</footer>
+
+<style>
+  /* Columns follow the footer's own width, not the window's: in the docs
+     it sits between the sidebar and "On this page". */
+  .c3-footer {
+    container-type: inline-size;
+    border-top: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text-muted);
+    font-family: var(--font-sans);
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+  }
+  .inner {
+    width: min(var(--width-wide), 100% - 2 * var(--gutter));
+    margin-inline: auto;
+  }
+  .top {
+    display: grid;
+    grid-template-columns: 1.6fr repeat(5, minmax(0, 1fr));
+    gap: var(--space-8);
+    padding-block: var(--space-12);
+  }
+  .about p {
+    max-width: 18rem;
+    margin: var(--space-4) 0 0;
+  }
+  .about a {
+    display: inline-block;
+  }
+  .h {
+    margin: 0 0 var(--space-3);
+    font-weight: var(--weight-semibold);
+    color: var(--color-text);
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-2);
+  }
+  a {
+    color: var(--color-text-muted);
+    text-decoration: none;
+  }
+  a:hover {
+    color: var(--color-text);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  a:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  .bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-8);
+    padding-block: var(--space-6);
+    border-top: 1px solid var(--color-border);
+  }
+  .bottom p {
+    margin: 0;
+  }
+  .bottom a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .nowrap {
+    white-space: nowrap;
+  }
+  @container (max-width: 63.99rem) {
+    .top {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .about {
+      grid-column: 1 / -1;
+    }
+  }
+  @container (max-width: 37.49rem) {
+    .top {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

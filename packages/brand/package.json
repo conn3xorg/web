@@ -6,6 +6,11 @@
   "license": "MPL-2.0",
   "description": "The Conn3x design system, shared by conn3x.org and docs.conn3x.org.",
   "exports": {
-    "./tokens.css": "./tokens.css"
+    "./tokens.css": "./tokens.css",
+    "./nav.mjs": "./nav.mjs",
+    "./Lockup.astro": "./Lockup.astro",
+    "./GlobalHeader.astro": "./GlobalHeader.astro",
+    "./GlobalFooter.astro": "./GlobalFooter.astro",
+    "./ThemeToggle.astro": "./ThemeToggle.astro"
   }
 }

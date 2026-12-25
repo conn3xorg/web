@@ -3,6 +3,7 @@ dist/
 .astro/
 .wrangler/
 .lighthouseci/
+.lighthouseci-dark/
 test-results/
 playwright-report/
 .DS_Store

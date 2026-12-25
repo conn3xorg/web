@@ -3,15 +3,48 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // Starlight's sidebar, which src/routeData.ts has already cut down to the
-// current section. On narrow screens, where there are no tabs, the menu
-// starts with the list of sections.
+// current section. On narrow screens, where there are no tabs and no room
+// for the header's links, the menu starts with the list of sections and
+// then the conn3x.org links.
 import Default from "@astrojs/starlight/components/Sidebar.astro";
 import SectionTabs from "./SectionTabs.astro";
+import { primary } from "@conn3x/brand/nav.mjs";
 ---
-<div class="narrow"><SectionTabs variant="list" /></div>
+<div class="narrow">
+  <SectionTabs variant="list" />
+  <nav class="site" aria-label="conn3x.org">
+    <p>conn3x.org</p>
+    <ul>{primary.filter((l) => l.id !== "docs").map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+  </nav>
+</div>
 <Default />
 
 <style>
+  .site {
+    margin-top: 1rem;
+  }
+  .site p {
+    margin: 0 0 0.5rem;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .site ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.25rem;
+  }
+  .site a {
+    display: block;
+    padding: 0.3em 0;
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-2);
+    text-decoration: none;
+  }
+  .site a:hover {
+    color: var(--sl-color-white);
+  }
   @media (min-width: 50em) {
     .narrow {
       display: none;

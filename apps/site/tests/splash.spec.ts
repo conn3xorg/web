@@ -87,22 +87,39 @@ test.describe("reduced motion on interaction", () => {
   });
 });
 
-// One logo, coloured by the theme: light ink on dark, navy ink on light.
-// The dark ink is the logo's own, #e6ecf3, which is also the text colour now.
-const logoInk = (page: Page) => page.locator(".site-header .logo").evaluate((el) => getComputedStyle(el).color);
+// One lockup, coloured by the theme: the logo's light ink on dark, navy on
+// light. With no stored choice the theme follows the OS; a stored one wins.
+const logoInk = (page: Page) => page.locator(".site-header .c3-lockup").evaluate((el) => getComputedStyle(el).color);
 
-test("the logo is light on the default dark theme, even in a light system", async ({ page }) => {
+test("a first visit follows a light system", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/");
-  await expect(page.locator(".site-header .logo")).toBeVisible();
+  await expect(page.locator(".site-header .c3-lockup")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("light");
+  expect(await logoInk(page)).toBe("rgb(19, 35, 58)");
+});
+
+test("a first visit follows a dark system", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
   expect(await logoInk(page)).toBe("rgb(230, 236, 243)");
 });
 
-test("an explicit light theme draws the logo in navy in a dark system", async ({ page }) => {
-  await page.emulateMedia({ colorScheme: "dark" });
+test("a stored choice beats the system, and the header toggle stores it", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.addInitScript(() => localStorage.setItem("theme", "dark"));
   await page.goto("/");
-  await page.evaluate(() => document.documentElement.setAttribute("data-theme", "light"));
+  expect(await logoInk(page)).toBe("rgb(230, 236, 243)");
+  await page.locator(".site-header .c3-theme").click();
+  expect(await page.evaluate(() => [document.documentElement.dataset.theme, localStorage.getItem("theme")])).toEqual(["light", "light"]);
   expect(await logoInk(page)).toBe("rgb(19, 35, 58)");
+});
+
+test("the footer is the shared one, with the legal links", async ({ page }) => {
+  await page.goto("/");
+  const footer = page.locator(".c3-footer");
+  await expect(footer.getByRole("link", { name: "Privacy" })).toHaveAttribute("href", "/privacy");
+  await expect(footer.getByRole("link", { name: "Install" })).toHaveAttribute("href", "https://docs.conn3x.org/install");
 });
 
 test("the 404 page has a skip link", async ({ page }) => {

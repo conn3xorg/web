@@ -100,11 +100,9 @@ main.home + .site-footer {
     linear-gradient(var(--c-border-strong), var(--c-border-strong)) left center / calc(100% - 0.3em) 1.5px no-repeat;
 }
 
+/* Small orange text takes the link colour: the light accent is 3.5:1 on
+   the page, under the 4.5:1 small text needs. */
 .label .n {
-  color: var(--c-accent);
-}
-/* The light accent is 3.2:1 on the page; the light link colour clears 4.5:1 for this small text. */
-:root[data-theme="light"] .label .n {
   color: var(--c-link);
 }
 
