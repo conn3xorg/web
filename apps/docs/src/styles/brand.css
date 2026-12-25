@@ -56,6 +56,34 @@
   --sl-color-hairline-light: var(--color-border-strong);
   --sl-color-hairline-shade: var(--color-border);
 
+  /* Status colours from the shared tokens: Starlight's note, tip, caution
+     and danger asides and badges, so "Preview" and "Experimental" badges
+     use the same blue and amber as the maturity labels on conn3x.org. */
+  --sl-color-blue: var(--color-info);
+  --sl-color-blue-high: var(--color-info);
+  --sl-color-blue-low: color-mix(in srgb, var(--color-info) 14%, var(--color-bg));
+  --sl-color-orange: var(--color-warning);
+  --sl-color-orange-high: var(--color-warning);
+  --sl-color-orange-low: color-mix(in srgb, var(--color-warning) 14%, var(--color-bg));
+  --sl-color-green: var(--color-success);
+  --sl-color-green-high: var(--color-success);
+  --sl-color-green-low: color-mix(in srgb, var(--color-success) 14%, var(--color-bg));
+  --sl-color-red: var(--color-danger);
+  --sl-color-red-high: var(--color-danger);
+  --sl-color-red-low: color-mix(in srgb, var(--color-danger) 14%, var(--color-bg));
+
+  /* The one type scale, shared with conn3x.org: h1 32 to 44px, h2 28,
+     h3 20, body 16. */
+  --sl-text-body: var(--text-body);
+  --sl-text-body-sm: var(--text-caption);
+  --sl-text-h1: var(--text-h1);
+  --sl-text-h2: var(--text-h2);
+  --sl-text-h3: var(--text-h3);
+  --sl-text-h4: var(--text-h4);
+  --sl-text-h5: var(--text-body);
+  --sl-line-height: var(--leading-body);
+  --sl-line-height-headings: var(--leading-h2);
+
   /* The same header height and gutter as conn3x.org. */
   --sl-nav-height: 4rem;
   --sl-nav-pad-x: var(--gutter);
@@ -70,42 +98,64 @@ header.header {
 }
 
 h1#_top {
-  font-weight: 500;
-  letter-spacing: -0.035em;
-  line-height: 1.08;
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--leading-h1);
 }
 
-.sl-markdown-content :is(h2, h3) {
-  font-weight: 600;
-  letter-spacing: -0.02em;
+.sl-markdown-content :is(h2, h3, h4) {
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
 }
 
-/* Sidebar: quieter groups, an orange marker on the current page. */
+/* Sidebar: groups in sentence case, the current page on the raised
+   surface with an orange bar. No caps labels, as on conn3x.org. */
 .sidebar-content :is(summary, .large) {
-  font-family: var(--sl-font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--sl-color-gray-3);
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+}
+
+.sidebar-content a {
+  border-radius: var(--radius-md);
 }
 
 .sidebar-content a[aria-current="page"] {
-  background: color-mix(in srgb, var(--sl-color-accent) 14%, transparent);
-  color: var(--sl-color-white);
-  box-shadow: inset 2px 0 0 var(--sl-color-accent);
-  font-weight: 600;
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: inset 2px 0 0 var(--color-accent);
+  font-weight: var(--weight-semibold);
 }
 
 /* Inline code. */
 .sl-markdown-content :not(pre) > code {
-  border: 1px solid var(--sl-color-hairline);
-  border-radius: 4px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
   padding: 0.1em 0.35em;
 }
 
-/* Cards and asides pick up the rounder shape. */
-.sl-markdown-content :is(.starlight-aside, .card) {
-  border-radius: 10px;
+/* Cards, asides and code frames take the shared radius. */
+.sl-markdown-content :is(.starlight-aside, .card, .sl-link-card) {
+  border-radius: var(--radius-lg);
+}
+
+/* Link cards: the same hover as conn3x.org's cards, a 3:1 edge and the
+   raised surface, with no movement. */
+.sl-markdown-content .sl-link-card:hover {
+  border-color: var(--color-border-control);
+  background: var(--color-surface-raised);
+}
+
+/* Wide tables scroll inside their own box instead of pushing the page
+   sideways on a phone. On /reference/maturity at 375px the page scrolled
+   180px: the screen-reader "(opens in a new tab)" text in the table's links
+   is absolutely positioned, and with no positioned ancestor it sat out past
+   the table's scroll box. position: relative keeps it inside. */
+.sl-markdown-content table {
+  position: relative;
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
 }
 
 /* On a phone the primary action gives way to Starlight's menu button. */
@@ -134,4 +184,9 @@ h1#_top {
   :root {
     --sl-nav-height: calc(4rem + var(--c3-tabs-height));
   }
+}
+
+.sl-markdown-content table:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }

@@ -61,6 +61,10 @@ export default defineConfig({
         // entries or requestIdleCallback is left alone; a background tab, which
         // gets no LCP entry, runs the work a second after load.
         { tag: "script", content: 'if(window.requestIdleCallback&&PerformanceObserver.supportedEntryTypes?.includes("largest-contentful-paint")){const ric=requestIdleCallback.bind(window),held=[];let painted=false;const go=()=>{if(painted)return;painted=true;for(const [cb,o] of held)ric(cb,o)};new PerformanceObserver((_,ob)=>{ob.disconnect();go()}).observe({type:"largest-contentful-paint",buffered:true});addEventListener("load",()=>setTimeout(go,1000),{once:true});window.requestIdleCallback=(cb,o)=>painted?ric(cb,o):(held.push([cb,o]),0)}' },
+        // A table wider than the page scrolls in its own box (styles/brand.css),
+        // so it has to take keyboard focus for the keys to scroll it. Only the
+        // tables that overflow get a tab stop, rechecked when the window resizes.
+        { tag: "script", content: 'addEventListener("DOMContentLoaded",()=>{const t=[...document.querySelectorAll(".sl-markdown-content table")],f=()=>{for(const e of t)e.scrollWidth>e.clientWidth?e.setAttribute("tabindex","0"):e.removeAttribute("tabindex")};f();let r=0;addEventListener("resize",()=>{clearTimeout(r);r=setTimeout(f,200)})})' },
         { tag: "meta", attrs: { property: "og:image", content: "https://docs.conn3x.org/og.png" } },
         { tag: "meta", attrs: { name: "twitter:card", content: "summary_large_image" } },
         { tag: "meta", attrs: { name: "twitter:image", content: "https://docs.conn3x.org/og.png" } },
