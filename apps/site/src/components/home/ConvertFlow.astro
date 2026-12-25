@@ -100,7 +100,7 @@ const tasks = [
   .side {
     display: flex;
     flex-direction: column;
-    background: var(--c-code-bg);
+    background: var(--color-code-bg);
   }
   .body {
     display: grid;
@@ -113,20 +113,20 @@ const tasks = [
     border-radius: 8px;
     font-size: 0.75rem;
     line-height: 1.6;
-    color: var(--c-code-text);
+    color: var(--color-code-text);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
   .out .task {
-    border-color: color-mix(in srgb, var(--c-code-add) 35%, transparent);
+    border-color: color-mix(in srgb, var(--color-code-add) 35%, transparent);
   }
   .task.todo {
-    color: var(--c-code-change);
-    border-color: color-mix(in srgb, var(--c-code-change) 45%, transparent);
-    background: color-mix(in srgb, var(--c-change) 7%, transparent);
+    color: var(--color-code-change);
+    border-color: color-mix(in srgb, var(--color-code-change) 45%, transparent);
+    background: color-mix(in srgb, var(--color-link) 7%, transparent);
   }
   .side:not(.out) .task.todo {
-    color: var(--c-code-text);
+    color: var(--color-code-text);
   }
   .pipe {
     display: flex;
@@ -141,15 +141,15 @@ const tasks = [
     font-size: 0.75rem;
     padding: 0.45rem 0.75rem;
     border-radius: 999px;
-    background: var(--c-button);
-    color: var(--c-button-text);
+    background: var(--color-text);
+    color: var(--color-bg);
     font-weight: 600;
   }
   .rail {
     position: relative;
     width: 100%;
     height: 2px;
-    background: var(--c-border-strong);
+    background: var(--color-border-strong);
     overflow: hidden;
     border-radius: 2px;
   }
@@ -157,7 +157,7 @@ const tasks = [
     position: absolute;
     inset: 0 auto 0 0;
     width: 30%;
-    background: linear-gradient(90deg, transparent, var(--c-accent), transparent);
+    background: linear-gradient(90deg, transparent, var(--color-accent), transparent);
     opacity: 0;
   }
   .play .pulse {
@@ -175,7 +175,7 @@ const tasks = [
   .sum {
     font-family: var(--font-mono);
     font-size: 0.75rem;
-    color: var(--c-text-muted);
+    color: var(--color-text-muted);
   }
   @media (max-width: 960px) {
     .convert {

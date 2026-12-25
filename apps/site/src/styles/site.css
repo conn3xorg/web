@@ -2,8 +2,7 @@
  * SPDX-License-Identifier: MPL-2.0 */
 
 /* Base styles and the shared building blocks every page uses.
- * Tokens live in packages/brand/tokens.css; ../brand/tokens.css maps the
- * site's older names onto them. */
+ * Tokens live in packages/brand/tokens.css. */
 
 *,
 *::before,
@@ -19,9 +18,9 @@ html {
 
 body {
   margin: 0;
-  background: var(--c-bg);
-  color: var(--c-text);
-  font-family: var(--font-body);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
   font-size: 1.0625rem;
   line-height: 1.6;
   font-feature-settings: "ss01";
@@ -29,14 +28,14 @@ body {
 }
 
 a {
-  color: var(--c-link);
+  color: var(--color-link);
   text-underline-offset: 0.18em;
 }
 
 a:focus-visible,
 button:focus-visible,
 summary:focus-visible {
-  outline: 2px solid var(--c-accent);
+  outline: 2px solid var(--color-accent);
   outline-offset: 3px;
   border-radius: 4px;
 }
@@ -48,8 +47,8 @@ svg {
 }
 
 ::selection {
-  background: var(--c-accent);
-  color: var(--c-accent-contrast);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
 }
 
 .wrap {
@@ -63,8 +62,8 @@ svg {
   left: 1rem;
   top: -4rem;
   padding: 0.5rem 0.75rem;
-  background: var(--c-surface);
-  color: var(--c-text);
+  background: var(--color-surface);
+  color: var(--color-text);
   z-index: 100;
 }
 
@@ -73,33 +72,20 @@ svg {
 }
 
 /* A small mono label in capitals with an orange marker: ▸ ONE PLAN */
+/* A small label over a group, such as "On this page": sentence case,
+   no caps and no marker, as the design system has it. */
 .label {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6em;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--c-text-muted);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-caption);
+  color: var(--color-text-muted);
   margin: 0;
-}
-
-/* The marker is the mark's junction: a short trace into an orange node. */
-.label::before {
-  content: "";
-  width: 1.1em;
-  height: 0.5em;
-  background:
-    radial-gradient(circle at calc(100% - 0.25em) 50%, var(--c-accent) 0.22em, transparent 0.24em),
-    linear-gradient(var(--c-border-strong), var(--c-border-strong)) left center / calc(100% - 0.3em) 1.5px no-repeat;
 }
 
 /* Small orange text takes the link colour: the light accent is 3.5:1 on
    the page, under the 4.5:1 small text needs. */
 .label .n {
-  color: var(--c-link);
+  color: var(--color-link);
 }
 
 /* A big outlined section number: 01 */
@@ -109,7 +95,7 @@ svg {
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.05em;
-  color: color-mix(in srgb, var(--c-text) 9%, transparent);
+  color: color-mix(in srgb, var(--color-text) 9%, transparent);
   margin: 0.4rem 0 0;
   user-select: none;
   display: block;
@@ -126,7 +112,7 @@ svg {
   font-weight: 500;
   line-height: 1.12;
   letter-spacing: -0.025em;
-  color: var(--c-text-muted);
+  color: var(--color-text-muted);
   margin: 0;
   text-wrap: balance;
 }
@@ -138,7 +124,7 @@ svg {
 }
 
 .lead strong {
-  color: var(--c-text);
+  color: var(--color-text);
   font-weight: 500;
 }
 
@@ -174,21 +160,21 @@ svg {
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
-  transition: transform 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
+  transition: filter var(--dur-fast) var(--ease);
 }
 
 .btn:hover {
-  box-shadow: 0 0 0 4px var(--c-glow);
+  filter: brightness(1.08);
 }
 
 .btn-ghost {
   background: transparent;
-  color: var(--c-text);
-  border-color: var(--c-border-strong);
+  color: var(--color-text);
+  border-color: var(--color-border-strong);
 }
 
 .btn-ghost:hover {
-  border-color: var(--c-text-muted);
+  border-color: var(--color-text-muted);
   box-shadow: none;
 }
 
@@ -200,9 +186,9 @@ svg {
 
 /* A framed panel that looks like part of a tool. */
 .panel {
-  border: 1px solid var(--c-border);
-  border-radius: var(--radius);
-  background: var(--c-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
   overflow: hidden;
 }
 
@@ -211,10 +197,10 @@ svg {
   align-items: center;
   gap: 0.6rem;
   padding: 0.6rem 0.9rem;
-  border-bottom: 1px solid var(--c-border);
+  border-bottom: 1px solid var(--color-border);
   font-family: var(--font-mono);
   font-size: 0.75rem;
-  color: var(--c-text-muted);
+  color: var(--color-text-muted);
 }
 
 .panel-bar::before {
@@ -222,20 +208,20 @@ svg {
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 50%;
-  background: var(--c-border-strong);
-  box-shadow: 0.8rem 0 0 var(--c-border-strong), 1.6rem 0 0 var(--c-border-strong);
+  background: var(--color-border-strong);
+  box-shadow: 0.8rem 0 0 var(--color-border-strong), 1.6rem 0 0 var(--color-border-strong);
   margin-right: 1.6rem;
 }
 
 /* A panel that holds code or a terminal: dark in both themes. */
 .panel.code {
-  background: var(--c-code-bg);
-  border-color: var(--c-code-border);
-  color: var(--c-code-text);
+  background: var(--color-code-bg);
+  border-color: var(--color-code-border);
+  color: var(--color-code-text);
 }
 
 .panel.code .panel-bar {
-  color: var(--c-code-dim);
+  color: var(--color-code-muted);
   border-color: rgba(255, 255, 255, 0.07);
 }
 
@@ -264,9 +250,9 @@ pre code {
  * without JavaScript, or with reduced motion, the finished picture shows. */
 [data-at] {
   transition:
-    opacity 0.5s var(--ease-out),
-    transform 0.5s var(--ease-out),
-    stroke-dashoffset 0.9s var(--ease-out);
+    opacity 0.5s var(--ease),
+    transform 0.5s var(--ease),
+    stroke-dashoffset 0.9s var(--ease);
 }
 
 .armed [data-at]:not(.on) {
@@ -356,20 +342,20 @@ pre code {
   padding: 0;
   list-style: none;
   font-size: 0.875rem;
-  color: var(--c-text-muted);
+  color: var(--color-text-muted);
 }
 .crumbs li + li::before {
   content: "›";
   margin-inline-end: 0.5rem;
-  color: var(--c-dim);
+  color: var(--color-text-subtle);
 }
 .crumbs a {
-  color: var(--c-text-muted);
+  color: var(--color-text-muted);
   text-decoration: none;
 }
 .crumbs a:hover {
-  color: var(--c-link);
+  color: var(--color-link);
 }
 .crumbs [aria-current="page"] {
-  color: var(--c-text);
+  color: var(--color-text);
 }

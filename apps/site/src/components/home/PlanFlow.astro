@@ -144,7 +144,7 @@ const log = [
   .points p {
     margin: 0;
     font-size: 0.875rem;
-    color: var(--c-text-muted);
+    color: var(--color-text-muted);
     line-height: 1.5;
   }
   .diagram {
@@ -157,17 +157,17 @@ const log = [
     font-size: 13px;
   }
   .gridline {
-    stroke: var(--c-grid);
+    stroke: var(--color-border);
     stroke-width: 1;
   }
   .wire {
     fill: none;
-    stroke: var(--c-border-strong);
+    stroke: var(--color-border-strong);
     stroke-width: 1.5;
   }
   .flow {
     fill: none;
-    stroke: var(--c-accent);
+    stroke: var(--color-accent);
     stroke-width: 3;
     stroke-linecap: round;
     stroke-dasharray: 0.07 0.93;
@@ -189,7 +189,7 @@ const log = [
     }
   }
   text {
-    fill: var(--c-text);
+    fill: var(--color-text);
     text-anchor: middle;
   }
   text.left {
@@ -199,35 +199,35 @@ const log = [
     text-anchor: end;
   }
   .pill rect {
-    fill: var(--c-surface);
-    stroke: var(--c-border-strong);
+    fill: var(--color-surface);
+    stroke: var(--color-border-strong);
   }
   .root rect {
-    fill: var(--c-button);
+    fill: var(--color-text);
     stroke: none;
   }
   .root text {
-    fill: var(--c-button-text);
+    fill: var(--color-bg);
     font-weight: 600;
   }
   .tag text {
     text-anchor: start;
     font-size: 12px;
-    fill: var(--c-add);
+    fill: var(--color-success);
   }
   .host rect {
-    fill: var(--c-raised);
-    stroke: var(--c-border);
+    fill: var(--color-surface-raised);
+    stroke: var(--color-border);
   }
   .ssh {
     font-size: 12px;
-    fill: var(--c-text-muted);
+    fill: var(--color-text-muted);
   }
   .led.wait {
-    fill: var(--c-change);
+    fill: var(--color-link);
   }
   .led.ready {
-    fill: var(--c-add);
+    fill: var(--color-success);
   }
   /* "waiting" shows only while "ready" hasn't arrived. */
   .led.wait,
@@ -240,38 +240,38 @@ const log = [
   }
   .box {
     fill: none;
-    stroke: var(--c-border-strong);
+    stroke: var(--color-border-strong);
   }
   .check {
     fill: none;
-    stroke: var(--c-add);
+    stroke: var(--color-success);
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
   .step .k {
-    fill: var(--c-text-muted);
+    fill: var(--color-text-muted);
   }
   .done rect {
-    fill: color-mix(in srgb, var(--c-add) 14%, var(--c-surface));
-    stroke: var(--c-add);
+    fill: color-mix(in srgb, var(--color-success) 14%, var(--color-surface));
+    stroke: var(--color-success);
   }
   .done text {
-    fill: var(--c-add);
+    fill: var(--color-success);
     font-weight: 600;
   }
   .term {
     align-self: stretch;
     display: flex;
     flex-direction: column;
-    background: var(--c-code-bg);
+    background: var(--color-code-bg);
   }
   .term pre {
     flex: 1;
     padding: 1rem;
     font-size: 0.75rem;
     line-height: 1.75;
-    color: var(--c-code-text);
+    color: var(--color-code-text);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
@@ -279,13 +279,13 @@ const log = [
     display: block;
   }
   .ln.dim {
-    color: var(--c-code-dim);
+    color: var(--color-code-muted);
   }
   .ln.add {
-    color: var(--c-code-add);
+    color: var(--color-code-add);
   }
   .ln.ok {
-    color: var(--c-code-add);
+    color: var(--color-code-add);
     font-weight: 700;
     margin-top: 0.5rem;
   }
