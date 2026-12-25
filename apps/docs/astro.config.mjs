@@ -38,6 +38,11 @@ export default defineConfig({
       logo: { light: "./src/logo.svg", dark: "./src/logo-dark.svg", replacesTitle: true },
       favicon: "/favicon.svg",
       editLink: { baseUrl: "https://github.com/conn3xorg/web/edit/main/apps/docs/" },
+      // Code-block styles inline in the page, not a stylesheet linked from the
+      // body: that link held back every paragraph after the first code block
+      // until it loaded, which made /install's largest paint flip between
+      // about 0.9 and 1.7 s (web#695).
+      expressiveCode: { emitExternalStylesheet: false },
       customCss: ["@conn3x/brand/tokens.css", "./src/styles/brand.css"],
       components: {
         ThemeProvider: "./src/components/ThemeProvider.astro",
