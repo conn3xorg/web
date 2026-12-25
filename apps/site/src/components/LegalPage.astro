@@ -12,17 +12,16 @@ interface Props {
   title: string;
   description: string;
   path: string;
-  label: string;
   lead: string;
   updated: string;
 }
-const { title, description, path, label, lead, updated } = Astro.props;
+const { title, description, path, lead, updated } = Astro.props;
 ---
 <Base title={`${title}: Conn3x`} description={description} path={path}>
   <a class="skip" href="#main">Skip to content</a>
   <SiteHeader />
   <main id="main">
-    <PageHero label={label} title={title}>
+    <PageHero title={title}>
       <p>{lead}</p>
     </PageHero>
     <div class="wrap">

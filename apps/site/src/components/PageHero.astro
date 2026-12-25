@@ -2,17 +2,17 @@
 // Copyright (c) The Conn3x Authors
 // SPDX-License-Identifier: MPL-2.0
 
-// The top of every inner page: a label, a big title, a lead, and room for
-// actions, over a faint grid that glows orange at the top.
+// The top of every inner page, compact: breadcrumbs, the title at the h1
+// size, a line or two, room for actions, over the home page's honeycomb held
+// still. It stays short so the page's content starts in the first screen.
 import Breadcrumbs from "./Breadcrumbs.astro";
 
 interface Props {
-  label: string;
   title: string;
   // Where a nested page sits, shown above the label.
   crumbs?: { label: string; href?: string }[];
 }
-const { label, title, crumbs } = Astro.props;
+const { title, crumbs } = Astro.props;
 
 // The home page's honeycomb, held still: a grid drawn by a CSS mask (the
 // cell below, edge 26), and a few lit traces on it, anchored to the right
@@ -45,16 +45,10 @@ const traces = [trace(1, 1, [1, 0, 0, 1, 0, 1, 1]), trace(5, 2, [0, 1, 1, 0, 0, 
     {Astro.slots.has("mark") ? (
       <div class="titled">
         <slot name="mark" />
-        <div>
-          <p class="label">{label}</p>
-          <h1>{title}</h1>
-        </div>
+        <h1>{title}</h1>
       </div>
     ) : (
-      <>
-        <p class="label">{label}</p>
-        <h1>{title}</h1>
-      </>
+      <h1>{title}</h1>
     )}
     <div class="lead-in"><slot /></div>
   </div>
@@ -63,12 +57,10 @@ const traces = [trace(1, 1, [1, 0, 0, 1, 0, 1, 1]), trace(5, 2, [0, 1, 1, 0, 0, 
 <style>
   .page-hero {
     position: relative;
-    padding-block: clamp(5rem, 11vw, 8rem) clamp(3rem, 6vw, 4.5rem);
-    border-bottom: 1px solid var(--c-border);
+    padding-block: var(--space-12) var(--space-8);
+    border-bottom: 1px solid var(--color-border);
     overflow: hidden;
-    background:
-      radial-gradient(46rem 20rem at 80% 0%, color-mix(in srgb, var(--c-accent) 13%, transparent), transparent 70%),
-      var(--c-bg);
+    background: var(--color-bg);
   }
   .hex,
   .lit {
@@ -113,27 +105,29 @@ const traces = [trace(1, 1, [1, 0, 0, 1, 0, 1, 1]), trace(5, 2, [0, 1, 1, 0, 0, 
     z-index: 1;
   }
   h1 {
-    font-size: clamp(2.75rem, 7vw, 5rem);
-    font-weight: 500;
-    line-height: 1.02;
-    letter-spacing: -0.04em;
-    margin: 1.25rem 0 1.25rem;
+    font-size: var(--text-h1);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-h1);
+    letter-spacing: var(--tracking-tight);
+    margin: 0 0 var(--space-4);
+    text-wrap: balance;
   }
   /* A mark, such as a grade tile, beside the label and title. */
   .titled {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: clamp(1.25rem, 3vw, 2rem);
-    margin-bottom: 1.25rem;
+    gap: var(--space-6);
+    margin-bottom: var(--space-4);
   }
   .titled h1 {
     margin-bottom: 0;
   }
   .lead-in {
-    max-width: 44rem;
-    font-size: clamp(1.0625rem, 1.6vw, 1.25rem);
-    color: var(--c-text-muted);
+    max-width: var(--width-prose);
+    font-size: var(--text-lead);
+    line-height: var(--leading-lead);
+    color: var(--color-text-muted);
   }
   .lead-in :global(p) {
     margin: 0;
