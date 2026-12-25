@@ -200,6 +200,12 @@ const schema = [
     font-family: var(--font-mono);
     font-size: 0.875em;
   }
+  /* Inline code in the prose and steps (paths, URLs, long flags) breaks
+     where it must, so it can't push the page sideways on a phone. Code
+     blocks keep their own scroll. */
+  :global(.page :not(pre) > code) {
+    overflow-wrap: anywhere;
+  }
   pre {
     margin: 0;
     padding: 1rem 1.25rem;

@@ -51,6 +51,18 @@ for (const width of [375, 1280]) {
   });
 }
 
+test("no page scrolls sideways at 375px", async ({ page }) => {
+  test.setTimeout(paths.length * 2000);
+  await page.setViewportSize({ width: 375, height: 900 });
+  const wide: string[] = [];
+  for (const path of paths) {
+    await page.goto(path, { waitUntil: "load" });
+    const w = await page.evaluate(() => document.documentElement.scrollWidth);
+    if (w > 375) wide.push(`${path}: ${w}px`);
+  }
+  expect(wide).toEqual([]);
+});
+
 for (const width of [375, 820, 1280]) {
   test(`the note under the tested providers starts below the cards at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
