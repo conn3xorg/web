@@ -111,7 +111,7 @@ It's also better, because one tool can see the whole picture. A plan is a diff a
 
 <figure>
   <a href="/media/blog/why-conn3x/infographic.png">
-    <img src="/media/blog/why-conn3x/infographic.webp" srcset="/media/blog/why-conn3x/infographic-800.webp 800w, /media/blog/why-conn3x/infographic.webp 1600w" sizes="(max-width: 52rem) 100vw, 52rem" width="1600" height="2534" loading="lazy" decoding="async" alt="Infographic: the same deploy done with Terraform plus Ansible, with four hand-off points marked, and done with one Conn3x plan." />
+    <img src="/media/blog/why-conn3x/infographic.webp" srcset="/media/blog/why-conn3x/infographic-800.webp 800w, /media/blog/why-conn3x/infographic.webp 1600w" sizes="(max-width: 52rem) 100vw, 52rem" width="1600" height="2557" loading="lazy" decoding="async" alt="Infographic: the same deploy done with Terraform plus Ansible, with four hand-off points marked, and done with one Conn3x plan." />
   </a>
   <figcaption>The same deploy, two ways. Every Conn3x detail comes from the v0.2.2 README and docs.</figcaption>
 </figure>
@@ -144,7 +144,7 @@ You keep your providers, your modules and your state. Circuits sit next to the r
 
 ## If you're choosing your first stack
 
-Learn one thing. Conn3x configures Rocky Linux, RHEL, AlmaLinux, Fedora, Debian and Ubuntu today, and every Terraform and OpenTofu provider works, so what you learn carries over in both directions.
+Learn one thing. Conn3x configures Rocky Linux, RHEL, AlmaLinux, Fedora, Debian and Ubuntu today, and it runs providers as OpenTofu does, so anything in the OpenTofu Registry installs the same way. What you learn carries over in both directions.
 
 ## Built in the open
 

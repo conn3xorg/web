@@ -55,4 +55,4 @@ Show us what you build in [GitHub Discussions](https://github.com/conn3xorg/conn
 
 ## And providers
 
-Which clouds work? All of them. Conn3x is built on OpenTofu, so every provider in the OpenTofu Registry works unchanged. The [providers page](/providers) lists where servers usually come from, with a link to search the rest.
+Which clouds work? Conn3x runs providers as OpenTofu does, so anything in the OpenTofu Registry installs the same way, and we test AWS, Azure, Google Cloud and DigitalOcean end to end. The [providers page](/providers) lists where servers usually come from, with a link to search the rest.

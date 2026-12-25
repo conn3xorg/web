@@ -39,7 +39,7 @@ When someone edits a server by hand, `conn3x drift` reports it and exits 2; the 
 
 </details>
 
-Learn that loop once and it carries you a long way. The HCL you write is the same language Terraform and OpenTofu use, so every provider and module in their registries works, and what you learn transfers if you ever work somewhere that uses them.
+Learn that loop once and it carries you a long way. The HCL you write is the same language Terraform and OpenTofu use. Conn3x runs providers as OpenTofu does, so anything in the OpenTofu Registry installs the same way, and what you learn transfers if you ever work somewhere that uses them.
 
 ## Try it in five minutes
 

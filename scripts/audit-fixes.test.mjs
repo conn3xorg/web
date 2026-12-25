@@ -18,7 +18,7 @@ const built = (p) => {
   return read(p);
 };
 
-const OLD_CLAIM = /every (Terraform and OpenTofu |OpenTofu and Terraform )?provider (in the OpenTofu Registry )?works|provider works as it is|>any provider</i;
+const OLD_CLAIM = /every (Terraform and OpenTofu |OpenTofu and Terraform )?provider (in the OpenTofu Registry )?works|every provider[^.]{0,60}\bworks?\b|provider works as it is|>any provider</i;
 const NEW_CLAIM = /runs providers as OpenTofu does, so anything in the OpenTofu Registry installs the same way/;
 const CLAIM_PAGES = ["apps/site/src/pages/index.astro", "apps/site/src/pages/providers.astro", "apps/site/src/pages/faq.astro", "apps/site/public/llms.txt"];
 
@@ -98,4 +98,18 @@ test("short URLs redirect to pages that exist", { skip: unbuilt }, () => {
       assert.ok(page(dist, url.pathname.slice(1)), `${from} -> ${to} lands on a page`);
     }
   }
+});
+
+test("blog posts and the graphics rendered for them don't make the old provider claim", () => {
+  // A re-render or a new post copied from an old one would bring the claim back without touching any page above.
+  const roots = [["scripts/post-graphics", /\.html$/], ["apps/site/src/content/blog", /\.mdx?$/]];
+  let seen = 0;
+  for (const [root, ext] of roots) {
+    for (const f of readdirSync(root, { recursive: true })) {
+      if (!ext.test(f)) continue;
+      seen++;
+      assert.doesNotMatch(read(join(root, f)), OLD_CLAIM, join(root, f));
+    }
+  }
+  assert.ok(seen > 50, `only ${seen} sources found`);
 });
