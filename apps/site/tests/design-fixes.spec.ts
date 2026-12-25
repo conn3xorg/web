@@ -34,6 +34,19 @@ for (const path of ["/", "/circuits"]) {
     const rest = await look();
     await card.hover();
     expect(await look()).not.toBe(rest);
+    // The hover edge has to show against the page (WCAG 1.4.11), not just change.
+    // Read it once the 120 ms transition has finished.
+    await page.waitForTimeout(250);
+    const ratio = await card.evaluate((el) => {
+      const rgb = (c: string) => (c.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number);
+      const lum = (c: number[]) => {
+        const [r, g, b] = c.map((v) => { const s = v / 255; return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const [x, y] = [lum(rgb(getComputedStyle(el).borderTopColor)), lum(rgb(getComputedStyle(document.body).backgroundColor))].sort((p, q) => q - p);
+      return (x + 0.05) / (y + 0.05);
+    });
+    expect(ratio).toBeGreaterThanOrEqual(3);
     expect(await card.locator(".name").evaluate((el) => getComputedStyle(el).textDecorationLine)).toBe("underline");
 
     await page.mouse.move(0, 0);

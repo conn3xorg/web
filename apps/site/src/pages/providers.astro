@@ -77,11 +77,11 @@ module "web" {
         </li>
       ))}
     </ul>
-    <p class="intro">
+    <p class="after">
       On the servers themselves, Conn3x configures Rocky Linux, RHEL, AlmaLinux, Fedora, Debian
       and Ubuntu. Every change is tested on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
-      RHEL and AlmaLinux aren't in our CI; Rocky Linux 10 stands in for them. See
-      <a href="https://docs.conn3x.org/reference/maturity">maturity labels</a>.
+      RHEL and AlmaLinux aren't in our CI; Rocky Linux 10 stands in for them.
+      See <a href="https://docs.conn3x.org/reference/maturity">maturity labels</a>.
     </p>
     <h2 class="sub">Works the same way</h2>
     <p class="intro">
@@ -111,8 +111,8 @@ module "web" {
       <p>
         The <a href="https://docs.conn3x.org/tutorials/google-cloud">Google Cloud tutorial</a> walks
         through it end to end. Using a provider that isn't listed here? It works the same way, and
-        a <a href="https://github.com/conn3xorg/web/blob/main/apps/site/src/data/providers.json">pull request</a>
-        adding it is welcome.
+        a <a href="https://github.com/conn3xorg/web/blob/main/apps/site/src/data/providers.json">pull request</a> adding
+        it is welcome.
       </p>
     </section>
     </div>
@@ -189,6 +189,13 @@ module "web" {
     max-width: 46rem;
     color: var(--c-text-muted);
     margin: -0.5rem 0 1.25rem;
+  }
+  /* The note under the tested cards. It used .intro, whose negative top
+     margin (there to sit close under a heading) pulled it into the cards. */
+  .after {
+    max-width: 46rem;
+    color: var(--c-text-muted);
+    margin: var(--space-6) 0 0;
   }
   .how {
     max-width: 46rem;

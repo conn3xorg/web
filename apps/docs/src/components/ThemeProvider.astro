@@ -12,6 +12,8 @@
     try {
       stored = localStorage.getItem("starlight-theme");
     } catch {}
+    // "js" lets the header show its theme toggle before first paint.
+    document.documentElement.classList.add("js");
     document.documentElement.dataset.theme =
       stored === "light" || stored === "dark" ? stored : matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
     return { updatePickers() {} };

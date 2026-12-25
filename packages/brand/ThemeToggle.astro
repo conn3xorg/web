@@ -3,7 +3,8 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // One button that flips dark and light, in the header on both properties.
-// Hidden until JavaScript can make it work. The first-visit theme comes from
+// Shown only with JavaScript: the root's "js" class, set before first paint
+// by each property's head script, so it appears without shifting the header. The first-visit theme comes from
 // prefers-color-scheme (each property's inline head script); a click stores
 // the choice under storageKey, so it wins on later visits.
 interface Props {
@@ -11,7 +12,7 @@ interface Props {
 }
 const { storageKey } = Astro.props;
 ---
-<button type="button" class="c3-theme" data-key={storageKey} hidden aria-label="Switch to the light theme">
+<button type="button" class="c3-theme" data-key={storageKey} aria-label="Switch to the light theme">
   <svg class="sun" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="currentColor"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M3 13l1.4-1.4M11.6 4.4L13 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
   <svg class="moon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M13.5 10.2A6 6 0 0 1 5.8 2.5a6 6 0 1 0 7.7 7.7z"/></svg>
 </button>
@@ -23,7 +24,6 @@ const { storageKey } = Astro.props;
     buttons.forEach((b) => b.setAttribute("aria-label", light ? "Switch to the dark theme" : "Switch to the light theme"));
   };
   buttons.forEach((b) => {
-    b.hidden = false;
     b.addEventListener("click", () => {
       const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
       document.documentElement.dataset.theme = next;
@@ -58,8 +58,11 @@ const { storageKey } = Astro.props;
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;
   }
-  .c3-theme[hidden] {
+  .c3-theme {
     display: none;
+  }
+  :global(.js) .c3-theme {
+    display: inline-grid;
   }
   .moon {
     display: none;
