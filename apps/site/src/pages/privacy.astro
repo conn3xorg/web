@@ -10,7 +10,7 @@ const repo = "https://github.com/conn3xorg/conn3x";
   path="/privacy"
   description="What conn3x.org, docs.conn3x.org and the Conn3x tool collect about you: almost nothing, and here's exactly what."
   lead="The short version: no accounts, no cookies, and nothing in the tool that phones home. The websites count visits, without knowing who you are."
-  updated="1 December 2026"
+  updated="25 December 2026"
 >
   <div class="callout">
     <p>
@@ -40,8 +40,7 @@ const repo = "https://github.com/conn3xorg/conn3x";
 
   <h3 id="counting-visits">Counting visits</h3>
   <p>
-    Since 6 November 2026 both sites run
-    <a href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a>, so we
+    Since 6 November 2026 both sites run <a href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a>, so we
     can tell which pages help people and which ones lose them. For each page view it sends
     Cloudflare the page you're on, the page that linked you there, your browser and device
     type, your country, and how long the page took to load. It sets no cookies, keeps
@@ -55,9 +54,12 @@ const repo = "https://github.com/conn3xorg/conn3x";
   <h3>What your browser keeps</h3>
   <p>
     If you switch between the dark and light themes, your browser remembers the choice in
-    its own local storage, under the key <code>theme</code> on conn3x.org and
-    <code>starlight-theme</code> on the docs. It never leaves your device, and clearing
-    your site data removes it. Search on the docs runs entirely in your browser.
+    its own local storage, under the key <code>theme</code> on conn3x.org and <code>starlight-theme</code> on
+    the docs. If you pause the animation on the home page, it remembers that too, under <code>motion</code>.
+    The docs also remember which sidebar sections you opened, and where the sidebar was scrolled, in
+    session storage under <code>sl-sidebar-state</code>, which your browser clears when you close the tab.
+    None of these leaves your device, and clearing your site data removes
+    them. Search on the docs runs entirely in your browser.
   </p>
 
   <h3>Links and share buttons</h3>
@@ -79,8 +81,8 @@ const repo = "https://github.com/conn3xorg/conn3x";
     <li>the state backend you configure.</li>
   </ul>
   <p>
-    Conn3x inherits OpenTofu's optional OpenTelemetry tracing. It's off unless you set
-    <code>OTEL_TRACES_EXPORTER</code>, and then it sends traces to the collector you name,
+    Conn3x inherits OpenTofu's optional OpenTelemetry tracing. It's off unless you
+    set <code>OTEL_TRACES_EXPORTER</code>, and then it sends traces to the collector you name,
     not to us.
   </p>
 

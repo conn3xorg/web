@@ -789,12 +789,6 @@
     },
     {
       "date": "2026-11-15",
-      "repo": "prometheus/alertmanager",
-      "summary": "Alertmanager's idle timeout goes past the Prometheus client's, so alert posts stop racing a closing connection. We checked the client's five-minute default and why a POST can't be retried.",
-      "url": "https://github.com/prometheus/alertmanager/pull/5744#issuecomment-6890782580"
-    },
-    {
-      "date": "2026-11-15",
       "repo": "tailscale/tailscale",
       "summary": "A tray fix asks for the daemon's state on every subscribe, but that first message can also carry the login URL, which would reopen the browser each time. We suggested skipping it on that message.",
       "url": "https://github.com/tailscale/tailscale/pull/22409#issuecomment-6890782886"
