@@ -3,13 +3,21 @@
 
 // Rebuilds every brand asset from the geometry in brand.mjs.
 //
-//   node scripts/brand/build.mjs [--readme <dir>]
+//   node scripts/brand/build.mjs [--readme <dir>] [--og]
 //   node scripts/brand/build.mjs --org <dir>
 //
-// Writes the logo, mark and favicon SVGs, the PNG icons, favicon.ico and
-// the social card into apps/site. With --readme, also renders the animated
+// Writes the lockup the design system draws (packages/brand/logo.svg), the
+// logo, mark and favicon SVGs, the PNG icons, favicon.ico and the social
+// card into apps/site. With --readme, also renders the animated
 // README header GIFs (needs gifski) into <dir>. With --org, writes only the
 // GitHub organisation profile's animated header SVGs into <dir>.
+//
+// The logo is official and must not drift, so the build reproduces the
+// committed SVGs byte for byte. Two things it depends on are pinned for that:
+// opentype.js stays at 2.0.0 (2.0.2 outlines the wordmark's glyphs
+// differently, see .github/dependabot.yml), and the social card, a Chromium
+// screenshot whose pixels change between Playwright releases, is only
+// re-rendered when you pass --og, on purpose.
 
 import { optimize } from "svgo";
 import { chromium } from "@playwright/test";
@@ -23,6 +31,7 @@ import { COLORS, LINE, loadFont, lockup, markPaths, markSvg } from "./brand.mjs"
 const require = createRequire(import.meta.url);
 const root = new URL("../../", import.meta.url).pathname;
 const site = join(root, "apps/site");
+const brand = join(root, "packages/brand");
 const staticFonts = join(require.resolve("@fontsource/schibsted-grotesk/package.json"), "../files");
 const BOLD = join(staticFonts, "schibsted-grotesk-latin-800-normal.woff");
 const MEDIUM = join(staticFonts, "schibsted-grotesk-latin-500-normal.woff");
@@ -53,6 +62,13 @@ function vectors() {
     "public/favicon.svg": favicon,
   };
   for (const [path, svg] of Object.entries(out)) writeFileSync(join(site, path), opt(svg));
+  // The shared lockup (packages/brand/Lockup.astro inlines it on every page
+  // of both sites): one decimal place, which is 0.03px at header size, and
+  // none of the animation hooks, which the lockup doesn't use.
+  // Built from the optimised logo above, as `svgo --precision 1` would.
+  const lean = optimize(out["src/brand/logo.svg"] && opt(out["src/brand/logo.svg"]), { floatPrecision: 1 })
+    .data.replace(/ class="[a-z]+"/g, "").replace(/ pathLength="1"/g, "");
+  writeFileSync(join(brand, "logo.svg"), lean);
   return out;
 }
 
@@ -107,7 +123,7 @@ async function rasters(browser, svgs) {
   <div style="width:380px;position:relative">${fill(svgs["src/brand/logo-dark.svg"])}</div>
   <div style="position:relative;font-weight:500;font-size:80px;line-height:1.02;letter-spacing:-0.04em;max-width:17ch">One plan for your cloud <span style="color:${COLORS.dark.accent}">and the servers it creates.</span></div>
   <div style="position:relative;display:flex;justify-content:space-between;font-family:M;font-size:24px;color:${COLORS.dark.muted}"><span>Open source · built on OpenTofu</span><span>conn3x.org</span></div></div>`;
-  writeFileSync(join(site, "public/og.png"), await render(og, 1200, 630));
+  if (process.argv.includes("--og")) writeFileSync(join(site, "public/og.png"), await render(og, 1200, 630));
 }
 
 async function readmeHeaders(browser, outDir) {

@@ -35,12 +35,12 @@
 </head>
 <body class="grid-light">
 <div class="page">
-  <span class="label"><b>CONN3X V0.6.3</b> · HOW IT'S TESTED</span>
+  <span class="label"><b>Conn3x v0.6.3</b> · How it's tested</span>
   <h1>Three gates</h1>
   <p class="lede">A change reaches your servers only after it has passed all three. Each one catches what the one before it can't.</p>
 
   <div class="gate">
-    <div class="when"><span class="k">GATE 1</span><h2>Every pull request</h2><p>Required checks. Nothing merges red.</p></div>
+    <div class="when"><span class="k">Gate 1</span><h2>Every pull request</h2><p>Required checks. Nothing merges red.</p></div>
     <div class="checks">
       <div class="box hot"><h3>Real hosts in Podman</h3><p>Circuits applied over SSH to systemd containers, then checked on the host. Run twice: host agent off, and host agent required.</p>
         <div class="distros"><span>Rocky 10</span><span>Fedora 45</span><span>Ubuntu 24.04</span><span>Debian 13</span></div></div>
@@ -54,7 +54,7 @@
   <div class="down">↓</div>
 
   <div class="gate">
-    <div class="when"><span class="k">GATE 2</span><h2>Every night</h2><p>Real machines, real bills, deleted after.</p></div>
+    <div class="when"><span class="k">Gate 2</span><h2>Every night</h2><p>Real machines, real bills, deleted after.</p></div>
     <div class="checks c2">
       <div class="box hot"><h3>Two DigitalOcean droplets</h3><p>One plan creates a Rocky Linux 10 and an Ubuntu 24.04 droplet and sets them up: firewalld and ufw, SELinux, a mount, sysctl, sudo, a reboot.</p></div>
       <div class="box"><h3>Then it checks</h3><p>Fetches the page through the firewall, reads the host as root, plans again for <code>No changes.</code>, and runs drift for <code>No drift</code>.</p></div>
@@ -63,7 +63,7 @@
   <div class="down">↓</div>
 
   <div class="gate">
-    <div class="when"><span class="k">GATE 3</span><h2>Every release</h2><p>Built in GitHub Actions, never on a laptop.</p></div>
+    <div class="when"><span class="k">Gate 3</span><h2>Every release</h2><p>Built in GitHub Actions, never on a laptop.</p></div>
     <div class="checks c3">
       <div class="box ok"><h3>Signed</h3><p><code>checksums.txt</code> signed with cosign, keyless, in Sigstore's public log.</p></div>
       <div class="box ok"><h3>Attested</h3><p>Build provenance for every archive. Check it with <code>gh attestation verify</code>.</p></div>

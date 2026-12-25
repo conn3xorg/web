@@ -24,14 +24,14 @@
 </head>
 <body class="grid-dark">
 <div class="frame">
-  <div class="top"><img src="../../../apps/site/src/brand/logo-dark.svg" alt=""><span class="label"><b>COMING FROM ANSIBLE</b> · 1 OF 3</span></div>
+  <div class="top"><img src="../../../apps/site/src/brand/logo-dark.svg" alt=""><span class="label"><b>Coming from Ansible</b> · 1 OF 3</span></div>
   <h1>Your playbooks<br><span>already speak circuit.</span></h1>
   <div class="row">
-<pre><span class="tag">SITE.YML</span>- package:
+<pre><span class="tag">site.yml</span>- package:
     name: <span class="s">"{{ item }}"</span>
   loop: [git, jq]</pre>
     <div class="arrow">→</div>
-<pre><span class="tag">SITE.TF</span><span class="k">step</span> <span class="s">"tools"</span> {
+<pre><span class="tag">site.tf</span><span class="k">step</span> <span class="s">"tools"</span> {
   for_each = [<span class="s">"git"</span>, <span class="s">"jq"</span>]
   package { name = item.value }
 }</pre>

@@ -29,24 +29,24 @@
 </head>
 <body class="sheet grid-light">
 <div class="page">
-  <span class="label"><b>CONN3X</b> · CIRCUIT-PRESIDIO</span>
+  <span class="label"><b>Conn3x</b> · circuit-presidio</span>
   <h1>Scrub it before the model sees it</h1>
   <p class="lede">Two small services on <code>127.0.0.1</code>. The analyzer finds personal data; the anonymizer swaps it for placeholders. This is the test CI runs on every distribution.</p>
 
   <div class="steps">
-    <div class="step"><div class="num">1</div><div class="body"><span class="k">THE PROMPT SOMEONE WROTE</span>
+    <div class="step"><div class="num">1</div><div class="body"><span class="k">The prompt someone wrote</span>
       <div class="text">My name is <span class="pii">David Johnson</span> and my email is <span class="pii">david@example.com</span></div></div></div>
     <div class="gap"></div>
-    <div class="step"><div class="num">2</div><div class="body"><span class="k">ANALYZER · 127.0.0.1:5002 · /analyze</span><h2>Finds it</h2>
+    <div class="step"><div class="num">2</div><div class="body"><span class="k">Analyzer · 127.0.0.1:5002 · /analyze</span><h2>Finds it</h2>
       <div class="finds"><span class="find"><b>PERSON</b> 11–24</span><span class="find"><b>EMAIL_ADDRESS</b> 41–58</span><span class="find">each with a score</span></div></div></div>
     <div class="gap"></div>
-    <div class="step"><div class="num">3</div><div class="body"><span class="k">ANONYMIZER · 127.0.0.1:5001 · /anonymize</span><h2>Replaces it</h2>
+    <div class="step"><div class="num">3</div><div class="body"><span class="k">Anonymizer · 127.0.0.1:5001 · /anonymize</span><h2>Replaces it</h2>
       <div class="text">My name is <span class="ph">&lt;PERSON&gt;</span> and my email is <span class="ph">&lt;EMAIL_ADDRESS&gt;</span></div></div></div>
   </div>
 
   <div class="own">
-    <div class="box"><span class="k">YOUR OWN WORDS · DENY LIST</span><h2>PROJECT_CODENAME</h2><p>Exact words, such as <code>Bluebird</code> and <code>Quillfeather</code>, set in <code>analyzer_config</code>.</p></div>
-    <div class="box"><span class="k">YOUR OWN FORMATS · PATTERN</span><h2>EMPLOYEE_ID</h2><p>Anything a regular expression can describe, such as <code>\bEMP-\d{6}\b</code>.</p></div>
+    <div class="box"><span class="k">Your own words · Deny list</span><h2>PROJECT_CODENAME</h2><p>Exact words, such as <code>Bluebird</code> and <code>Quillfeather</code>, set in <code>analyzer_config</code>.</p></div>
+    <div class="box"><span class="k">Your own formats · Pattern</span><h2>EMPLOYEE_ID</h2><p>Anything a regular expression can describe, such as <code>\bEMP-\d{6}\b</code>.</p></div>
   </div>
 
   <div class="where">
@@ -55,7 +55,7 @@
   </div>
 
   <div class="warn">
-    <span class="k">BEST EFFORT, NOT A GUARANTEE · PRESIDIO'S MAINTAINERS</span>
+    <span class="k">Best effort, not a guarantee · Presidio's maintainers</span>
     <blockquote>"because it is using automated detection mechanisms, there is no guarantee that Presidio will find all sensitive information."</blockquote>
     <p>It will miss some names and flag some things that aren't personal data. Treat it as one layer.</p>
   </div>

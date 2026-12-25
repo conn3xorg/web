@@ -10,6 +10,9 @@ updates:
       # astro check does not support TypeScript 7 yet.
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]
+      # The brand build must reproduce the official logo byte for byte, and
+      # opentype.js 2.0.2 outlines the wordmark differently (scripts/brand/build.mjs).
+      - dependency-name: opentype.js
     groups:
       minor-patch:
         update-types: [minor, patch]

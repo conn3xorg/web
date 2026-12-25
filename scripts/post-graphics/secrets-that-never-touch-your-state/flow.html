@@ -36,15 +36,15 @@
 </head>
 <body class="grid-light">
 <div class="page">
-  <span class="label"><b>CONN3X V0.3.0+</b> · WRITE-ONLY CONTENT</span>
+  <span class="label"><b>Conn3x v0.3.0+</b> · Write-only content</span>
   <h1>Where the secret goes</h1>
   <p class="lede">A password with <code style="font-family: var(--mono); font-size: 0.85em;">content_wo</code> reaches the server and nowhere else Conn3x writes. State keeps a keyed fingerprint so drift still shows.</p>
   <div class="flow">
-    <div class="box"><span class="k">YOU</span><h2>Ephemeral variable</h2><p>Passed at run time with <code>TF_VAR_</code> or <code>-var</code>. Not saved.</p></div>
+    <div class="box"><span class="k">You</span><h2>Ephemeral variable</h2><p>Passed at run time with <code>TF_VAR_</code> or <code>-var</code>. Not saved.</p></div>
     <div class="arrow"><div><b>→</b>over SSH</div></div>
-    <div class="box host"><span class="k">THE HOST</span><h2>The file</h2><p>Holds the password, mode <code>0600</code> by default.</p></div>
+    <div class="box host"><span class="k">The host</span><h2>The file</h2><p>Holds the password, mode <code>0600</code> by default.</p></div>
     <div class="arrow"><div><b>→</b>HMAC with<br>your key</div></div>
-    <div class="box state"><span class="k">STATE</span><h2>content_hmac</h2><p><code>hmac-sha256:&lt;key id&gt;:&lt;mac&gt;</code> of the path and contents.</p></div>
+    <div class="box state"><span class="k">State</span><h2>content_hmac</h2><p><code>hmac-sha256:&lt;key id&gt;:&lt;mac&gt;</code> of the path and contents.</p></div>
   </div>
   <div class="nos">
     <div class="no"><h3>Not in the plan</h3><p>The diff shows <code>content_hmac</code>, never the value.</p></div>

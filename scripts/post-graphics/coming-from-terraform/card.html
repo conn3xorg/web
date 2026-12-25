@@ -24,17 +24,17 @@
 </head>
 <body class="grid-dark">
 <div class="frame">
-  <div class="top"><img src="../../../apps/site/src/brand/logo-dark.svg" alt=""><span class="label"><b>COMING FROM TERRAFORM</b> · 2 OF 3</span></div>
+  <div class="top"><img src="../../../apps/site/src/brand/logo-dark.svg" alt=""><span class="label"><b>Coming from Terraform</b> · 2 OF 3</span></div>
   <h1>Keep your plan.<br><span>Add what happens after boot.</span></h1>
   <div class="row">
-<pre><span class="tag">MAIN.TF</span><span class="k">resource</span> <span class="s">"digitalocean_droplet"</span> <span class="s">"app"</span> {...}
+<pre><span class="tag">main.tf</span><span class="k">resource</span> <span class="s">"digitalocean_droplet"</span> <span class="s">"app"</span> {...}
 
 <span class="k">circuit</span> <span class="s">"app"</span> {
   hosts = { for n, d in ... }
   <span class="k">step</span> <span class="s">"deploy_user"</span> {...}
 }</pre>
     <div class="arrow">→</div>
-<pre><span class="tag">CONN3X PLAN</span><span class="s">+</span> digitalocean_droplet.app["app-1"]
+<pre><span class="tag">conn3x plan</span><span class="s">+</span> digitalocean_droplet.app["app-1"]
 <span class="s">+</span> conn3x_user.app__deploy_user["app-1"]
 <span class="s">+</span> conn3x_authorized_key...["app-1"]
   ...
