@@ -158,13 +158,22 @@ worker_connections 4096;</pre>
 </script>
 
 <style>
+  /* The warm band, the same in both themes. It's on no page now; it goes
+     with the clean-up of the old homepage diagrams. */
   .band {
-    --c-text: var(--c-paper-text);
-    --c-text-muted: var(--c-paper-muted);
-    --c-border: var(--c-paper-border);
-    --c-surface: var(--c-paper-raised);
-    background: var(--c-paper);
-    color: var(--c-text);
+    --band-paper: #f4f1ea;
+    --band-raised: #fbf9f5;
+    --band-border: #ded8cb;
+    --band-text: #13233a;
+    --band-muted: #55606f;
+    --band-accent: #b8430b;
+    --band-mark: #ffc9a3;
+    --color-text: var(--band-text);
+    --color-text-muted: var(--band-muted);
+    --color-border: var(--band-border);
+    --color-surface: var(--band-raised);
+    background: var(--band-paper);
+    color: var(--color-text);
     margin-top: clamp(6rem, 12vw, 10rem);
     padding-block: clamp(5rem, 10vw, 8rem);
   }
@@ -178,9 +187,9 @@ worker_connections 4096;</pre>
   }
   mark {
     color: inherit;
-    background: linear-gradient(var(--c-accent), var(--c-accent)) no-repeat 0 96% / 100% 0.09em;
+    background: linear-gradient(var(--color-accent), var(--color-accent)) no-repeat 0 96% / 100% 0.09em;
     padding: 0 0.02em 0.04em;
-    transition: background-size 0.9s var(--ease-out);
+    transition: background-size 0.9s var(--ease);
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
   }
@@ -196,7 +205,7 @@ worker_connections 4096;</pre>
     gap: 3rem;
     margin-top: clamp(3rem, 6vw, 5rem);
     padding-top: 2.5rem;
-    border-top: 1px solid var(--c-border);
+    border-top: 1px solid var(--color-border);
   }
   .tablist {
     display: grid;
@@ -214,24 +223,24 @@ worker_connections 4096;</pre>
     padding: 0.6rem 0;
     font: inherit;
     font-size: 0.9375rem;
-    color: var(--c-text-muted);
+    color: var(--color-text-muted);
     background: none;
     border: 0;
     cursor: pointer;
   }
   [role="tab"][aria-selected="true"] {
-    color: var(--c-text);
+    color: var(--color-text);
     font-weight: 600;
   }
   .bar {
     width: 0.4rem;
     height: 0.4rem;
     border-radius: 50%;
-    background: var(--c-border);
+    background: var(--color-border);
     overflow: hidden;
   }
   [aria-selected="true"] .bar {
-    background: var(--c-paper-text);
+    background: var(--band-text);
   }
   .tp + .tp {
     margin-top: 4rem;
@@ -253,21 +262,21 @@ worker_connections 4096;</pre>
     max-width: 40rem;
     margin: 1.5rem 0 0;
     font-size: 1.0625rem;
-    color: var(--c-text-muted);
+    color: var(--color-text-muted);
   }
   .tp > p strong {
-    color: var(--c-text);
+    color: var(--color-text);
     font-weight: 600;
-    background: linear-gradient(var(--c-accent), var(--c-accent)) no-repeat 0 100% / 100% 2px;
+    background: linear-gradient(var(--color-accent), var(--color-accent)) no-repeat 0 100% / 100% 2px;
   }
   figure {
     margin: 0;
     padding: 1.5rem;
-    border: 1px solid var(--c-border);
-    border-radius: var(--radius);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
     background:
-      radial-gradient(circle at 1px 1px, var(--c-paper-border) 1px, transparent 0) 0 0 / 20px 20px,
-      var(--c-surface);
+      radial-gradient(circle at 1px 1px, var(--band-border) 1px, transparent 0) 0 0 / 20px 20px,
+      var(--color-surface);
   }
   svg {
     width: 100%;
@@ -276,13 +285,13 @@ worker_connections 4096;</pre>
     font-size: 13px;
   }
   svg text {
-    fill: var(--c-text);
+    fill: var(--color-text);
     text-anchor: middle;
   }
   svg .s,
   svg .edge {
     font-size: 12px;
-    fill: var(--c-text-muted);
+    fill: var(--color-text-muted);
   }
   svg .t {
     font-weight: 600;
@@ -291,33 +300,33 @@ worker_connections 4096;</pre>
     text-anchor: start;
     font-size: 12px;
     letter-spacing: 0.1em;
-    fill: var(--c-accent);
+    fill: var(--color-accent);
   }
   .box rect,
   .inner rect {
     fill: #fff;
-    stroke: var(--c-paper-border);
+    stroke: var(--band-border);
   }
   .big rect {
-    fill: color-mix(in srgb, var(--c-mark) 22%, #fff);
-    stroke: var(--c-accent);
+    fill: color-mix(in srgb, var(--band-mark) 22%, #fff);
+    stroke: var(--color-accent);
     stroke-dasharray: 4 4;
   }
   .out rect {
     fill: #fff;
   }
   .state rect {
-    fill: var(--c-mark);
-    stroke: var(--c-accent);
+    fill: var(--band-mark);
+    stroke: var(--color-accent);
   }
   .wire {
     fill: none;
-    stroke: var(--c-paper-muted);
+    stroke: var(--band-muted);
     stroke-width: 1.5;
   }
   .pulse {
     fill: none;
-    stroke: var(--c-accent);
+    stroke: var(--color-accent);
     stroke-width: 3;
     stroke-linecap: round;
     stroke-dasharray: 0.18 0.82;
@@ -342,9 +351,9 @@ worker_connections 4096;</pre>
   .stage {
     align-self: stretch;
     padding: 1.1rem;
-    border: 1px solid var(--c-border);
-    border-radius: var(--radius);
-    background: var(--c-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
   }
   .k {
     margin: 0;
@@ -352,7 +361,7 @@ worker_connections 4096;</pre>
     font-size: 0.75rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--c-paper-accent);
+    color: var(--band-accent);
   }
   .q {
     margin: 0.35rem 0 0.9rem;
@@ -362,28 +371,28 @@ worker_connections 4096;</pre>
   .stage pre {
     padding: 0.75rem;
     border-radius: 6px;
-    background: var(--c-code-bg);
-    color: var(--c-code-text);
+    background: var(--color-code-bg);
+    color: var(--color-code-text);
     font-size: 0.75rem;
     line-height: 1.7;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
   .stage .d {
-    color: var(--c-code-dim);
+    color: var(--color-code-muted);
   }
   .stage .c {
-    color: var(--c-code-change);
+    color: var(--color-code-change);
   }
   .stage .r {
     color: #ff8f8f;
   }
   .stage .a {
-    color: var(--c-code-add);
+    color: var(--color-code-add);
   }
   .arrow {
     height: 2px;
-    background: var(--c-paper-muted);
+    background: var(--band-muted);
     position: relative;
   }
   .arrow::after {
@@ -392,7 +401,7 @@ worker_connections 4096;</pre>
     right: -2px;
     top: -4px;
     border-block: 5px solid transparent;
-    border-inline-start: 7px solid var(--c-paper-muted);
+    border-inline-start: 7px solid var(--band-muted);
   }
   .stack {
     display: grid;
@@ -400,13 +409,13 @@ worker_connections 4096;</pre>
   }
   .layer {
     padding: 1.25rem;
-    border-radius: var(--radius);
-    border: 1px solid var(--c-border);
-    background: var(--c-surface);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
   }
   .layer.top {
-    border-color: var(--c-accent);
-    background: color-mix(in srgb, var(--c-mark) 30%, #fff);
+    border-color: var(--color-accent);
+    background: color-mix(in srgb, var(--band-mark) 30%, #fff);
   }
   .layer ul {
     list-style: none;
@@ -421,11 +430,11 @@ worker_connections 4096;</pre>
     font-size: 0.8125rem;
     padding: 0.35rem 0.7rem;
     border-radius: 999px;
-    border: 1px solid var(--c-border);
+    border: 1px solid var(--color-border);
     background: #fff;
   }
   .top li {
-    border-color: color-mix(in srgb, var(--c-accent) 50%, transparent);
+    border-color: color-mix(in srgb, var(--color-accent) 50%, transparent);
   }
   @media (max-width: 860px) {
     .explain {

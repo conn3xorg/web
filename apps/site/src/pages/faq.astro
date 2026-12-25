@@ -266,25 +266,24 @@ const sections = [
     align-items: center;
     gap: 1rem;
     padding: 0.5rem 0.75rem;
-    border-radius: 8px;
-    font-size: 0.9375rem;
-    color: var(--c-text-muted);
+    border-radius: var(--radius-md);
+    font-size: var(--text-small);
+    color: var(--color-text-muted);
     text-decoration: none;
     transition: background 0.15s, color 0.15s;
   }
   .cats a span {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    color: var(--c-text-muted);
+    font-size: var(--text-caption);
+    color: var(--color-text-muted);
   }
   .cats a:hover {
-    color: var(--c-text);
-    background: var(--c-surface);
+    color: var(--color-text);
+    background: var(--color-surface);
   }
   .cats a[aria-current] {
-    color: var(--c-text);
-    background: var(--c-surface);
-    box-shadow: inset 2px 0 0 var(--c-accent);
+    color: var(--color-text);
+    background: var(--color-surface);
+    box-shadow: inset 2px 0 0 var(--color-accent);
   }
   .groups {
     display: grid;
@@ -292,17 +291,18 @@ const sections = [
     max-width: 52rem;
   }
   h2 {
-    font-size: clamp(1.5rem, 3vw, 2rem);
-    font-weight: 500;
-    letter-spacing: -0.025em;
+    font-size: var(--text-h2);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-h2);
+    letter-spacing: var(--tracking-tight);
     margin: 0 0 1.25rem;
     scroll-margin-top: 6rem;
   }
   .list {
-    border-top: 1px solid var(--c-border);
+    border-top: 1px solid var(--color-border);
   }
   .qa {
-    border-bottom: 1px solid var(--c-border);
+    border-bottom: 1px solid var(--color-border);
     scroll-margin-top: 6rem;
     interpolate-size: allow-keywords;
   }
@@ -319,15 +319,15 @@ const sections = [
     display: none;
   }
   .q {
-    font-size: clamp(1.0625rem, 1.6vw, 1.1875rem);
+    font-size: var(--text-h4);
     font-weight: 500;
     line-height: 1.35;
     letter-spacing: -0.01em;
-    color: var(--c-text);
+    color: var(--color-text);
     transition: color 0.15s;
   }
   summary:hover .q {
-    color: var(--c-accent);
+    color: var(--color-accent);
   }
   /* A plus that turns into an orange cross. */
   .pm {
@@ -335,9 +335,9 @@ const sections = [
     flex: none;
     width: 2rem;
     height: 2rem;
-    border: 1px solid var(--c-border-strong);
+    border: 1px solid var(--color-border-strong);
     border-radius: 50%;
-    transition: transform 0.3s var(--ease-out), background 0.2s, border-color 0.2s;
+    transition: transform 0.3s var(--ease), background 0.2s, border-color 0.2s;
   }
   .pm::before,
   .pm::after {
@@ -347,7 +347,7 @@ const sections = [
     top: 50%;
     width: 0.75rem;
     height: 1.5px;
-    background: var(--c-text);
+    background: var(--color-text);
     translate: -50% -50%;
   }
   .pm::after {
@@ -355,19 +355,19 @@ const sections = [
   }
   .qa[open] .pm {
     transform: rotate(45deg);
-    background: var(--c-accent);
-    border-color: var(--c-accent);
+    background: var(--color-accent);
+    border-color: var(--color-accent);
   }
   .qa[open] .pm::before,
   .qa[open] .pm::after {
-    background: var(--c-accent-contrast);
+    background: var(--color-on-accent);
   }
   /* The answer slides open where the browser can animate to auto height. */
   .qa::details-content {
     block-size: 0;
     overflow: hidden;
     transition:
-      block-size 0.35s var(--ease-out),
+      block-size 0.35s var(--ease),
       content-visibility 0.35s allow-discrete;
   }
   .qa[open]::details-content {
@@ -378,7 +378,7 @@ const sections = [
     max-width: 46rem;
   }
   .a :global(p) {
-    color: var(--c-text-muted);
+    color: var(--color-text-muted);
     line-height: 1.7;
     margin: 0 0 0.9rem;
   }
@@ -386,16 +386,16 @@ const sections = [
     margin-bottom: 0;
   }
   .a :global(a) {
-    color: var(--c-link);
+    color: var(--color-link);
   }
   .a :global(code) {
     font-family: var(--font-mono);
     font-size: 0.875em;
     padding: 0.1em 0.35em;
-    border: 1px solid var(--c-border);
+    border: 1px solid var(--color-border);
     border-radius: 4px;
-    background: var(--c-surface);
-    color: var(--c-text);
+    background: var(--color-surface);
+    color: var(--color-text);
     overflow-wrap: anywhere;
   }
   @media (max-width: 860px) {
@@ -411,7 +411,7 @@ const sections = [
       gap: 0.5rem;
     }
     .cats a {
-      border: 1px solid var(--c-border);
+      border: 1px solid var(--color-border);
       border-radius: 999px;
       padding: 0.4rem 0.85rem;
     }

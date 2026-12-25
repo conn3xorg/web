@@ -4,7 +4,6 @@
 import { Font } from "astro:assets";
 import Seo from "../components/Seo.astro";
 import "@conn3x/brand/tokens.css";
-import "../brand/tokens.css";
 import "../styles/site.css";
 
 interface Props {
@@ -16,9 +15,13 @@ interface Props {
   schema?: Record<string, unknown>[];
   // The page's largest image above the fold, fetched with the HTML.
   lcpImage?: string;
+  // Its responsive sources, so the preload fetches the same file the
+  // <img> will pick instead of the largest one.
+  lcpSrcset?: string;
+  lcpSizes?: string;
 }
 
-const { lcpImage, ...props } = Astro.props;
+const { lcpImage, lcpSrcset, lcpSizes, ...props } = Astro.props;
 ---
 <!doctype html>
 <html lang="en">
@@ -37,7 +40,7 @@ const { lcpImage, ...props } = Astro.props;
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <Font cssVariable="--font-schibsted" preload />
     <Font cssVariable="--font-jetbrains" preload />
-    {lcpImage && <link rel="preload" as="image" href={lcpImage} type={lcpImage.endsWith(".webp") ? "image/webp" : undefined} fetchpriority="high" />}
+    {lcpImage && <link rel="preload" as="image" href={lcpImage} imagesrcset={lcpSrcset} imagesizes={lcpSizes} type={lcpImage.endsWith(".webp") ? "image/webp" : undefined} fetchpriority="high" />}
     <Seo {...props} />
     <slot name="head" />
     <!-- Cloudflare Web Analytics, only on the real hosts: the beacon may only report from them. -->

@@ -128,7 +128,7 @@ const date = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month:
     margin: 0;
   }
   .posts li + li {
-    border-top: 1px solid var(--c-border);
+    border-top: 1px solid var(--color-border);
   }
   .posts a {
     display: grid;
@@ -136,7 +136,7 @@ const date = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month:
     gap: 2.5rem;
     align-items: center;
     padding-block: 2rem;
-    color: var(--c-text);
+    color: var(--color-text);
     text-decoration: none;
   }
   .first a {
@@ -150,7 +150,7 @@ const date = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month:
   time {
     font-family: var(--font-mono);
     font-size: 0.8125rem;
-    color: var(--c-text-muted);
+    color: var(--color-text-muted);
   }
   h2 {
     font-size: 1.5rem;
@@ -169,19 +169,19 @@ const date = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month:
     text-underline-offset: 0.18em;
   }
   .d {
-    color: var(--c-text-muted);
+    color: var(--color-text-muted);
   }
   img {
     width: 100%;
     height: auto;
     aspect-ratio: 1200 / 630;
     object-fit: cover;
-    border: 1px solid var(--c-border);
-    border-radius: var(--radius);
-    transition: border-color 0.2s, transform 0.3s var(--ease-out);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    transition: border-color 0.2s, transform 0.3s var(--ease);
   }
   a:hover img {
-    border-color: var(--c-border-strong);
+    border-color: var(--color-border-strong);
     transform: translateY(-2px);
   }
   @media (max-width: 760px) {

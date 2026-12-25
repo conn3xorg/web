@@ -68,15 +68,15 @@ const shares = [
   }
   .toc {
     padding: 1.25rem;
-    border: 1px solid var(--c-border);
-    border-radius: var(--radius);
-    background: var(--c-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
   }
   .toc ol {
     list-style: none;
     margin: 0.9rem 0 0;
     padding: 0 0 0 0.9rem;
-    border-left: 1px solid var(--c-border);
+    border-left: 1px solid var(--color-border);
     display: grid;
     gap: 0.55rem;
   }
@@ -85,13 +85,13 @@ const shares = [
     display: block;
     font-size: 0.875rem;
     line-height: 1.4;
-    color: var(--c-text-muted);
+    color: var(--color-text-muted);
     text-decoration: none;
     transition: color 0.15s;
   }
   .toc a:hover,
   .toc a[aria-current] {
-    color: var(--c-text);
+    color: var(--color-text);
   }
   .toc a[aria-current]::before {
     content: "";
@@ -100,7 +100,7 @@ const shares = [
     top: 0;
     bottom: 0;
     width: 2px;
-    background: var(--c-accent);
+    background: var(--color-accent);
   }
   .share ul {
     list-style: none;
@@ -115,15 +115,15 @@ const shares = [
     place-items: center;
     width: 2.75rem;
     height: 2.75rem;
-    border: 1px solid var(--c-border);
+    border: 1px solid var(--color-border);
     border-radius: 8px;
-    background: var(--c-surface);
-    color: var(--c-text-muted);
-    transition: color 0.15s, border-color 0.15s, transform 0.2s var(--ease-out);
+    background: var(--color-surface);
+    color: var(--color-text-muted);
+    transition: color 0.15s, border-color 0.15s, transform 0.2s var(--ease);
   }
   .share a:hover {
-    color: var(--c-text);
-    border-color: var(--c-accent);
+    color: var(--color-text);
+    border-color: var(--color-accent);
     transform: translateY(-2px);
   }
 </style>

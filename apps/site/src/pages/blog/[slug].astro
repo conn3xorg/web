@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import { isPublished } from "../../lib/published.js";
 import { webpFor } from "../../lib/webp.js";
+import { existsSync } from "node:fs";
 import { getCollection, render } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import SiteHeader from "../../components/SiteHeader.astro";
@@ -26,8 +27,13 @@ const day = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: 
 const date = day(post.data.date);
 const updated = post.data.updated;
 const webp = webpFor(post.data.image);
+// The cover in two widths: 800px for a phone, 1200px from there up. It shows
+// at up to 48rem, so a phone needn't fetch the full-size file.
+const small = webp?.replace(/\.webp$/, "-800.webp");
+const srcset = webp && small && existsSync(`public${small}`) ? `${small} 800w, ${webp} 1200w` : undefined;
+const sizes = "(max-width: 48rem) 100vw, 48rem";
 ---
-<Base title={post.data.title} description={post.data.description} path={`/blog/${post.id}`} image={post.data.image} imageAlt={post.data.imageAlt} lcpImage={webp ?? post.data.image}>
+<Base title={post.data.title} description={post.data.description} path={`/blog/${post.id}`} image={post.data.image} imageAlt={post.data.imageAlt} lcpImage={webp ?? post.data.image} lcpSrcset={srcset} lcpSizes={srcset && sizes}>
   <a class="skip" href="#main">Skip to content</a>
   <SiteHeader />
   <main id="main" class="wrap">
@@ -40,7 +46,7 @@ const webp = webpFor(post.data.image);
       </header>
       {post.data.image && (
         <picture>
-          {webp && <source srcset={webp} type="image/webp" />}
+          {webp && <source srcset={srcset ?? webp} sizes={srcset && sizes} type="image/webp" />}
           <img class="cover" src={post.data.image} alt={post.data.imageAlt ?? ""} width="1200" height="630" fetchpriority="high" />
         </picture>
       )}
@@ -100,80 +106,75 @@ const webp = webpFor(post.data.image);
   }
 </script>
 <style>
+  /* Left-aligned, like every other page: the title, the cover and the
+     text share the left edge, and "On this page" sits to the right. */
   .post {
-    padding-block: clamp(3.5rem, 8vw, 6rem) 0;
-    font-size: 1.0625rem;
+    padding-block: var(--space-12) 0;
+    font-size: var(--text-body);
     line-height: 1.75;
   }
   .head {
-    max-width: 52rem;
-    margin-inline: auto;
-    text-align: center;
-  }
-  .head :global(.crumbs ol) {
-    justify-content: center;
+    max-width: var(--width-prose);
   }
   .head :global(.crumbs a) {
-    color: var(--c-text-muted);
+    color: var(--color-text-muted);
     text-decoration: none;
   }
   .head :global(.crumbs a:hover) {
-    color: var(--c-link);
+    color: var(--color-link);
   }
   h1 {
-    font-size: clamp(2.25rem, 5.5vw, 4rem);
-    font-weight: 500;
-    line-height: 1.05;
-    letter-spacing: -0.035em;
-    margin: 1.25rem 0 1.25rem;
+    font-size: var(--text-h1);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-h1);
+    letter-spacing: var(--tracking-tight);
+    margin: var(--space-4) 0;
     text-wrap: balance;
   }
   .desc {
-    font-size: clamp(1.0625rem, 1.8vw, 1.25rem);
-    color: var(--c-text-muted);
-    margin: 0 auto;
-    max-width: 40rem;
-    text-wrap: balance;
+    font-size: var(--text-lead);
+    line-height: var(--leading-lead);
+    color: var(--color-text-muted);
+    margin: 0;
   }
   .meta {
     display: flex;
-    justify-content: center;
-    gap: 0.6rem;
-    margin: 1.5rem 0 0;
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
-    color: var(--c-text-muted);
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: var(--space-6) 0 0;
+    font-size: var(--text-caption);
+    color: var(--color-text-muted);
   }
   .cover {
     width: 100%;
     max-width: 48rem;
     height: auto;
-    margin: clamp(2.5rem, 6vw, 4rem) auto 0;
-    border: 1px solid var(--c-border);
-    border-radius: 14px;
-    box-shadow: 0 30px 80px -30px var(--c-glow);
+    margin: var(--space-8) 0 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
   }
-  /* Text in the middle, "On this page" and sharing on the right. */
+  /* The text on the left at prose width, "On this page" and sharing to its
+     right. */
   .layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 44rem) minmax(0, 1fr);
-    column-gap: 3rem;
-    margin-top: clamp(2.5rem, 6vw, 4rem);
+    grid-template-columns: minmax(0, 44rem) minmax(0, 16rem);
+    column-gap: var(--space-12);
+    justify-content: start;
+    margin-top: var(--space-12);
   }
   .body {
-    grid-column: 2;
+    grid-column: 1;
   }
   .layout > :global(.post-aside) {
-    grid-column: 3;
+    grid-column: 2;
     position: sticky;
     top: 5.5rem;
     align-self: start;
     max-width: 16rem;
   }
-  @media (max-width: 1180px) {
+  @media (max-width: 1023px) {
     .layout {
       grid-template-columns: minmax(0, 44rem);
-      justify-content: center;
     }
     .body,
     .layout > :global(.post-aside) {
@@ -184,7 +185,7 @@ const webp = webpFor(post.data.image);
       max-width: none;
       margin-top: 3rem;
       padding-top: 2rem;
-      border-top: 1px solid var(--c-border);
+      border-top: 1px solid var(--color-border);
     }
     .layout :global(.toc) {
       display: none;
@@ -192,32 +193,34 @@ const webp = webpFor(post.data.image);
   }
   .body > :global(p:first-child) {
     font-size: 1.1875rem;
-    color: var(--c-text);
+    color: var(--color-text);
   }
   .post :global(p),
   .post :global(li) {
-    color: color-mix(in srgb, var(--c-text) 86%, var(--c-bg));
+    color: color-mix(in srgb, var(--color-text) 86%, var(--color-bg));
   }
   .post :global(h2) {
-    font-size: 1.625rem;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    margin: 3rem 0 0.75rem;
+    font-size: var(--text-h2);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-h2);
+    letter-spacing: var(--tracking-tight);
+    margin: var(--space-12) 0 var(--space-3);
   }
   .post :global(h3) {
-    font-size: 1.25rem;
-    font-weight: 600;
-    margin: 2rem 0 0.5rem;
+    font-size: var(--text-h3);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-h3);
+    margin: var(--space-8) 0 var(--space-2);
   }
   .post :global(blockquote) {
     margin: 2rem 0;
     padding-left: 1.25rem;
-    border-left: 2px solid var(--c-accent);
-    color: var(--c-text-muted);
+    border-left: 2px solid var(--color-accent);
+    color: var(--color-text-muted);
   }
   .post :global(pre) {
-    background: var(--c-code-bg);
-    color: var(--c-code-text);
+    background: var(--color-code-bg);
+    color: var(--color-code-text);
     padding: 1rem 1.25rem;
     border-radius: 8px;
     overflow-x: auto;
@@ -232,7 +235,7 @@ const webp = webpFor(post.data.image);
     font-size: 0.9em;
   }
   .post :global(a) {
-    color: var(--c-link);
+    color: var(--color-link);
   }
   /* A figure isn't laid out until it nears the screen, so its lazy image
      isn't fetched ahead of the cover. On a phone, three figures in Chrome's
@@ -250,7 +253,7 @@ const webp = webpFor(post.data.image);
     cursor: zoom-in;
   }
   .post :global(figure > a:focus-visible) {
-    outline: 3px solid var(--c-link);
+    outline: 3px solid var(--color-link);
     outline-offset: 4px;
   }
   .post :global(figure img),
@@ -259,10 +262,10 @@ const webp = webpFor(post.data.image);
     width: 100%;
     height: auto;
     border-radius: 8px;
-    background: var(--c-code-bg);
+    background: var(--color-code-bg);
   }
   .post :global(figcaption) {
-    color: var(--c-text-muted);
+    color: var(--color-text-muted);
     font-size: 0.9375rem;
     margin-top: 0.75rem;
   }
@@ -274,13 +277,13 @@ const webp = webpFor(post.data.image);
     border: 1px solid currentColor;
     border-radius: 6px;
     background: none;
-    color: var(--c-text-muted);
+    color: var(--color-text-muted);
     cursor: pointer;
   }
   .series {
     margin-top: 3rem;
     padding: 1.25rem 1.5rem;
-    border: 1px solid var(--c-border);
+    border: 1px solid var(--color-border);
     border-radius: 12px;
   }
   .series h2 {
@@ -292,13 +295,13 @@ const webp = webpFor(post.data.image);
     padding-left: 1.25rem;
   }
   .series [aria-current] {
-    color: var(--c-text-muted);
+    color: var(--color-text-muted);
   }
   .post :global(details) {
     margin: 1rem 0 2rem;
   }
   .post :global(summary) {
     cursor: pointer;
-    color: var(--c-link);
+    color: var(--color-link);
   }
 </style>

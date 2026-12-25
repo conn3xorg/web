@@ -25,7 +25,7 @@ const label = known ? `Grade: ${grade}${typeof score === "number" ? `, ${score}%
 
 <style>
   .grade-tile {
-    --g: var(--c-text-muted);
+    --g: var(--color-text-muted);
     --ring: 3px;
     --hex: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
     position: relative;
@@ -41,7 +41,7 @@ const label = known ? `Grade: ${grade}${typeof score === "number" ? `, ${score}%
     content: "";
     position: absolute;
     inset: var(--ring);
-    background: var(--c-surface);
+    background: var(--color-surface);
     clip-path: var(--hex);
   }
   .grade-tile > span {
@@ -49,14 +49,14 @@ const label = known ? `Grade: ${grade}${typeof score === "number" ? `, ${score}%
   }
   .letter {
     color: var(--g);
-    font-family: var(--font-display);
+    font-family: var(--font-sans);
     font-weight: 600;
     line-height: 1;
     letter-spacing: -0.04em;
   }
   .score {
     margin-top: 0.3rem;
-    color: var(--c-text-muted);
+    color: var(--color-text-muted);
     font-size: 0.875rem;
     font-variant-numeric: tabular-nums;
   }
@@ -84,9 +84,9 @@ const label = known ? `Grade: ${grade}${typeof score === "number" ? `, ${score}%
     font-size: 1.375rem;
     font-weight: 700;
   }
-  [data-grade="A"] { --g: var(--c-grade-a); }
-  [data-grade="B"] { --g: var(--c-grade-b); }
-  [data-grade="C"] { --g: var(--c-grade-c); }
-  [data-grade="D"] { --g: var(--c-grade-d); }
-  [data-grade="F"] { --g: var(--c-grade-f); }
+  [data-grade="A"] { --g: var(--grade-a); }
+  [data-grade="B"] { --g: var(--grade-b); }
+  [data-grade="C"] { --g: var(--grade-c); }
+  [data-grade="D"] { --g: var(--grade-d); }
+  [data-grade="F"] { --g: var(--grade-f); }
 </style>

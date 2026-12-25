@@ -78,7 +78,7 @@ const events = [
     left: 0;
     right: 0;
     height: 1px;
-    background: linear-gradient(90deg, var(--c-border-strong), var(--c-border-strong) 85%, transparent);
+    background: linear-gradient(90deg, var(--color-border-strong), var(--color-border-strong) 85%, transparent);
   }
   .timeline li {
     position: relative;
@@ -93,25 +93,25 @@ const events = [
     width: 0.9rem;
     height: 0.9rem;
     border-radius: 50%;
-    border: 2px solid var(--c-bg);
-    background: var(--c-add);
-    box-shadow: 0 0 0 1px var(--c-add);
+    border: 2px solid var(--color-bg);
+    background: var(--color-success);
+    box-shadow: 0 0 0 1px var(--color-success);
   }
   .change .dot {
-    background: var(--c-change);
-    box-shadow: 0 0 0 1px var(--c-change);
+    background: var(--color-link);
+    box-shadow: 0 0 0 1px var(--color-link);
   }
   .bad .dot {
-    background: var(--c-destroy);
-    box-shadow: 0 0 0 1px var(--c-destroy);
+    background: var(--color-danger);
+    box-shadow: 0 0 0 1px var(--color-danger);
   }
   .play .change.on .dot,
   .play .bad.on .dot {
-    animation: ping 1.6s var(--ease-out) 2;
+    animation: ping 1.6s var(--ease) 2;
   }
   @keyframes ping {
     0% {
-      box-shadow: 0 0 0 1px currentColor, 0 0 0 0 var(--c-glow);
+      box-shadow: 0 0 0 1px currentColor, 0 0 0 0 transparent;
     }
     100% {
       box-shadow: 0 0 0 1px currentColor, 0 0 0 14px transparent;
@@ -122,13 +122,13 @@ const events = [
     opacity: 0.45;
   }
   .armed .timeline li.on:not(:has(~ li.on)) .dot {
-    outline: 2px solid var(--c-accent);
+    outline: 2px solid var(--color-accent);
     outline-offset: 3px;
   }
   time {
     font-family: var(--font-mono);
     font-size: 0.75rem;
-    color: var(--c-text-muted);
+    color: var(--color-text-muted);
   }
   .timeline strong {
     font-size: 0.9375rem;
@@ -136,7 +136,7 @@ const events = [
   }
   .note {
     font-size: 0.875rem;
-    color: var(--c-text-muted);
+    color: var(--color-text-muted);
   }
   .cards {
     display: grid;
@@ -148,8 +148,8 @@ const events = [
     padding: 1rem 1.1rem;
     font-size: 0.75rem;
     line-height: 1.8;
-    color: var(--c-code-text);
-    background: var(--c-code-bg);
+    color: var(--color-code-text);
+    background: var(--color-code-bg);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     min-height: 100%;
@@ -171,13 +171,13 @@ const events = [
     display: inline;
   }
   .ln.dim {
-    color: var(--c-code-dim);
+    color: var(--color-code-muted);
   }
   .ln.chg {
-    color: var(--c-code-change);
+    color: var(--color-code-change);
   }
   .ln.add {
-    color: var(--c-code-add);
+    color: var(--color-code-add);
   }
   .hot {
     transition: background 0.4s;
@@ -191,8 +191,8 @@ const events = [
     padding: 0.05rem 0.45rem;
     border-radius: 4px;
     font-size: 0.75rem;
-    background: color-mix(in srgb, var(--c-change) 22%, transparent);
-    color: var(--c-code-change);
+    background: color-mix(in srgb, var(--color-link) 22%, transparent);
+    color: var(--color-code-change);
   }
   /* Between the hand edit and the fix, the file shows the edit. */
   .armed:has(.m-edit.on):not(:has(.m-fix.on)) .val-bad,
@@ -203,7 +203,7 @@ const events = [
     display: none;
   }
   .armed:has(.m-edit.on):not(:has(.m-fix.on)) .hot {
-    background: color-mix(in srgb, var(--c-change) 12%, transparent);
+    background: color-mix(in srgb, var(--color-link) 12%, transparent);
   }
   .badge span {
     padding: 0.1rem 0.5rem;
@@ -213,13 +213,13 @@ const events = [
   /* The badges sit on the terminal, dark in both themes, so they take the
      code panel's colours: the page's light-theme green and red are 3.5:1 there. */
   .b-ok {
-    color: var(--c-code-add);
-    border: 1px solid color-mix(in srgb, var(--c-code-add) 50%, transparent);
+    color: var(--color-code-add);
+    border: 1px solid color-mix(in srgb, var(--color-code-add) 50%, transparent);
   }
   .b-bad {
     display: none;
-    color: var(--c-code-destroy);
-    border: 1px solid color-mix(in srgb, var(--c-code-destroy) 50%, transparent);
+    color: var(--color-code-danger);
+    border: 1px solid color-mix(in srgb, var(--color-code-danger) 50%, transparent);
   }
   .armed:has(.m-fail.on):not(:has(.m-fix.on)) .b-bad {
     display: inline;
@@ -240,7 +240,7 @@ const events = [
       right: auto;
       width: 1px;
       height: auto;
-      background: var(--c-border-strong);
+      background: var(--color-border-strong);
     }
     .timeline li {
       padding-top: 0;

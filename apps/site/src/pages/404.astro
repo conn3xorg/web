@@ -5,7 +5,7 @@ import Base from "../layouts/Base.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 ---
-<Base title="Page not found · Conn3x" description="This page doesn't exist." path="/404">
+<Base title="Page not found: Conn3x" description="This page doesn't exist." path="/404">
   <a class="skip" href="#main">Skip to content</a>
   <SiteHeader />
   <main id="main" class="wrap missing">
@@ -20,7 +20,7 @@ import SiteFooter from "../components/SiteFooter.astro";
 
 <style>
   .missing {
-    padding-block: clamp(4rem, 12vw, 8rem);
+    padding-block: var(--space-16) var(--space-24);
     min-height: 50vh;
   }
   .code::before {
@@ -30,23 +30,21 @@ import SiteFooter from "../components/SiteFooter.astro";
     display: block;
     margin: 0;
     font-family: var(--font-mono);
-    font-size: clamp(5rem, 16vw, 10rem);
-    font-weight: 600;
+    font-size: var(--text-display);
+    font-weight: var(--weight-semibold);
     line-height: 1;
-    letter-spacing: -0.06em;
-    color: transparent;
-    background: linear-gradient(180deg, var(--c-accent), transparent 95%);
-    -webkit-background-clip: text;
-    background-clip: text;
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text-subtle);
   }
   h1 {
-    font-size: clamp(2.25rem, 5vw, 3.5rem);
-    font-weight: 500;
-    letter-spacing: -0.03em;
-    margin: 1rem 0 1rem;
+    font-size: var(--text-h1);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-h1);
+    letter-spacing: var(--tracking-tight);
+    margin: var(--space-4) 0;
   }
   p {
-    color: var(--c-text-muted);
+    color: var(--color-text-muted);
     max-width: 36rem;
   }
   .go {
