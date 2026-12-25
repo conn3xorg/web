@@ -164,9 +164,16 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
+      # Headless Chrome reports a light colour scheme, and a first visit
+      # follows it, so the mobile and desktop runs test the light theme.
+      # The dark run asks for dark (preferredColorScheme=0), so both
+      # themes have to stay at 100.
       - name: Lighthouse (mobile)
         working-directory: apps/site
         run: pnpm exec lhci autorun --config=lighthouserc.mobile.json
+      - name: Lighthouse (mobile, dark theme)
+        working-directory: apps/site
+        run: pnpm exec lhci autorun --config=lighthouserc.dark.json
       - name: Lighthouse (desktop)
         working-directory: apps/site
         run: pnpm exec lhci autorun --config=lighthouserc.json

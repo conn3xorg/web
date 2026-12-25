@@ -50,7 +50,7 @@ const text = [
   ]),
   ["--color-on-accent", "--color-accent"], ["--color-on-action", "--color-action"],
   ["--color-code-text", "--color-code-bg"], ["--color-code-muted", "--color-code-bg"],
-  ["--color-code-add", "--color-code-bg"], ["--color-code-change", "--color-code-bg"],
+  ["--color-code-add", "--color-code-bg"], ["--color-code-change", "--color-code-bg"], ["--color-code-danger", "--color-code-bg"],
   // GradeTile: the letter on the tile's face, and its ring against the page.
   ...["a", "b", "c", "d", "f"].flatMap((g) => [[`--grade-${g}`, "--color-surface"], [`--grade-${g}`, "--color-bg"]]),
 ];
@@ -78,7 +78,7 @@ for (const [name, v] of Object.entries(vars)) {
 // still live in the site's compatibility layer, the same in both themes.
 const site = readFileSync(new URL("../apps/site/src/brand/tokens.css", import.meta.url), "utf8");
 const paper = Object.fromEntries([...site.matchAll(/(--c-(?:paper[\w-]*|mark)):\s*(#[0-9a-fA-F]{6})/g)].map((m) => [m[1], m[2]]));
-for (const [fg, bg] of [["--c-paper-text", "--c-paper"], ["--c-paper-muted", "--c-paper"], ["--c-paper-text", "--c-mark"]]) {
+for (const [fg, bg] of [["--c-paper-text", "--c-paper"], ["--c-paper-muted", "--c-paper"], ["--c-paper-text", "--c-mark"], ["--c-paper-accent", "--c-paper"], ["--c-paper-accent", "--c-paper-raised"]]) {
   test(`band: ${fg} on ${bg} is at least 4.5:1`, () => {
     assert.ok(paper[fg] && paper[bg], `missing ${fg} or ${bg}`);
     const r = ratio(paper[fg], paper[bg]);

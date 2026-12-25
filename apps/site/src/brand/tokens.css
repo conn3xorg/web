@@ -34,6 +34,7 @@
   --c-code-text: var(--color-code-text);
   --c-code-add: var(--color-code-add);
   --c-code-change: var(--color-code-change);
+  --c-code-destroy: var(--color-code-danger);
   --c-code-dim: var(--color-code-muted);
   --c-grade-a: var(--grade-a);
   --c-grade-b: var(--grade-b);
@@ -50,6 +51,8 @@
   --c-paper-border: #ded8cb;
   --c-paper-text: #13233a;
   --c-paper-muted: #55606f;
+  /* Small orange text on the band: the theme accent is 2.5 to 3.3:1 there. */
+  --c-paper-accent: #b8430b;
   --c-mark: #ffc9a3;
 
   --font-display: var(--font-sans);

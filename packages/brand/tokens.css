@@ -92,6 +92,7 @@
   --color-code-border: var(--ink-800);
   --color-code-add: var(--green-400);
   --color-code-change: var(--orange-400);
+  --color-code-danger: var(--red-400);
 
   /* Component ------------------------------------------------------------ */
   --grade-a: var(--green-400);

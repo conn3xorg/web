@@ -210,14 +210,16 @@ const events = [
     border-radius: 999px;
     font-size: 0.75rem;
   }
+  /* The badges sit on the terminal, dark in both themes, so they take the
+     code panel's colours: the page's light-theme green and red are 3.5:1 there. */
   .b-ok {
-    color: var(--c-add);
-    border: 1px solid color-mix(in srgb, var(--c-add) 50%, transparent);
+    color: var(--c-code-add);
+    border: 1px solid color-mix(in srgb, var(--c-code-add) 50%, transparent);
   }
   .b-bad {
     display: none;
-    color: var(--c-destroy);
-    border: 1px solid color-mix(in srgb, var(--c-destroy) 50%, transparent);
+    color: var(--c-code-destroy);
+    border: 1px solid color-mix(in srgb, var(--c-code-destroy) 50%, transparent);
   }
   .armed:has(.m-fail.on):not(:has(.m-fix.on)) .b-bad {
     display: inline;
