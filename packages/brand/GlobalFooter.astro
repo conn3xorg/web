@@ -35,7 +35,10 @@ const year = new Date().getFullYear();
 </footer>
 
 <style>
+  /* Columns follow the footer's own width, not the window's: in the docs
+     it sits between the sidebar and "On this page". */
   .c3-footer {
+    container-type: inline-size;
     border-top: 1px solid var(--color-border);
     background: var(--color-surface);
     color: var(--color-text-muted);
@@ -103,7 +106,7 @@ const year = new Date().getFullYear();
   .nowrap {
     white-space: nowrap;
   }
-  @media (max-width: 1023px) {
+  @container (max-width: 63.99rem) {
     .top {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
@@ -111,7 +114,7 @@ const year = new Date().getFullYear();
       grid-column: 1 / -1;
     }
   }
-  @media (max-width: 599px) {
+  @container (max-width: 37.49rem) {
     .top {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }

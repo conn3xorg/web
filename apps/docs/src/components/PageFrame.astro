@@ -24,4 +24,16 @@ import GlobalFooter from "@conn3x/brand/GlobalFooter.astro";
       margin-inline-start: var(--sl-sidebar-width);
     }
   }
+  /* "On this page" is fixed to the full window height from 72rem, so the
+     footer leaves its column free rather than covering the lower links.
+     The width is Starlight's for that column, with the window standing in
+     for the main frame. */
+  @media (min-width: 72rem) {
+    :global([data-has-sidebar][data-has-toc]) .c3-docs-footer {
+      margin-inline-end: max(
+        var(--sl-sidebar-width),
+        calc(var(--sl-sidebar-width) + (100vw - 2 * var(--sl-sidebar-width) - var(--sl-content-width)) / 2)
+      );
+    }
+  }
 </style>

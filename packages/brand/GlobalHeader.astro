@@ -27,6 +27,7 @@ const to = (href: string) => local(href, origin);
       <a href={to(l.href)} aria-current={l.id === current ? "page" : undefined}>{l.label}</a>
     ))}
   </nav>
+  {here === "docs" && <a class="site" href={SITE}>conn3x.org</a>}
   <div class="search"><slot name="search" /></div>
   <div class="end">
     <ThemeToggle storageKey={here === "site" ? "theme" : "starlight-theme"} />
@@ -120,13 +121,30 @@ const to = (href: string) => local(href, origin);
   .c3-btn:hover {
     filter: brightness(1.08);
   }
+  /* On the docs, where the main links don't fit, one link stands in for
+     them; the menu drawer lists them all on a phone. */
+  .site {
+    display: none;
+    flex: none;
+    font-size: var(--text-small);
+    font-weight: var(--weight-medium);
+    color: var(--color-text-muted);
+    text-decoration: none;
+  }
+  .site:hover {
+    color: var(--color-text);
+  }
   @media (max-width: 1023px) {
     .links {
       display: none;
     }
+    .site {
+      display: block;
+    }
   }
   @media (max-width: 767px) {
     .section,
+    .site,
     .gh {
       display: none;
     }
