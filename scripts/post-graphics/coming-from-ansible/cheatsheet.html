@@ -37,26 +37,26 @@
 </head>
 <body class="grid-light">
 <div class="page">
-  <span class="label"><b>CONN3X V0.4.0</b> · COMING FROM ANSIBLE</span>
+  <span class="label"><b>Conn3x v0.4.0</b> · Coming from Ansible</span>
   <h1>Ansible to Conn3x</h1>
   <p class="lede">What each part of a playbook becomes in a circuit, and which of them <code style="font-family: var(--mono); font-size: 0.85em;">conn3x convert ansible</code> writes for you.</p>
   <div class="legend">
-    <span><i class="tag auto">CONVERTS</i> written for you</span>
-    <span><i class="tag you">BY HAND</i> marked TODO(convert), with the reason</span>
+    <span><i class="tag auto">Converts</i> written for you</span>
+    <span><i class="tag you">By hand</i> marked TODO(convert), with the reason</span>
   </div>
 
-  <div class="head"><span>ANSIBLE</span><span class="c">CONN3X</span><span></span></div>
+  <div class="head"><span>Ansible</span><span class="c">Conn3x</span><span></span></div>
 
   <div class="row"><div><h3>Play, hosts and inventory</h3><p>Groups, ansible_host, ansible_user</p></div>
 <pre>circuit "app" {
   hosts = { app1 = "203.0.113.21" }
   ssh { user = "deploy" }
-}</pre><i class="tag auto">CONVERTS</i></div>
+}</pre><i class="tag auto">Converts</i></div>
 
   <div class="row"><div><h3>Tasks, in order</h3><p>package, service, user, copy, lineinfile and more</p></div>
 <pre>step "nginx" {
   package { name = "nginx" }
-}</pre><i class="tag auto">CONVERTS</i></div>
+}</pre><i class="tag auto">Converts</i></div>
 
   <div class="row"><div><h3>notify and handlers</h3><p>Service restarts and reloads</p></div>
 <pre>notify = [handler.reload]
@@ -65,44 +65,44 @@ handler "reload" {
     name   = "nginx"
     action = "reload"
   }
-}</pre><i class="tag auto">CONVERTS</i></div>
+}</pre><i class="tag auto">Converts</i></div>
 
   <div class="row"><div><h3>become: true</h3><p>sudo for every step</p></div>
-<pre>ssh { become = true }</pre><i class="tag auto">CONVERTS</i></div>
+<pre>ssh { become = true }</pre><i class="tag auto">Converts</i></div>
 
   <div class="row"><div><h3>loop over a plain list</h3><p>with {{ item }}</p></div>
 <pre>for_each = ["git", "jq"]
-package { name = item.value }</pre><i class="tag auto">CONVERTS</i></div>
+package { name = item.value }</pre><i class="tag auto">Converts</i></div>
 
   <div class="row"><div><h3>--check --diff</h3><p>A separate dry run</p></div>
 <pre># reads the hosts, every time
-conn3x plan</pre><i class="tag auto">BUILT IN</i></div>
+conn3x plan</pre><i class="tag auto">Built in</i></div>
 
   <div class="row"><div><h3>Jinja templates</h3><p>{{ var }} and {% if %}</p></div>
 <pre># rewrite as ${var} and %{ if }
 template {
   source      = "app.env.tftpl"
   destination = "/etc/app/app.env"
-}</pre><i class="tag you">BY HAND</i></div>
+}</pre><i class="tag you">By hand</i></div>
 
   <div class="row"><div><h3>when and register</h3><p>Decisions while it runs</p></div>
 <pre># decide at plan time, often by
-# which hosts a circuit covers</pre><i class="tag you">BY HAND</i></div>
+# which hosts a circuit covers</pre><i class="tag you">By hand</i></div>
 
   <div class="row"><div><h3>Loops over variables or dicts</h3><p>loop: "{{ users }}", item.name</p></div>
 <pre>for_each = { alice = "wheel" }
-user { name = item.key }</pre><i class="tag you">BY HAND</i></div>
+user { name = item.key }</pre><i class="tag you">By hand</i></div>
 
   <div class="row"><div><h3>command on every run</h3><p>No creates or removes</p></div>
 <pre>command {
   command = "make -C /srv/site"
   creates = "/srv/site/public"
-}</pre><i class="tag you">BY HAND</i></div>
+}</pre><i class="tag you">By hand</i></div>
 </div>
 
 <div class="foot">
   <div>
-    <span class="k">TRY IT ON YOUR PLAYBOOK</span>
+    <span class="k">Try it on your playbook</span>
     <h2>It converts what it can prove, and tells you the rest.</h2>
     <p>Exits 3 while anything is left, so CI can count it down to zero.</p>
   </div>

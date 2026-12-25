@@ -6,7 +6,7 @@
 // redirects for the short URLs people try.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const read = (p) => readFileSync(p, "utf8");
@@ -31,8 +31,13 @@ test("the provider claim says how providers run and names the tested clouds", ()
   }
 });
 
-test("the home diagram doesn't claim any provider", () => {
-  assert.doesNotMatch(read("apps/site/src/components/home/Band.astro"), OLD_CLAIM);
+// The old band diagram once said "any provider". The homepage's diagrams
+// live in its hero and components now; none may claim a provider either.
+test("the homepage and its diagrams don't claim any provider", () => {
+  const dir = "apps/site/src/components/home";
+  for (const f of ["apps/site/src/pages/index.astro", ...readdirSync(dir).map((n) => join(dir, n))]) {
+    assert.doesNotMatch(read(f), OLD_CLAIM, f);
+  }
 });
 
 test("the hero has no marquee, only what's tested", () => {

@@ -44,12 +44,12 @@
 </head>
 <body class="grid-light">
 <div class="page">
-  <span class="label"><b>CONN3X</b> · CIRCUIT-OLLAMA · CIRCUIT-QDRANT</span>
+  <span class="label"><b>Conn3x</b> · circuit-ollama · circuit-qdrant</span>
   <h1>What one apply builds</h1>
   <p class="lede">A droplet, locked down to SSH, running a local model and a vector database that only listen on <code>127.0.0.1</code>. Your laptop reaches them through a tunnel.</p>
   <div class="map">
     <div class="node">
-      <span class="k">YOUR LAPTOP</span>
+      <span class="k">Your laptop</span>
       <h2>The tunnel</h2>
       <p><code>localhost:11434</code> is Ollama, <code>localhost:6333</code> is Qdrant.</p>
 <pre>$(conn3x output \
@@ -57,16 +57,16 @@
     </div>
     <div class="wire"><span class="arrow">→</span>SSH :22<br>from<br>admin_cidrs</div>
     <div class="cloud">
-      <span class="k">DIGITALOCEAN CLOUD FIREWALL · SSH FROM admin_cidrs, NOTHING ELSE</span>
+      <span class="k">DigitalOcean cloud firewall · SSH from admin_cidrs, nothing else</span>
       <div class="droplet">
-        <span class="k">UBUNTU 24.04 DROPLET · s-2vcpu-4gb · $24 A MONTH</span>
+        <span class="k">Ubuntu 24.04 Droplet · s-2vcpu-4gb · $24 a month</span>
         <div class="layers">
           <div class="layer"><b>baseline</b>chrony, time zone, key-only SSH</div>
           <div class="layer"><b>hardening</b>Tighter SSH and kernel; tunnels by <code>-L</code> only</div>
           <div class="layer"><b>firewall</b>ufw denies all incoming but SSH</div>
         </div>
         <div class="lo">
-          <span class="k">LOOPBACK ONLY · 127.0.0.1</span>
+          <span class="k">Loopback only · 127.0.0.1</span>
           <div class="svcs">
             <div class="svc"><h3>Ollama<span>:11434</span></h3><p><code>nomic-embed-text</code> makes the vectors, <code>qwen2.5:0.5b</code> answers.</p></div>
             <div class="svc"><h3>Qdrant<span>:6333</span></h3><p>Stores and searches the vectors. Every request needs its API key.</p></div>
