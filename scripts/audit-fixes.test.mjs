@@ -99,3 +99,17 @@ test("short URLs redirect to pages that exist", { skip: unbuilt }, () => {
     }
   }
 });
+
+test("blog posts and the graphics rendered for them don't make the old provider claim", () => {
+  // A re-render or a new post copied from an old one would bring the claim back without touching any page above.
+  const roots = [["scripts/post-graphics", /\.html$/], ["apps/site/src/content/blog", /\.mdx?$/]];
+  let seen = 0;
+  for (const [root, ext] of roots) {
+    for (const f of readdirSync(root, { recursive: true })) {
+      if (!ext.test(f)) continue;
+      seen++;
+      assert.doesNotMatch(read(join(root, f)), OLD_CLAIM, join(root, f));
+    }
+  }
+  assert.ok(seen > 50, `only ${seen} sources found`);
+});

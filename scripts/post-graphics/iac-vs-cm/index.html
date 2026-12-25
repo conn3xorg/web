@@ -64,33 +64,33 @@
 </head>
 <body class="grid-dark">
 <div class="glow" id="glow"></div>
-<div class="bar"><span><b>CONN3X</b> · V0.6.2 · OPEN SOURCE</span><span id="count">Q&amp;A</span></div>
+<div class="bar"><span><b>Conn3x</b> · v0.6.2 · Open source</span><span id="count">Q&amp;A</span></div>
 
 <section class="scene" data-from="0" data-to="5.5">
-  <span class="kicker" data-in="0.2" data-sfx="maximize_006">THE QUESTION WE GET MOST</span>
+  <span class="kicker" data-in="0.2" data-sfx="maximize_006">The question we get most</span>
   <h1 class="q" data-words="0.6,0.16" data-sfx-words="click3">Provisioning is declarative. Host config is procedural.</h1>
   <h1 class="q2 a" data-pop="3.0" data-sfx="question_001">So how is that one tool?</h1>
 </section>
 
 <section class="scene" data-from="5.5" data-to="11.5" data-sfx-at="5.5" data-sfx="whoosh">
-  <span class="kicker" data-in="5.8">THE REAL FIGHT</span>
+  <span class="kicker" data-in="5.8">The real fight</span>
   <h1 class="never" data-in="6.0">It was never<br><span class="strike" data-strike="7.0" data-sfx="drop_002">declarative vs procedural.</span></h1>
   <p class="cap" data-in="7.8">It was two tools, each with its own picture of the world.</p>
   <div class="fight">
-    <div class="tool" data-pop="8.4" data-sfx="pluck_001">terraform<em>KNOWS WHAT IT BUILT</em></div>
+    <div class="tool" data-pop="8.4" data-sfx="pluck_001">terraform<em>Knows what it built</em></div>
     <div class="link" data-in="9.0"><span class="lbl">inventory.ini</span><span class="x" data-pop="9.9" data-sfx="error_005">×</span></div>
     <div class="tool" data-pop="8.7" data-sfx="pluck_001">ansible<em>KNOWS WHAT'S ON THE BOX</em></div>
   </div>
 </section>
 
 <section class="scene" data-from="11.5" data-to="18" data-sfx-at="11.5" data-sfx="whoosh">
-  <span class="kicker" data-in="11.8">IN CONN3X</span>
+  <span class="kicker" data-in="11.8">In Conn3x</span>
   <h1 data-in="12.0">A host setting is <span class="a">a resource.</span></h1>
   <div class="graph">
-    <div class="node" data-pop="13.0" data-sfx="click_002"><b></b>digitalocean_droplet.web<em>CLOUD</em></div>
-    <div class="node" data-pop="13.5" data-sfx="click_002"><b></b>digitalocean_record.www<em>CLOUD</em></div>
-    <div class="node host" data-pop="14.0" data-sfx="click_002"><b></b>/etc/nginx/nginx.conf<em>READ · PLAN · APPLY</em></div>
-    <div class="node host" data-pop="14.5" data-sfx="click_002"><b></b>service nginx<em>READ · PLAN · APPLY</em></div>
+    <div class="node" data-pop="13.0" data-sfx="click_002"><b></b>digitalocean_droplet.web<em>Cloud</em></div>
+    <div class="node" data-pop="13.5" data-sfx="click_002"><b></b>digitalocean_record.www<em>Cloud</em></div>
+    <div class="node host" data-pop="14.0" data-sfx="click_002"><b></b>/etc/nginx/nginx.conf<em>Read · plan · apply</em></div>
+    <div class="node host" data-pop="14.5" data-sfx="click_002"><b></b>service nginx<em>Read · plan · apply</em></div>
   </div>
   <div class="chips">
     <span class="chip" data-pop="15.6" data-sfx="switch_007">One graph</span>
@@ -100,12 +100,12 @@
 </section>
 
 <section class="scene s3" data-from="18" data-to="24.5" data-sfx-at="18" data-sfx="whoosh">
-  <span class="kicker" data-in="18.3">ONE DIFF</span>
+  <span class="kicker" data-in="18.3">One diff</span>
   <h1 data-in="18.5">The new droplet and the line in nginx.conf, <span class="a">side by side.</span></h1>
   <pre><span class="p">$</span> conn3x plan
 <span data-in="19.3" data-sfx="click3"><span class="add">+</span> digitalocean_droplet.web[2]</span>
 <span data-in="19.6" data-sfx="click3"><span class="add">+</span> conn3x_file.web__nginx["web-2"]</span>
-<span data-in="20.1" data-sfx="click3"><span class="chg">~</span> conn3x_file.web__nginx["web-0"]</span><span class="tag" data-pop="21.6" data-sfx="drop_002">EDITED BY HAND</span>
+<span data-in="20.1" data-sfx="click3"><span class="chg">~</span> conn3x_file.web__nginx["web-0"]</span><span class="tag" data-pop="21.6" data-sfx="drop_002">Edited by hand</span>
 <span data-in="20.5" data-sfx="click3">    <span class="del">- worker_connections 512;</span></span>
 <span data-in="20.8" data-sfx="click3">    <span class="add">+ worker_connections 1024;</span></span>
 
