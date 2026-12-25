@@ -48,29 +48,15 @@ const H = heading;
     color: var(--c-text);
     text-decoration: none;
     overflow: hidden;
-    transition: border-color 0.2s, transform 0.25s var(--ease-out);
-  }
-  .card::after {
-    content: "";
-    position: absolute;
-    inset: auto -30% -60% auto;
-    width: 70%;
-    aspect-ratio: 1;
-    background: radial-gradient(circle, var(--c-glow), transparent 65%);
-    opacity: 0;
-    transition: opacity 0.3s;
-    pointer-events: none;
+    transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
   }
   .card:hover {
-    border-color: var(--c-border-strong);
-    transform: translateY(-3px);
+    border-color: var(--color-border-strong);
+    box-shadow: var(--shadow-1);
   }
   .card:focus-visible {
-    outline: 2px solid var(--c-accent);
+    outline: 2px solid var(--color-focus);
     outline-offset: 3px;
-  }
-  .card:hover::after {
-    opacity: 1;
   }
   .mark {
     width: 2.75rem;
@@ -79,33 +65,9 @@ const H = heading;
   }
   circle {
     fill: var(--c-accent);
-    transition: opacity 0.3s;
   }
   circle:nth-child(3n) {
     opacity: 0.45;
-  }
-  .card:hover circle {
-    animation: blink 1.2s steps(2, jump-none) infinite;
-  }
-  .card:hover circle:nth-child(2n) {
-    animation-delay: 0.3s;
-  }
-  .card:hover circle:nth-child(3n) {
-    animation-delay: 0.6s;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .card,
-    .card:hover {
-      transform: none;
-    }
-    .card:hover circle {
-      animation: none;
-    }
-  }
-  @keyframes blink {
-    50% {
-      opacity: 0.25;
-    }
   }
   .corner {
     position: absolute;

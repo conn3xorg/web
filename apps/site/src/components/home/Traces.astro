@@ -5,7 +5,10 @@
 // The hero's backdrop: a faint honeycomb built from the mark's geometry
 // (flat edges and 120-degree turns), with signals running along a few
 // traces and landing on orange nodes. Decorative, so it's hidden from
-// assistive tech, and still under reduced motion.
+// assistive tech. It's still under reduced motion, and the hero's pause
+// button stops it (data-motion="paused" on the root, from layouts/Base).
+// It's the one looping animation on the site, so it must stay pausable
+// (WCAG 2.2.2).
 
 const e = 26; // edge length
 const h = Math.sqrt(3) * e;
@@ -119,6 +122,10 @@ const tile = `M0 ${h / 2}L${e / 2} 0H${1.5 * e}L${2 * e} ${h / 2}H${3 * e}M${2 *
     .traces .trace:nth-child(2n) .node {
       animation-delay: -1.3s;
     }
+  }
+  :root[data-motion="paused"] .traces .pulse,
+  :root[data-motion="paused"] .traces .node {
+    animation-play-state: paused;
   }
   @keyframes run {
     from {
