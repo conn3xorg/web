@@ -228,8 +228,18 @@ const counted = Object.values(import.meta.glob<{ default: Circuit }>("../../data
   :global(.js) .tabs {
     display: flex;
   }
+  /* With script, the panes share one grid cell, so the panel is as tall as
+     the longest command and switching tabs moves nothing around it. */
+  :global(.js) .install {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :global(.js) .pane {
+    grid-row: 2;
+    grid-column: 1;
+  }
   :global(.js) .pane:not(.on) {
-    display: none;
+    visibility: hidden;
   }
   .tablist {
     display: flex;

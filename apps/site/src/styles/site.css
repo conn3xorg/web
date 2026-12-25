@@ -57,10 +57,6 @@ svg {
   margin-inline: auto;
 }
 
-/* The home page ends on its own closing band. */
-main.home + .site-footer {
-  margin-top: 0;
-}
 
 .skip {
   position: absolute;

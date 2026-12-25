@@ -8,21 +8,39 @@ import Base from "../../layouts/Base.astro";
 import SiteHeader from "../../components/SiteHeader.astro";
 import SiteFooter from "../../components/SiteFooter.astro";
 import PageHero from "../../components/PageHero.astro";
+import type { GetStaticPaths, Page } from "astro";
+import type { CollectionEntry } from "astro:content";
 
-const posts = (await getCollection("blog", (p) => isPublished(p))).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+// The newest ten posts at /blog, then /blog/2, /blog/3 and on. Page 1 has
+// no /blog/1 (public/_redirects sends it to /blog). RSS stays the whole feed.
+export const getStaticPaths = (async ({ paginate }) => {
+  const posts = (await getCollection("blog", (p) => isPublished(p))).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  return paginate(posts, { pageSize: 10 });
+}) satisfies GetStaticPaths;
+
+const { page } = Astro.props as { page: Page<CollectionEntry<"blog">> };
+const posts = page.data;
+const first = page.currentPage === 1;
+const title = first ? "Blog: Conn3x" : `Blog, page ${page.currentPage}: Conn3x`;
+const path = first ? "/blog" : `/blog/${page.currentPage}`;
+const href = (n: number) => (n === 1 ? "/blog" : `/blog/${n}`);
 const date = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 ---
-<Base title="Blog: Conn3x" description="Releases and notes from building Conn3x in public." path="/blog">
+<Base title={title} description={first ? "Releases and notes from building Conn3x in public." : `Releases and notes from building Conn3x in public, page ${page.currentPage} of ${page.lastPage}.`} path={path}>
+  <Fragment slot="head">
+    {page.url.prev && <link rel="prev" href={href(page.currentPage - 1)} />}
+    {page.url.next && <link rel="next" href={href(page.currentPage + 1)} />}
+  </Fragment>
   <a class="skip" href="#main">Skip to content</a>
   <SiteHeader />
   <main id="main">
-    <PageHero title="Blog">
+    <PageHero title={first ? "Blog" : `Blog, page ${page.currentPage}`}>
       <p>Releases, measurements and engineering notes from building Conn3x. <a href="/rss.xml">RSS</a></p>
     </PageHero>
     <div class="wrap blog">
     <ol class="posts">
       {posts.map((p, i) => (
-        <li class:list={{ first: i === 0 }}>
+        <li class:list={{ first: first && i === 0 }}>
           <a href={`/blog/${p.id}`}>
             <span class="text">
               <time datetime={p.data.date.toISOString().slice(0, 10)}>{date(p.data.date)}</time>
@@ -33,17 +51,74 @@ const date = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month:
                 fonts on a phone, where the largest paint is the first post's text. */}
             <picture>
               {webpFor(p.data.image ?? "/og.png") && <source srcset={`${webpFor(p.data.image ?? "/og.png")!.replace(/\.webp$/, "-800.webp")} 800w, ${webpFor(p.data.image ?? "/og.png")} 1200w`} sizes="(max-width: 48rem) 100vw, 18rem" type="image/webp" />}
-              <img src={p.data.image ?? "/og.png"} alt="" width="1200" height="630" loading={i < 1 ? "eager" : "lazy"} decoding="async" />
+              <img src={p.data.image ?? "/og.png"} alt="" width="1200" height="630" loading={first && i < 1 ? "eager" : "lazy"} decoding="async" />
             </picture>
           </a>
         </li>
       ))}
     </ol>
+    {page.lastPage > 1 && (
+      <nav class="pages" aria-label="Blog pages">
+        {page.url.prev ? <a class="step" href={href(page.currentPage - 1)} rel="prev">Previous</a> : <span class="step" aria-hidden="true"></span>}
+        <ol>
+          {Array.from({ length: page.lastPage }, (_, i) => i + 1).map((n) => (
+            <li>{n === page.currentPage ? <a href={href(n)} aria-current="page">{n}</a> : <a href={href(n)}>{n}</a>}</li>
+          ))}
+        </ol>
+        {page.url.next ? <a class="step" href={href(page.currentPage + 1)} rel="next">Next</a> : <span class="step" aria-hidden="true"></span>}
+      </nav>
+    )}
     </div>
   </main>
   <SiteFooter />
 </Base>
 <style>
+  .pages {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-top: var(--space-12);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--color-border);
+    font-size: var(--text-small);
+  }
+  .pages ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+  }
+  .pages a {
+    display: inline-grid;
+    place-items: center;
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-md);
+    color: var(--color-link);
+    text-decoration: none;
+  }
+  .pages a:hover {
+    background: var(--color-surface);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .pages a[aria-current="page"] {
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-weight: var(--weight-semibold);
+    box-shadow: inset 0 0 0 1px var(--color-border-control);
+  }
+  .pages .step {
+    min-width: 6rem;
+  }
+  .pages .step:last-child {
+    text-align: right;
+    justify-items: end;
+  }
   .blog {
     padding-block: clamp(2.5rem, 6vw, 4rem) 0;
   }
