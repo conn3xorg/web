@@ -2,13 +2,20 @@
 // Copyright (c) The Conn3x Authors
 // SPDX-License-Identifier: MPL-2.0
 
-// Starlight's header with the section tabs under it on wide screens. The
-// header's height (--sl-nav-height) grows to fit them in styles/brand.css.
-import Default from "@astrojs/starlight/components/Header.astro";
+// The header conn3x.org uses, from packages/brand, with Starlight's search
+// in its slot and the section tabs under it on wide screens. The lockup
+// goes to conn3x.org, "Docs" to the docs home. The header's height
+// (--sl-nav-height) grows to fit the tabs in styles/brand.css.
+import GlobalHeader from "@conn3x/brand/GlobalHeader.astro";
+import Search from "virtual:starlight/components/Search";
 import SectionTabs from "./SectionTabs.astro";
 ---
 <div class="stack">
-  <div class="top"><Default /></div>
+  <div class="top">
+    <GlobalHeader here="docs" current="docs">
+      <Search slot="search" />
+    </GlobalHeader>
+  </div>
   <div class="row"><SectionTabs variant="tabs" /></div>
 </div>
 

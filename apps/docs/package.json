@@ -10,7 +10,8 @@
   },
   "dependencies": {
     "@astrojs/starlight": "0.43.4",
-    "astro": "7.5.3"
+    "astro": "7.5.3",
+    "@conn3x/brand": "workspace:*"
   },
   "devDependencies": {
     "wrangler": "4.176.2"

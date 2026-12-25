@@ -1,241 +1,106 @@
 ---
 // Copyright (c) The Conn3x Authors
 // SPDX-License-Identifier: MPL-2.0
+
+// The site's header: the latest post, then the shared header bar from
+// packages/brand, sticky, with a menu for narrow screens.
 import { getCollection } from "astro:content";
 import { isPublished } from "../lib/published.js";
-import markDark from "../brand/mark-dark.svg?raw";
+import GlobalHeader from "@conn3x/brand/GlobalHeader.astro";
+import { SITE, REPO, primary, local } from "@conn3x/brand/nav.mjs";
 
-// The lockup as the mark plus live text in the brand face: crisper than
-// glyph outlines at header size, and much lighter. The mark is drawn in the
-// text colour, so one copy serves both themes; the node keeps the accent.
-const mark = markDark
-  .replaceAll("#e6ecf3", "currentColor")
-  .replace('fill="#ff7a2e"', 'fill="var(--c-accent)"')
-  .replace(' aria-label="Conn3x"', ' aria-hidden="true"');
-
-const repo = "https://github.com/conn3xorg/conn3x";
-const links = [
-  ["Circuits", "/circuits"],
-  ["Builder", "/build"],
-  ["Providers", "/providers"],
-  ["Docs", "https://docs.conn3x.org"],
-  ["Blog", "/blog"],
-  ["Community", "/community"],
-];
+interface Props {
+  // The id of the main link to mark as current, such as "circuits".
+  current?: string;
+}
+const { current } = Astro.props;
 const [latest] = (await getCollection("blog", (p) => isPublished(p)))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-
 ---
 {latest && (
-  <a class="announce" href={`/blog/${latest.id}`}>
-    <span class="dot" aria-hidden="true"></span>
-    <span class="t">{latest.data.title}</span>
-    <span class="go" aria-hidden="true">→</span>
-  </a>
+  <aside class="announce" aria-label="Latest post">
+    <a href={`/blog/${latest.id}`}>
+      <span class="k">New post</span>
+      <span class="t">{latest.data.title}</span>
+    </a>
+  </aside>
 )}
 <header class="site-header">
   <div class="wrap bar">
-    <a class="brand draw" href="/" aria-label="Conn3x home">
-      <span class="logo"><span class="mk" set:html={mark} /><span class="word">Conn3x</span></span>
-    </a>
-    <nav class="links" aria-label="Main">
-      {links.map(([t, h]) => <a href={h}>{t}</a>)}
-    </nav>
-    <div class="actions">
-      <a class="btn btn-ghost gh" href={repo}>
-        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M8 .6l2.2 4.6 5 .7-3.6 3.5.9 5L8 12 3.5 14.4l.9-5L.8 5.9l5-.7z"/></svg>
-        Star on GitHub
-      </a>
-      <a class="btn start" href="https://docs.conn3x.org/tutorials/try-locally">Try it locally</a>
-      <details class="menu">
+    <GlobalHeader here="site" current={current}>
+      <details class="menu" slot="menu">
         <summary aria-label="Menu"><span></span><span></span></summary>
         <nav aria-label="Menu">
-          {links.map(([t, h]) => <a href={h}>{t}</a>)}
-          <a href={repo}>GitHub</a>
+          {primary.map((l) => <a href={local(l.href, SITE)}>{l.label}</a>)}
+          <a href={REPO}>GitHub</a>
         </nav>
       </details>
-    </div>
+    </GlobalHeader>
   </div>
 </header>
 
 <script>
-  // Replay the logo's draw-in when someone points at it.
-  const brand = document.querySelector<HTMLElement>(".site-header .brand");
-  brand?.addEventListener("pointerenter", () => {
-    brand.classList.remove("draw");
-    void brand.getBoundingClientRect();
-    brand.classList.add("draw");
-  });
-
-  // Escape closes the mobile menu and puts focus back on its button.
+  // Close the menu on Escape or a tap outside it.
   const menu = document.querySelector<HTMLDetailsElement>(".site-header .menu");
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && menu?.open) {
-      menu.open = false;
-      menu.querySelector("summary")?.focus();
-    }
-  });
+  if (menu) {
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && menu.open) {
+        menu.open = false;
+        menu.querySelector("summary")?.focus();
+      }
+    });
+    document.addEventListener("click", (e) => {
+      if (menu.open && !menu.contains(e.target as Node)) menu.open = false;
+    });
+  }
 </script>
 
 <style>
-  /* The mark draws itself: traces in, the node lands, the signal leaves. */
-  /* A gap longer than the line, so a round cap can't show before it starts. */
-  .brand :global(.trace),
-  .brand :global(.out) {
-    stroke-dasharray: 1 2;
-  }
-  .brand :global(.node) {
-    transform-box: fill-box;
-    transform-origin: center;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .brand.draw :global(.trace) {
-      animation: c3-draw 0.7s var(--ease-out) both;
-    }
-    .brand.draw :global(.trace + .trace) {
-      animation-delay: 0.08s;
-    }
-    .brand.draw :global(.node) {
-      animation:
-        c3-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) 0.45s both,
-        c3-glow 1.2s ease-out 0.75s;
-    }
-    .brand.draw :global(.out) {
-      animation: c3-draw 0.45s var(--ease-out) 0.75s both;
-    }
-  }
-  @keyframes c3-draw {
-    from {
-      stroke-dashoffset: 1.05;
-    }
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
-  @keyframes c3-pop {
-    from {
-      transform: scale(0);
-    }
-    to {
-      transform: scale(1);
-    }
-  }
-  @keyframes c3-glow {
-    0% {
-      filter: drop-shadow(0 0 0 var(--c-accent));
-    }
-    35% {
-      filter: drop-shadow(0 0 6px var(--c-accent));
-    }
-    100% {
-      filter: drop-shadow(0 0 0 transparent);
-    }
-  }
   .announce {
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-surface);
+    font-size: var(--text-caption);
+  }
+  .announce a {
     display: flex;
     justify-content: center;
-    align-items: center;
-    gap: 0.6rem;
-    padding: 0.55rem 1rem;
-    font-size: 0.8125rem;
-    color: var(--c-text);
+    gap: var(--space-3);
+    padding: var(--space-2) var(--gutter);
+    color: var(--color-text);
     text-decoration: none;
-    background:
-      radial-gradient(60% 200% at 50% 120%, var(--c-glow), transparent 70%),
-      var(--c-surface);
-    border-bottom: 1px solid var(--c-border);
+  }
+  .announce .k {
+    flex: none;
+    color: var(--color-link);
+    font-weight: var(--weight-medium);
   }
   .announce .t {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .announce:hover .t {
+  .announce a:hover .t {
     text-decoration: underline;
     text-underline-offset: 0.2em;
-  }
-  .dot {
-    flex: none;
-    width: 0.45rem;
-    height: 0.45rem;
-    border-radius: 50%;
-    background: var(--c-accent);
-    box-shadow: 0 0 0 3px var(--c-glow);
-  }
-  .go {
-    color: var(--c-text-muted);
   }
   .site-header {
     position: sticky;
     top: 0;
     z-index: 50;
-    background: color-mix(in srgb, var(--c-bg) 82%, transparent);
+    background: color-mix(in srgb, var(--color-bg) 88%, transparent);
     /* Prefixed first: Lightning CSS drops an unprefixed property that a
        prefixed one after it repeats, which left Chromium with no blur. */
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--c-border);
+    border-bottom: 1px solid var(--color-border);
   }
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .site-header {
-      background: color-mix(in srgb, var(--c-bg) 96%, transparent);
+      background: var(--color-bg);
     }
   }
   .bar {
-    display: flex;
-    align-items: center;
-    gap: 2rem;
     height: 4rem;
-  }
-  .brand {
-    display: block;
-    flex: none;
-    text-decoration: none;
-  }
-  .logo {
-    color: var(--c-text);
-    display: flex;
-    align-items: center;
-    gap: 0.42rem;
-  }
-  .mk :global(svg) {
-    display: block;
-    width: 1.75rem;
-    height: auto;
-  }
-  .word {
-    font-size: 1.7rem;
-    font-weight: 800;
-    line-height: 1;
-    letter-spacing: -0.035em;
-    margin-top: -0.12em;
-  }
-
-  .links {
-    display: flex;
-    gap: 1.6rem;
-    font-size: 0.9375rem;
-  }
-  .links a,
-  .menu nav a {
-    color: var(--c-text-muted);
-    text-decoration: none;
-    transition: color 0.15s;
-  }
-  .links a:hover,
-  .menu nav a:hover {
-    color: var(--c-text);
-  }
-  .actions {
-    margin-left: auto;
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-  }
-  .actions .btn {
-    min-height: 2.25rem;
-    padding: 0 0.95rem;
-    font-size: 0.875rem;
   }
   .menu {
     display: none;
@@ -244,13 +109,13 @@ const [latest] = (await getCollection("blog", (p) => isPublished(p)))
   .menu summary {
     list-style: none;
     cursor: pointer;
-    width: 2.5rem;
-    height: 2.5rem;
+    width: 2.25rem;
+    height: 2.25rem;
     display: grid;
     place-content: center;
     gap: 6px;
-    border: 1px solid var(--c-border-strong);
-    border-radius: 999px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
   }
   .menu summary::-webkit-details-marker {
     display: none;
@@ -259,8 +124,8 @@ const [latest] = (await getCollection("blog", (p) => isPublished(p)))
     display: block;
     width: 16px;
     height: 1.5px;
-    background: var(--c-text);
-    transition: transform 0.2s var(--ease-out);
+    background: var(--color-text);
+    transition: transform var(--dur-base) var(--ease);
   }
   .menu[open] summary span:first-child {
     transform: translateY(3.75px) rotate(45deg);
@@ -271,37 +136,28 @@ const [latest] = (await getCollection("blog", (p) => isPublished(p)))
   .menu nav {
     position: absolute;
     right: 0;
-    top: calc(100% + 0.6rem);
+    top: calc(100% + var(--space-2));
     min-width: 13rem;
     display: grid;
-    padding: 0.5rem;
-    background: var(--c-surface);
-    border: 1px solid var(--c-border);
-    border-radius: var(--radius);
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    padding: var(--space-2);
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-2);
   }
   .menu nav a {
-    padding: 0.6rem 0.75rem;
-    border-radius: 6px;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    color: var(--color-text-muted);
+    text-decoration: none;
   }
   .menu nav a:hover {
-    background: var(--c-raised);
+    background: var(--color-surface);
+    color: var(--color-text);
   }
-  @media (max-width: 960px) {
-    .links,
-    .gh {
-      display: none;
-    }
+  @media (max-width: 1023px) {
     .menu {
       display: block;
-    }
-  }
-  @media (max-width: 380px) {
-    .word {
-      font-size: 1.3rem;
-    }
-    .mk :global(svg) {
-      width: 1.35rem;
     }
   }
 </style>

@@ -2,8 +2,9 @@
 // Copyright (c) The Conn3x Authors
 // SPDX-License-Identifier: MPL-2.0
 
-// Starlight's provider, except the docs are dark unless you've picked
-// light, to match conn3x.org. Inlined to avoid a flash of the wrong theme.
+// Starlight's provider, except a stored choice from the header toggle wins
+// and otherwise the docs follow the OS, as conn3x.org does. Inlined to avoid
+// a flash of the wrong theme.
 ---
 <script is:inline>
   window.StarlightThemeProvider = (() => {
@@ -11,7 +12,8 @@
     try {
       stored = localStorage.getItem("starlight-theme");
     } catch {}
-    document.documentElement.dataset.theme = stored === "light" ? "light" : "dark";
+    document.documentElement.dataset.theme =
+      stored === "light" || stored === "dark" ? stored : matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
     return { updatePickers() {} };
   })();
 </script>

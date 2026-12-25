@@ -55,7 +55,9 @@ const text = [
   ...["a", "b", "c", "d", "f"].flatMap((g) => [[`--grade-${g}`, "--color-surface"], [`--grade-${g}`, "--color-bg"]]),
 ];
 // UI colours that must stand out from the page at 3:1: the accent, the focus ring and the logo's node.
-const ui = [["--color-accent", "--color-bg"], ["--color-focus", "--color-bg"], ["--color-logo-node", "--color-bg"], ["--color-action", "--color-bg"]];
+const ui = [
+  ["--color-border-control", "--color-bg"], ["--color-border-control", "--color-surface"], ["--color-border-control", "--color-surface-raised"],
+  ["--color-accent", "--color-bg"], ["--color-focus", "--color-bg"], ["--color-logo-node", "--color-bg"], ["--color-action", "--color-bg"]];
 
 for (const [name, v] of Object.entries(vars)) {
   for (const [fg, bg] of text) {
@@ -83,6 +85,28 @@ for (const [fg, bg] of [["--c-paper-text", "--c-paper"], ["--c-paper-muted", "--
     assert.ok(r >= 4.5, `${paper[fg]} on ${paper[bg]} is ${r.toFixed(2)}:1`);
   });
 }
+
+// --color-border and --color-border-strong are hairlines, under 3:1 on the
+// page in both themes. That's fine beside a label, but WCAG 1.4.11 needs 3:1
+// when an edge is all that shows a form control is there, so input, select
+// and textarea rules take --color-border-control, and never the hairlines
+// (new or old names).
+test("no form control's only edge is a hairline border", async () => {
+  const { readdirSync, statSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const roots = ["../apps/site/src", "../apps/docs/src", "../packages/brand"].map((r) => new URL(r, import.meta.url).pathname);
+  const files = [];
+  const walk = (d) => readdirSync(d).forEach((f) => { const p = join(d, f); statSync(p).isDirectory() ? walk(p) : /\.(css|astro)$/.test(f) && files.push(p); });
+  roots.forEach(walk);
+  const bad = [];
+  for (const f of files) {
+    for (const [, sel, body] of readFileSync(f, "utf8").matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      if (/\b(input|select|textarea)\b/.test(sel) && /border(-color)?\s*:[^;]*--c(olor)?-border(-strong)?\)/.test(body)) bad.push(`${f}: ${sel.trim()}`);
+    }
+  }
+  assert.deepEqual(bad, []);
+  for (const t of ["dark", "light"]) assert.ok(ratio(resolve(vars[t], "--color-border-strong"), resolve(vars[t], "--color-bg")) < 3, "border-strong reached 3:1: this test can relax");
+});
 
 test("ratio matches the WCAG reference values", () => {
   assert.equal(ratio("#000000", "#ffffff").toFixed(2), "21.00");

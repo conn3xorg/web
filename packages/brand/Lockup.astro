@@ -1,0 +1,51 @@
+---
+// Copyright (c) The Conn3x Authors
+// SPDX-License-Identifier: MPL-2.0
+
+// The Conn3x lockup, one component for both properties. It is the outlined
+// logo itself, so the mark keeps the logo's proportions: its stroke matches
+// the wordmark's stems, which the old live-text build (a thinner mark beside
+// live type) didn't. Ink follows the theme; the node keeps the accent.
+// It doesn't animate. logo.svg is the outlined logo at one decimal place:
+// 0.05 units is 0.03px at header size.
+//
+// The page's first lockup (the header's) carries the drawing; "reuse" draws
+// a second one, such as the footer's, from it with <use>, so the page sends
+// the paths once. A page with a reused lockup must have the header's too.
+import logo from "./logo.svg?raw";
+
+interface Props {
+  reuse?: boolean;
+  // Rendered height: md 26px (headers), sm 22px (footers); width follows.
+  // Classes, not a style attribute, because the site's CSP has no inline styles.
+  size?: "md" | "sm";
+  label?: string;
+}
+const { reuse = false, size = "md", label } = Astro.props;
+const viewBox = logo.match(/viewBox="([^"]+)"/)![1];
+// The node's fill is a CSS variable in the attribute, not a class rule, so
+// it reaches the copy inside <use> too.
+const art = logo
+  .replace(/^<svg[^>]*>/, "")
+  .replace(/<\/svg>\s*$/, "")
+  .replaceAll("#13233a", "currentColor")
+  .replace(/ fill="#e85d0c"/, ' fill="var(--color-logo-node)"');
+const svg = `<svg aria-hidden="true" focusable="false" viewBox="${viewBox}">${reuse ? '<use href="#c3-lockup-art"/>' : `<g id="c3-lockup-art">${art}</g>`}</svg>`;
+---
+<span class:list={["c3-lockup", size]} role={label ? "img" : undefined} aria-label={label} set:html={svg} />
+
+<style>
+  .c3-lockup {
+    display: inline-block;
+    color: var(--color-logo-ink);
+    line-height: 0;
+  }
+  .c3-lockup :global(svg) {
+    display: block;
+    height: 1.625rem;
+    width: auto;
+  }
+  .sm :global(svg) {
+    height: 1.375rem;
+  }
+</style>
