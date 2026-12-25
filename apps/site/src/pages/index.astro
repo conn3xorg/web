@@ -132,6 +132,9 @@ const maturity = [
       </ul>
       <table class="maturity">
         <caption class="sr-only">How mature each area is</caption>
+        <thead class="sr-only">
+          <tr><th scope="col">Status</th><th scope="col">Area</th><th scope="col">Notes</th></tr>
+        </thead>
         <tbody>
           {maturity.map(([label, what, why]) => (
             <tr>

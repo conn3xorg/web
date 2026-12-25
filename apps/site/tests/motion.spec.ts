@@ -20,18 +20,18 @@ const pulseStates = (page: Page) =>
 test("the pause button stops the honeycomb and remembers it", async ({ page }) => {
   await page.goto("/");
   await expect(button(page)).toBeVisible();
-  await expect(button(page)).toHaveAccessibleName("Pause the background animation");
+  await expect(button(page)).toHaveAccessibleName("Pause animation");
   expect((await pulseStates(page)).every((s) => s === "running")).toBe(true);
 
   await button(page).click();
-  await expect(button(page)).toHaveAccessibleName("Play the background animation");
+  await expect(button(page)).toHaveAccessibleName("Play animation");
   expect(await page.evaluate(() => [document.documentElement.dataset.motion, localStorage.getItem("motion")])).toEqual(["paused", "paused"]);
   const paused = await pulseStates(page);
   expect(paused.length).toBeGreaterThan(0);
   expect(paused.every((s) => s === "paused")).toBe(true);
 
   await page.reload();
-  await expect(button(page)).toHaveAccessibleName("Play the background animation");
+  await expect(button(page)).toHaveAccessibleName("Play animation");
   expect((await pulseStates(page)).every((s) => s === "paused")).toBe(true);
 
   await button(page).click();
@@ -43,7 +43,7 @@ test("a stored value other than paused or playing is ignored", async ({ page }) 
   await page.addInitScript(() => localStorage.setItem("motion", '"><img src=x onerror=alert(1)>'));
   await page.goto("/");
   expect(await page.evaluate(() => document.documentElement.dataset.motion ?? null)).toBeNull();
-  await expect(button(page)).toHaveAccessibleName("Pause the background animation");
+  await expect(button(page)).toHaveAccessibleName("Pause animation");
 });
 
 test("the page and the button work when storage throws", async ({ page }) => {
@@ -60,9 +60,48 @@ test("the page and the button work when storage throws", async ({ page }) => {
   await page.goto("/");
   expect(await page.evaluate(() => document.documentElement.dataset.theme)).toMatch(/^(light|dark)$/);
   await button(page).click();
-  await expect(button(page)).toHaveAccessibleName("Play the background animation");
+  await expect(button(page)).toHaveAccessibleName("Play animation");
   expect((await pulseStates(page)).every((s) => s === "paused")).toBe(true);
   expect(errors).toEqual([]);
+});
+
+test("the button's name is its visible text (WCAG 2.5.3)", async ({ page }) => {
+  await page.goto("/");
+  const b = button(page);
+  expect(await b.getAttribute("aria-label")).toBeNull();
+  await expect(b).toHaveAccessibleName((await b.innerText()).trim());
+  await b.click();
+  await expect(b).toHaveAccessibleName((await b.innerText()).trim());
+});
+
+const diagram = (page: Page) =>
+  page.locator(".planflow").evaluate((el) => ({
+    armed: el.classList.contains("armed"),
+    off: el.querySelectorAll("[data-at]:not(.on)").length,
+  }));
+
+test("pausing jumps the plan diagram to its finished frame", async ({ page }) => {
+  await page.goto("/");
+  await page.locator(".planflow").scrollIntoViewIfNeeded();
+  await expect.poll(async () => (await diagram(page)).armed).toBe(true);
+  await page.evaluate(() => scrollTo(0, 0));
+  await button(page).click();
+  expect(await diagram(page)).toEqual({ armed: false, off: 0 });
+});
+
+test("with the animation paused, the plan diagram shows finished; Replay plays it and keeps focus", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("motion", "paused"));
+  await page.goto("/");
+  await page.locator(".planflow").scrollIntoViewIfNeeded();
+  const replay = page.locator(".planflow .replay");
+  await expect(replay).toBeVisible();
+  expect(await diagram(page)).toEqual({ armed: false, off: 0 });
+
+  await replay.focus();
+  await page.keyboard.press("Enter");
+  expect((await diagram(page)).armed).toBe(true);
+  await expect(replay).toBeFocused();
+  await expect(replay).toHaveAttribute("aria-disabled", "true");
 });
 
 test.describe("with reduced motion", () => {

@@ -171,9 +171,9 @@ main.home + .site-footer {
   min-height: 2.75rem;
   padding: 0 1.25rem;
   border-radius: 8px;
-  border: 1px solid var(--c-accent);
-  background: var(--c-accent);
-  color: var(--c-accent-contrast);
+  border: 1px solid var(--color-action);
+  background: var(--color-action);
+  color: var(--color-on-action);
   font-size: 0.9375rem;
   font-weight: 600;
   text-decoration: none;
@@ -197,9 +197,9 @@ main.home + .site-footer {
 }
 
 .btn-accent {
-  background: var(--c-accent);
-  border-color: var(--c-accent);
-  color: var(--c-accent-contrast);
+  background: var(--color-action);
+  border-color: var(--color-action);
+  color: var(--color-on-action);
 }
 
 /* A framed panel that looks like part of a tool. */
@@ -312,8 +312,11 @@ pre code {
   text-decoration: underline;
 }
 
-.replay[hidden] {
-  display: none;
+/* While the diagram plays, Replay stays put (focus stays on it) but does nothing. */
+.replay[aria-disabled="true"] {
+  color: var(--color-text-subtle);
+  cursor: default;
+  text-decoration: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -24,7 +24,8 @@ const installs = [
       "sudo install -d -m 0755 /etc/apt/keyrings",
       "curl -fsSL https://conn3xorg.github.io/packages/conn3x.asc | sudo tee /etc/apt/keyrings/conn3x.asc >/dev/null",
       "curl -fsSL https://conn3xorg.github.io/packages/apt/conn3x.sources | sudo tee /etc/apt/sources.list.d/conn3x.sources >/dev/null",
-      "sudo apt update && sudo apt install conn3x",
+      "sudo apt update",
+      "sudo apt install conn3x",
     ],
   },
   { id: "brew", label: "macOS", lines: ["brew install conn3xorg/tap/conn3x"] },
@@ -89,7 +90,7 @@ const counted = Object.values(import.meta.glob<{ default: Circuit }>("../../data
     </figure>
   </div>
 
-  <button type="button" class="motion" hidden aria-label="Pause the background animation">
+  <button type="button" class="motion" hidden>
     <svg class="i-pause" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M4 3h3v10H4zM9 3h3v10H9z" /></svg>
     <svg class="i-play" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M5 3l8 5-8 5z" /></svg>
     <span class="t">Pause animation</span>
@@ -139,7 +140,6 @@ const counted = Object.values(import.meta.glob<{ default: Circuit }>("../../data
     const root = document.documentElement;
     const sync = () => {
       const paused = root.dataset.motion === "paused";
-      motion.setAttribute("aria-label", paused ? "Play the background animation" : "Pause the background animation");
       motion.querySelector(".t")!.textContent = paused ? "Play animation" : "Pause animation";
       motion.classList.toggle("is-paused", paused);
     };
@@ -229,6 +229,9 @@ const counted = Object.values(import.meta.glob<{ default: Circuit }>("../../data
   .tablist {
     display: flex;
     gap: var(--space-1);
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
   }
   .tabs button {
     font: inherit;
@@ -468,6 +471,13 @@ const counted = Object.values(import.meta.glob<{ default: Circuit }>("../../data
     .junction,
     .all {
       display: none;
+    }
+    /* Three tabs fit at 320px; past that the row scrolls. */
+    .tablist {
+      gap: 0;
+    }
+    .tabs button {
+      padding-inline: 6px;
     }
   }
 </style>

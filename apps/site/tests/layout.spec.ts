@@ -17,3 +17,13 @@ for (const width of [375, 1280]) {
     expect(await left(".hero .tested dt")).toBe(hero);
   });
 }
+
+test("the three install tabs fit at 320px", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/");
+  const [list, last] = await page.locator(".hero .tablist").evaluate((l) => [
+    Math.round(l.getBoundingClientRect().right),
+    Math.round(l.querySelector("button:last-child")!.getBoundingClientRect().right),
+  ]);
+  expect(last).toBeLessThanOrEqual(list);
+});
