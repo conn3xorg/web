@@ -55,6 +55,7 @@ jobs:
       - run: pnpm build
       - run: pnpm test
       - run: bash scripts/dco-check_test.sh
+      - run: bash scripts/no-ai-attribution_test.sh
       - name: Browser tests
         working-directory: apps/site
         run: |
