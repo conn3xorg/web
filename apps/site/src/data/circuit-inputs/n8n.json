@@ -1,13 +1,13 @@
 {
   "name": "n8n",
-  "version": "v0.1.6",
+  "version": "v0.1.7",
   "hostObjects": true,
   "inputs": [
     {
       "name": "n8n_version",
       "type": "string",
-      "default": "2.50.9",
-      "description": "Tag of the n8n image, such as \"2.50.9\". Change image_digest with it.",
+      "default": "2.50.20",
+      "description": "Tag of the n8n image, such as \"2.50.20\". Change image_digest with it.",
       "sensitive": false,
       "ephemeral": false,
       "required": false
@@ -15,8 +15,8 @@
     {
       "name": "image_digest",
       "type": "string",
-      "default": "sha256:04712e5f2308a6c102ac7ae8eaa733eafae2ef4270fc2333593da615ec4cc573",
-      "description": "Digest of the image for n8n_version, such as \"sha256:0471...\". Podman pulls by the digest, so a tag that moves upstream can't change what runs.",
+      "default": "sha256:3c9a1d50887db9e6b4ba90cc68528c92ec0bf13527be0ad9ef3220434e456899",
+      "description": "Digest of the image for n8n_version, such as \"sha256:3c9a...\". Podman pulls by the digest, so a tag that moves upstream can't change what runs.",
       "sensitive": false,
       "ephemeral": false,
       "required": false

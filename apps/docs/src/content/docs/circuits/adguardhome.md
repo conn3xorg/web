@@ -3,7 +3,7 @@ title: AdGuard Home
 description: "AdGuard Home blocking ads and trackers for every device on your network, configured without the setup wizard."
 ---
 
-<!-- Generated from the README, variables and outputs of conn3xorg/circuit-adguardhome at v0.3.2. -->
+<!-- Generated from the README, variables and outputs of conn3xorg/circuit-adguardhome at v0.4.0. -->
 
 [![Conn3x grade](https://conn3x.org/circuits/adguardhome/grade.svg)](https://conn3x.org/circuits/adguardhome/grade)
 
@@ -20,7 +20,7 @@ variable "adguard_password" {
 }
 
 module "adguardhome" {
-  source = "github.com/conn3xorg/circuit-adguardhome?ref=v0.3.2"
+  source = "github.com/conn3xorg/circuit-adguardhome?ref=v0.4.0"
 
   hosts                = { dns = "192.168.1.2" }
   ssh_private_key_file = "~/.ssh/id_ed25519"
@@ -56,7 +56,7 @@ hosts = {
 }
 ```
 
-To try it on a throwaway container first, see [examples/local](https://github.com/conn3xorg/circuit-adguardhome/tree/v0.3.2/examples/local).
+To try it on a throwaway container first, see [examples/local](https://github.com/conn3xorg/circuit-adguardhome/tree/v0.4.0/examples/local).
 
 ### Don't run an open resolver
 
@@ -101,6 +101,12 @@ The blocklists download in the background once AdGuard Home is up.
 - It doesn't make AdGuard Home the host's own resolver.
 - Deleting the module leaves AdGuard Home, its user, its files and the resolved drop-in in place.
 
+## Upgrading from AdGuard Home 0.107
+
+The default is now AdGuard Home 1.0.3, up from 0.107.79. Nothing in your inputs has to change. The circuit still writes its settings in config schema 34, and AdGuard Home 1.0, whose schema is 35, migrates them when it loads the file. The new version sits beside the old one in `/opt/AdGuardHome`, so the apply rebuilds the live config and restarts the service on 1.0.3, the same as any other version change.
+
+AdGuard Home 1.0 brings a new web interface. It also removes some HTTP API endpoints that were already deprecated, such as `/control/stats_info` and `/control/querylog_info`, and the `--host`, `--port`, `--no-etc-hosts` and `--no-mem-optimization` flags. The circuit uses none of them. If a script of your own calls one, move it to the current endpoint first. AdGuard Home's [v1.0.0 release notes](https://github.com/AdguardTeam/AdGuardHome/releases/tag/v1.0.0) list everything removed.
+
 ## Inputs
 
 | Name | Type | Default | Description |
@@ -113,8 +119,8 @@ The blocklists download in the background once AdGuard Home is up.
 | `ssh_become` | bool | `false` | Run commands as root through sudo. Set it when `ssh_user` isn't root. |
 | `admin_password` | string, sensitive, ephemeral | Required | Password for the web interface and the API, 8 to 72 characters. Ephemeral and sensitive: it reaches a root-only file on the host, is hashed there, and never reaches the plan or state. Changing it rebuilds the config. |
 | `admin_username` | string | `"admin"` | User name for the web interface and the API. |
-| `adguardhome_version` | string | `"0.107.79"` | AdGuard Home release to install, without the leading `v`. |
-| `checksums` | map(string) | SHA-256 of v0.107.79 | SHA-256 of the release tarball, by architecture: `amd64` and `arm64`. Take them from the release's `checksums.txt`, and change them with `adguardhome_version`. |
+| `adguardhome_version` | string | `"1.0.3"` | AdGuard Home release to install, without the leading `v`. |
+| `checksums` | map(string) | SHA-256 of v1.0.3 | SHA-256 of the release tarball, by architecture: `amd64` and `arm64`. Take them from the release's `checksums.txt`, and change them with `adguardhome_version`. |
 | `web_address` | string | `"127.0.0.1:3000"` | Address and port of the web interface and the API. `"0.0.0.0:3000"` listens on every address. |
 | `dns_bind_hosts` | list(string) | `["0.0.0.0"]` | Addresses AdGuard Home answers DNS on, on port 53. `"0.0.0.0"` means every address, IPv4 and IPv6, and turns off resolved's stub listener. |
 | `allowed_clients` | list(string) | Loopback and private ranges | Clients AdGuard Home answers, as addresses or CIDR networks. An empty list answers everyone. |
@@ -139,18 +145,18 @@ Requires Conn3x v0.30.0 or later, systemd, and amd64 or arm64 hosts. Each host n
 
 ## Tested on
 
-Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13. CI applies [examples/local](https://github.com/conn3xorg/circuit-adguardhome/tree/v0.3.2/examples/local) to each on amd64 and checks that the second plan has no changes. Then it asks AdGuard Home over `dig` for `doubleclick.net`, which the AdGuard DNS filter blocks, and `ads.example.org`, which the example's own rule blocks, and expects `0.0.0.0` for both; for `example.com`, which has to resolve normally; and for `nas.home.arpa`, which has to come back as the example's `192.168.1.20`. It checks that `/control/status` accepts the example's password and turns down a wrong one. The same checks passed by hand on all four in containers on arm64.
+Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13. CI applies [examples/local](https://github.com/conn3xorg/circuit-adguardhome/tree/v0.4.0/examples/local) to each on amd64 and checks that the second plan has no changes. Then it asks AdGuard Home over `dig` for `doubleclick.net`, which the AdGuard DNS filter blocks, and `ads.example.org`, which the example's own rule blocks, and expects `0.0.0.0` for both; for `example.com`, which has to resolve normally; and for `nas.home.arpa`, which has to come back as the example's `192.168.1.20`. It checks that `/control/status` accepts the example's password and turns down a wrong one. The same checks passed by hand on all four in containers on arm64.
 
 They also passed on Ubuntu 24.04 and Rocky Linux 10 droplets with 1 GB of memory. On Ubuntu, resolved's stub went, the host kept its own DNS, and AdGuard Home took port 53 on every address. From outside, a UDP query got no answer, a TCP query got `REFUSED`, and the web port didn't answer. After a reboot AdGuard Home came back, the checks passed again and the plan had no changes. Changing a rewrite and `blocking_mode = "nxdomain"` rebuilt the config, the new answers came back, and the plan after was clean. So was changing the password, after which only the new one logged in.
 
-CI also restarts the host and runs the same checks, then upgrades: on a fresh host it installs 0.107.78, applies again with the default `adguardhome_version`, and expects a clean plan, the new version in `/control/status` and the same checks passing.
+CI also restarts the host and runs the same checks, then upgrades: on a fresh host it installs 0.107.79, the previous default, applies again with the default `adguardhome_version`, and expects a clean plan, the new version in `/control/status` and the same checks passing.
 
 ## License
 
-MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-adguardhome/blob/v0.3.2/LICENSE). AdGuard Home itself is under the GPL-3.0.
+MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-adguardhome/blob/v0.4.0/LICENSE). AdGuard Home itself is under the GPL-3.0.
 
 ## Source
 
-- Repository: [conn3xorg/circuit-adguardhome](https://github.com/conn3xorg/circuit-adguardhome). This page covers [v0.3.2](https://github.com/conn3xorg/circuit-adguardhome/tree/v0.3.2); the repository's [tags](https://github.com/conn3xorg/circuit-adguardhome/tags) list every release.
-- Examples: [examples/local](https://github.com/conn3xorg/circuit-adguardhome/tree/v0.3.2/examples/local).
+- Repository: [conn3xorg/circuit-adguardhome](https://github.com/conn3xorg/circuit-adguardhome). This page covers [v0.4.0](https://github.com/conn3xorg/circuit-adguardhome/tree/v0.4.0); the repository's [tags](https://github.com/conn3xorg/circuit-adguardhome/tags) list every release.
+- Examples: [examples/local](https://github.com/conn3xorg/circuit-adguardhome/tree/v0.4.0/examples/local).
 - Related circuits: [Firewall](/circuits/firewall), [Pi-hole](/circuits/pihole), [Unbound](/circuits/unbound), [BIND](/circuits/bind).
