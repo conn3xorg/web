@@ -27,7 +27,7 @@ Converted 11 tasks. 1 thing needs you; each is marked TODO(convert):
 
 ## What you get
 
-- One circuit per play, with `become` carried over.
+- One circuit per play, with `become` carried over. [How become comes across](#how-become-comes-across) has the details.
 - Each circuit's `hosts`, read from the inventory you pass with `-i`: the play's group and its children, at `ansible_host` where it's set. INI and YAML inventories both work.
 - The `ssh` block's `user` and `port`, from `ansible_user` and `ansible_port`, when every host in the group agrees on them. If they don't, the circuit says so under a `TODO(convert)` line, because a circuit logs in to all its hosts the same way.
 - Without `-i`, a `variable "<group>_hosts"` for each group instead, for you to set in `terraform.tfvars`, and an `ssh_user` variable. There's always an `ssh_private_key_file` variable.
@@ -44,6 +44,18 @@ step "write_the_home_page" {
   notify = [handler.reload_nginx]
 }
 ```
+
+### How become comes across
+
+A play's `become: true` turns into `become = true` in its circuit's `ssh` block, so every step runs through sudo. Each play gets a circuit and an `ssh` block of its own, so two plays that become in different ways can't trip over each other.
+
+Since v0.61.0, a play's `become_method: doas` carries over too, as `become_method = "doas"`, as long as nothing can override it. If something might, you get a TODO instead and the steps are written as if the play hadn't set it. That happens when the play calls a role, whose circuit can't take doas yet, when `ansible_become_method` is set in the play's vars, a `vars_files` file or the inventory, or when the converter can't read everything that could set it.
+
+Conn3x can't answer a doas password yet. A doas play with a become password still gets `become_method = "doas"`, plus a TODO to add a `permit nopass` rule for the login user to `/etc/doas.conf` on each host. The password counts wherever Ansible would find it: `ansible_become_password`, `ansible_become_pass` or `ansible_doas_pass`, `become_ask_pass` or the `[doas_become_plugin]` password in `ansible.cfg`, or a `set_fact` in an earlier play. It's never copied into the circuit.
+
+What stays for review: `become_method: su`, a method built with Jinja such as `'{{ method }}'`, and `become_method` on a single task, since one `ssh` block decides how every step becomes.
+
+Network devices are different. Since v0.66.0, an Arista EOS or Cisco IOS play's `become`, with `become_method: enable` or no method at all, becomes the `ssh` block's `become`, which is enable mode. An enable password in `ansible_become_password` or `ansible_become_pass` stays out of the circuit: the block gets `become_password_file = var.become_password_file`, and a TODO tells you to put the secret on one line in a file only you can read. Any other method leaves `become` off, with a TODO. Junos and VyOS take no `become`, so a play there that sets it gets a TODO to log in as a user whose session starts privileged.
 
 ## Modules it converts
 
