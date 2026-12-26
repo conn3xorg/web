@@ -2,9 +2,13 @@ name: DCO
 
 on:
   pull_request:
-  # The queue's squash commit is made of commits this job already checked
-  # on the pull request, so a merge group only needs DCO to report.
+  # Signed-off-by was checked on the pull request. The queued commits are
+  # still checked for AI attribution lines, since the queue's squash
+  # message is written after the pull request ran.
   merge_group:
+  # A backstop: an edited squash message or a direct push to main shows red.
+  push:
+    branches: [main]
 
 permissions:
   contents: read
@@ -13,11 +17,7 @@ jobs:
   DCO:
     runs-on: ubuntu-24.04
     steps:
-      - name: Checked on the pull request
-        if: github.event_name == 'merge_group'
-        run: echo "Every commit in this merge group was checked when its pull request ran."
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: github.event_name == 'pull_request'
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -27,3 +27,14 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
         run: bash scripts/dco-check.sh "$BASE" "$HEAD"
+      # Commits are checked on pull requests, merge groups and pushes to
+      # main; the title and body only on pull requests, and not on
+      # Dependabot's, which quote upstream release notes. Both pass through
+      # env, never into the script.
+      - name: Refuse AI attribution lines
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha || github.sha }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.user.login != 'dependabot[bot]' && github.event.pull_request.body || '' }}
+        run: bash scripts/no-ai-attribution.sh "$BASE" "$HEAD"
