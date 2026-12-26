@@ -19,7 +19,7 @@ The quickest way onto a Linux server is [circuit-conn3x-ui](/circuits/conn3x-ui)
 
 ```hcl
 module "conn3x_ui" {
-  source = "github.com/conn3xorg/circuit-conn3x-ui?ref=v0.5.9"
+  source = "github.com/conn3xorg/circuit-conn3x-ui?ref=v0.5.10"
 
   hosts                = { ops1 = "203.0.113.20" }
   ssh_private_key_file = "~/.ssh/id_ed25519"
@@ -30,21 +30,21 @@ Or run the container image, which carries `conn3x`, `git` and an ssh client:
 
 ```sh
 docker run -d --name conn3x-ui -v ui-data:/data -p 127.0.0.1:8080:8080 \
-  ghcr.io/conn3xorg/conn3x-ui:v0.13.8 serve -listen 0.0.0.0:8080 -data /data
+  ghcr.io/conn3xorg/conn3x-ui:v0.13.9 serve -listen 0.0.0.0:8080 -data /data
 ```
 
 Or install the package, from the same apt and dnf repositories, Homebrew tap and Scoop bucket as [Conn3x](/install), and run it however you run services: `apt install conn3x-ui`, `dnf install conn3x-ui`, `brew install --cask conn3xorg/tap/conn3x-ui` or `scoop install conn3x/conn3x-ui`. It needs `git` and `conn3x` beside it. The [README](https://github.com/conn3xorg/conn3x-ui#install) has the full commands.
 
 Either way, the first start creates an `admin` account and prints its password to the log once. Sign in with it, then make accounts for everyone else, or turn on single sign-on.
 
-### Upgrading to v0.13.8
+### Upgrading to v0.13.9
 
-From v0.13.1, no release up to v0.13.8 runs a migration, and signed-in users stay signed in. Two changes can still catch you:
+From v0.13.1, no release up to v0.13.9 runs a migration, and signed-in users stay signed in. Two changes can still catch you:
 
 - **Branch and path are checked harder.** Since v0.13.7, a project's **Branch or tag** must pass git's own rules, and its **Path** must be a clean path inside the repository that doesn't lead into `.git`, by name or through a symlink. A project saved before with a value that fails shows the error on its page, and its runs stop before git. Edit the project to fix it.
-- **The container image ships Conn3x v0.67.0.** v0.13.4 moved it to v0.65.0 and v0.13.6 to v0.66.0, and both close ways `conn3x convert ansible` could write a secret into the files it generates. If you've converted Ansible with an earlier Conn3x, re-run the conversion and compare it with what you committed. v0.13.8 moves it to v0.67.0. The UI itself never runs `convert ansible`, so what reaches a UI run is one fix: a hung `apt-get update` in the `pkg` module now stops after 600 s instead of holding the run. With a package, each project runs the Conn3x binary set on it, so upgrade Conn3x the way you installed it.
+- **The container image ships Conn3x v0.68.0.** v0.13.4 moved it to v0.65.0 and v0.13.6 to v0.66.0, and both close ways `conn3x convert ansible` could write a secret into the files it generates. If you've converted Ansible with an earlier Conn3x, re-run the conversion and compare it with what you committed. v0.13.8 moves it to v0.67.0. The UI itself never runs `convert ansible`, so what reaches a UI run is one fix: a hung `apt-get update` in the `pkg` module now stops after 600 s instead of holding the run. v0.13.9 moves it to v0.68.0, and a UI run plans and applies exactly as before. Only `conn3x convert ansible`, run yourself with the image's binary, changes: big roles with thousands of references in a path or task argument convert in seconds, with the same output as v0.67.0. With a package, each project runs the Conn3x binary set on it, so upgrade Conn3x the way you installed it.
 
-The [v0.13.8 notes](https://github.com/conn3xorg/conn3x-ui/releases/tag/v0.13.8) and the [release list](https://github.com/conn3xorg/conn3x-ui/releases) have the rest.
+The [v0.13.9 notes](https://github.com/conn3xorg/conn3x-ui/releases/tag/v0.13.9) and the [release list](https://github.com/conn3xorg/conn3x-ui/releases) have the rest.
 
 #### Coming from v0.13.0 or earlier
 
