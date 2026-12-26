@@ -70,6 +70,7 @@ Most modules default to `"forget"`, so deleting a line of configuration can't ta
 | [`limit`](/modules/limit) | `"forget"` | Removes the limit. |
 | [`line`](/modules/line) | `"forget"` | Takes the line edit back out of the file. |
 | [`link`](/modules/link) | `"forget"` | Removes the symbolic link. |
+| [`locale_gen`](/modules/locale_gen) | `"forget"` | Comments the locale's line out of `/etc/locale.gen` and deletes the compiled locale. On the Red Hat family, and for `C`, `POSIX` and `C.UTF-8`, it warns and forgets the step instead. A locale that a package provides fails the destroy, naming the package. |
 | [`mount`](/modules/mount) | `"forget"` | Unmounts the file system and removes its fstab entry. |
 | [`package`](/modules/package) | `"forget"` | Uninstalls the package. |
 | [`package_hold`](/modules/package_hold) | `"forget"` | Releases the hold, so the package updates again. |

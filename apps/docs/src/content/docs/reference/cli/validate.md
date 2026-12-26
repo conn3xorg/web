@@ -33,13 +33,17 @@ Error: Unknown module "pakage"
   on main.circuit.hcl line 7, in circuit "web":
    7:     pakage {
 
-Supported modules are "archive", "authorized_key", "block", "command",
-"cron", "directory", "download", "file", "firewalld", "git", "group",
-"hostname", "ini", "known_hosts", "limit", "line", "link", "locale",
-"mount", "package", "reboot", "replace", "repository", "selinux_boolean",
-"selinux_fcontext", "service", "sysctl", "template", "timer", "timezone",
-"ufw", "user", "wait_for".
+Supported modules are "acl", "alternatives", "archive", "authorized_key",
+"block", "command", "compose_project", "container", "container_image",
+...
+"kernel_args", "known_hosts", "limit", "line", "link", "locale",
+"locale_gen", "luks_device", "lvm_logical_volume", "lvm_volume_group",
+...
+"windows_volume", "windows_wait_for", "xml_value", "yaml_value",
+"zfs_dataset".
 ```
+
+The list is shortened here. The real message names every module.
 
 With no errors, it prints:
 
