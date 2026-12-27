@@ -7,9 +7,11 @@
 // every page in the built sitemap at 375 and 1280 and flags in-flow block
 // siblings whose boxes overlap.
 import { test, expect } from "@playwright/test";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 
-const paths = [...readFileSync(new URL("../dist/sitemap-0.xml", import.meta.url), "utf8").matchAll(/<loc>https:\/\/conn3x\.org([^<]*)<\/loc>/g)].map((m) => m[1] || "/");
+const dist = new URL("../dist/", import.meta.url);
+const xml = readdirSync(dist).filter((f) => /^sitemap-[a-z]+-\d+\.xml$/.test(f)).map((f) => readFileSync(new URL(f, dist), "utf8")).join("");
+const paths = [...xml.matchAll(/<loc>https:\/\/conn3x\.org([^<]*)<\/loc>/g)].map((m) => m[1] || "/");
 
 const overlaps = () => {
   const out: string[] = [];

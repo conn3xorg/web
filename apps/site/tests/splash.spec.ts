@@ -72,7 +72,7 @@ test("has complete SEO metadata", async ({ page, request }) => {
   for (const ld of await page.locator('script[type="application/ld+json"]').allTextContents()) {
     expect(() => JSON.parse(ld)).not.toThrow();
   }
-  for (const path of ["/sitemap-index.xml", "/robots.txt", "/llms.txt", "/favicon.ico", "/apple-touch-icon.png"]) {
+  for (const path of ["/sitemap.xml", "/robots.txt", "/llms.txt", "/favicon.ico", "/apple-touch-icon.png"]) {
     expect((await request.get(path)).status(), path).toBe(200);
   }
 });

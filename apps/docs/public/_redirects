@@ -1,4 +1,6 @@
-/sitemap.xml /sitemap-index.xml 301
+# The sitemap index is /sitemap.xml; the names it had before point there.
+/sitemap-index.xml /sitemap.xml 301
+/sitemap-0.xml /sitemap.xml 301
 # Section URLs without an index page yet: each to its first page.
 /modules /modules/file 301
 /modules/ /modules/file 301

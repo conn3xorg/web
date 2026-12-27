@@ -3,6 +3,8 @@
 // SPDX-License-Identifier: MPL-2.0
 import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
+import sitemap from "@astrojs/sitemap";
+import { sitemapOptions } from "../../scripts/sitemap.mjs";
 import { readdirSync, readFileSync } from "node:fs";
 
 // Module pages are generated flat, so the Windows ones are split out here rather than by folder.
@@ -32,6 +34,8 @@ export default defineConfig({
     inlineStylesheets: "always",
   },
   integrations: [
+    // Ours, not the one Starlight adds, so the sitemap can be split by section.
+    sitemap(sitemapOptions(new URL(".", import.meta.url), ["circuits", "modules", "reference", "guides", "tutorials"])),
     starlight({
       title: "Conn3x",
       description: "Docs for Conn3x, the IaCC tool: infrastructure as code and configuration management in one plan.",
@@ -78,6 +82,7 @@ export default defineConfig({
         // is named while it has the role: "Terminal" or "Code", the heading
         // above it, and a number when a heading has more than one block.
         { tag: "script", content: 'let L;new MutationObserver(m=>{for(const{target:e}of m){if(e.tagName!=="PRE"||!e.closest(".expressive-code"))continue;if(!L){L=new Map;const h=[...document.querySelectorAll(".sl-markdown-content :is(h2,h3)[id]")],c=new Map,p=[...document.querySelectorAll(".expressive-code pre")].map(x=>{let l=document.getElementById("_top");for(const y of h)if(y.compareDocumentPosition(x)&Node.DOCUMENT_POSITION_FOLLOWING)l=y;const t=l?l.textContent.trim():document.title;c.set(t,(c.get(t)||0)+1);return[x,t,c.get(t)]});for(const[x,t,k]of p)L.set(x,(x.closest(".is-terminal")?"Terminal":"Code")+(c.get(t)>1?" "+k:"")+": "+t)}e.getAttribute("role")==="region"?e.setAttribute("aria-label",L.get(e)):e.removeAttribute("aria-label")}}).observe(document.documentElement,{subtree:true,attributeFilter:["role"]})' },
+        { tag: "link", attrs: { rel: "sitemap", href: "/sitemap.xml" } },
         { tag: "meta", attrs: { property: "og:image", content: "https://docs.conn3x.org/og.png" } },
         { tag: "meta", attrs: { name: "twitter:card", content: "summary_large_image" } },
         { tag: "meta", attrs: { name: "twitter:image", content: "https://docs.conn3x.org/og.png" } },

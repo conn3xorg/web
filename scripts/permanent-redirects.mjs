@@ -23,6 +23,7 @@
 
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { SECTION_FILE } from "./sitemap.mjs";
 
 export const LIMIT = 2000;
 export const WARN = 0.8;
@@ -62,7 +63,7 @@ export function merge(existing, generated) {
 }
 
 function main(dist, md) {
-  const names = readdirSync(dist).filter((n) => /^sitemap-\d+\.xml$/.test(n));
+  const names = readdirSync(dist).filter((n) => SECTION_FILE.test(n));
   if (names.length === 0) throw new Error(`permanent-redirects: no sitemap in ${dist}`);
   const paths = names.flatMap((n) => sitemapPaths(readFileSync(join(dist, n), "utf8")));
   const file = join(dist, "_redirects");
