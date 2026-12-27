@@ -53,6 +53,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       # Build first: some tests read the built pages, and fail in CI without them.
       - run: pnpm build
+      # scripts/sitemap.test.mjs validates the sitemaps with xmllint.
+      - run: command -v xmllint || { sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libxml2-utils; }
       - run: pnpm test
       - run: bash scripts/dco-check_test.sh
       - run: bash scripts/no-ai-attribution_test.sh

@@ -5,10 +5,11 @@
   "license": "MPL-2.0",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node ../../scripts/bare-links.mjs dist https://docs.conn3x.org && node ../../scripts/external-links.mjs dist && node ../../scripts/sitemap-lastmod.mjs dist . && node ../../scripts/permanent-redirects.mjs dist --md && node ../../scripts/csp.mjs dist headers.base --wasm --style-attrs --badges",
+    "build": "astro build && node ../../scripts/bare-links.mjs dist https://docs.conn3x.org && node ../../scripts/external-links.mjs dist && node ../../scripts/sitemap.mjs dist && node ../../scripts/permanent-redirects.mjs dist --md && node ../../scripts/csp.mjs dist headers.base --wasm --style-attrs --badges",
     "preview": "wrangler dev --port 8788"
   },
   "dependencies": {
+    "@astrojs/sitemap": "3.7.8",
     "@astrojs/starlight": "0.43.4",
     "astro": "7.5.3",
     "@conn3x/brand": "workspace:*"

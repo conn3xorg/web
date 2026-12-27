@@ -38,7 +38,8 @@ while [ $# -ge 2 ]; do
   expect "$host$page" 200
   expect "$host$page/" 301 "$host$page"
   expect "$host$page.html" 301 "$host$page"
-  expect "$host/sitemap.xml" 301 "$host/sitemap-index.xml"
+  expect "$host/sitemap.xml" 200
+  expect "$host/sitemap-index.xml" 301 "$host/sitemap.xml"
   case "$host" in https://docs.*) expect "$host$page.md" 301 "$host$page" ;; esac
 done
 exit $fail

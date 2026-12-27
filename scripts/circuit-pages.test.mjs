@@ -50,7 +50,7 @@ test("every tile on the Circuits page links to its circuit's page", { skip: unbu
 });
 
 test("the circuit pages are in the sitemap", { skip: unbuilt }, () => {
-  const xml = readdirSync(SITE).filter((f) => /^sitemap-\d+\.xml$/.test(f)).map((f) => read(join(SITE, f))).join("");
+  const xml = read(join(SITE, "sitemap-circuits-0.xml"));
   const missing = circuits.filter((c) => !xml.includes(`<loc>https://conn3x.org/circuits/${c.name}</loc>`)).map((c) => c.name);
   assert.deepEqual(missing, []);
 });

@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import { defineConfig, fontProviders } from "astro/config";
 import sitemap from "@astrojs/sitemap";
+import { sitemapOptions } from "../../scripts/sitemap.mjs";
 
 export default defineConfig({
   site: "https://conn3x.org",
@@ -16,7 +17,7 @@ export default defineConfig({
   // Scope component styles with a short class rather than a data attribute
   // on every element: same specificity, noticeably smaller pages.
   scopedStyleStrategy: "class",
-  integrations: [sitemap()],
+  integrations: [sitemap(sitemapOptions(new URL(".", import.meta.url), ["blog", "circuits"]))],
   // Highlighting writes inline styles, which the CSP doesn't allow.
   markdown: { syntaxHighlight: false },
   fonts: [
