@@ -51,6 +51,11 @@ test("print stylesheet goes inline", async () => {
   assert.doesNotMatch(out, /<link rel="stylesheet"/);
 });
 
+test("print stylesheet that would end its <style> fails", async () => {
+  const d2 = dist({ "_astro/p.css": `a::after{content:"</style>"}` });
+  await assert.rejects(inlineAssets(`<link rel="stylesheet" href="/_astro/p.css" media="print">`, d2), /p\.css can't be inlined/);
+});
+
 test("a module that a dynamic import also imports stays one file", async () => {
   const d2 = dist({
     "_astro/s.js": `export const helper = () => 1; customElements.define("x-s", class extends HTMLElement {}); document.onclick = () => import("./ui.js");`,

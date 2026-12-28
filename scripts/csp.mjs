@@ -21,7 +21,7 @@ import { parse } from "parse5";
 
 const MAX_LINE = 2000;
 
-function* htmlFiles(dir) {
+export function* htmlFiles(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) yield* htmlFiles(path);
@@ -40,26 +40,40 @@ const attr = (el, name) => el.attrs.find((a) => a.name === name)?.value;
 const text = (el) => el.childNodes.map((c) => c.value ?? "").join("");
 const hash = (s) => `'sha256-${createHash("sha256").update(s).digest("base64")}'`;
 
+// Parse as if scripting were off so <noscript> content is real markup.
+const parsePage = (html) => parse(html, { scriptingEnabled: false });
+
+/** The CSP source of each inline script and style in html, hashed the way a browser does. */
+export function pageHashes(html, doc = parsePage(html)) {
+  const scripts = new Set();
+  const styles = new Set();
+  for (const el of elements(doc)) {
+    if (el.tagName === "script" && attr(el, "src") === undefined) {
+      if (attr(el, "type") === "application/ld+json") continue;
+      scripts.add(hash(text(el)));
+    } else if (el.tagName === "style") {
+      styles.add(hash(text(el)));
+    }
+  }
+  return { scripts, styles };
+}
+
 function scan(dist, { styleAttrs = false } = {}) {
   const scripts = new Set();
   const styles = new Set();
   const errors = [];
   for (const file of htmlFiles(dist)) {
     const name = relative(dist, file);
-    // Parse as if scripting were off so <noscript> content is real markup.
-    for (const el of elements(parse(readFileSync(file, "utf8"), { scriptingEnabled: false }))) {
+    const doc = parsePage(readFileSync(file, "utf8"));
+    for (const el of elements(doc)) {
       for (const { name: a } of el.attrs) {
         if (a === "style" && !styleAttrs) errors.push(`inline style attribute in ${name} <${el.tagName}>`);
         else if (a.startsWith("on")) errors.push(`inline event handler ${a} in ${name} <${el.tagName}>`);
       }
-      if (el.tagName === "script" && attr(el, "src") === undefined) {
-        const type = attr(el, "type");
-        if (type === "application/ld+json") continue;
-        scripts.add(hash(text(el)));
-      } else if (el.tagName === "style") {
-        styles.add(hash(text(el)));
-      }
     }
+    const page = pageHashes(null, doc);
+    for (const h of page.scripts) scripts.add(h);
+    for (const h of page.styles) styles.add(h);
   }
   return { scripts: [...scripts].sort(), styles: [...styles].sort(), errors };
 }
@@ -110,4 +124,4 @@ function main([dist, baseFile, ...flags]) {
   return 0;
 }
 
-process.exitCode = main(process.argv.slice(2));
+if (import.meta.main) process.exitCode = main(process.argv.slice(2));
