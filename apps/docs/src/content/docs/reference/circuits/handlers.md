@@ -230,6 +230,7 @@ A flush takes one label, its name, and an optional `when`. Its name has to be un
 - Each of those runs follows the rules in [When handlers run](#when-handlers-run): only on the hosts where a notifier changed something, only once per host, and in order, so a failed check stops the reload after it.
 - A step below the flush that notifies the same handler runs it again, at the next flush or at the end of the circuit. So a handler can run twice in one apply, once for the steps above the flush and once for those below, as in Ansible.
 - If a handler fails at a flush, the steps below it don't run on that host, and the next apply runs the handler again.
+- Since v0.70.0, a reload written after a restart of the same unit at the same flush doesn't run where that restart does. See [Reload after restart](#reload-after-restart).
 - `when` picks the hosts it runs on, as a [step's `when`](/reference/circuits/steps#when) does, with `each.key` and `each.value` for the host. Where it's false, the handlers notified above it wait for the next flush or the end, as Ansible keeps their notifications.
 
 A flush with nothing notified above it does nothing. Adding a flush to a circuit that's already applied runs nothing by itself: a handler's run there starts only when a step above it changes the host. `conn3x convert ansible` writes a flush for `meta: flush_handlers`, and at the end of `pre_tasks`, or of a play's roles and tasks, where Ansible flushes too.
@@ -256,6 +257,19 @@ Since v0.48.0, a plan shows a handler that will run as a `conn3x_service_action`
 If a step fails on a host, the handler doesn't run on that host in this apply, so a service isn't restarted onto a half-applied change. In lockstep it doesn't run on any host, because it waits for the last step on every host. With `"per_host"`, it still runs on the hosts that finished. Since v0.48.0, a handler keeps what it last ran for until a run succeeds. One that fails, or that a failed handler before it stopped, runs on the next apply, even if nothing it watches changed since.
 
 Since v0.48.0, a circuit's handlers run in the order they're written. Each one waits for the handler written before it, on every host in lockstep, or on the same host with `"per_host"`. A handler that fails stops the ones after it, as in Ansible, so write a check such as `nginx -t` before the reload it guards. Before v0.48.0, handlers in the same circuit had no order among themselves. A handler doesn't run when you remove it, and removing a handler changes nothing on the host. Refresh doesn't read anything for a handler, so a handler never shows drift.
+
+### Reload after restart
+
+Since v0.70.0, a handler with `action = "reload"` or `"try-reload"` doesn't run on a host where a `"restart"` handler of the same unit, written before it, runs in the same flush, or with it at the end of the circuit. A restart handler with no `action` counts, since `"restart"` is the default. The restart already loaded the new configuration. And a reload right behind it can kill the service: `systemctl restart` returns as soon as a `Type=simple` service's process starts, so a `SIGHUP` from its `ExecReload` can arrive before the process installs its handler for it, and the signal ends it.
+
+The unit is matched by name, so `falco` and `falco.service` count as the same, and a name taken from a variable is matched too. The plan shows the reload with `runs = false` where the restart is known to run, and `(known after apply)` until that's known. It still runs:
+
+- when it's written before the restart, since its `SIGHUP` reaches a process that's been running, and the restart replaces it anyway;
+- after a `"try-restart"`, which leaves a stopped unit stopped, where a reload would start it;
+- when the restart runs at a flush and the reload at a later flush or at the end;
+- when either handler's `action` isn't a literal string, such as one set from a variable.
+
+The circuit wires this up through a write-only `restarts` argument on the reload's [`conn3x_service_action`](/modules/service_action) instance. Leave it unset: a `service_action` step that sets it is refused.
 
 ## One host at a time
 
