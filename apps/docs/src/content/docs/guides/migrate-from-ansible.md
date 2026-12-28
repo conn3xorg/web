@@ -49,13 +49,28 @@ step "write_the_home_page" {
 
 A play's `become: true` turns into `become = true` in its circuit's `ssh` block, so every step runs through sudo. Each play gets a circuit and an `ssh` block of its own, so two plays that become in different ways can't trip over each other.
 
-Since v0.61.0, a play's `become_method: doas` carries over too, as `become_method = "doas"`, as long as nothing can override it. If something might, you get a TODO instead and the steps are written as if the play hadn't set it. That happens when the play calls a role, whose circuit can't take doas yet, when `ansible_become_method` is set in the play's vars, a `vars_files` file or the inventory, or when the converter can't read everything that could set it.
-
-Conn3x can't answer a doas password yet. A doas play with a become password still gets `become_method = "doas"`, plus a TODO to add a `permit nopass` rule for the login user to `/etc/doas.conf` on each host. The password counts wherever Ansible would find it: `ansible_become_password`, `ansible_become_pass` or `ansible_doas_pass`, `become_ask_pass` or the `[doas_become_plugin]` password in `ansible.cfg`, or a `set_fact` in an earlier play. It's never copied into the circuit.
+Since v0.61.0, a play's `become_method: doas` carries over too, as `become_method = "doas"`, as long as nothing can override it. If something might, you get a TODO instead and the steps are written as if the play hadn't set it. That happens when `ansible_become_method` is set in the play's vars, a `vars_files` file or the inventory, or when the converter can't read everything that could set it, such as a vars file encrypted with Ansible Vault. With `-out`, where roles convert to circuits of their own, it also happens when the play calls a role, since a role's circuit can't take doas yet.
 
 What stays for review: `become_method: su`, a method built with Jinja such as `'{{ method }}'`, and `become_method` on a single task, since one `ssh` block decides how every step becomes.
 
-Network devices are different. Since v0.66.0, an Arista EOS or Cisco IOS play's `become`, with `become_method: enable` or no method at all, becomes the `ssh` block's `become`, which is enable mode. An enable password in `ansible_become_password` or `ansible_become_pass` stays out of the circuit: the block gets `become_password_file = var.become_password_file`, and a TODO tells you to put the secret on one line in a file only you can read. Any other method leaves `become` off, with a TODO. Junos and VyOS take no `become`, so a play there that sets it gets a TODO to log in as a user whose session starts privileged.
+#### Become passwords
+
+The converter never copies a become password into a circuit. What it does depends on the method.
+
+- **sudo.** Since v0.69.0, a sudo play with a become password gets `become_password_file = var.become_password_file` on its `ssh` block, a `become_password_file` variable, and a TODO naming the key it found. Put the password on one line in a file only you can read (`chmod 600`), and set the variable to its path.
+- **doas.** Conn3x can't answer a doas password yet. Since v0.69.0, a doas play with a become password keeps `become_method = "doas"` and gets a TODO to add a `permit nopass` rule for the login user to `/etc/doas.conf` on each host.
+
+A password counts wherever Ansible would find it: play vars, `vars_files`, `include_vars`, `set_fact` in this play or an earlier one, block and task vars, `vars_prompt`, the inventory, and `group_vars` and `host_vars`. The keys are `ansible_become_password` and `ansible_become_pass`, plus `ansible_sudo_pass` for sudo and `ansible_doas_pass` for doas. `ansible.cfg` counts too, read the way Ansible reads it, inline `;` comments included: `become_ask_pass` set true (`t` works, as in Ansible), or a `password` under `[sudo_become_plugin]` or `[doas_become_plugin]`.
+
+Since v0.69.0, a vaulted password is seen too. An inline `!vault` value in `group_vars` or `host_vars`, or the JSON `__ansible_vault` form, counts as the key being set, from the key alone: the value is never read or decrypted. A vars file encrypted whole might set a password, so a sudo play under one still gets the password file, with a TODO that says it may need one and to remove `become_password_file` if it doesn't. A doas play under one stays off, because the file might set `ansible_become_method` too.
+
+A converted play that needs a password stops for review, so the conversion exits 3. Before v0.69.0, such a play could convert with exit 0 and then fail or hang the first time it ran.
+
+#### Network devices
+
+Since v0.28.0, an Arista EOS play's `become` becomes the `ssh` block's `become`, which is enable mode. Since v0.66.0, a Cisco IOS play's does too, and on both only with `become_method: enable` or no method at all; any other method leaves `become` off, with a TODO. Also since v0.66.0, an enable password in `ansible_become_password` or `ansible_become_pass` stays out of the circuit: the block gets `become_password_file = var.become_password_file`, and a TODO tells you to put the secret on one line in a file only you can read. Junos and VyOS take no `become`, so a play there that sets it gets a TODO to log in as a user whose session starts privileged.
+
+A playbook with both an enable play and a sudo play shares one `var.become_password_file` between them, and the TODO says so. If the enable secret and the sudo password differ, convert those plays separately, each with the file it needs.
 
 ## Modules it converts
 
