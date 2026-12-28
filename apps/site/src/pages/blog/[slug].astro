@@ -52,7 +52,7 @@ const schema = [
     datePublished: article.published,
     dateModified: article.modified,
     author: post.data.author === "James Conway"
-      ? { "@type": "Person", name: "James Conway" }
+      ? { "@type": "Person", name: "James Conway", url: "https://github.com/jamesconwaydev", sameAs: ["https://github.com/jamesconwaydev"] }
       : { "@type": "Organization", "@id": `${site}/#organization`, name: "Conn3x", url: site },
     publisher: { "@type": "Organization", "@id": `${site}/#organization`, name: "Conn3x", url: site, logo: { "@type": "ImageObject", url: `${site}/logo.png` } },
     image: new URL(post.data.image ?? "/og.png", site).href,

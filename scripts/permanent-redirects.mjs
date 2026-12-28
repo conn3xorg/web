@@ -1,8 +1,8 @@
 // Copyright (c) The Conn3x Authors
 // SPDX-License-Identifier: MPL-2.0
 
-// Writes a permanent redirect for each other spelling of every page in the
-// built sitemap: /page/ and, with --md, /page.md, each to /page. Workers
+// Writes a permanent redirect for each other spelling of every built page
+// (every .html file but 404.html), whether or not the sitemap lists it: /page/ and, with --md, /page.md, each to /page. Workers
 // static assets already redirect /page/, but with a 307, which Google
 // treats as temporary: it keeps the old URL, reports it as "Page with
 // redirect" and doesn't pass its signals on. A 301 says the page has moved
@@ -23,15 +23,18 @@
 
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { SECTION_FILE } from "./sitemap.mjs";
 
 export const LIMIT = 2000;
 export const WARN = 0.8;
 const MAX_RULE = 1000;
 
-/** The path of each <loc> in sitemap XML. */
-export function sitemapPaths(xml) {
-  return [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
+/** The URL path of each built page under dist: a.html and a/index.html
+ * are both /a. The 404 page has no URL of its own. */
+export function htmlPaths(dist) {
+  return readdirSync(dist, { recursive: true })
+    .filter((f) => f.endsWith(".html") && f !== "404.html")
+    .map((f) => "/" + f.replace(/(^|\/)index\.html$/, "").replace(/\.html$/, ""))
+    .map((p) => (p.length > 1 ? p.replace(/\/$/, "") : p));
 }
 
 /** Redirect rules for paths, as "source destination 301" lines. */
@@ -63,9 +66,10 @@ export function merge(existing, generated) {
 }
 
 function main(dist, md) {
-  const names = readdirSync(dist).filter((n) => SECTION_FILE.test(n));
-  if (names.length === 0) throw new Error(`permanent-redirects: no sitemap in ${dist}`);
-  const paths = names.flatMap((n) => sitemapPaths(readFileSync(join(dist, n), "utf8")));
+  // Not the sitemap: pages left out of it (noindex, or canonical elsewhere)
+  // still need their /page/ spelling to answer with a 301.
+  const paths = htmlPaths(dist);
+  if (paths.length === 0) throw new Error(`permanent-redirects: no pages in ${dist}`);
   const file = join(dist, "_redirects");
   const existing = existsSync(file) ? readFileSync(file, "utf8") : "";
   const generated = rules(paths, { md });

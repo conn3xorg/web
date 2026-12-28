@@ -45,7 +45,7 @@ test("every ld+json writer goes through jsonLd()", async () => {
 });
 
 // The built pages' JSON-LD: every block parses, posts are BlogPostings with
-// the fields Google reads, and the home page describes the app.
+// the fields Google reads.
 const SITE = "apps/site/dist";
 const { existsSync, readFileSync, readdirSync } = await import("node:fs");
 const built = existsSync(SITE) || process.env.CI ? false : "not built";
@@ -73,14 +73,9 @@ test("every post carries a BlogPosting and is an og article", { skip: built }, (
   }
 });
 
-test("the home page describes Conn3x as a free SoftwareApplication", { skip: built }, () => {
-  const app = ld("index.html").find((x) => x["@type"] === "SoftwareApplication");
-  assert.ok(app);
-  assert.equal(app.name, "Conn3x");
-  assert.equal(app.applicationCategory, "DeveloperApplication");
-  assert.equal(app.offers.price, "0");
-  assert.equal(app.downloadUrl, "https://github.com/conn3xorg/conn3x/releases");
-  assert.equal(app.aggregateRating, undefined, "no ratings we don't have");
+test("the home page has no SoftwareApplication: Google wants a rating we don't have", { skip: built }, () => {
+  assert.ok(!ld("index.html").some((x) => x["@type"] === "SoftwareApplication"));
+  assert.ok(ld("index.html").some((x) => x["@type"] === "Organization"));
 });
 
 test("every ld+json block on every built page parses", { skip: built }, () => {

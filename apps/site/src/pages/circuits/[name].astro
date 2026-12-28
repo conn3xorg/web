@@ -51,7 +51,7 @@ const schema = [
     "@type": "SoftwareSourceCode",
     name: c.name,
     description: c.description,
-    url: `https://conn3x.org/circuits/${c.name}`,
+    url: docsUrl ?? `https://conn3x.org/circuits/${c.name}`,
     codeRepository: repoUrl,
     version: c.version,
     programmingLanguage: "HCL",
