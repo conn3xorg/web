@@ -145,9 +145,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-users/blo
 - [`package`](/modules/package), in 1 step: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
 - [`file`](/modules/file), in 1 step: A regular file on a host: its content, mode and ownership.
 
-## Releases
+## Versions
 
-5 releases since 27 October 2026, newest first.
+5 tagged versions since 27 October 2026, newest first.
 
 - [v0.1.4](https://github.com/conn3xorg/circuit-users/tree/v0.1.4), 7 November 2026
 - [v0.1.3](https://github.com/conn3xorg/circuit-users/tree/v0.1.3), 6 November 2026

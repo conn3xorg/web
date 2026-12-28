@@ -102,9 +102,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-mini-home
 
 - [`file`](/modules/file), in 1 step: A regular file on a host: its content, mode and ownership.
 
-## Releases
+## Versions
 
-2 releases since 7 November 2026, newest first.
+2 tagged versions since 7 November 2026, newest first.
 
 - [v0.1.1](https://github.com/conn3xorg/circuit-mini-homelab/tree/v0.1.1), 7 November 2026
 - [v0.1.0](https://github.com/conn3xorg/circuit-mini-homelab/tree/v0.1.0), 7 November 2026

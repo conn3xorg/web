@@ -125,9 +125,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-firewall/
 - [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
 - [`firewalld`](/modules/firewalld), in 2 steps: A service, port, rich rule or source in firewalld, now and after reboots.
 
-## Releases
+## Versions
 
-8 releases since 28 October 2026, newest first.
+8 tagged versions since 28 October 2026, newest first.
 
 - [v0.4.2](https://github.com/conn3xorg/circuit-firewall/tree/v0.4.2), 11 December 2026
 - [v0.4.1](https://github.com/conn3xorg/circuit-firewall/tree/v0.4.1), 11 December 2026

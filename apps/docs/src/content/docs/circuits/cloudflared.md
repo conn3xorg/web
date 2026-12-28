@@ -150,9 +150,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-cloudflar
 - [`file`](/modules/file), in 2 steps: A regular file on a host: its content, mode and ownership.
 - [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
 
-## Releases
+## Versions
 
-4 releases since 30 October 2026, newest first.
+4 tagged versions since 30 October 2026, newest first.
 
 - [v0.1.3](https://github.com/conn3xorg/circuit-cloudflared/tree/v0.1.3), 6 November 2026
 - [v0.1.2](https://github.com/conn3xorg/circuit-cloudflared/tree/v0.1.2), 6 November 2026

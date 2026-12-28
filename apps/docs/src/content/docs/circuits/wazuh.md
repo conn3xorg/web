@@ -226,9 +226,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-wazuh/blo
 - [`service`](/modules/service), in 5 steps: A systemd unit: whether it runs, and whether it starts at boot.
 - [`download`](/modules/download), in 2 steps: A file downloaded on the host and kept only if its SHA-256 matches.
 
-## Releases
+## Versions
 
-11 releases since 30 October 2026, newest first. The 1 before them are in the [tag list](https://github.com/conn3xorg/circuit-wazuh/tags).
+11 tagged versions since 30 October 2026, newest first. The 1 before them are in the [tag list](https://github.com/conn3xorg/circuit-wazuh/tags).
 
 - [v0.3.3](https://github.com/conn3xorg/circuit-wazuh/tree/v0.3.3), 11 December 2026
 - [v0.3.2](https://github.com/conn3xorg/circuit-wazuh/tree/v0.3.2), 11 December 2026

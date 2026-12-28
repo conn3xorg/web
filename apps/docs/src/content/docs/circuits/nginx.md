@@ -147,9 +147,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-nginx/blo
 - [`firewalld`](/modules/firewalld), in 1 step: A service, port, rich rule or source in firewalld, now and after reboots.
 - [`ufw`](/modules/ufw), in 1 step: A ufw rule for a port or an application profile. Rules take effect once ufw is enabled; allow SSH before enabling it.
 
-## Releases
+## Versions
 
-5 releases since 27 October 2026, newest first.
+5 tagged versions since 27 October 2026, newest first.
 
 - [v0.3.0](https://github.com/conn3xorg/circuit-nginx/tree/v0.3.0), 12 November 2026
 - [v0.2.1](https://github.com/conn3xorg/circuit-nginx/tree/v0.2.1), 5 November 2026

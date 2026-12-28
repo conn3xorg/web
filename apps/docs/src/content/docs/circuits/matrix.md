@@ -237,9 +237,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-matrix/bl
 - [`command`](/modules/command), in 4 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
 - [`file`](/modules/file), in 2 steps: A regular file on a host: its content, mode and ownership.
 
-## Releases
+## Versions
 
-4 releases since 29 October 2026, newest first.
+4 tagged versions since 29 October 2026, newest first.
 
 - [v0.1.3](https://github.com/conn3xorg/circuit-matrix/tree/v0.1.3), 17 December 2026
 - [v0.1.2](https://github.com/conn3xorg/circuit-matrix/tree/v0.1.2), 5 November 2026

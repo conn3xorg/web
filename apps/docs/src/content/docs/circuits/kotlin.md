@@ -116,9 +116,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-kotlin/bl
 - [`archive`](/modules/archive), in 1 step: A tar or zip file on the host, unpacked into a directory unless its creates path exists. Removing it leaves the files.
 - [`link`](/modules/link), in 1 step: A symbolic link.
 
-## Releases
+## Versions
 
-2 releases since 31 October 2026, newest first.
+2 tagged versions since 31 October 2026, newest first.
 
 - [v0.1.1](https://github.com/conn3xorg/circuit-kotlin/tree/v0.1.1), 5 November 2026
 - [v0.1.0](https://github.com/conn3xorg/circuit-kotlin/tree/v0.1.0), 31 October 2026

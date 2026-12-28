@@ -376,9 +376,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-litellm/b
 - [`command`](/modules/command), in 2 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
 - [`file`](/modules/file), in 1 step: A regular file on a host: its content, mode and ownership.
 
-## Releases
+## Versions
 
-7 releases since 30 October 2026, newest first.
+7 tagged versions since 30 October 2026, newest first.
 
 - [v0.2.5](https://github.com/conn3xorg/circuit-litellm/tree/v0.2.5), 21 December 2026
 - [v0.2.4](https://github.com/conn3xorg/circuit-litellm/tree/v0.2.4), 5 December 2026

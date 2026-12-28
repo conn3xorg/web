@@ -210,9 +210,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-truffleho
 - [`service_action`](/modules/service_action), in 2 steps: Restarts, reloads, starts or stops a systemd unit when its triggers change.
 - [`timer`](/modules/timer), in 1 step: A systemd timer that runs a command on a schedule.
 
-## Releases
+## Versions
 
-3 releases since 5 November 2026, newest first.
+3 tagged versions since 5 November 2026, newest first.
 
 - [v0.3.0](https://github.com/conn3xorg/circuit-trufflehog/tree/v0.3.0), 27 November 2026
 - [v0.2.0](https://github.com/conn3xorg/circuit-trufflehog/tree/v0.2.0), 23 November 2026

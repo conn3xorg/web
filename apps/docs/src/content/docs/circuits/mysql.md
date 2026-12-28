@@ -179,9 +179,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-mysql/blo
 - [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
 - [`directory`](/modules/directory), in 1 step: A directory, created with its parents.
 
-## Releases
+## Versions
 
-10 releases since 29 October 2026, newest first.
+10 tagged versions since 29 October 2026, newest first.
 
 - [v0.5.3](https://github.com/conn3xorg/circuit-mysql/tree/v0.5.3), 11 December 2026
 - [v0.5.2](https://github.com/conn3xorg/circuit-mysql/tree/v0.5.2), 23 November 2026

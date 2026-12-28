@@ -247,9 +247,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-n8n/blob/
 - [`wait_for`](/modules/wait_for), in 1 step: Waits until a path exists, a TCP port is listening, or a URL answers on the host. Refresh checks again, so a later apply waits again if it stopped.
 - [`file`](/modules/file), in 2 steps: A regular file on a host: its content, mode and ownership.
 
-## Releases
+## Versions
 
-8 releases since 30 October 2026, newest first.
+8 tagged versions since 30 October 2026, newest first.
 
 - [v0.1.7](https://github.com/conn3xorg/circuit-n8n/tree/v0.1.7), 26 December 2026
 - [v0.1.6](https://github.com/conn3xorg/circuit-n8n/tree/v0.1.6), 11 December 2026

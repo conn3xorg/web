@@ -202,9 +202,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-gitlab-ru
 - [`template`](/modules/template), in 1 step: A file rendered from a template on your machine, then written to the host.
 - [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
 
-## Releases
+## Versions
 
-4 releases since 30 October 2026, newest first.
+4 tagged versions since 30 October 2026, newest first.
 
 - [v0.1.3](https://github.com/conn3xorg/circuit-gitlab-runner/tree/v0.1.3), 6 November 2026
 - [v0.1.2](https://github.com/conn3xorg/circuit-gitlab-runner/tree/v0.1.2), 6 November 2026

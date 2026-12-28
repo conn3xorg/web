@@ -166,9 +166,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-podman/bl
 - [`service_action`](/modules/service_action), in 2 steps: Restarts, reloads, starts or stops a systemd unit when its triggers change.
 - [`service`](/modules/service), in 2 steps: A systemd unit: whether it runs, and whether it starts at boot.
 
-## Releases
+## Versions
 
-9 releases since 28 October 2026, newest first.
+9 tagged versions since 28 October 2026, newest first.
 
 - [v0.2.4](https://github.com/conn3xorg/circuit-podman/tree/v0.2.4), 26 November 2026
 - [v0.2.3](https://github.com/conn3xorg/circuit-podman/tree/v0.2.3), 25 November 2026

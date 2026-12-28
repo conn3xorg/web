@@ -149,9 +149,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-microshif
 - [`service_action`](/modules/service_action), in 3 steps: Restarts, reloads, starts or stops a systemd unit when its triggers change.
 - [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
 
-## Releases
+## Versions
 
-8 releases since 28 October 2026, newest first.
+8 tagged versions since 28 October 2026, newest first.
 
 - [v0.4.0](https://github.com/conn3xorg/circuit-microshift/tree/v0.4.0), 2 December 2026
 - [v0.3.2](https://github.com/conn3xorg/circuit-microshift/tree/v0.3.2), 30 November 2026

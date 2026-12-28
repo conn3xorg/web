@@ -163,9 +163,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-rancher/b
 - [`directory`](/modules/directory), in 1 step: A directory, created with its parents.
 - [`file`](/modules/file), in 2 steps: A regular file on a host: its content, mode and ownership.
 
-## Releases
+## Versions
 
-6 releases since 30 October 2026, newest first.
+6 tagged versions since 30 October 2026, newest first.
 
 - [v0.1.5](https://github.com/conn3xorg/circuit-rancher/tree/v0.1.5), 7 December 2026
 - [v0.1.4](https://github.com/conn3xorg/circuit-rancher/tree/v0.1.4), 9 November 2026

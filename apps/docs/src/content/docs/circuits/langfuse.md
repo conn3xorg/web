@@ -251,9 +251,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-langfuse/
 - [`file`](/modules/file), in 1 step: A regular file on a host: its content, mode and ownership.
 - [`wait_for`](/modules/wait_for), in 1 step: Waits until a path exists, a TCP port is listening, or a URL answers on the host. Refresh checks again, so a later apply waits again if it stopped.
 
-## Releases
+## Versions
 
-2 releases since 30 October 2026, newest first.
+2 tagged versions since 30 October 2026, newest first.
 
 - [v0.1.1](https://github.com/conn3xorg/circuit-langfuse/tree/v0.1.1), 5 November 2026
 - [v0.1.0](https://github.com/conn3xorg/circuit-langfuse/tree/v0.1.0), 30 October 2026

@@ -187,9 +187,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-freeipa/b
 - [`command`](/modules/command), in 2 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
 - [`service`](/modules/service), in 2 steps: A systemd unit: whether it runs, and whether it starts at boot.
 
-## Releases
+## Versions
 
-5 releases since 30 October 2026, newest first.
+5 tagged versions since 30 October 2026, newest first.
 
 - [v0.2.2](https://github.com/conn3xorg/circuit-freeipa/tree/v0.2.2), 11 December 2026
 - [v0.2.1](https://github.com/conn3xorg/circuit-freeipa/tree/v0.2.1), 6 November 2026

@@ -181,9 +181,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-nagios/bl
 - [`line`](/modules/line), in 4 steps: Part of a text file: a line that should, or should not, be there.
 - [`directory`](/modules/directory), in 1 step: A directory, created with its parents.
 
-## Releases
+## Versions
 
-5 releases since 31 October 2026, newest first.
+5 tagged versions since 31 October 2026, newest first.
 
 - [v0.2.1](https://github.com/conn3xorg/circuit-nagios/tree/v0.2.1), 5 November 2026
 - [v0.2.0](https://github.com/conn3xorg/circuit-nagios/tree/v0.2.0), 4 November 2026

@@ -155,9 +155,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-renovate/
 - [`file`](/modules/file), in 3 steps: A regular file on a host: its content, mode and ownership.
 - [`timer`](/modules/timer), in 1 step: A systemd timer that runs a command on a schedule.
 
-## Releases
+## Versions
 
-1 release since 5 November 2026, newest first.
+1 tagged version since 5 November 2026, newest first.
 
 - [v0.1.0](https://github.com/conn3xorg/circuit-renovate/tree/v0.1.0), 5 November 2026
 

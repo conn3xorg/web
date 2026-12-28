@@ -178,9 +178,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-nomad/blo
 - [`service`](/modules/service), in 2 steps: A systemd unit: whether it runs, and whether it starts at boot.
 - [`wait_for`](/modules/wait_for), in 1 step: Waits until a path exists, a TCP port is listening, or a URL answers on the host. Refresh checks again, so a later apply waits again if it stopped.
 
-## Releases
+## Versions
 
-4 releases since 31 October 2026, newest first.
+4 tagged versions since 31 October 2026, newest first.
 
 - [v0.1.3](https://github.com/conn3xorg/circuit-nomad/tree/v0.1.3), 11 December 2026
 - [v0.1.2](https://github.com/conn3xorg/circuit-nomad/tree/v0.1.2), 6 November 2026

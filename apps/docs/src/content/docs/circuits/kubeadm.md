@@ -195,9 +195,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-kubeadm/b
 - [`service`](/modules/service), in 2 steps: A systemd unit: whether it runs, and whether it starts at boot.
 - [`download`](/modules/download), in 1 step: A file downloaded on the host and kept only if its SHA-256 matches.
 
-## Releases
+## Versions
 
-8 releases since 28 October 2026, newest first.
+8 tagged versions since 28 October 2026, newest first.
 
 - [v0.2.4](https://github.com/conn3xorg/circuit-kubeadm/tree/v0.2.4), 9 November 2026
 - [v0.2.3](https://github.com/conn3xorg/circuit-kubeadm/tree/v0.2.3), 6 November 2026

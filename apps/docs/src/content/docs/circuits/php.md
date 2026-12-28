@@ -264,9 +264,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-php/blob/
 - [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
 - [`link`](/modules/link), in 1 step: A symbolic link.
 
-## Releases
+## Versions
 
-9 releases since 30 October 2026, newest first.
+9 tagged versions since 30 October 2026, newest first.
 
 - [v0.4.3](https://github.com/conn3xorg/circuit-php/tree/v0.4.3), 11 December 2026
 - [v0.4.2](https://github.com/conn3xorg/circuit-php/tree/v0.4.2), 11 December 2026

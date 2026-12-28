@@ -206,9 +206,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-gitlab/bl
 - [`package`](/modules/package), in 2 steps: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
 - [`command`](/modules/command), in 2 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
 
-## Releases
+## Versions
 
-5 releases since 29 October 2026, newest first.
+5 tagged versions since 29 October 2026, newest first.
 
 - [v0.2.0](https://github.com/conn3xorg/circuit-gitlab/tree/v0.2.0), 24 November 2026
 - [v0.1.3](https://github.com/conn3xorg/circuit-gitlab/tree/v0.1.3), 6 November 2026

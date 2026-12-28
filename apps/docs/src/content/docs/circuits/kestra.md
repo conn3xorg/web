@@ -207,9 +207,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-kestra/bl
 - [`file`](/modules/file), in 1 step: A regular file on a host: its content, mode and ownership.
 - [`service_action`](/modules/service_action), in 1 step: Restarts, reloads, starts or stops a systemd unit when its triggers change.
 
-## Releases
+## Versions
 
-3 releases since 5 November 2026, newest first.
+3 tagged versions since 5 November 2026, newest first.
 
 - [v0.2.0](https://github.com/conn3xorg/circuit-kestra/tree/v0.2.0), 27 November 2026
 - [v0.1.1](https://github.com/conn3xorg/circuit-kestra/tree/v0.1.1), 24 November 2026

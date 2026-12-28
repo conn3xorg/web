@@ -127,9 +127,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-nodejs/bl
 - [`file`](/modules/file), in 1 step: A regular file on a host: its content, mode and ownership.
 - [`command`](/modules/command), in 1 step: A shell command, for what no module covers yet. Guards say when it has already done its job.
 
-## Releases
+## Versions
 
-8 releases since 30 October 2026, newest first.
+8 tagged versions since 30 October 2026, newest first.
 
 - [v0.1.7](https://github.com/conn3xorg/circuit-nodejs/tree/v0.1.7), 17 December 2026
 - [v0.1.6](https://github.com/conn3xorg/circuit-nodejs/tree/v0.1.6), 11 December 2026

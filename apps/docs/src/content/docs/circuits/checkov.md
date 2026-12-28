@@ -141,9 +141,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-checkov/b
 - [`command`](/modules/command), in 1 step: A shell command, for what no module covers yet. Guards say when it has already done its job.
 - [`link`](/modules/link), in 1 step: A symbolic link.
 
-## Releases
+## Versions
 
-5 releases since 5 November 2026, newest first.
+5 tagged versions since 5 November 2026, newest first.
 
 - [v0.2.3](https://github.com/conn3xorg/circuit-checkov/tree/v0.2.3), 11 December 2026
 - [v0.2.2](https://github.com/conn3xorg/circuit-checkov/tree/v0.2.2), 11 December 2026

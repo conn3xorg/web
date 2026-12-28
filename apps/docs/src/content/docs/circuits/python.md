@@ -113,9 +113,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-python/bl
 - [`package`](/modules/package), in 2 steps: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
 - [`command`](/modules/command), in 2 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
 
-## Releases
+## Versions
 
-6 releases since 31 October 2026, newest first.
+6 tagged versions since 31 October 2026, newest first.
 
 - [v0.1.5](https://github.com/conn3xorg/circuit-python/tree/v0.1.5), 11 December 2026
 - [v0.1.4](https://github.com/conn3xorg/circuit-python/tree/v0.1.4), 6 November 2026

@@ -202,9 +202,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-k3s/blob/
 - [`service`](/modules/service), in 4 steps: A systemd unit: whether it runs, and whether it starts at boot.
 - [`wait_for`](/modules/wait_for), in 1 step: Waits until a path exists, a TCP port is listening, or a URL answers on the host. Refresh checks again, so a later apply waits again if it stopped.
 
-## Releases
+## Versions
 
-9 releases since 28 October 2026, newest first.
+9 tagged versions since 28 October 2026, newest first.
 
 - [v0.1.8](https://github.com/conn3xorg/circuit-k3s/tree/v0.1.8), 6 November 2026
 - [v0.1.7](https://github.com/conn3xorg/circuit-k3s/tree/v0.1.7), 6 November 2026

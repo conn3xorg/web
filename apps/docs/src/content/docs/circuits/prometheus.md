@@ -162,9 +162,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-prometheu
 - [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
 - [`command`](/modules/command), in 1 step: A shell command, for what no module covers yet. Guards say when it has already done its job.
 
-## Releases
+## Versions
 
-5 releases since 29 October 2026, newest first.
+5 tagged versions since 29 October 2026, newest first.
 
 - [v0.3.0](https://github.com/conn3xorg/circuit-prometheus/tree/v0.3.0), 27 November 2026
 - [v0.2.0](https://github.com/conn3xorg/circuit-prometheus/tree/v0.2.0), 23 November 2026

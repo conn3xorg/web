@@ -157,9 +157,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-agentbox/
 - [`authorized_key`](/modules/authorized_key), in 1 step: One public key in a user's ~/.ssh/authorized_keys.
 - [`directory`](/modules/directory), in 1 step: A directory, created with its parents.
 
-## Releases
+## Versions
 
-5 releases since 29 October 2026, newest first.
+5 tagged versions since 29 October 2026, newest first.
 
 - [v0.2.2](https://github.com/conn3xorg/circuit-agentbox/tree/v0.2.2), 11 December 2026
 - [v0.2.1](https://github.com/conn3xorg/circuit-agentbox/tree/v0.2.1), 11 December 2026

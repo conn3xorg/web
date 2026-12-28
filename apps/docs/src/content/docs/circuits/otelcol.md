@@ -208,9 +208,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-otelcol/b
 - [`service_action`](/modules/service_action), in 1 step: Restarts, reloads, starts or stops a systemd unit when its triggers change.
 - [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
 
-## Releases
+## Versions
 
-9 releases since 29 October 2026, newest first.
+9 tagged versions since 29 October 2026, newest first.
 
 - [v0.4.3](https://github.com/conn3xorg/circuit-otelcol/tree/v0.4.3), 11 December 2026
 - [v0.4.2](https://github.com/conn3xorg/circuit-otelcol/tree/v0.4.2), 11 December 2026

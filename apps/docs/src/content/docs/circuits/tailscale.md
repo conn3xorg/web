@@ -140,9 +140,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-tailscale
 - [`file`](/modules/file), in 1 step: A regular file on a host: its content, mode and ownership.
 - [`command`](/modules/command), in 2 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
 
-## Releases
+## Versions
 
-5 releases since 28 October 2026, newest first.
+5 tagged versions since 28 October 2026, newest first.
 
 - [v0.2.1](https://github.com/conn3xorg/circuit-tailscale/tree/v0.2.1), 5 November 2026
 - [v0.2.0](https://github.com/conn3xorg/circuit-tailscale/tree/v0.2.0), 5 November 2026

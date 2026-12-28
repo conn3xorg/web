@@ -145,9 +145,9 @@ Real NICs and switches weren't tested; neither was traffic out to the internet, 
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-opnsense-vlans/blob/v0.2.0/LICENSE). OPNsense is BSD-2-Clause.
 
-## Releases
+## Versions
 
-2 releases since 6 November 2026, newest first.
+2 tagged versions since 6 November 2026, newest first.
 
 - [v0.2.0](https://github.com/conn3xorg/circuit-opnsense-vlans/tree/v0.2.0), 24 November 2026
 - [v0.1.0](https://github.com/conn3xorg/circuit-opnsense-vlans/tree/v0.1.0), 6 November 2026

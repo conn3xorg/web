@@ -129,9 +129,9 @@ Real NICs, bonds and switch trunks weren't tested; the bridge's port in CI is a 
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-proxmox-network/blob/v0.1.0/LICENSE). Proxmox VE itself is AGPL-3.0.
 
-## Releases
+## Versions
 
-1 release since 6 November 2026, newest first.
+1 tagged version since 6 November 2026, newest first.
 
 - [v0.1.0](https://github.com/conn3xorg/circuit-proxmox-network/tree/v0.1.0), 6 November 2026
 

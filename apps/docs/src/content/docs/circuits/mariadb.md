@@ -154,9 +154,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-mariadb/b
 - [`command`](/modules/command), in 5 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
 - [`directory`](/modules/directory), in 1 step: A directory, created with its parents.
 
-## Releases
+## Versions
 
-8 releases since 29 October 2026, newest first.
+8 tagged versions since 29 October 2026, newest first.
 
 - [v0.5.2](https://github.com/conn3xorg/circuit-mariadb/tree/v0.5.2), 11 December 2026
 - [v0.5.1](https://github.com/conn3xorg/circuit-mariadb/tree/v0.5.1), 11 December 2026

@@ -108,9 +108,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-iis/blob/
 - [`windows_firewall_rule`](/modules/windows_firewall_rule), in 1 step: A Windows Firewall rule, found by its name.
 - [`windows_scheduled_task`](/modules/windows_scheduled_task), in 1 step: A scheduled task on a Windows host that runs one program.
 
-## Releases
+## Versions
 
-1 release since 4 November 2026, newest first.
+1 tagged version since 4 November 2026, newest first.
 
 - [v0.1.0](https://github.com/conn3xorg/circuit-iis/tree/v0.1.0), 4 November 2026
 

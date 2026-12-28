@@ -234,9 +234,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-openscap/
 - [`file`](/modules/file), in 2 steps: A regular file on a host: its content, mode and ownership.
 - [`timer`](/modules/timer), in 1 step: A systemd timer that runs a command on a schedule.
 
-## Releases
+## Versions
 
-4 releases since 29 October 2026, newest first.
+4 tagged versions since 29 October 2026, newest first.
 
 - [v0.1.3](https://github.com/conn3xorg/circuit-openscap/tree/v0.1.3), 9 November 2026
 - [v0.1.2](https://github.com/conn3xorg/circuit-openscap/tree/v0.1.2), 6 November 2026

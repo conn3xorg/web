@@ -159,9 +159,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-zap/blob/
 - [`timer`](/modules/timer), in 1 step: A systemd timer that runs a command on a schedule.
 - [`service_action`](/modules/service_action), in 1 step: Restarts, reloads, starts or stops a systemd unit when its triggers change.
 
-## Releases
+## Versions
 
-5 releases since 31 October 2026, newest first.
+5 tagged versions since 31 October 2026, newest first.
 
 - [v0.2.0](https://github.com/conn3xorg/circuit-zap/tree/v0.2.0), 27 November 2026
 - [v0.1.3](https://github.com/conn3xorg/circuit-zap/tree/v0.1.3), 6 November 2026

@@ -131,9 +131,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-in-toto/b
 - [`file`](/modules/file), in 1 step: A regular file on a host: its content, mode and ownership.
 - [`link`](/modules/link), in 1 step: A symbolic link.
 
-## Releases
+## Versions
 
-3 releases since 5 November 2026, newest first.
+3 tagged versions since 5 November 2026, newest first.
 
 - [v0.1.2](https://github.com/conn3xorg/circuit-in-toto/tree/v0.1.2), 10 December 2026
 - [v0.1.1](https://github.com/conn3xorg/circuit-in-toto/tree/v0.1.1), 5 November 2026

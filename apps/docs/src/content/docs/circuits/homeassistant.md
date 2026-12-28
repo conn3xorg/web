@@ -174,9 +174,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-homeassis
 - [`command`](/modules/command), in 2 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
 - [`wait_for`](/modules/wait_for), in 1 step: Waits until a path exists, a TCP port is listening, or a URL answers on the host. Refresh checks again, so a later apply waits again if it stopped.
 
-## Releases
+## Versions
 
-1 release since 5 November 2026, newest first.
+1 tagged version since 5 November 2026, newest first.
 
 - [v0.1.0](https://github.com/conn3xorg/circuit-homeassistant/tree/v0.1.0), 5 November 2026
 

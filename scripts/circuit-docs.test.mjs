@@ -65,15 +65,15 @@ test("built pages: no literal ** and no left-out items under What it sets up", {
 const MODULES = "apps/docs/src/content/docs/modules";
 const sectionOf = (md, h) => (new RegExp(`^## ${h}\\n([\\s\\S]*?)(?=^## |(?![\\s\\S]))`, "m").exec(md) || [])[1];
 
-test("postgres: CI distributions, modules, releases and related circuits", () => {
+test("postgres: CI distributions, modules, versions and related circuits", () => {
   const md = readFileSync(join(DOCS, "postgres.md"), "utf8");
   assert.match(sectionOf(md, "Distributions in CI"), /applies this circuit on Rocky Linux 10, .*Debian 13\./);
   const mods = [...sectionOf(md, "Modules it uses").matchAll(/^- \[`(\w+)`\]\(\/modules\/\1\), in \d+ steps?: \S/gm)].map((m) => m[1]);
   assert.ok(mods.includes("package") && mods.includes("service"), mods.join(" "));
-  assert.match(sectionOf(md, "Releases"), /^- \[v\d+\.\d+\.\d+\]\(https:\/\/github\.com\/conn3xorg\/circuit-postgres\/(releases\/tag|tree)\/v[\d.]+\), \d{1,2} [A-Z][a-z]+ 20\d\d$/m);
+  assert.match(sectionOf(md, "Versions"), /^- \[v\d+\.\d+\.\d+\]\(https:\/\/github\.com\/conn3xorg\/circuit-postgres\/(releases\/tag|tree)\/v[\d.]+\), \d{1,2} [A-Z][a-z]+ 20\d\d$/m);
   assert.match(sectionOf(md, "Related circuits"), /^- \[MariaDB\]\(\/circuits\/mariadb\): \S/m);
   // In that order, before Source.
-  const at = ["Distributions in CI", "Modules it uses", "Releases", "Related circuits", "Source"].map((h) => md.indexOf(`\n## ${h}\n`));
+  const at = ["Distributions in CI", "Modules it uses", "Versions", "Related circuits", "Source"].map((h) => md.indexOf(`\n## ${h}\n`));
   assert.deepEqual([...at].sort((a, b) => a - b), at);
   assert.ok(at[0] > 0);
 });

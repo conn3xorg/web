@@ -140,9 +140,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-monitorin
 - [`file`](/modules/file), in 2 steps: A regular file on a host: its content, mode and ownership.
 - [`command`](/modules/command), in 1 step: A shell command, for what no module covers yet. Guards say when it has already done its job.
 
-## Releases
+## Versions
 
-9 releases since 28 October 2026, newest first.
+9 tagged versions since 28 October 2026, newest first.
 
 - [v0.2.7](https://github.com/conn3xorg/circuit-monitoring/tree/v0.2.7), 21 December 2026
 - [v0.2.6](https://github.com/conn3xorg/circuit-monitoring/tree/v0.2.6), 26 November 2026

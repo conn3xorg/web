@@ -356,3 +356,22 @@ test("an ignore with no reason doesn't lift a grade", () => {
   const ev = evidence(ci(fetching), { files: [["variables.tf", '  # conn3x-lint:ignore C3X003\n  default = "0.0.0.0"\n']] });
   assert.equal(check(evaluate(ev, { held: new Set() }), "listen-address").state, "fail");
 });
+
+// With a token the build is a deploy, and indexed docs pages show these
+// grades: a circuit GitHub couldn't read fails it, not a stale grade.
+test("with a token, a circuit that can't be read fails the build", async () => {
+  const { grades } = await import("../apps/site/src/lib/grades.js");
+  const [token, get] = [process.env.GITHUB_TOKEN, globalThis.fetch];
+  process.env.GITHUB_TOKEN = "test";
+  globalThis.fetch = async () => new Response("down", { status: 503 });
+  const warn = console.warn;
+  console.warn = () => {};
+  try {
+    await assert.rejects(grades([{ name: "nginx", repo: "conn3xorg/circuit-nginx" }]), /read 0 of 1 circuits/);
+  } finally {
+    if (token === undefined) delete process.env.GITHUB_TOKEN;
+    else process.env.GITHUB_TOKEN = token;
+    globalThis.fetch = get;
+    console.warn = warn;
+  }
+});

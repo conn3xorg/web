@@ -262,9 +262,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-openbao/b
 - [`service_action`](/modules/service_action), in 1 step: Restarts, reloads, starts or stops a systemd unit when its triggers change.
 - [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
 
-## Releases
+## Versions
 
-8 releases since 29 October 2026, newest first.
+8 tagged versions since 29 October 2026, newest first.
 
 - [v0.3.2](https://github.com/conn3xorg/circuit-openbao/tree/v0.3.2), 17 December 2026
 - [v0.3.1](https://github.com/conn3xorg/circuit-openbao/tree/v0.3.1), 24 November 2026

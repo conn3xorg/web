@@ -4,9 +4,11 @@
 // The circuit grader. Reads each directory circuit at its latest tag and from
 // the GitHub API when the site builds, and scores it against RUBRIC. Every
 // point comes from something a machine read: a CI file, a workflow run, a
-// signature. Nothing here reads a README. If the API fails, a circuit keeps
-// its last good result in data/grades.json, so an outage never fails a deploy.
-// The page says when each result was read.
+// signature. Nothing here reads a README. A build without a token uses the
+// last good results in data/grades.json; a build with one, which is a deploy,
+// fails if any circuit can't be read, since docs pages show these grades. The
+// refresh below keeps a circuit's old result when it can't be read. The page
+// says when each result was read.
 //
 // Refresh that file with: node apps/site/src/lib/grades.js
 
@@ -664,15 +666,15 @@ export function grades(list) {
   return (memo ??= (async () => {
     const all = await (async () => {
       // Anonymous, 600 requests would hit the limit a tenth of the way through.
-      if (!process.env.GITHUB_TOKEN) return fallback;
-      try {
-        const { grades: all, fresh } = await fetchGrades(list);
-        if (fresh) return all;
-        throw new Error("no circuit could be read");
-      } catch (err) {
-        console.warn(`grades: ${err.message}; using data/grades.json`);
+      if (!process.env.GITHUB_TOKEN) {
+        console.warn("grades: no GITHUB_TOKEN, so every grade comes from data/grades.json, not GitHub");
         return fallback;
       }
+      // With a token this is a deploy, and the docs pages that show these
+      // grades are indexed: fail the build rather than ship a stale one.
+      const { grades: all, fresh } = await fetchGrades(list);
+      if (fresh < list.length) throw new Error(`grades: read ${fresh} of ${list.length} circuits from GitHub; refusing to build with old grades for the rest`);
+      return all;
     })();
     // The site builds in apps/site; this file is bundled elsewhere, so its own URL doesn't point there.
     mkdirSync(".astro", { recursive: true });

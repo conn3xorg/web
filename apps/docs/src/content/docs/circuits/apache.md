@@ -152,9 +152,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-apache/bl
 - [`line`](/modules/line), in 1 step: Part of a text file: a line that should, or should not, be there.
 - [`selinux_port`](/modules/selinux_port), in 1 step: Experimental. A local SELinux port rule: the type a port has, so a service of that type may listen on it. On a host without SELinux it reads in sync and does nothing.
 
-## Releases
+## Versions
 
-7 releases since 29 October 2026, newest first.
+7 tagged versions since 29 October 2026, newest first.
 
 - [v0.3.2](https://github.com/conn3xorg/circuit-apache/tree/v0.3.2), 11 December 2026
 - [v0.3.1](https://github.com/conn3xorg/circuit-apache/tree/v0.3.1), 11 December 2026

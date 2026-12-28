@@ -119,9 +119,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-rust/blob
 - [`command`](/modules/command), in 1 step: A shell command, for what no module covers yet. Guards say when it has already done its job.
 - [`link`](/modules/link), in 1 step: A symbolic link.
 
-## Releases
+## Versions
 
-3 releases since 31 October 2026, newest first.
+3 tagged versions since 31 October 2026, newest first.
 
 - [v0.1.2](https://github.com/conn3xorg/circuit-rust/tree/v0.1.2), 11 December 2026
 - [v0.1.1](https://github.com/conn3xorg/circuit-rust/tree/v0.1.1), 5 November 2026

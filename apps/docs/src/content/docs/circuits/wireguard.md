@@ -168,9 +168,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-wireguard
 - [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
 - [`sysctl`](/modules/sysctl), in 1 step: A kernel parameter, set now and kept across reboots in /etc/sysctl.d.
 
-## Releases
+## Versions
 
-7 releases since 29 October 2026, newest first.
+7 tagged versions since 29 October 2026, newest first.
 
 - [v0.2.4](https://github.com/conn3xorg/circuit-wireguard/tree/v0.2.4), 11 December 2026
 - [v0.2.3](https://github.com/conn3xorg/circuit-wireguard/tree/v0.2.3), 11 December 2026

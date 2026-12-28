@@ -158,9 +158,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-pihole/bl
 - [`command`](/modules/command), in 3 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
 - [`wait_for`](/modules/wait_for), in 1 step: Waits until a path exists, a TCP port is listening, or a URL answers on the host. Refresh checks again, so a later apply waits again if it stopped.
 
-## Releases
+## Versions
 
-9 releases since 29 October 2026, newest first.
+9 tagged versions since 29 October 2026, newest first.
 
 - [v0.2.2](https://github.com/conn3xorg/circuit-pihole/tree/v0.2.2), 20 December 2026
 - [v0.2.1](https://github.com/conn3xorg/circuit-pihole/tree/v0.2.1), 25 November 2026

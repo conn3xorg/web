@@ -176,9 +176,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-flux/blob
 - [`download`](/modules/download), in 1 step: A file downloaded on the host and kept only if its SHA-256 matches.
 - [`file`](/modules/file), in 3 steps: A regular file on a host: its content, mode and ownership.
 
-## Releases
+## Versions
 
-3 releases since 31 October 2026, newest first.
+3 tagged versions since 31 October 2026, newest first.
 
 - [v0.1.2](https://github.com/conn3xorg/circuit-flux/tree/v0.1.2), 5 November 2026
 - [v0.1.1](https://github.com/conn3xorg/circuit-flux/tree/v0.1.1), 31 October 2026

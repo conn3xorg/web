@@ -181,9 +181,9 @@ Things that can only show up on real hardware, such as switch-chip VLAN offload 
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-routeros-baseline/blob/v0.1.0/LICENSE). RouterOS is MikroTik's, under its own licence; CHR's free tier, which CI uses, has no time limit and caps upload at 1 Mbps per interface.
 
-## Releases
+## Versions
 
-1 release since 6 November 2026, newest first.
+1 tagged version since 6 November 2026, newest first.
 
 - [v0.1.0](https://github.com/conn3xorg/circuit-routeros-baseline/tree/v0.1.0), 6 November 2026
 

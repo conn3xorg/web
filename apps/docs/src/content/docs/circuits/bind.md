@@ -215,9 +215,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-bind/blob
 - [`command`](/modules/command), in 2 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
 - [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
 
-## Releases
+## Versions
 
-8 releases since 29 October 2026, newest first.
+8 tagged versions since 29 October 2026, newest first.
 
 - [v0.2.4](https://github.com/conn3xorg/circuit-bind/tree/v0.2.4), 11 December 2026
 - [v0.2.3](https://github.com/conn3xorg/circuit-bind/tree/v0.2.3), 11 December 2026

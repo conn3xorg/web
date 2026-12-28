@@ -202,9 +202,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-conn3x-ui
 - [`file`](/modules/file), in 1 step: A regular file on a host: its content, mode and ownership.
 - [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
 
-## Releases
+## Versions
 
-65 releases since 16 November 2026, newest first. The 55 before them are in the [tag list](https://github.com/conn3xorg/circuit-conn3x-ui/tags).
+65 tagged versions since 16 November 2026, newest first. The 55 before them are in the [tag list](https://github.com/conn3xorg/circuit-conn3x-ui/tags).
 
 - [v0.5.11](https://github.com/conn3xorg/circuit-conn3x-ui/tree/v0.5.11), 28 December 2026
 - [v0.5.10](https://github.com/conn3xorg/circuit-conn3x-ui/tree/v0.5.10), 26 December 2026

@@ -157,9 +157,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-active-di
 - [`windows_domain_membership`](/modules/windows_domain_membership), in 2 steps: This Windows host joined to an Active Directory domain as a member. It never reboots: reboot_required says Windows wants one, and windows_reboot does it. Removing the step leaves the host in the domain; nothing is unjoined.
 - [`windows_ad_domain_controller`](/modules/windows_ad_domain_controller), in 1 step: This Windows host as another domain controller, and DNS server, in an Active Directory domain that exists. It never reboots: reboot_required says Windows wants one, and windows_reboot does it. Removing the step leaves the domain controller; nothing is demoted.
 
-## Releases
+## Versions
 
-3 releases since 7 November 2026, newest first.
+3 tagged versions since 7 November 2026, newest first.
 
 - [v0.1.2](https://github.com/conn3xorg/circuit-active-directory/tree/v0.1.2), 10 December 2026
 - [v0.1.1](https://github.com/conn3xorg/circuit-active-directory/tree/v0.1.1), 7 November 2026

@@ -229,9 +229,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-helm/blob
 - [`command`](/modules/command), in 3 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
 - [`file`](/modules/file), in 1 step: A regular file on a host: its content, mode and ownership.
 
-## Releases
+## Versions
 
-7 releases since 31 October 2026, newest first.
+7 tagged versions since 31 October 2026, newest first.
 
 - [v0.1.6](https://github.com/conn3xorg/circuit-helm/tree/v0.1.6), 7 December 2026
 - [v0.1.5](https://github.com/conn3xorg/circuit-helm/tree/v0.1.5), 9 November 2026

@@ -192,9 +192,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-zabbix/bl
 - [`service`](/modules/service), in 4 steps: A systemd unit: whether it runs, and whether it starts at boot.
 - [`service_action`](/modules/service_action), in 2 steps: Restarts, reloads, starts or stops a systemd unit when its triggers change.
 
-## Releases
+## Versions
 
-7 releases since 30 October 2026, newest first.
+7 tagged versions since 30 October 2026, newest first.
 
 - [v0.2.0](https://github.com/conn3xorg/circuit-zabbix/tree/v0.2.0), 23 November 2026
 - [v0.1.5](https://github.com/conn3xorg/circuit-zabbix/tree/v0.1.5), 6 November 2026

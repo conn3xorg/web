@@ -132,9 +132,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-node-expo
 - [`file`](/modules/file), in 1 step: A regular file on a host: its content, mode and ownership.
 - [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
 
-## Releases
+## Versions
 
-6 releases since 27 October 2026, newest first.
+6 tagged versions since 27 October 2026, newest first.
 
 - [v0.1.5](https://github.com/conn3xorg/circuit-node-exporter/tree/v0.1.5), 9 November 2026
 - [v0.1.4](https://github.com/conn3xorg/circuit-node-exporter/tree/v0.1.4), 6 November 2026

@@ -142,9 +142,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-cosign/bl
 - [`download`](/modules/download), in 1 step: A file downloaded on the host and kept only if its SHA-256 matches.
 - [`link`](/modules/link), in 1 step: A symbolic link.
 
-## Releases
+## Versions
 
-2 releases since 5 November 2026, newest first.
+2 tagged versions since 5 November 2026, newest first.
 
 - [v0.1.1](https://github.com/conn3xorg/circuit-cosign/tree/v0.1.1), 4 December 2026
 - [v0.1.0](https://github.com/conn3xorg/circuit-cosign/tree/v0.1.0), 5 November 2026

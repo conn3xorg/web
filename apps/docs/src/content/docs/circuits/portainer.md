@@ -206,9 +206,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-portainer
 - [`file`](/modules/file), in 1 step: A regular file on a host: its content, mode and ownership.
 - [`wait_for`](/modules/wait_for), in 2 steps: Waits until a path exists, a TCP port is listening, or a URL answers on the host. Refresh checks again, so a later apply waits again if it stopped.
 
-## Releases
+## Versions
 
-4 releases since 5 November 2026, newest first.
+4 tagged versions since 5 November 2026, newest first.
 
 - [v0.1.3](https://github.com/conn3xorg/circuit-portainer/tree/v0.1.3), 17 December 2026
 - [v0.1.2](https://github.com/conn3xorg/circuit-portainer/tree/v0.1.2), 10 December 2026

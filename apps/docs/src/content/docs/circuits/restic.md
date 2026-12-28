@@ -181,9 +181,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-restic/bl
 - [`timer`](/modules/timer), in 2 steps: A systemd timer that runs a command on a schedule.
 - [`service_action`](/modules/service_action), in 1 step: Restarts, reloads, starts or stops a systemd unit when its triggers change.
 
-## Releases
+## Versions
 
-5 releases since 29 October 2026, newest first.
+5 tagged versions since 29 October 2026, newest first.
 
 - [v0.2.1](https://github.com/conn3xorg/circuit-restic/tree/v0.2.1), 11 December 2026
 - [v0.2.0](https://github.com/conn3xorg/circuit-restic/tree/v0.2.0), 23 November 2026

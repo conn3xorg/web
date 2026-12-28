@@ -193,9 +193,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-teleport/
 - [`service_action`](/modules/service_action), in 1 step: Restarts, reloads, starts or stops a systemd unit when its triggers change.
 - [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
 
-## Releases
+## Versions
 
-2 releases since 5 November 2026, newest first.
+2 tagged versions since 5 November 2026, newest first.
 
 - [v0.2.0](https://github.com/conn3xorg/circuit-teleport/tree/v0.2.0), 23 November 2026
 - [v0.1.0](https://github.com/conn3xorg/circuit-teleport/tree/v0.1.0), 5 November 2026

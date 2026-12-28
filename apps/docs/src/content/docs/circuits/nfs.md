@@ -185,9 +185,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-nfs/blob/
 - [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
 - [`command`](/modules/command), in 1 step: A shell command, for what no module covers yet. Guards say when it has already done its job.
 
-## Releases
+## Versions
 
-7 releases since 29 October 2026, newest first.
+7 tagged versions since 29 October 2026, newest first.
 
 - [v0.3.2](https://github.com/conn3xorg/circuit-nfs/tree/v0.3.2), 11 December 2026
 - [v0.3.1](https://github.com/conn3xorg/circuit-nfs/tree/v0.3.1), 11 December 2026

@@ -243,9 +243,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-presidio/
 - [`file`](/modules/file), in 1 step: A regular file on a host: its content, mode and ownership.
 - [`command`](/modules/command), in 1 step: A shell command, for what no module covers yet. Guards say when it has already done its job.
 
-## Releases
+## Versions
 
-2 releases since 30 October 2026, newest first.
+2 tagged versions since 30 October 2026, newest first.
 
 - [v0.1.1](https://github.com/conn3xorg/circuit-presidio/tree/v0.1.1), 5 November 2026
 - [v0.1.0](https://github.com/conn3xorg/circuit-presidio/tree/v0.1.0), 30 October 2026

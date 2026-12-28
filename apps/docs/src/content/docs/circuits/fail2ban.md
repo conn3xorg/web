@@ -131,9 +131,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-fail2ban/
 - [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
 - [`wait_for`](/modules/wait_for), in 1 step: Waits until a path exists, a TCP port is listening, or a URL answers on the host. Refresh checks again, so a later apply waits again if it stopped.
 
-## Releases
+## Versions
 
-7 releases since 28 October 2026, newest first.
+7 tagged versions since 28 October 2026, newest first.
 
 - [v0.3.3](https://github.com/conn3xorg/circuit-fail2ban/tree/v0.3.3), 11 December 2026
 - [v0.3.2](https://github.com/conn3xorg/circuit-fail2ban/tree/v0.3.2), 11 December 2026

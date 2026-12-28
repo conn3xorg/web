@@ -126,9 +126,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-dotnet/bl
 - [`archive`](/modules/archive), in 1 step: A tar or zip file on the host, unpacked into a directory unless its creates path exists. Removing it leaves the files.
 - [`file`](/modules/file), in 2 steps: A regular file on a host: its content, mode and ownership.
 
-## Releases
+## Versions
 
-5 releases since 31 October 2026, newest first.
+5 tagged versions since 31 October 2026, newest first.
 
 - [v0.1.4](https://github.com/conn3xorg/circuit-dotnet/tree/v0.1.4), 11 December 2026
 - [v0.1.3](https://github.com/conn3xorg/circuit-dotnet/tree/v0.1.3), 8 December 2026

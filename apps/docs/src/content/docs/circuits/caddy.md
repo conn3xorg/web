@@ -145,9 +145,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-caddy/blo
 - [`command`](/modules/command), in 1 step: A shell command, for what no module covers yet. Guards say when it has already done its job.
 - [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
 
-## Releases
+## Versions
 
-9 releases since 28 October 2026, newest first.
+9 tagged versions since 28 October 2026, newest first.
 
 - [v0.4.3](https://github.com/conn3xorg/circuit-caddy/tree/v0.4.3), 11 December 2026
 - [v0.4.2](https://github.com/conn3xorg/circuit-caddy/tree/v0.4.2), 11 December 2026

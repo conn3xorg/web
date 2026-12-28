@@ -134,9 +134,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-netbird/b
 - [`file`](/modules/file), in 1 step: A regular file on a host: its content, mode and ownership.
 - [`command`](/modules/command), in 1 step: A shell command, for what no module covers yet. Guards say when it has already done its job.
 
-## Releases
+## Versions
 
-1 release since 5 November 2026, newest first.
+1 tagged version since 5 November 2026, newest first.
 
 - [v0.1.0](https://github.com/conn3xorg/circuit-netbird/tree/v0.1.0), 5 November 2026
 

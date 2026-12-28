@@ -174,9 +174,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-adguardho
 - [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
 - [`wait_for`](/modules/wait_for), in 1 step: Waits until a path exists, a TCP port is listening, or a URL answers on the host. Refresh checks again, so a later apply waits again if it stopped.
 
-## Releases
+## Versions
 
-11 releases since 29 October 2026, newest first. The 1 before them are in the [tag list](https://github.com/conn3xorg/circuit-adguardhome/tags).
+11 tagged versions since 29 October 2026, newest first. The 1 before them are in the [tag list](https://github.com/conn3xorg/circuit-adguardhome/tags).
 
 - [v0.4.0](https://github.com/conn3xorg/circuit-adguardhome/tree/v0.4.0), 26 December 2026
 - [v0.3.2](https://github.com/conn3xorg/circuit-adguardhome/tree/v0.3.2), 11 December 2026

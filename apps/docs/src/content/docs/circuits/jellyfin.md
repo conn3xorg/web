@@ -178,9 +178,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-jellyfin/
 - [`user`](/modules/user), in 1 step: A local user account.
 - [`service_action`](/modules/service_action), in 2 steps: Restarts, reloads, starts or stops a systemd unit when its triggers change.
 
-## Releases
+## Versions
 
-9 releases since 29 October 2026, newest first.
+9 tagged versions since 29 October 2026, newest first.
 
 - [v0.3.2](https://github.com/conn3xorg/circuit-jellyfin/tree/v0.3.2), 11 December 2026
 - [v0.3.1](https://github.com/conn3xorg/circuit-jellyfin/tree/v0.3.1), 11 December 2026

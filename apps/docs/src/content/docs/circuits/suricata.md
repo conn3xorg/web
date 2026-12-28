@@ -156,9 +156,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-suricata/
 - [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
 - [`timer`](/modules/timer), in 1 step: A systemd timer that runs a command on a schedule.
 
-## Releases
+## Versions
 
-9 releases since 29 October 2026, newest first.
+9 tagged versions since 29 October 2026, newest first.
 
 - [v0.3.2](https://github.com/conn3xorg/circuit-suricata/tree/v0.3.2), 11 December 2026
 - [v0.3.1](https://github.com/conn3xorg/circuit-suricata/tree/v0.3.1), 11 December 2026

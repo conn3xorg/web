@@ -112,9 +112,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-c-toolcha
 - [`package`](/modules/package), in 4 steps: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
 - [`command`](/modules/command), in 1 step: A shell command, for what no module covers yet. Guards say when it has already done its job.
 
-## Releases
+## Versions
 
-5 releases since 31 October 2026, newest first.
+5 tagged versions since 31 October 2026, newest first.
 
 - [v0.2.2](https://github.com/conn3xorg/circuit-c-toolchain/tree/v0.2.2), 11 December 2026
 - [v0.2.1](https://github.com/conn3xorg/circuit-c-toolchain/tree/v0.2.1), 6 November 2026

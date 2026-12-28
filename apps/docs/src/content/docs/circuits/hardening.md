@@ -171,9 +171,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-hardening
 - [`package`](/modules/package), in 2 steps: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
 - [`line`](/modules/line), in 1 step: Part of a text file: a line that should, or should not, be there.
 
-## Releases
+## Versions
 
-6 releases since 29 October 2026, newest first.
+6 tagged versions since 29 October 2026, newest first.
 
 - [v0.3.2](https://github.com/conn3xorg/circuit-hardening/tree/v0.3.2), 11 December 2026
 - [v0.3.1](https://github.com/conn3xorg/circuit-hardening/tree/v0.3.1), 11 December 2026

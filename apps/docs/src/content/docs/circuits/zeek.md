@@ -175,9 +175,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-zeek/blob
 - [`file`](/modules/file), in 7 steps: A regular file on a host: its content, mode and ownership.
 - [`service`](/modules/service), in 2 steps: A systemd unit: whether it runs, and whether it starts at boot.
 
-## Releases
+## Versions
 
-7 releases since 29 October 2026, newest first.
+7 tagged versions since 29 October 2026, newest first.
 
 - [v0.2.1](https://github.com/conn3xorg/circuit-zeek/tree/v0.2.1), 3 December 2026
 - [v0.2.0](https://github.com/conn3xorg/circuit-zeek/tree/v0.2.0), 28 November 2026

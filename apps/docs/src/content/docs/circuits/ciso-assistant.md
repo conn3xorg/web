@@ -223,9 +223,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-ciso-assi
 - [`command`](/modules/command), in 1 step: A shell command, for what no module covers yet. Guards say when it has already done its job.
 - [`wait_for`](/modules/wait_for), in 2 steps: Waits until a path exists, a TCP port is listening, or a URL answers on the host. Refresh checks again, so a later apply waits again if it stopped.
 
-## Releases
+## Versions
 
-2 releases since 30 October 2026, newest first.
+2 tagged versions since 30 October 2026, newest first.
 
 - [v0.1.1](https://github.com/conn3xorg/circuit-ciso-assistant/tree/v0.1.1), 5 November 2026
 - [v0.1.0](https://github.com/conn3xorg/circuit-ciso-assistant/tree/v0.1.0), 30 October 2026

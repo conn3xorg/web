@@ -156,9 +156,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-istio/blo
 - [`directory`](/modules/directory), in 1 step: A directory, created with its parents.
 - [`file`](/modules/file), in 1 step: A regular file on a host: its content, mode and ownership.
 
-## Releases
+## Versions
 
-7 releases since 31 October 2026, newest first.
+7 tagged versions since 31 October 2026, newest first.
 
 - [v0.1.6](https://github.com/conn3xorg/circuit-istio/tree/v0.1.6), 17 December 2026
 - [v0.1.5](https://github.com/conn3xorg/circuit-istio/tree/v0.1.5), 3 December 2026

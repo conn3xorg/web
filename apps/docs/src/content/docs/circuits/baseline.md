@@ -125,9 +125,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-baseline/
 - [`file`](/modules/file), in 1 step: A regular file on a host: its content, mode and ownership.
 - [`command`](/modules/command), in 1 step: A shell command, for what no module covers yet. Guards say when it has already done its job.
 
-## Releases
+## Versions
 
-4 releases since 27 October 2026, newest first.
+4 tagged versions since 27 October 2026, newest first.
 
 - [v0.2.1](https://github.com/conn3xorg/circuit-baseline/tree/v0.2.1), 11 December 2026
 - [v0.2.0](https://github.com/conn3xorg/circuit-baseline/tree/v0.2.0), 4 November 2026

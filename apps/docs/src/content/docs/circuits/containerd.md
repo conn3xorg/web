@@ -162,9 +162,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-container
 - [`file`](/modules/file), in 2 steps: A regular file on a host: its content, mode and ownership.
 - [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
 
-## Releases
+## Versions
 
-8 releases since 31 October 2026, newest first.
+8 tagged versions since 31 October 2026, newest first.
 
 - [v0.1.7](https://github.com/conn3xorg/circuit-containerd/tree/v0.1.7), 26 December 2026
 - [v0.1.6](https://github.com/conn3xorg/circuit-containerd/tree/v0.1.6), 20 December 2026

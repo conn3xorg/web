@@ -129,9 +129,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-ollama/bl
 - [`wait_for`](/modules/wait_for), in 1 step: Waits until a path exists, a TCP port is listening, or a URL answers on the host. Refresh checks again, so a later apply waits again if it stopped.
 - [`command`](/modules/command), in 1 step: A shell command, for what no module covers yet. Guards say when it has already done its job.
 
-## Releases
+## Versions
 
-5 releases since 29 October 2026, newest first.
+5 tagged versions since 29 October 2026, newest first.
 
 - [v0.1.4](https://github.com/conn3xorg/circuit-ollama/tree/v0.1.4), 6 November 2026
 - [v0.1.3](https://github.com/conn3xorg/circuit-ollama/tree/v0.1.3), 6 November 2026

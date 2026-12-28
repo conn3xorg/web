@@ -177,9 +177,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-mssql/blo
 - [`command`](/modules/command), in 3 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
 - [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
 
-## Releases
+## Versions
 
-4 releases since 30 October 2026, newest first.
+4 tagged versions since 30 October 2026, newest first.
 
 - [v0.2.1](https://github.com/conn3xorg/circuit-mssql/tree/v0.2.1), 6 November 2026
 - [v0.2.0](https://github.com/conn3xorg/circuit-mssql/tree/v0.2.0), 5 November 2026

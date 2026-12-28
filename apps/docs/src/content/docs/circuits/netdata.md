@@ -229,9 +229,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-netdata/b
 - [`package`](/modules/package), in 1 step: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
 - [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
 
-## Releases
+## Versions
 
-6 releases since 30 October 2026, newest first.
+6 tagged versions since 30 October 2026, newest first.
 
 - [v0.1.5](https://github.com/conn3xorg/circuit-netdata/tree/v0.1.5), 21 December 2026
 - [v0.1.4](https://github.com/conn3xorg/circuit-netdata/tree/v0.1.4), 11 December 2026

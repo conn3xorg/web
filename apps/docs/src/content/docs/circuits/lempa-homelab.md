@@ -281,9 +281,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-lempa-hom
 
 - [`file`](/modules/file), in 1 step: A regular file on a host: its content, mode and ownership.
 
-## Releases
+## Versions
 
-10 releases since 5 November 2026, newest first.
+10 tagged versions since 5 November 2026, newest first.
 
 - [v0.1.9](https://github.com/conn3xorg/circuit-lempa-homelab/tree/v0.1.9), 28 December 2026
 - [v0.1.8](https://github.com/conn3xorg/circuit-lempa-homelab/tree/v0.1.8), 28 December 2026

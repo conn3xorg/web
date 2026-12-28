@@ -254,9 +254,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-fleet/blo
 - [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
 - [`wait_for`](/modules/wait_for), in 1 step: Waits until a path exists, a TCP port is listening, or a URL answers on the host. Refresh checks again, so a later apply waits again if it stopped.
 
-## Releases
+## Versions
 
-10 releases since 30 October 2026, newest first.
+10 tagged versions since 30 October 2026, newest first.
 
 - [v0.4.3](https://github.com/conn3xorg/circuit-fleet/tree/v0.4.3), 11 December 2026
 - [v0.4.2](https://github.com/conn3xorg/circuit-fleet/tree/v0.4.2), 11 December 2026

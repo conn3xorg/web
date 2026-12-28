@@ -172,9 +172,9 @@ The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-falco/blo
 - [`package`](/modules/package), in 1 step: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
 - [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
 
-## Releases
+## Versions
 
-2 releases since 5 November 2026, newest first.
+2 tagged versions since 5 November 2026, newest first.
 
 - [v0.1.1](https://github.com/conn3xorg/circuit-falco/tree/v0.1.1), 28 December 2026
 - [v0.1.0](https://github.com/conn3xorg/circuit-falco/tree/v0.1.0), 5 November 2026
