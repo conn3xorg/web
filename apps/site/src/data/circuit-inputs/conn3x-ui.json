@@ -1,12 +1,12 @@
 {
   "name": "conn3x-ui",
-  "version": "v0.5.10",
+  "version": "v0.5.11",
   "hostObjects": true,
   "inputs": [
     {
       "name": "conn3x_ui_version",
       "type": "string",
-      "default": "0.13.9",
+      "default": "0.13.10",
       "description": "conn3x-ui release to install, without the leading v. Null means the default.",
       "sensitive": false,
       "ephemeral": false,
@@ -16,8 +16,8 @@
       "name": "conn3x_ui_checksums",
       "type": "map(string)",
       "default": {
-        "amd64": "b0e9c571dcc94ef68a9fdd78526c7a47c1989b81261f1ffabb00383d5aee0815",
-        "arm64": "a60cb4512add7c45eebecfa53141a7bc03e63ab4fe662a60ed1de7acb3fdbe10"
+        "amd64": "ead9f50dc4cd296b9768007f986fd7af46b29ef0f6f182c904b15d124838ec5a",
+        "arm64": "25c981d17355ed6d937b75080ef0c17fdf12ada371e5e8766fd1f3bd44d623d5"
       },
       "description": "SHA-256 of the conn3x-ui release archive for each architecture, from the release's checksums.txt. Change these with conn3x_ui_version. Null means the default.",
       "sensitive": false,
@@ -27,7 +27,7 @@
     {
       "name": "conn3x_version",
       "type": "string",
-      "default": "0.68.0",
+      "default": "0.69.0",
       "description": "Conn3x release the UI runs plans and applies with, without the leading v. A project can name another binary. Null means the default.",
       "sensitive": false,
       "ephemeral": false,
@@ -37,8 +37,8 @@
       "name": "conn3x_checksums",
       "type": "map(string)",
       "default": {
-        "amd64": "45938941ab9cc42f4da32a667dc272f26e33cb3bc9d05347202bdd151e2ed5e6",
-        "arm64": "da39001499de80998e86d988d5b71dc89e6b4e1fb4c57cca6b50672ff420259f"
+        "amd64": "df99f53607bce2a4fc18038ae90e684b4c0c2930d4f2be3ac364e96a92bbc8de",
+        "arm64": "127a81c04a3c35d797162c29acbaa7179902737eada03ee982f9284789f72bb3"
       },
       "description": "SHA-256 of the conn3x release archive for each architecture, from the release's checksums.txt. Change these with conn3x_version. Null means the default.",
       "sensitive": false,
