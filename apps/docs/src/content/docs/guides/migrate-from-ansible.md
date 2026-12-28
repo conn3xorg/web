@@ -64,7 +64,7 @@ A password counts wherever Ansible would find it: play vars, `vars_files`, `incl
 
 Since v0.69.0, a vaulted password is seen too. An inline `!vault` value in `group_vars` or `host_vars`, or the JSON `__ansible_vault` form, counts as the key being set, from the key alone: the value is never read or decrypted. A vars file encrypted whole might set a password, so a sudo play under one still gets the password file, with a TODO that says it may need one and to remove `become_password_file` if it doesn't. A doas play under one stays off, because the file might set `ansible_become_method` too.
 
-A converted play that needs a password stops for review, so the conversion exits 3. Before v0.69.0, such a play could convert with exit 0 and then fail or hang the first time it ran.
+A converted play that needs a password stops for review, so the conversion exits 3. Before v0.69.0, such a play could convert with exit 0, then fail at its first sudo or doas.
 
 #### Network devices
 
