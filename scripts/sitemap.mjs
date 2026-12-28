@@ -55,20 +55,27 @@ export function sectionOf(path, sections) {
   return sections.includes(first) ? first : "pages";
 }
 
-/** @astrojs/sitemap options for the app at appUrl (its directory, as a
- * file: URL), split into sections by the first path segment. */
-export function sitemapOptions(appUrl, sections) {
+/** For the app at appUrl (its directory, as a file: URL), a function from
+ * a page's path to the date its sitemap <lastmod> carries, or undefined.
+ * The docs' TechArticle dateModified uses the same one, so the two agree. */
+export function lastModified(appUrl) {
   const app = fileURLToPath(appUrl);
   const git = (...args) => execFileSync("git", args, { cwd: app, encoding: "utf8" }).trim();
   const shallow = git("rev-parse", "--is-shallow-repository") === "true";
   if (shallow) console.warn("sitemap: shallow clone, so no lastmod is written");
-  const dateOf = (path) => {
+  return (path) => {
     const file = candidates(path).find((f) => existsSync(join(app, f)));
     if (!file) return undefined;
     if (file.startsWith("src/content/blog/")) return postDate(readFileSync(join(app, file), "utf8"));
     if (shallow) return undefined;
     return git("log", "-1", "--format=%cI", "--", file) || undefined;
   };
+}
+
+/** @astrojs/sitemap options for the app at appUrl (its directory, as a
+ * file: URL), split into sections by the first path segment. */
+export function sitemapOptions(appUrl, sections) {
+  const dateOf = lastModified(appUrl);
   const chunk = (name) => (item) => (sectionOf(new URL(item.url).pathname, sections) === name ? item : undefined);
   return {
     // Only the sitemap 0.9 namespace: no page lists news, images, video or alternates.
