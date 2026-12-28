@@ -159,4 +159,7 @@ MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-adguardhome/blob/v0.
 
 - Repository: [conn3xorg/circuit-adguardhome](https://github.com/conn3xorg/circuit-adguardhome). This page covers [v0.4.0](https://github.com/conn3xorg/circuit-adguardhome/tree/v0.4.0); the repository's [tags](https://github.com/conn3xorg/circuit-adguardhome/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-adguardhome/tree/v0.4.0/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-adguardhome/blob/v0.4.0/main.circuit.hcl) call [`directory`](/modules/directory) (4 steps), [`file`](/modules/file) (4 steps), [`service_action`](/modules/service_action) (1 step), [`command`](/modules/command) (2 steps), [`package`](/modules/package) (2 steps), [`user`](/modules/user) (1 step), [`download`](/modules/download) (1 step), [`archive`](/modules/archive) (1 step), [`service`](/modules/service) (1 step) and [`wait_for`](/modules/wait_for) (1 step).
+- Distributions in CI: at v0.4.0, [CI](https://github.com/conn3xorg/circuit-adguardhome/blob/v0.4.0/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 11 tagged versions since 29 October 2026; the latest 3 are v0.4.0 on 26 December 2026, v0.3.2 on 11 December 2026 and v0.3.1 on 11 December 2026.
 - Related circuits: [Firewall](/circuits/firewall), [Pi-hole](/circuits/pihole), [Unbound](/circuits/unbound), [BIND](/circuits/bind).

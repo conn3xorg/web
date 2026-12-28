@@ -196,4 +196,7 @@ MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-gitlab/blob/v0.2.0/L
 
 - Repository: [conn3xorg/circuit-gitlab](https://github.com/conn3xorg/circuit-gitlab). This page covers [v0.2.0](https://github.com/conn3xorg/circuit-gitlab/tree/v0.2.0); the repository's [tags](https://github.com/conn3xorg/circuit-gitlab/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-gitlab/tree/v0.2.0/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-gitlab/blob/v0.2.0/main.circuit.hcl) call [`repository`](/modules/repository) (1 step), [`directory`](/modules/directory) (1 step), [`file`](/modules/file) (2 steps), [`package`](/modules/package) (2 steps) and [`command`](/modules/command) (2 steps).
+- Distributions in CI: at v0.2.0, [CI](https://github.com/conn3xorg/circuit-gitlab/blob/v0.2.0/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Ubuntu 24.04 and Debian 13.
+- Versions: 5 tagged versions since 29 October 2026; the latest 3 are v0.2.0 on 24 November 2026, v0.1.3 on 6 November 2026 and v0.1.2 on 6 November 2026.
 - Related circuits: [Firewall](/circuits/firewall), [Conn3x web UI](/circuits/conn3x-ui), [Proxmox VE](/circuits/proxmox), [Forgejo](/circuits/forgejo), [Cockpit](/circuits/cockpit), [n8n](/circuits/n8n), [Fleet](/circuits/fleet), [Homepage](/circuits/homepage), [Home Assistant](/circuits/homeassistant), [Kestra](/circuits/kestra), [Lempa homelab](/circuits/lempa-homelab), [Mini homelab](/circuits/mini-homelab).

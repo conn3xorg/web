@@ -132,4 +132,7 @@ MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-monitoring/blob/v0.2
 
 - Repository: [conn3xorg/circuit-monitoring](https://github.com/conn3xorg/circuit-monitoring). This page covers [v0.2.7](https://github.com/conn3xorg/circuit-monitoring/tree/v0.2.7); the repository's [tags](https://github.com/conn3xorg/circuit-monitoring/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-monitoring/tree/v0.2.7/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-monitoring/blob/v0.2.7/main.circuit.hcl) call [`directory`](/modules/directory) (1 step), [`file`](/modules/file) (2 steps) and [`command`](/modules/command) (1 step).
+- Distributions in CI: at v0.2.7, [CI](https://github.com/conn3xorg/circuit-monitoring/blob/v0.2.7/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 9 tagged versions since 28 October 2026; the latest 3 are v0.2.7 on 21 December 2026, v0.2.6 on 26 November 2026 and v0.2.5 on 20 November 2026.
 - Related circuits: [Docker](/circuits/docker), [node_exporter](/circuits/node-exporter), [Prometheus](/circuits/prometheus), [Grafana](/circuits/grafana), [Netdata](/circuits/netdata), [OpenTelemetry Collector](/circuits/otelcol), [Zabbix](/circuits/zabbix), [Nagios Core](/circuits/nagios), [Uptime Kuma](/circuits/uptimekuma).

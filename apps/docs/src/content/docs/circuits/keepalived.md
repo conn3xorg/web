@@ -122,4 +122,7 @@ MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-keepalived/blob/v0.1
 
 - Repository: [conn3xorg/circuit-keepalived](https://github.com/conn3xorg/circuit-keepalived). This page covers [v0.1.3](https://github.com/conn3xorg/circuit-keepalived/tree/v0.1.3); the repository's [tags](https://github.com/conn3xorg/circuit-keepalived/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-keepalived/tree/v0.1.3/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-keepalived/blob/v0.1.3/main.circuit.hcl) call [`command`](/modules/command) (2 steps), [`package`](/modules/package) (1 step), [`sysctl`](/modules/sysctl) (1 step), [`file`](/modules/file) (2 steps) and [`service`](/modules/service) (1 step).
+- Distributions in CI: at v0.1.3, [CI](https://github.com/conn3xorg/circuit-keepalived/blob/v0.1.3/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 4 tagged versions since 29 October 2026; the latest 3 are v0.1.3 on 9 November 2026, v0.1.2 on 6 November 2026 and v0.1.1 on 5 November 2026.
 - Related circuits: [HAProxy](/circuits/haproxy), [WireGuard](/circuits/wireguard), [Tailscale](/circuits/tailscale), [Cloudflare Tunnel](/circuits/cloudflared), [NetBird](/circuits/netbird).

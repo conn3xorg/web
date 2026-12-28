@@ -133,4 +133,7 @@ MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-dockge/blob/v0.1.0/L
 
 - Repository: [conn3xorg/circuit-dockge](https://github.com/conn3xorg/circuit-dockge). This page covers [v0.1.0](https://github.com/conn3xorg/circuit-dockge/tree/v0.1.0); the repository's [tags](https://github.com/conn3xorg/circuit-dockge/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-dockge/tree/v0.1.0/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-dockge/blob/v0.1.0/main.circuit.hcl) call [`package`](/modules/package) (1 step), [`service`](/modules/service) (2 steps), [`file`](/modules/file) (1 step), [`directory`](/modules/directory) (2 steps), [`command`](/modules/command) (1 step) and [`wait_for`](/modules/wait_for) (1 step).
+- Distributions in CI: at v0.1.0, [CI](https://github.com/conn3xorg/circuit-dockge/blob/v0.1.0/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: one tagged version, v0.1.0, on 5 November 2026.
 - Related circuits: [Caddy](/circuits/caddy), [Docker](/circuits/docker), [Podman](/circuits/podman), [restic](/circuits/restic), [k3s](/circuits/k3s), [kubeadm](/circuits/kubeadm), [MicroShift](/circuits/microshift), [Rancher](/circuits/rancher), [containerd](/circuits/containerd), [Nomad](/circuits/nomad), [Helm](/circuits/helm), [Istio](/circuits/istio), [Flux](/circuits/flux), [Portainer CE](/circuits/portainer).

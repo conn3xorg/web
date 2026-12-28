@@ -177,4 +177,7 @@ MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-velociraptor/blob/v0
 
 - Repository: [conn3xorg/circuit-velociraptor](https://github.com/conn3xorg/circuit-velociraptor). This page covers [v0.2.1](https://github.com/conn3xorg/circuit-velociraptor/tree/v0.2.1); the repository's [tags](https://github.com/conn3xorg/circuit-velociraptor/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-velociraptor/tree/v0.2.1/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-velociraptor/blob/v0.2.1/main.circuit.hcl) call [`package`](/modules/package) (2 steps), [`user`](/modules/user) (1 step), [`directory`](/modules/directory) (5 steps), [`download`](/modules/download) (2 steps), [`command`](/modules/command) (10 steps), [`link`](/modules/link) (2 steps), [`file`](/modules/file) (6 steps), [`service_action`](/modules/service_action) (1 step) and [`service`](/modules/service) (2 steps).
+- Distributions in CI: at v0.2.1, [CI](https://github.com/conn3xorg/circuit-velociraptor/blob/v0.2.1/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 6 tagged versions since 29 October 2026; the latest 3 are v0.2.1 on 30 November 2026, v0.2.0 on 27 November 2026 and v0.1.3 on 9 November 2026.
 - Related circuits: [Firewall](/circuits/firewall), [Suricata](/circuits/suricata), [Zeek](/circuits/zeek), [osquery](/circuits/osquery), [Wazuh](/circuits/wazuh), [Falco](/circuits/falco).

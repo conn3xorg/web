@@ -112,4 +112,7 @@ MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-sqlite/blob/v0.1.5/L
 
 - Repository: [conn3xorg/circuit-sqlite](https://github.com/conn3xorg/circuit-sqlite). This page covers [v0.1.5](https://github.com/conn3xorg/circuit-sqlite/tree/v0.1.5); the repository's [tags](https://github.com/conn3xorg/circuit-sqlite/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-sqlite/tree/v0.1.5/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-sqlite/blob/v0.1.5/main.circuit.hcl) call [`package`](/modules/package) (1 step) and [`command`](/modules/command) (1 step).
+- Distributions in CI: at v0.1.5, [CI](https://github.com/conn3xorg/circuit-sqlite/blob/v0.1.5/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 6 tagged versions since 31 October 2026; the latest 3 are v0.1.5 on 11 December 2026, v0.1.4 on 6 November 2026 and v0.1.3 on 5 November 2026.
 - Related circuits: [PostgreSQL](/circuits/postgres), [MariaDB](/circuits/mariadb), [MySQL](/circuits/mysql), [SQL Server](/circuits/mssql), [CouchDB](/circuits/couchdb), [Valkey](/circuits/valkey), [OpenSearch](/circuits/opensearch), [Cassandra](/circuits/cassandra), [Oracle AI Database Free](/circuits/oracle-free), [InfluxDB 3 Core](/circuits/influxdb).

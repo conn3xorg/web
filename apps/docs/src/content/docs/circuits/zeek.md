@@ -164,4 +164,7 @@ MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-zeek/blob/v0.2.1/LIC
 
 - Repository: [conn3xorg/circuit-zeek](https://github.com/conn3xorg/circuit-zeek). This page covers [v0.2.1](https://github.com/conn3xorg/circuit-zeek/tree/v0.2.1); the repository's [tags](https://github.com/conn3xorg/circuit-zeek/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-zeek/tree/v0.2.1/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-zeek/blob/v0.2.1/main.circuit.hcl) call [`repository`](/modules/repository) (1 step), [`command`](/modules/command) (3 steps), [`service_action`](/modules/service_action) (1 step), [`package`](/modules/package) (1 step), [`file`](/modules/file) (7 steps) and [`service`](/modules/service) (2 steps).
+- Distributions in CI: at v0.2.1, [CI](https://github.com/conn3xorg/circuit-zeek/blob/v0.2.1/.github/workflows/ci.yml) applies this circuit on Ubuntu 24.04 and Debian 13.
+- Versions: 7 tagged versions since 29 October 2026; the latest 3 are v0.2.1 on 3 December 2026, v0.2.0 on 28 November 2026 and v0.1.4 on 6 November 2026.
 - Related circuits: [Suricata](/circuits/suricata), [osquery](/circuits/osquery), [Velociraptor](/circuits/velociraptor), [Wazuh](/circuits/wazuh), [Falco](/circuits/falco).

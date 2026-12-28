@@ -1,0 +1,23 @@
+---
+// Copyright (c) The Conn3x Authors
+// SPDX-License-Identifier: MPL-2.0
+
+// Starlight's Markdown wrapper. A circuit page gets its grade just before
+// its Source section: the grade is read when the site builds, not when
+// specs/tools/gen-circuit-docs.py writes the page.
+import Default from "@astrojs/starlight/components/MarkdownContent.astro";
+import CircuitGrade from "./CircuitGrade.astro";
+import { gradeOf } from "../grades";
+
+const id = Astro.locals.starlightRoute.id;
+const g = /^circuits\/[a-z0-9-]+$/.test(id) ? gradeOf(id.slice("circuits/".length)) : undefined;
+const html = g ? await Astro.slots.render("default") : "";
+const at = html.indexOf('<div class="sl-heading-wrapper level-h2"><h2 id="source">');
+---
+{g && at >= 0 ? (
+  <Default><Fragment set:html={html.slice(0, at)} /><CircuitGrade g={g} /><Fragment set:html={html.slice(at)} /></Default>
+) : g ? (
+  <Default><Fragment set:html={html} /><CircuitGrade g={g} /></Default>
+) : (
+  <Default><slot /></Default>
+)}

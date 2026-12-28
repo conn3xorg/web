@@ -5,6 +5,7 @@ import { defineRouteMiddleware } from "@astrojs/starlight/route-data";
 import { pathToFileURL } from "node:url";
 import { SECTIONS, entriesOf, groupOf, hrefOf, sectionOf, type Entry } from "./sections";
 import { pageTitle } from "./titles";
+import { gradeOf } from "./grades";
 import { jsonLd } from "../../../scripts/json-ld.mjs";
 import { lastModified } from "../../../scripts/sitemap.mjs";
 
@@ -65,6 +66,14 @@ export const onRequest = defineRouteMiddleware((context) => {
             publisher: ORG,
           };
     route.head.push({ tag: "script", attrs: { type: "application/ld+json" }, content: jsonLd(data) });
+  }
+
+  // A circuit page's grade is added after its Markdown renders
+  // (components/MarkdownContent.astro), so "On this page" lists it here.
+  const toc = route.toc?.items;
+  if (toc && /^circuits\/[a-z0-9-]+$/.test(slug) && gradeOf(slug.slice("circuits/".length))) {
+    const at = toc.findIndex((i) => i.slug === "source");
+    toc.splice(at < 0 ? toc.length : at, 0, { depth: 2, slug: "grade", text: "Grade", children: [] });
   }
 
   // Sections: the tabs read which is current, and the sidebar shows only

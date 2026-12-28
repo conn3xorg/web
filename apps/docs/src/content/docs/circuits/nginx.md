@@ -133,4 +133,7 @@ It was also applied by hand, with six other circuits, to an Ubuntu 24.04 droplet
 
 - Repository: [conn3xorg/circuit-nginx](https://github.com/conn3xorg/circuit-nginx). This page covers [v0.3.0](https://github.com/conn3xorg/circuit-nginx/tree/v0.3.0); the repository's [tags](https://github.com/conn3xorg/circuit-nginx/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-nginx/tree/v0.3.0/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-nginx/blob/v0.3.0/main.circuit.hcl) call [`package`](/modules/package) (4 steps), [`command`](/modules/command) (2 steps), [`tls_private_key`](/modules/tls_private_key) (1 step), [`tls_self_signed_cert`](/modules/tls_self_signed_cert) (1 step), [`directory`](/modules/directory) (1 step), [`file`](/modules/file) (2 steps), [`service`](/modules/service) (2 steps), [`firewalld`](/modules/firewalld) (1 step) and [`ufw`](/modules/ufw) (1 step).
+- Distributions in CI: at v0.3.0, [CI](https://github.com/conn3xorg/circuit-nginx/blob/v0.3.0/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 5 tagged versions since 27 October 2026; the latest 3 are v0.3.0 on 12 November 2026, v0.2.1 on 5 November 2026 and v0.2.0 on 4 November 2026.
 - Related circuits: [certbot](/circuits/certbot), [Apache httpd](/circuits/apache), [Caddy](/circuits/caddy), [HAProxy](/circuits/haproxy), [Traefik](/circuits/traefik), [IIS](/circuits/iis).

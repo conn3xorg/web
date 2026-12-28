@@ -200,4 +200,7 @@ MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-authentik/blob/v0.1.
 
 - Repository: [conn3xorg/circuit-authentik](https://github.com/conn3xorg/circuit-authentik). This page covers [v0.1.3](https://github.com/conn3xorg/circuit-authentik/tree/v0.1.3); the repository's [tags](https://github.com/conn3xorg/circuit-authentik/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-authentik/tree/v0.1.3/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-authentik/blob/v0.1.3/main.circuit.hcl) call [`directory`](/modules/directory) (1 step), [`command`](/modules/command) (2 steps) and [`wait_for`](/modules/wait_for) (1 step).
+- Distributions in CI: at v0.1.3, [CI](https://github.com/conn3xorg/circuit-authentik/blob/v0.1.3/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 4 tagged versions since 30 October 2026; the latest 3 are v0.1.3 on 25 November 2026, v0.1.2 on 5 November 2026 and v0.1.1 on 2 November 2026.
 - Related circuits: [PostgreSQL](/circuits/postgres), [Caddy](/circuits/caddy), [Podman](/circuits/podman), [restic](/circuits/restic), [Users](/circuits/users), [Active Directory](/circuits/active-directory), [LLDAP](/circuits/lldap), [OpenLDAP](/circuits/openldap), [FreeIPA](/circuits/freeipa), [Keycloak](/circuits/keycloak), [OpenBao](/circuits/openbao), [Infisical](/circuits/infisical), [Passbolt CE](/circuits/passbolt), [Teleport](/circuits/teleport).

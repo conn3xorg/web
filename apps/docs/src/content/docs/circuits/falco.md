@@ -162,4 +162,7 @@ MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-falco/blob/v0.1.1/LI
 
 - Repository: [conn3xorg/circuit-falco](https://github.com/conn3xorg/circuit-falco). This page covers [v0.1.1](https://github.com/conn3xorg/circuit-falco/tree/v0.1.1); the repository's [tags](https://github.com/conn3xorg/circuit-falco/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-falco/tree/v0.1.1/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-falco/blob/v0.1.1/main.circuit.hcl) call [`command`](/modules/command) (3 steps), [`repository`](/modules/repository) (1 step), [`file`](/modules/file) (3 steps), [`package`](/modules/package) (1 step) and [`service`](/modules/service) (1 step).
+- Distributions in CI: at v0.1.1, [CI](https://github.com/conn3xorg/circuit-falco/blob/v0.1.1/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 2 tagged versions since 5 November 2026; newest first: v0.1.1 on 28 December 2026 and v0.1.0 on 5 November 2026.
 - Related circuits: [Suricata](/circuits/suricata), [Zeek](/circuits/zeek), [osquery](/circuits/osquery), [Velociraptor](/circuits/velociraptor), [Wazuh](/circuits/wazuh).

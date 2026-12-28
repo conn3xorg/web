@@ -142,4 +142,7 @@ MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-suricata/blob/v0.3.2
 
 - Repository: [conn3xorg/circuit-suricata](https://github.com/conn3xorg/circuit-suricata). This page covers [v0.3.2](https://github.com/conn3xorg/circuit-suricata/tree/v0.3.2); the repository's [tags](https://github.com/conn3xorg/circuit-suricata/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-suricata/tree/v0.3.2/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-suricata/blob/v0.3.2/main.circuit.hcl) call [`package`](/modules/package) (3 steps), [`repository`](/modules/repository) (1 step), [`command`](/modules/command) (10 steps), [`file`](/modules/file) (6 steps), [`directory`](/modules/directory) (1 step), [`line`](/modules/line) (1 step), [`service_action`](/modules/service_action) (1 step), [`service`](/modules/service) (1 step) and [`timer`](/modules/timer) (1 step).
+- Distributions in CI: at v0.3.2, [CI](https://github.com/conn3xorg/circuit-suricata/blob/v0.3.2/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 9 tagged versions since 29 October 2026; the latest 3 are v0.3.2 on 11 December 2026, v0.3.1 on 11 December 2026 and v0.3.0 on 23 November 2026.
 - Related circuits: [Zeek](/circuits/zeek), [osquery](/circuits/osquery), [Velociraptor](/circuits/velociraptor), [Wazuh](/circuits/wazuh), [Falco](/circuits/falco).

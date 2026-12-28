@@ -153,4 +153,7 @@ MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-certbot/blob/v0.2.3/
 
 - Repository: [conn3xorg/circuit-certbot](https://github.com/conn3xorg/circuit-certbot). This page covers [v0.2.3](https://github.com/conn3xorg/circuit-certbot/tree/v0.2.3); the repository's [tags](https://github.com/conn3xorg/circuit-certbot/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-certbot/tree/v0.2.3/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-certbot/blob/v0.2.3/main.circuit.hcl) call [`package`](/modules/package) (4 steps), [`file`](/modules/file) (1 step), [`command`](/modules/command) (1 step) and [`service`](/modules/service) (1 step).
+- Distributions in CI: at v0.2.3, [CI](https://github.com/conn3xorg/circuit-certbot/blob/v0.2.3/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 6 tagged versions since 29 October 2026; the latest 3 are v0.2.3 on 11 December 2026, v0.2.2 on 11 December 2026 and v0.2.1 on 6 November 2026.
 - Related circuits: [Caddy](/circuits/caddy), [nginx](/circuits/nginx), [Firewall](/circuits/firewall), [Apache httpd](/circuits/apache), [HAProxy](/circuits/haproxy), [Traefik](/circuits/traefik), [IIS](/circuits/iis).

@@ -132,4 +132,7 @@ MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-checkov/blob/v0.2.3/
 
 - Repository: [conn3xorg/circuit-checkov](https://github.com/conn3xorg/circuit-checkov). This page covers [v0.2.3](https://github.com/conn3xorg/circuit-checkov/tree/v0.2.3); the repository's [tags](https://github.com/conn3xorg/circuit-checkov/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-checkov/tree/v0.2.3/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-checkov/blob/v0.2.3/main.circuit.hcl) call [`package`](/modules/package) (2 steps), [`file`](/modules/file) (1 step), [`command`](/modules/command) (1 step) and [`link`](/modules/link) (1 step).
+- Distributions in CI: at v0.2.3, [CI](https://github.com/conn3xorg/circuit-checkov/blob/v0.2.3/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 5 tagged versions since 5 November 2026; the latest 3 are v0.2.3 on 11 December 2026, v0.2.2 on 11 December 2026 and v0.2.1 on 5 November 2026.
 - Related circuits: [Baseline](/circuits/baseline), [Hardening](/circuits/hardening), [Firewall](/circuits/firewall), [fail2ban](/circuits/fail2ban), [Automatic updates](/circuits/auto-updates), [OpenSCAP](/circuits/openscap), [auditd](/circuits/auditd), [Trivy](/circuits/trivy), [CISO Assistant](/circuits/ciso-assistant), [ZAP](/circuits/zap), [cosign](/circuits/cosign), [in-toto](/circuits/in-toto), [TruffleHog](/circuits/trufflehog).

@@ -145,4 +145,7 @@ Moving `node_major` from 24 to 26 was tried by hand on Debian 13 and Rocky Linux
 
 - Repository: [conn3xorg/circuit-agentbox](https://github.com/conn3xorg/circuit-agentbox). This page covers [v0.2.2](https://github.com/conn3xorg/circuit-agentbox/tree/v0.2.2); the repository's [tags](https://github.com/conn3xorg/circuit-agentbox/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-agentbox/tree/v0.2.2/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-agentbox/blob/v0.2.2/main.circuit.hcl) call [`package`](/modules/package) (3 steps), [`repository`](/modules/repository) (1 step), [`command`](/modules/command) (6 steps), [`file`](/modules/file) (2 steps), [`user`](/modules/user) (1 step), [`authorized_key`](/modules/authorized_key) (1 step) and [`directory`](/modules/directory) (1 step).
+- Distributions in CI: at v0.2.2, [CI](https://github.com/conn3xorg/circuit-agentbox/blob/v0.2.2/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 5 tagged versions since 29 October 2026; the latest 3 are v0.2.2 on 11 December 2026, v0.2.1 on 11 December 2026 and v0.2.0 on 5 November 2026.
 - Related circuits: [Baseline](/circuits/baseline), [Hardening](/circuits/hardening), [Users](/circuits/users), [Ollama](/circuits/ollama), [Qdrant](/circuits/qdrant), [Open WebUI](/circuits/openwebui), [LiteLLM](/circuits/litellm), [Presidio](/circuits/presidio), [Langfuse](/circuits/langfuse).

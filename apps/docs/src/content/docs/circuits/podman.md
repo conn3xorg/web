@@ -157,4 +157,7 @@ MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-podman/blob/v0.2.4/L
 
 - Repository: [conn3xorg/circuit-podman](https://github.com/conn3xorg/circuit-podman). This page covers [v0.2.4](https://github.com/conn3xorg/circuit-podman/tree/v0.2.4); the repository's [tags](https://github.com/conn3xorg/circuit-podman/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-podman/tree/v0.2.4/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-podman/blob/v0.2.4/main.circuit.hcl) call [`package`](/modules/package) (1 step), [`file`](/modules/file) (3 steps), [`service_action`](/modules/service_action) (2 steps) and [`service`](/modules/service) (2 steps).
+- Distributions in CI: at v0.2.4, [CI](https://github.com/conn3xorg/circuit-podman/blob/v0.2.4/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 9 tagged versions since 28 October 2026; the latest 3 are v0.2.4 on 26 November 2026, v0.2.3 on 25 November 2026 and v0.2.2 on 24 November 2026.
 - Related circuits: [Firewall](/circuits/firewall), [Docker](/circuits/docker), [k3s](/circuits/k3s), [kubeadm](/circuits/kubeadm), [MicroShift](/circuits/microshift), [Rancher](/circuits/rancher), [containerd](/circuits/containerd), [Nomad](/circuits/nomad), [Helm](/circuits/helm), [Istio](/circuits/istio), [Flux](/circuits/flux), [Dockge](/circuits/dockge), [Portainer CE](/circuits/portainer).

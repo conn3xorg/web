@@ -207,4 +207,7 @@ MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-openwebui/blob/v0.1.
 
 - Repository: [conn3xorg/circuit-openwebui](https://github.com/conn3xorg/circuit-openwebui). This page covers [v0.1.2](https://github.com/conn3xorg/circuit-openwebui/tree/v0.1.2); the repository's [tags](https://github.com/conn3xorg/circuit-openwebui/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-openwebui/tree/v0.1.2/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-openwebui/blob/v0.1.2/main.circuit.hcl) call [`directory`](/modules/directory) (1 step), [`command`](/modules/command) (1 step) and [`wait_for`](/modules/wait_for) (1 step).
+- Distributions in CI: at v0.1.2, [CI](https://github.com/conn3xorg/circuit-openwebui/blob/v0.1.2/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 3 tagged versions since 30 October 2026; newest first: v0.1.2 on 17 December 2026, v0.1.1 on 5 November 2026 and v0.1.0 on 30 October 2026.
 - Related circuits: [Ollama](/circuits/ollama), [Caddy](/circuits/caddy), [PostgreSQL](/circuits/postgres), [Podman](/circuits/podman), [restic](/circuits/restic), [Qdrant](/circuits/qdrant), [LiteLLM](/circuits/litellm), [Presidio](/circuits/presidio), [Langfuse](/circuits/langfuse), [Agent box](/circuits/agentbox).

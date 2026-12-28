@@ -197,4 +197,7 @@ MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-otelcol/blob/v0.4.3/
 
 - Repository: [conn3xorg/circuit-otelcol](https://github.com/conn3xorg/circuit-otelcol). This page covers [v0.4.3](https://github.com/conn3xorg/circuit-otelcol/tree/v0.4.3); the repository's [tags](https://github.com/conn3xorg/circuit-otelcol/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-otelcol/tree/v0.4.3/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-otelcol/blob/v0.4.3/main.circuit.hcl) call [`command`](/modules/command) (2 steps), [`package`](/modules/package) (2 steps), [`download`](/modules/download) (1 step), [`file`](/modules/file) (3 steps), [`service_action`](/modules/service_action) (1 step) and [`service`](/modules/service) (1 step).
+- Distributions in CI: at v0.4.3, [CI](https://github.com/conn3xorg/circuit-otelcol/blob/v0.4.3/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 9 tagged versions since 29 October 2026; the latest 3 are v0.4.3 on 11 December 2026, v0.4.2 on 11 December 2026 and v0.4.1 on 11 December 2026.
 - Related circuits: [Prometheus](/circuits/prometheus), [node_exporter](/circuits/node-exporter), [Firewall](/circuits/firewall), [Grafana](/circuits/grafana), [Monitoring stack](/circuits/monitoring), [Netdata](/circuits/netdata), [Zabbix](/circuits/zabbix), [Nagios Core](/circuits/nagios), [Uptime Kuma](/circuits/uptimekuma).

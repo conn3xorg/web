@@ -153,4 +153,7 @@ MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-rancher/blob/v0.1.5/
 
 - Repository: [conn3xorg/circuit-rancher](https://github.com/conn3xorg/circuit-rancher). This page covers [v0.1.5](https://github.com/conn3xorg/circuit-rancher/tree/v0.1.5); the repository's [tags](https://github.com/conn3xorg/circuit-rancher/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-rancher/tree/v0.1.5/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-rancher/blob/v0.1.5/main.circuit.hcl) call [`command`](/modules/command) (6 steps), [`download`](/modules/download) (3 steps), [`archive`](/modules/archive) (1 step), [`directory`](/modules/directory) (1 step) and [`file`](/modules/file) (2 steps).
+- Distributions in CI: at v0.1.5, [CI](https://github.com/conn3xorg/circuit-rancher/blob/v0.1.5/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 6 tagged versions since 30 October 2026; the latest 3 are v0.1.5 on 7 December 2026, v0.1.4 on 9 November 2026 and v0.1.3 on 6 November 2026.
 - Related circuits: [k3s](/circuits/k3s), [Docker](/circuits/docker), [Podman](/circuits/podman), [kubeadm](/circuits/kubeadm), [MicroShift](/circuits/microshift), [containerd](/circuits/containerd), [Nomad](/circuits/nomad), [Helm](/circuits/helm), [Istio](/circuits/istio), [Flux](/circuits/flux), [Dockge](/circuits/dockge), [Portainer CE](/circuits/portainer).

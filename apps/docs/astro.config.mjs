@@ -55,6 +55,7 @@ export default defineConfig({
         Header: "./src/components/Header.astro",
         Sidebar: "./src/components/Sidebar.astro",
         PageFrame: "./src/components/PageFrame.astro",
+        MarkdownContent: "./src/components/MarkdownContent.astro",
       },
       lastUpdated: false,
       routeMiddleware: "./src/routeData.ts",

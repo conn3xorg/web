@@ -160,4 +160,7 @@ MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-samba/blob/v0.4.2/LI
 
 - Repository: [conn3xorg/circuit-samba](https://github.com/conn3xorg/circuit-samba). This page covers [v0.4.2](https://github.com/conn3xorg/circuit-samba/tree/v0.4.2); the repository's [tags](https://github.com/conn3xorg/circuit-samba/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-samba/tree/v0.4.2/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-samba/blob/v0.4.2/main.circuit.hcl) call [`package`](/modules/package) (2 steps), [`command`](/modules/command) (4 steps), [`directory`](/modules/directory) (2 steps), [`file`](/modules/file) (2 steps), [`service_action`](/modules/service_action) (1 step) and [`service`](/modules/service) (2 steps).
+- Distributions in CI: at v0.4.2, [CI](https://github.com/conn3xorg/circuit-samba/blob/v0.4.2/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 7 tagged versions since 29 October 2026; the latest 3 are v0.4.2 on 11 December 2026, v0.4.1 on 11 December 2026 and v0.4.0 on 23 November 2026.
 - Related circuits: [Users](/circuits/users), [Firewall](/circuits/firewall), [NFS](/circuits/nfs), [restic](/circuits/restic).

@@ -185,4 +185,5 @@ MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-routeros-baseline/bl
 
 - Repository: [conn3xorg/circuit-routeros-baseline](https://github.com/conn3xorg/circuit-routeros-baseline). This page covers [v0.1.0](https://github.com/conn3xorg/circuit-routeros-baseline/tree/v0.1.0); the repository's [tags](https://github.com/conn3xorg/circuit-routeros-baseline/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-routeros-baseline/tree/v0.1.0/examples/local).
+- Versions: one tagged version, v0.1.0, on 6 November 2026.
 - Related circuits: [OPNsense VLANs](/circuits/opnsense-vlans), [Proxmox VE network](/circuits/proxmox-network).

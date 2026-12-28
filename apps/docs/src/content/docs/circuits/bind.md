@@ -206,4 +206,7 @@ MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-bind/blob/v0.2.4/LIC
 
 - Repository: [conn3xorg/circuit-bind](https://github.com/conn3xorg/circuit-bind). This page covers [v0.2.4](https://github.com/conn3xorg/circuit-bind/tree/v0.2.4); the repository's [tags](https://github.com/conn3xorg/circuit-bind/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-bind/tree/v0.2.4/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-bind/blob/v0.2.4/main.circuit.hcl) call [`package`](/modules/package) (1 step), [`file`](/modules/file) (3 steps), [`command`](/modules/command) (2 steps) and [`service`](/modules/service) (1 step).
+- Distributions in CI: at v0.2.4, [CI](https://github.com/conn3xorg/circuit-bind/blob/v0.2.4/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 8 tagged versions since 29 October 2026; the latest 3 are v0.2.4 on 11 December 2026, v0.2.3 on 11 December 2026 and v0.2.2 on 6 November 2026.
 - Related circuits: [Unbound](/circuits/unbound), [Firewall](/circuits/firewall), [Pi-hole](/circuits/pihole), [AdGuard Home](/circuits/adguardhome).

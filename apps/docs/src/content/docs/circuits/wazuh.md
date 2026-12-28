@@ -212,4 +212,7 @@ MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-wazuh/blob/v0.3.3/LI
 
 - Repository: [conn3xorg/circuit-wazuh](https://github.com/conn3xorg/circuit-wazuh). This page covers [v0.3.3](https://github.com/conn3xorg/circuit-wazuh/tree/v0.3.3); the repository's [tags](https://github.com/conn3xorg/circuit-wazuh/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-wazuh/tree/v0.3.3/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-wazuh/blob/v0.3.3/main.circuit.hcl) call [`file`](/modules/file) (7 steps), [`repository`](/modules/repository) (2 steps), [`package`](/modules/package) (6 steps), [`directory`](/modules/directory) (1 step), [`command`](/modules/command) (14 steps), [`line`](/modules/line) (10 steps), [`service_action`](/modules/service_action) (4 steps), [`service`](/modules/service) (5 steps) and [`download`](/modules/download) (2 steps).
+- Distributions in CI: at v0.3.3, [CI](https://github.com/conn3xorg/circuit-wazuh/blob/v0.3.3/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 11 tagged versions since 30 October 2026; the latest 3 are v0.3.3 on 11 December 2026, v0.3.2 on 11 December 2026 and v0.3.1 on 9 December 2026.
 - Related circuits: [Firewall](/circuits/firewall), [Suricata](/circuits/suricata), [Zeek](/circuits/zeek), [osquery](/circuits/osquery), [Velociraptor](/circuits/velociraptor), [Falco](/circuits/falco).

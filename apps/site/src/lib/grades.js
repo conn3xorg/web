@@ -4,13 +4,15 @@
 // The circuit grader. Reads each directory circuit at its latest tag and from
 // the GitHub API when the site builds, and scores it against RUBRIC. Every
 // point comes from something a machine read: a CI file, a workflow run, a
-// signature. Nothing here reads a README. If the API fails, a circuit keeps
-// its last good result in data/grades.json, so an outage never fails a deploy.
-// The page says when each result was read.
+// signature. Nothing here reads a README. A build without a token uses the
+// last good results in data/grades.json; a build with one, which is a deploy,
+// fails if any circuit can't be read, since docs pages show these grades. The
+// refresh below keeps a circuit's old result when it can't be read. The page
+// says when each result was read.
 //
 // Refresh that file with: node apps/site/src/lib/grades.js
 
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { gunzipSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
@@ -561,15 +563,37 @@ function tarFiles(gz) {
   return files;
 }
 
-async function get(path, { raw = false, allow404 = false } = {}) {
+const RETRY_AFTER_MAX_MS = 30_000;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * A GitHub API call. Up to 3 retries, after about 1, 2 and 4 s (or the
+ * server's Retry-After, at most 30 s), on a dropped connection, a 429 or a
+ * 5xx: across hundreds of calls each deploy, one of those is routine, and a
+ * deploy fails on a circuit it can't read. Any other 4xx fails at once.
+ */
+export async function get(path, { raw = false, allow404 = false, wait = sleep } = {}) {
   const headers = { accept: "application/vnd.github+json" };
   if (process.env.GITHUB_TOKEN) headers.authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
-  const ask = () => fetch(`https://api.github.com${path}`, { headers, signal: AbortSignal.timeout(30_000) });
-  // One retry: with hundreds of requests, a dropped connection is routine.
-  const res = await ask().catch(ask);
-  if (allow404 && res.status === 404) return null;
-  if (!res.ok) throw new Error(`GET ${path}: ${res.status}`);
-  return raw ? Buffer.from(await res.arrayBuffer()) : res.json();
+  const url = `https://api.github.com${path}`;
+  for (let attempt = 0; ; attempt++) {
+    let res, err;
+    try {
+      res = await fetch(url, { headers, signal: AbortSignal.timeout(30_000) });
+    } catch (e) {
+      err = e;
+    }
+    const retryable = err || res.status === 429 || res.status >= 500;
+    if (retryable && attempt < 3) {
+      const after = Number(res?.headers.get("retry-after"));
+      await wait(after > 0 ? Math.min(after * 1000, RETRY_AFTER_MAX_MS) : 1000 * 2 ** attempt);
+      continue;
+    }
+    if (err) throw new Error(`GET ${url}: ${err.message}`);
+    if (allow404 && res.status === 404) return null;
+    if (!res.ok) throw new Error(`GET ${url}: ${res.status}`);
+    return raw ? Buffer.from(await res.arrayBuffer()) : res.json();
+  }
 }
 
 const semver = (t) => t.slice(1).split(".").map(Number);
@@ -640,35 +664,50 @@ export const entry = (c, ev, opts) => ({
 
 export async function fetchGrades(list, keepOld = fallback) {
   const out = {};
-  let fresh = 0;
+  const failed = [];
   await pool(list, 8, async (c) => {
     try {
       out[c.name] = entry(c, await read(c.repo));
-      fresh++;
     } catch (err) {
       console.warn(`grades: ${c.name}: ${err.message}; keeping the last good result`);
+      failed.push(`${c.name} (${err.message})`);
       if (keepOld[c.name]) out[c.name] = keepOld[c.name];
     }
   });
-  return { grades: Object.fromEntries(Object.entries(out).sort(([a], [b]) => a.localeCompare(b))), fresh };
+  const grades = Object.fromEntries(Object.entries(out).sort(([a], [b]) => a.localeCompare(b)));
+  return { grades, fresh: list.length - failed.length, failed };
 }
+
+// What this build's grades were, for the docs build that runs after it: a
+// docs circuit page shows the same grade as its grade page without reading
+// GitHub a second time. Kept in the site's .astro folder, which git ignores.
+export const BUILD_GRADES = ".astro/grades-build.json";
 
 let memo;
 /** Grades for this build: live with a token, else the last good file. */
 export function grades(list) {
   return (memo ??= (async () => {
-    // Anonymous, 600 requests would hit the limit a tenth of the way through.
-    if (!process.env.GITHUB_TOKEN) return fallback;
-    try {
-      const { grades: all, fresh } = await fetchGrades(list);
-      if (fresh) return all;
-      throw new Error("no circuit could be read");
-    } catch (err) {
-      console.warn(`grades: ${err.message}; using data/grades.json`);
-      return fallback;
-    }
+    const all = await (async () => {
+      // Anonymous, 600 requests would hit the limit a tenth of the way through.
+      if (!process.env.GITHUB_TOKEN) {
+        console.warn("grades: no GITHUB_TOKEN, so every grade comes from data/grades.json, not GitHub");
+        return fallback;
+      }
+      // With a token this is a deploy, and the docs pages that show these
+      // grades are indexed: fail the build rather than ship a stale one.
+      const { grades: all, fresh, failed } = await fetchGrades(list);
+      if (failed.length) throw new Error(`grades: read ${fresh} of ${list.length} circuits from GitHub; refusing to build with old grades for the rest: ${failed.join("; ")}`);
+      return all;
+    })();
+    // The site builds in apps/site; this file is bundled elsewhere, so its own URL doesn't point there.
+    mkdirSync(".astro", { recursive: true });
+    writeFileSync(BUILD_GRADES, JSON.stringify(all) + "\n");
+    return all;
   })());
 }
+
+/** How a check's result reads, on the grade page and the docs page. */
+export const STATE_WORDS = { pass: "Passed", partial: "Partly", fail: "Failed", na: "Doesn't apply", held: "Held" };
 
 /** What the builder has to refuse, and why. */
 export function blocked(names, all, enforce = ENFORCE_GRADES) {

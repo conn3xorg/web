@@ -135,4 +135,7 @@ It was also applied by hand, with six other circuits, to an Ubuntu 24.04 droplet
 
 - Repository: [conn3xorg/circuit-users](https://github.com/conn3xorg/circuit-users). This page covers [v0.1.4](https://github.com/conn3xorg/circuit-users/tree/v0.1.4); the repository's [tags](https://github.com/conn3xorg/circuit-users/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-users/tree/v0.1.4/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-users/blob/v0.1.4/main.circuit.hcl) call [`group`](/modules/group) (1 step), [`user`](/modules/user) (1 step), [`authorized_key`](/modules/authorized_key) (1 step), [`package`](/modules/package) (1 step) and [`file`](/modules/file) (1 step).
+- Distributions in CI: at v0.1.4, [CI](https://github.com/conn3xorg/circuit-users/blob/v0.1.4/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 5 tagged versions since 27 October 2026; the latest 3 are v0.1.4 on 7 November 2026, v0.1.3 on 6 November 2026 and v0.1.2 on 5 November 2026.
 - Related circuits: [Active Directory](/circuits/active-directory), [LLDAP](/circuits/lldap), [OpenLDAP](/circuits/openldap), [FreeIPA](/circuits/freeipa), [Keycloak](/circuits/keycloak), [OpenBao](/circuits/openbao), [Infisical](/circuits/infisical), [authentik](/circuits/authentik), [Passbolt CE](/circuits/passbolt), [Teleport](/circuits/teleport).

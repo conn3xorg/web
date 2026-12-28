@@ -150,4 +150,7 @@ MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-haproxy/blob/v0.2.2/
 
 - Repository: [conn3xorg/circuit-haproxy](https://github.com/conn3xorg/circuit-haproxy). This page covers [v0.2.2](https://github.com/conn3xorg/circuit-haproxy/tree/v0.2.2); the repository's [tags](https://github.com/conn3xorg/circuit-haproxy/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-haproxy/tree/v0.2.2/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-haproxy/blob/v0.2.2/main.circuit.hcl) call [`command`](/modules/command) (2 steps), [`package`](/modules/package) (1 step), [`file`](/modules/file) (2 steps) and [`service`](/modules/service) (1 step).
+- Distributions in CI: at v0.2.2, [CI](https://github.com/conn3xorg/circuit-haproxy/blob/v0.2.2/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 5 tagged versions since 29 October 2026; the latest 3 are v0.2.2 on 11 December 2026, v0.2.1 on 11 December 2026 and v0.2.0 on 5 November 2026.
 - Related circuits: [certbot](/circuits/certbot), [Firewall](/circuits/firewall), [nginx](/circuits/nginx), [Apache httpd](/circuits/apache), [Caddy](/circuits/caddy), [Traefik](/circuits/traefik), [IIS](/circuits/iis).

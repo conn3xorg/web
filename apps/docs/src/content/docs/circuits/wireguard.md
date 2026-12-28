@@ -157,4 +157,7 @@ MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-wireguard/blob/v0.2.
 
 - Repository: [conn3xorg/circuit-wireguard](https://github.com/conn3xorg/circuit-wireguard). This page covers [v0.2.4](https://github.com/conn3xorg/circuit-wireguard/tree/v0.2.4); the repository's [tags](https://github.com/conn3xorg/circuit-wireguard/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-wireguard/tree/v0.2.4/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-wireguard/blob/v0.2.4/main.circuit.hcl) call [`package`](/modules/package) (2 steps), [`directory`](/modules/directory) (1 step), [`command`](/modules/command) (1 step), [`file`](/modules/file) (1 step), [`service`](/modules/service) (1 step) and [`sysctl`](/modules/sysctl) (1 step).
+- Distributions in CI: at v0.2.4, [CI](https://github.com/conn3xorg/circuit-wireguard/blob/v0.2.4/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 7 tagged versions since 29 October 2026; the latest 3 are v0.2.4 on 11 December 2026, v0.2.3 on 11 December 2026 and v0.2.2 on 9 November 2026.
 - Related circuits: [Firewall](/circuits/firewall), [Tailscale](/circuits/tailscale), [keepalived](/circuits/keepalived), [Cloudflare Tunnel](/circuits/cloudflared), [NetBird](/circuits/netbird).

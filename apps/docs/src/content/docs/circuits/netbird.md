@@ -124,4 +124,7 @@ MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-netbird/blob/v0.1.0/
 
 - Repository: [conn3xorg/circuit-netbird](https://github.com/conn3xorg/circuit-netbird). This page covers [v0.1.0](https://github.com/conn3xorg/circuit-netbird/tree/v0.1.0); the repository's [tags](https://github.com/conn3xorg/circuit-netbird/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-netbird/tree/v0.1.0/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-netbird/blob/v0.1.0/main.circuit.hcl) call [`repository`](/modules/repository) (1 step), [`package`](/modules/package) (1 step), [`service`](/modules/service) (1 step), [`file`](/modules/file) (1 step) and [`command`](/modules/command) (1 step).
+- Distributions in CI: at v0.1.0, [CI](https://github.com/conn3xorg/circuit-netbird/blob/v0.1.0/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: one tagged version, v0.1.0, on 5 November 2026.
 - Related circuits: [WireGuard](/circuits/wireguard), [Tailscale](/circuits/tailscale), [keepalived](/circuits/keepalived), [Cloudflare Tunnel](/circuits/cloudflared).

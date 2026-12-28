@@ -134,4 +134,7 @@ MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-cosign/blob/v0.1.1/L
 
 - Repository: [conn3xorg/circuit-cosign](https://github.com/conn3xorg/circuit-cosign). This page covers [v0.1.1](https://github.com/conn3xorg/circuit-cosign/tree/v0.1.1); the repository's [tags](https://github.com/conn3xorg/circuit-cosign/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-cosign/tree/v0.1.1/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-cosign/blob/v0.1.1/main.circuit.hcl) call [`package`](/modules/package) (1 step), [`download`](/modules/download) (1 step) and [`link`](/modules/link) (1 step).
+- Distributions in CI: at v0.1.1, [CI](https://github.com/conn3xorg/circuit-cosign/blob/v0.1.1/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 2 tagged versions since 5 November 2026; newest first: v0.1.1 on 4 December 2026 and v0.1.0 on 5 November 2026.
 - Related circuits: [Baseline](/circuits/baseline), [Hardening](/circuits/hardening), [Firewall](/circuits/firewall), [fail2ban](/circuits/fail2ban), [Automatic updates](/circuits/auto-updates), [OpenSCAP](/circuits/openscap), [auditd](/circuits/auditd), [Trivy](/circuits/trivy), [CISO Assistant](/circuits/ciso-assistant), [ZAP](/circuits/zap), [checkov](/circuits/checkov), [in-toto](/circuits/in-toto), [TruffleHog](/circuits/trufflehog).

@@ -166,4 +166,7 @@ MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-mssql/blob/v0.2.1/LI
 
 - Repository: [conn3xorg/circuit-mssql](https://github.com/conn3xorg/circuit-mssql). This page covers [v0.2.1](https://github.com/conn3xorg/circuit-mssql/tree/v0.2.1); the repository's [tags](https://github.com/conn3xorg/circuit-mssql/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-mssql/tree/v0.2.1/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-mssql/blob/v0.2.1/main.circuit.hcl) call [`repository`](/modules/repository) (2 steps), [`package`](/modules/package) (1 step), [`directory`](/modules/directory) (1 step), [`file`](/modules/file) (1 step), [`command`](/modules/command) (3 steps) and [`service`](/modules/service) (1 step).
+- Distributions in CI: at v0.2.1, [CI](https://github.com/conn3xorg/circuit-mssql/blob/v0.2.1/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Rocky Linux 9, Ubuntu 24.04 and Ubuntu 22.04.
+- Versions: 4 tagged versions since 30 October 2026; the latest 3 are v0.2.1 on 6 November 2026, v0.2.0 on 5 November 2026 and v0.1.1 on 5 November 2026.
 - Related circuits: [Firewall](/circuits/firewall), [PostgreSQL](/circuits/postgres), [MariaDB](/circuits/mariadb), [MySQL](/circuits/mysql), [CouchDB](/circuits/couchdb), [Valkey](/circuits/valkey), [OpenSearch](/circuits/opensearch), [SQLite](/circuits/sqlite), [Cassandra](/circuits/cassandra), [Oracle AI Database Free](/circuits/oracle-free), [InfluxDB 3 Core](/circuits/influxdb).

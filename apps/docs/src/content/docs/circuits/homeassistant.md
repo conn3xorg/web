@@ -165,4 +165,7 @@ Home Assistant itself is under the Apache License 2.0.
 
 - Repository: [conn3xorg/circuit-homeassistant](https://github.com/conn3xorg/circuit-homeassistant). This page covers [v0.1.0](https://github.com/conn3xorg/circuit-homeassistant/tree/v0.1.0); the repository's [tags](https://github.com/conn3xorg/circuit-homeassistant/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-homeassistant/tree/v0.1.0/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-homeassistant/blob/v0.1.0/main.circuit.hcl) call [`package`](/modules/package) (1 step), [`directory`](/modules/directory) (2 steps), [`command`](/modules/command) (2 steps) and [`wait_for`](/modules/wait_for) (1 step).
+- Distributions in CI: at v0.1.0, [CI](https://github.com/conn3xorg/circuit-homeassistant/blob/v0.1.0/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: one tagged version, v0.1.0, on 5 November 2026.
 - Related circuits: [Caddy](/circuits/caddy), [Podman](/circuits/podman), [restic](/circuits/restic), [Conn3x web UI](/circuits/conn3x-ui), [Proxmox VE](/circuits/proxmox), [Forgejo](/circuits/forgejo), [GitLab CE](/circuits/gitlab), [Cockpit](/circuits/cockpit), [n8n](/circuits/n8n), [Fleet](/circuits/fleet), [Homepage](/circuits/homepage), [Kestra](/circuits/kestra), [Lempa homelab](/circuits/lempa-homelab), [Mini homelab](/circuits/mini-homelab).

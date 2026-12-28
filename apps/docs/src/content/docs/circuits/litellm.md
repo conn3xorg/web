@@ -368,4 +368,7 @@ MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-litellm/blob/v0.2.5/
 
 - Repository: [conn3xorg/circuit-litellm](https://github.com/conn3xorg/circuit-litellm). This page covers [v0.2.5](https://github.com/conn3xorg/circuit-litellm/tree/v0.2.5); the repository's [tags](https://github.com/conn3xorg/circuit-litellm/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-litellm/tree/v0.2.5/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-litellm/blob/v0.2.5/main.circuit.hcl) call [`directory`](/modules/directory) (1 step), [`command`](/modules/command) (2 steps) and [`file`](/modules/file) (1 step).
+- Distributions in CI: at v0.2.5, [CI](https://github.com/conn3xorg/circuit-litellm/blob/v0.2.5/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 7 tagged versions since 30 October 2026; the latest 3 are v0.2.5 on 21 December 2026, v0.2.4 on 5 December 2026 and v0.2.3 on 24 November 2026.
 - Related circuits: [PostgreSQL](/circuits/postgres), [Ollama](/circuits/ollama), [Presidio](/circuits/presidio), [Langfuse](/circuits/langfuse), [Caddy](/circuits/caddy), [Podman](/circuits/podman), [restic](/circuits/restic), [Qdrant](/circuits/qdrant), [Open WebUI](/circuits/openwebui), [Agent box](/circuits/agentbox).

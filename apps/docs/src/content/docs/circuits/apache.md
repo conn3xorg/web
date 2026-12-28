@@ -139,4 +139,7 @@ MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-apache/blob/v0.3.2/L
 
 - Repository: [conn3xorg/circuit-apache](https://github.com/conn3xorg/circuit-apache). This page covers [v0.3.2](https://github.com/conn3xorg/circuit-apache/tree/v0.3.2); the repository's [tags](https://github.com/conn3xorg/circuit-apache/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-apache/tree/v0.3.2/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-apache/blob/v0.3.2/main.circuit.hcl) call [`package`](/modules/package) (2 steps), [`command`](/modules/command) (5 steps), [`directory`](/modules/directory) (1 step), [`file`](/modules/file) (4 steps), [`service`](/modules/service) (1 step), [`link`](/modules/link) (1 step), [`line`](/modules/line) (1 step) and [`selinux_port`](/modules/selinux_port) (1 step).
+- Distributions in CI: at v0.3.2, [CI](https://github.com/conn3xorg/circuit-apache/blob/v0.3.2/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 7 tagged versions since 29 October 2026; the latest 3 are v0.3.2 on 11 December 2026, v0.3.1 on 11 December 2026 and v0.3.0 on 19 November 2026. GitHub has release notes for [v0.3.0](https://github.com/conn3xorg/circuit-apache/releases/tag/v0.3.0).
 - Related circuits: [certbot](/circuits/certbot), [Firewall](/circuits/firewall), [nginx](/circuits/nginx), [Caddy](/circuits/caddy), [HAProxy](/circuits/haproxy), [Traefik](/circuits/traefik), [IIS](/circuits/iis).

@@ -128,4 +128,7 @@ MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-tailscale/blob/v0.2.
 
 - Repository: [conn3xorg/circuit-tailscale](https://github.com/conn3xorg/circuit-tailscale). This page covers [v0.2.1](https://github.com/conn3xorg/circuit-tailscale/tree/v0.2.1); the repository's [tags](https://github.com/conn3xorg/circuit-tailscale/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-tailscale/tree/v0.2.1/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-tailscale/blob/v0.2.1/main.circuit.hcl) call [`repository`](/modules/repository) (1 step), [`package`](/modules/package) (1 step), [`service`](/modules/service) (1 step), [`sysctl`](/modules/sysctl) (1 step), [`directory`](/modules/directory) (1 step), [`file`](/modules/file) (1 step) and [`command`](/modules/command) (2 steps).
+- Distributions in CI: at v0.2.1, [CI](https://github.com/conn3xorg/circuit-tailscale/blob/v0.2.1/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 5 tagged versions since 28 October 2026; the latest 3 are v0.2.1 on 5 November 2026, v0.2.0 on 5 November 2026 and v0.1.2 on 5 November 2026.
 - Related circuits: [WireGuard](/circuits/wireguard), [keepalived](/circuits/keepalived), [Cloudflare Tunnel](/circuits/cloudflared), [NetBird](/circuits/netbird).

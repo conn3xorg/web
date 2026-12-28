@@ -168,4 +168,7 @@ MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-restic/blob/v0.2.1/L
 
 - Repository: [conn3xorg/circuit-restic](https://github.com/conn3xorg/circuit-restic). This page covers [v0.2.1](https://github.com/conn3xorg/circuit-restic/tree/v0.2.1); the repository's [tags](https://github.com/conn3xorg/circuit-restic/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-restic/tree/v0.2.1/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-restic/blob/v0.2.1/main.circuit.hcl) call [`command`](/modules/command) (3 steps), [`package`](/modules/package) (2 steps), [`download`](/modules/download) (1 step), [`link`](/modules/link) (1 step), [`directory`](/modules/directory) (1 step), [`file`](/modules/file) (6 steps), [`timer`](/modules/timer) (2 steps) and [`service_action`](/modules/service_action) (1 step).
+- Distributions in CI: at v0.2.1, [CI](https://github.com/conn3xorg/circuit-restic/blob/v0.2.1/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 5 tagged versions since 29 October 2026; the latest 3 are v0.2.1 on 11 December 2026, v0.2.0 on 23 November 2026 and v0.1.2 on 6 November 2026.
 - Related circuits: [Samba](/circuits/samba), [NFS](/circuits/nfs).

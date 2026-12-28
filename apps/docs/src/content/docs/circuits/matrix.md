@@ -226,4 +226,7 @@ MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-matrix/blob/v0.1.3/L
 
 - Repository: [conn3xorg/circuit-matrix](https://github.com/conn3xorg/circuit-matrix). This page covers [v0.1.3](https://github.com/conn3xorg/circuit-matrix/tree/v0.1.3); the repository's [tags](https://github.com/conn3xorg/circuit-matrix/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-matrix/tree/v0.1.3/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-matrix/blob/v0.1.3/main.circuit.hcl) call [`package`](/modules/package) (1 step), [`group`](/modules/group) (1 step), [`user`](/modules/user) (1 step), [`directory`](/modules/directory) (2 steps), [`command`](/modules/command) (4 steps) and [`file`](/modules/file) (2 steps).
+- Distributions in CI: at v0.1.3, [CI](https://github.com/conn3xorg/circuit-matrix/blob/v0.1.3/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 4 tagged versions since 29 October 2026; the latest 3 are v0.1.3 on 17 December 2026, v0.1.2 on 5 November 2026 and v0.1.1 on 2 November 2026.
 - Related circuits: [PostgreSQL](/circuits/postgres), [Caddy](/circuits/caddy), [Podman](/circuits/podman), [Jellyfin](/circuits/jellyfin).
