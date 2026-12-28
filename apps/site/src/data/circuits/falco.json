@@ -2,7 +2,7 @@
   "name": "falco",
   "repo": "conn3xorg/circuit-falco",
   "description": "Falco from its official repository on the modern eBPF probe, with your own rules validated before they load.",
-  "version": "v0.1.0",
+  "version": "v0.1.1",
   "tags": [
     "falco",
     "runtime-security",

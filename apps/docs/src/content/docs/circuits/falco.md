@@ -3,7 +3,7 @@ title: Falco
 description: "Falco from its official repository on the modern eBPF probe, with your own rules validated before they load."
 ---
 
-<!-- Generated from the README, variables and outputs of conn3xorg/circuit-falco at v0.1.0. -->
+<!-- Generated from the README, variables and outputs of conn3xorg/circuit-falco at v0.1.1. -->
 
 [![Conn3x grade](https://conn3x.org/circuits/falco/grade.svg)](https://conn3x.org/circuits/falco/grade)
 
@@ -15,7 +15,7 @@ Every alert goes to the journal, so you can read it on the host with `journalctl
 
 ```hcl
 module "falco" {
-  source = "github.com/conn3xorg/circuit-falco?ref=v0.1.0"
+  source = "github.com/conn3xorg/circuit-falco?ref=v0.1.1"
 
   hosts                = { web = "203.0.113.10", db = "203.0.113.11" }
   ssh_private_key_file = "~/.ssh/id_ed25519"
@@ -36,7 +36,7 @@ ssh root@203.0.113.10 'cat /etc/shadow >/dev/null; sleep 2; journalctl -u falco-
 Warning Sensitive file opened for reading by non-trusted program | file=/etc/shadow ... process=cat command=cat /etc/shadow ...
 ```
 
-To try it on a throwaway container first, see [examples/local](https://github.com/conn3xorg/circuit-falco/tree/v0.1.0/examples/local).
+To try it on a throwaway container first, see [examples/local](https://github.com/conn3xorg/circuit-falco/tree/v0.1.1/examples/local).
 
 ## What it needs from the kernel
 
@@ -74,7 +74,7 @@ rules = <<-EOT
 EOT
 ```
 
-Before the new file replaces the old one, the apply runs `falco -V` over it with Falco's default rules. A rule that doesn't compile fails the apply, and Falco keeps running with the rules it had. A good change is picked up with a reload, without restarting Falco.
+Before the new file replaces the old one, the apply runs `falco -V` over it with Falco's default rules. A rule that doesn't compile fails the apply, and Falco keeps running with the rules it had. A good change restarts Falco, which then loads the new rules.
 
 To change one of Falco's default rules, override it from here as Falco's docs describe, rather than editing `falco_rules.yaml`. The package owns that file, and an upgrade replaces it.
 
@@ -90,7 +90,7 @@ Before the circuit runs, the `conn3x_host` data source reads each host's distrib
 2. Masks `falcoctl-artifact-follow.service`, or with `rules_updates`, unmasks it.
 3. Adds Falco's repository, `download.falco.org/packages`, with its signing key, holds `falco` at `falco_version` unless `hold_package` is false, and installs the `falco` package at `falco_version`. The package picks the modern eBPF probe, and enables and starts `falco-modern-bpf.service`, which `falco.service` is an alias of.
 4. Writes `/etc/falco/config.d/zz-conn3x.yaml` with `priority`, `json_output` and the health webserver's address, after checking it with `falco --dry-run` alongside the other files in `config.d`. A change restarts Falco.
-5. Writes `rules` to `/etc/falco/rules.d/conn3x.yaml`, or removes the file when `rules` is empty. A change reloads Falco.
+5. Writes `rules` to `/etc/falco/rules.d/conn3x.yaml`, or removes the file when `rules` is empty. A change restarts Falco.
 6. Keeps `falco-modern-bpf.service` enabled and running.
 
 Falco's package starts its health webserver on every address, port 8765. This circuit moves it to `127.0.0.1`, since the only thing that asks it anything is falcoctl on the same host.
@@ -150,16 +150,16 @@ Requires Conn3x v0.7.0 or later and systemd on each host, on x86_64 or aarch64, 
 
 ## Tested on
 
-Ubuntu 24.04, Debian 13, Rocky Linux 10 and Fedora 45, with Falco 0.45.2. [examples/local](https://github.com/conn3xorg/circuit-falco/tree/v0.1.0/examples/local) was applied to each in a privileged container on arm64, on a 7.1 kernel, and CI does the same on amd64: it checks that the second plan has no changes, that the health webserver listens on loopback only and falcoctl's rule updates are masked, then reads `/etc/shadow` and a canary file, and checks Falco logged the default rule's alert for one and the example's own rule for the other. It then restarts the container, checks Falco came back, and reads both again, and last applies `hold_package = false` and checks the hold is gone. Locally, on all four, a held Falco 0.45.1 stayed put through `apt upgrade` or `dnf upgrade`, moved to 0.45.2 when `falco_version` changed, and was released and held again with no changes left on the next plan. In a container, a rule that didn't compile failed the apply and left the old rules and the running Falco alone, and emptying `rules` removed the file with no changes on the next plan.
+Ubuntu 24.04, Debian 13, Rocky Linux 10 and Fedora 45, with Falco 0.45.2. [examples/local](https://github.com/conn3xorg/circuit-falco/tree/v0.1.1/examples/local) was applied to each in a privileged container on arm64, on a 7.1 kernel, and CI does the same on amd64: it checks that the second plan has no changes, that the health webserver listens on loopback only and falcoctl's rule updates are masked, then reads `/etc/shadow` and a canary file, and checks Falco logged the default rule's alert for one and the example's own rule for the other. It then restarts the container, checks Falco came back, and reads both again, and last applies `hold_package = false` and checks the hold is gone. Locally, on all four, a held Falco 0.45.1 stayed put through `apt upgrade` or `dnf upgrade`, moved to 0.45.2 when `falco_version` changed, and was released and held again with no changes left on the next plan. In a container, a rule that didn't compile failed the apply and left the old rules and the running Falco alone, and emptying `rules` removed the file with no changes on the next plan.
 
 On Ubuntu 24.04, Debian 13 and Rocky Linux 10 droplets with SELinux enforcing, all `s-1vcpu-1gb`, the example was applied and the same check passed. After a reboot Falco was running, the plan had no changes and the check passed again. With `/sys/kernel/btf` hidden on the Debian droplet, the kernel check stopped the apply with its error.
 
 ## License
 
-MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-falco/blob/v0.1.0/LICENSE). Falco is Apache-2.0.
+MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-falco/blob/v0.1.1/LICENSE). Falco is Apache-2.0.
 
 ## Source
 
-- Repository: [conn3xorg/circuit-falco](https://github.com/conn3xorg/circuit-falco). This page covers [v0.1.0](https://github.com/conn3xorg/circuit-falco/tree/v0.1.0); the repository's [tags](https://github.com/conn3xorg/circuit-falco/tags) list every release.
-- Examples: [examples/local](https://github.com/conn3xorg/circuit-falco/tree/v0.1.0/examples/local).
+- Repository: [conn3xorg/circuit-falco](https://github.com/conn3xorg/circuit-falco). This page covers [v0.1.1](https://github.com/conn3xorg/circuit-falco/tree/v0.1.1); the repository's [tags](https://github.com/conn3xorg/circuit-falco/tags) list every release.
+- Examples: [examples/local](https://github.com/conn3xorg/circuit-falco/tree/v0.1.1/examples/local).
 - Related circuits: [Suricata](/circuits/suricata), [Zeek](/circuits/zeek), [osquery](/circuits/osquery), [Velociraptor](/circuits/velociraptor), [Wazuh](/circuits/wazuh).
