@@ -19,6 +19,20 @@ import { isPublished } from "../lib/published.js";
 import { allGrades } from "../lib/grade-data";
 
 const repo = "https://github.com/conn3xorg/conn3x";
+// Only what's shipped: no version here, as the site data doesn't carry the CLI's.
+const schema = [
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "Conn3x",
+    applicationCategory: "DeveloperApplication",
+    operatingSystem: "Linux, macOS, Windows",
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    license: "https://spdx.org/licenses/MPL-2.0.html",
+    url: "https://conn3x.org",
+    downloadUrl: `${repo}/releases`,
+  },
+];
 const docs = "https://docs.conn3x.org";
 const posts = (await getCollection("blog", (p) => isPublished(p)))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
@@ -63,6 +77,7 @@ const maturity = [
   title="Conn3x: one plan for your cloud and the servers it creates"
   description="Conn3x provisions your infrastructure and configures the servers on it in one workflow: one binary, one plan, one state. Open source, built on OpenTofu."
   path="/"
+  schema={schema}
 >
   <a class="skip" href="#main">Skip to content</a>
   <SiteHeader />

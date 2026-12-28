@@ -32,8 +32,35 @@ const webp = webpFor(post.data.image);
 const small = webp?.replace(/\.webp$/, "-800.webp");
 const srcset = webp && small && existsSync(`public${small}`) ? `${small} 800w, ${webp} 1200w` : undefined;
 const sizes = "(max-width: 48rem) 100vw, 48rem";
+// The three posts nearest this one in date, so every post is linked from
+// more than the blog list. Posts carry no tags to match on.
+const related = (await getCollection("blog", (p) => p.id !== post.id && isPublished(p)))
+  .map((p) => ({ p, gap: Math.abs(p.data.date.valueOf() - post.data.date.valueOf()) }))
+  .sort((a, b) => a.gap - b.gap || a.p.id.localeCompare(b.p.id))
+  .slice(0, 3)
+  .map(({ p }) => p);
+// Live from 14:00 UTC on its date (src/lib/published.js), as the sitemap dates it.
+const at = (d: Date) => new Date(d.valueOf() + 14 * 3600e3).toISOString().replace(".000", "");
+const article = { published: at(post.data.date), modified: at(updated ?? post.data.date) };
+const site = Astro.site!.href.replace(/\/$/, "");
+const schema = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: post.data.title,
+    description: post.data.description,
+    datePublished: article.published,
+    dateModified: article.modified,
+    author: post.data.author === "James Conway"
+      ? { "@type": "Person", name: "James Conway" }
+      : { "@type": "Organization", "@id": `${site}/#organization`, name: "Conn3x", url: site },
+    publisher: { "@type": "Organization", "@id": `${site}/#organization`, name: "Conn3x", url: site, logo: { "@type": "ImageObject", url: `${site}/logo.png` } },
+    image: new URL(post.data.image ?? "/og.png", site).href,
+    mainEntityOfPage: { "@type": "WebPage", "@id": url },
+  },
+];
 ---
-<Base title={post.data.title} description={post.data.description} path={`/blog/${post.id}`} image={post.data.image} imageAlt={post.data.imageAlt} lcpImage={webp ?? post.data.image} lcpSrcset={srcset} lcpSizes={srcset && sizes}>
+<Base title={post.data.title} description={post.data.description} path={`/blog/${post.id}`} article={article} schema={schema} image={post.data.image} imageAlt={post.data.imageAlt} lcpImage={webp ?? post.data.image} lcpSrcset={srcset} lcpSizes={srcset && sizes}>
   <a class="skip" href="#main">Skip to content</a>
   <SiteHeader />
   <main id="main" class="wrap">
@@ -61,6 +88,14 @@ const sizes = "(max-width: 48rem) 100vw, 48rem";
                   <li>{p.id === post.id ? <span aria-current="page">{p.data.title}</span> : <a href={`/blog/${p.id}`}>{p.data.title}</a>}</li>
                 ))}
               </ol>
+            </nav>
+          )}
+          {related.length > 0 && (
+            <nav class="series" aria-labelledby="related-title">
+              <h2 id="related-title">Related posts</h2>
+              <ul>
+                {related.map((p) => <li><a href={`/blog/${p.id}`}>{p.data.title}</a></li>)}
+              </ul>
             </nav>
           )}
         </div>
@@ -290,7 +325,8 @@ const sizes = "(max-width: 48rem) 100vw, 48rem";
     margin: 0 0 0.5rem;
     font-size: 1.125rem;
   }
-  .series ol {
+  .series ol,
+  .series ul {
     margin: 0;
     padding-left: 1.25rem;
   }

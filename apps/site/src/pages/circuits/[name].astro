@@ -38,6 +38,7 @@ export async function getStaticPaths() {
 const { c } = Astro.props as { c: Circuit };
 const g = ((await allGrades()) as Record<string, { grade: string; score: number }>)[c.name];
 const docs = circuitDocs(c.name, c.repo);
+// The docs page is the full version of this one, so it's the canonical.
 const docsUrl = docs ? `https://docs.conn3x.org/circuits/${c.name}` : undefined;
 const repoUrl = `https://github.com/${c.repo}`;
 const credit = (allCredits as Record<string, { text: string; links: string[][] }>)[c.name];
@@ -59,7 +60,7 @@ const schema = [
   },
 ];
 ---
-<Base title={`${c.name} circuit: Conn3x`} description={c.description} path={`/circuits/${c.name}`} schema={schema}>
+<Base title={`${c.name} circuit: Conn3x`} description={c.description} path={`/circuits/${c.name}`} canonical={docsUrl} schema={schema}>
   <a class="skip" href="#main">Skip to content</a>
   <SiteHeader />
 

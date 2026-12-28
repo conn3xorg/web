@@ -43,3 +43,48 @@ test("every ld+json writer goes through jsonLd()", async () => {
   }
   assert.equal(hits, "");
 });
+
+// The built pages' JSON-LD: every block parses, posts are BlogPostings with
+// the fields Google reads, and the home page describes the app.
+const SITE = "apps/site/dist";
+const { existsSync, readFileSync, readdirSync } = await import("node:fs");
+const built = existsSync(SITE) || process.env.CI ? false : "not built";
+// jsonLd() escapes every "<", so no block holds a "</script>" to cut it short.
+const blocks = (html) => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+const ld = (file) => blocks(readFileSync(`${SITE}/${file}`, "utf8")).flatMap((s) => JSON.parse(s));
+
+test("every post carries a BlogPosting and is an og article", { skip: built }, () => {
+  const posts = readdirSync(`${SITE}/blog`).filter((f) => /^[a-z].*\.html$/.test(f));
+  assert.ok(posts.length > 20);
+  for (const f of posts) {
+    const html = readFileSync(`${SITE}/blog/${f}`, "utf8");
+    const [post, ...more] = ld(`blog/${f}`).filter((x) => x["@type"] === "BlogPosting");
+    assert.equal(more.length, 0, f);
+    for (const k of ["headline", "description", "datePublished", "dateModified", "image"]) assert.ok(post[k], `${f}: ${k}`);
+    assert.ok(post.headline.length <= 110, `${f}: headline over 110 characters`);
+    assert.ok(Date.parse(post.datePublished) <= Date.parse(post.dateModified), f);
+    assert.match(post.author["@type"], /^(Person|Organization)$/);
+    assert.ok(post.author.name, f);
+    assert.equal(post.publisher.name, "Conn3x");
+    assert.match(post.image, /^https:\/\/conn3x\.org\//);
+    assert.equal(post.mainEntityOfPage["@id"], `https://conn3x.org/blog/${f.slice(0, -5)}`);
+    assert.match(html, /<meta property="og:type" content="article">/);
+    assert.ok(html.includes(`<meta property="article:published_time" content="${post.datePublished}">`), f);
+  }
+});
+
+test("the home page describes Conn3x as a free SoftwareApplication", { skip: built }, () => {
+  const app = ld("index.html").find((x) => x["@type"] === "SoftwareApplication");
+  assert.ok(app);
+  assert.equal(app.name, "Conn3x");
+  assert.equal(app.applicationCategory, "DeveloperApplication");
+  assert.equal(app.offers.price, "0");
+  assert.equal(app.downloadUrl, "https://github.com/conn3xorg/conn3x/releases");
+  assert.equal(app.aggregateRating, undefined, "no ratings we don't have");
+});
+
+test("every ld+json block on every built page parses", { skip: built }, () => {
+  for (const f of readdirSync(SITE, { recursive: true }).filter((f) => f.endsWith(".html"))) {
+    for (const s of blocks(readFileSync(`${SITE}/${f}`, "utf8"))) assert.doesNotThrow(() => JSON.parse(s), f);
+  }
+});

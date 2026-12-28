@@ -95,3 +95,11 @@ test.describe("on a phone", () => {
     await expect(page.locator(".posts img:visible")).toHaveCount(1);
   });
 });
+
+test("a post is an article, and links three related posts", async ({ page }) => {
+  await page.goto("/blog/why-conn3x");
+  await expect(page.locator('meta[property="og:type"]')).toHaveAttribute("content", "article");
+  const related = page.getByRole("navigation", { name: "Related posts" });
+  await expect(related.getByRole("link")).toHaveCount(3);
+  await expect(related.locator('a[href="/blog/why-conn3x"]')).toHaveCount(0);
+});

@@ -13,6 +13,9 @@ interface Props {
   image?: string;
   imageAlt?: string;
   schema?: Record<string, unknown>[];
+  robots?: string;
+  canonical?: string;
+  article?: { published: string; modified: string };
   // The page's largest image above the fold, fetched with the HTML.
   lcpImage?: string;
   // Its responsive sources, so the preload fetches the same file the
