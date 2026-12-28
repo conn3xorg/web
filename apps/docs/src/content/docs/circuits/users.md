@@ -131,8 +131,42 @@ It was also applied by hand, with six other circuits, to an Ubuntu 24.04 droplet
 
 [MPL-2.0](https://github.com/conn3xorg/circuit-users/blob/v0.1.4/LICENSE)
 
+## Distributions in CI
+
+At v0.1.4, [CI](https://github.com/conn3xorg/circuit-users/blob/v0.1.4/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+
+## Modules it uses
+
+The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-users/blob/v0.1.4/main.circuit.hcl) at v0.1.4 call 5 Conn3x modules:
+
+- [`group`](/modules/group), in 1 step: A local group.
+- [`user`](/modules/user), in 1 step: A local user account.
+- [`authorized_key`](/modules/authorized_key), in 1 step: One public key in a user's ~/.ssh/authorized_keys.
+- [`package`](/modules/package), in 1 step: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
+- [`file`](/modules/file), in 1 step: A regular file on a host: its content, mode and ownership.
+
+## Releases
+
+5 releases since 27 October 2026, newest first.
+
+- [v0.1.4](https://github.com/conn3xorg/circuit-users/tree/v0.1.4), 7 November 2026
+- [v0.1.3](https://github.com/conn3xorg/circuit-users/tree/v0.1.3), 6 November 2026
+- [v0.1.2](https://github.com/conn3xorg/circuit-users/tree/v0.1.2), 5 November 2026
+- [v0.1.1](https://github.com/conn3xorg/circuit-users/tree/v0.1.1), 2 November 2026
+- [v0.1.0](https://github.com/conn3xorg/circuit-users/tree/v0.1.0), 27 October 2026
+
+## Related circuits
+
+- [Active Directory](/circuits/active-directory): Experimental. An Active Directory domain from roles: a new forest, more DCs, joined members, and OUs, users and groups.
+- [LLDAP](/circuits/lldap): LLDAP, one small directory every service signs people in against, with the admin password kept out of plan and state.
+- [OpenLDAP](/circuits/openldap): OpenLDAP slapd with cn=config set up for you: base DN, schemas, OUs, LDIF entries, TLS, no anonymous binds.
+- [FreeIPA](/circuits/freeipa): FreeIPA server on Rocky or Fedora, with clients on Debian, Ubuntu, Fedora and Rocky. Sets FQDNs, installs unattended, enrols over SSSD.
+- [Keycloak](/circuits/keycloak): Keycloak for single sign-on, OIDC and SAML on your own hosts, on OpenJDK with dev-file or PostgreSQL storage.
+- [OpenBao](/circuits/openbao): OpenBao from the official release on raft storage, with auto-unseal and self-initialisation, on loopback until you give it TLS.
+- [Infisical](/circuits/infisical): Runs Infisical, the open-source secrets manager, from its official image under Podman, with PostgreSQL and Valkey, keys made on the host.
+- [authentik](/circuits/authentik): Self-host authentik: single sign-on over OIDC and SAML, with users, sessions and audit trail on your own hosts.
+
 ## Source
 
 - Repository: [conn3xorg/circuit-users](https://github.com/conn3xorg/circuit-users). This page covers [v0.1.4](https://github.com/conn3xorg/circuit-users/tree/v0.1.4); the repository's [tags](https://github.com/conn3xorg/circuit-users/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-users/tree/v0.1.4/examples/local).
-- Related circuits: [Active Directory](/circuits/active-directory), [LLDAP](/circuits/lldap), [OpenLDAP](/circuits/openldap), [FreeIPA](/circuits/freeipa), [Keycloak](/circuits/keycloak), [OpenBao](/circuits/openbao), [Infisical](/circuits/infisical), [authentik](/circuits/authentik), [Passbolt CE](/circuits/passbolt), [Teleport](/circuits/teleport).

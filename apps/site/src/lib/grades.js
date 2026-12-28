@@ -10,7 +10,7 @@
 //
 // Refresh that file with: node apps/site/src/lib/grades.js
 
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { gunzipSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
@@ -653,22 +653,36 @@ export async function fetchGrades(list, keepOld = fallback) {
   return { grades: Object.fromEntries(Object.entries(out).sort(([a], [b]) => a.localeCompare(b))), fresh };
 }
 
+// What this build's grades were, for the docs build that runs after it: a
+// docs circuit page shows the same grade as its grade page without reading
+// GitHub a second time. Kept in the site's .astro folder, which git ignores.
+export const BUILD_GRADES = ".astro/grades-build.json";
+
 let memo;
 /** Grades for this build: live with a token, else the last good file. */
 export function grades(list) {
   return (memo ??= (async () => {
-    // Anonymous, 600 requests would hit the limit a tenth of the way through.
-    if (!process.env.GITHUB_TOKEN) return fallback;
-    try {
-      const { grades: all, fresh } = await fetchGrades(list);
-      if (fresh) return all;
-      throw new Error("no circuit could be read");
-    } catch (err) {
-      console.warn(`grades: ${err.message}; using data/grades.json`);
-      return fallback;
-    }
+    const all = await (async () => {
+      // Anonymous, 600 requests would hit the limit a tenth of the way through.
+      if (!process.env.GITHUB_TOKEN) return fallback;
+      try {
+        const { grades: all, fresh } = await fetchGrades(list);
+        if (fresh) return all;
+        throw new Error("no circuit could be read");
+      } catch (err) {
+        console.warn(`grades: ${err.message}; using data/grades.json`);
+        return fallback;
+      }
+    })();
+    // The site builds in apps/site; this file is bundled elsewhere, so its own URL doesn't point there.
+    mkdirSync(".astro", { recursive: true });
+    writeFileSync(BUILD_GRADES, JSON.stringify(all) + "\n");
+    return all;
   })());
 }
+
+/** How a check's result reads, on the grade page and the docs page. */
+export const STATE_WORDS = { pass: "Passed", partial: "Partly", fail: "Failed", na: "Doesn't apply", held: "Held" };
 
 /** What the builder has to refuse, and why. */
 export function blocked(names, all, enforce = ENFORCE_GRADES) {

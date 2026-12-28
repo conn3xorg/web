@@ -158,8 +158,41 @@ A config that fails `unbound-checkconf` was tried on Rocky Linux 10: the apply s
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-unbound/blob/v0.3.2/LICENSE). Unbound itself is BSD-3-Clause.
 
+## Distributions in CI
+
+At v0.3.2, [CI](https://github.com/conn3xorg/circuit-unbound/blob/v0.3.2/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+
+## Modules it uses
+
+The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-unbound/blob/v0.3.2/main.circuit.hcl) at v0.3.2 call 5 Conn3x modules:
+
+- [`file`](/modules/file), in 5 steps: A regular file on a host: its content, mode and ownership.
+- [`service_action`](/modules/service_action), in 3 steps: Restarts, reloads, starts or stops a systemd unit when its triggers change.
+- [`command`](/modules/command), in 2 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
+- [`package`](/modules/package), in 3 steps: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
+- [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
+
+## Releases
+
+8 releases since 29 October 2026, newest first.
+
+- [v0.3.2](https://github.com/conn3xorg/circuit-unbound/tree/v0.3.2), 11 December 2026
+- [v0.3.1](https://github.com/conn3xorg/circuit-unbound/tree/v0.3.1), 11 December 2026
+- [v0.3.0](https://github.com/conn3xorg/circuit-unbound/tree/v0.3.0), 23 November 2026
+- [v0.2.2](https://github.com/conn3xorg/circuit-unbound/tree/v0.2.2), 6 November 2026
+- [v0.2.1](https://github.com/conn3xorg/circuit-unbound/tree/v0.2.1), 6 November 2026
+- [v0.2.0](https://github.com/conn3xorg/circuit-unbound/tree/v0.2.0), 5 November 2026
+- [v0.1.1](https://github.com/conn3xorg/circuit-unbound/tree/v0.1.1), 5 November 2026
+- [v0.1.0](https://github.com/conn3xorg/circuit-unbound/tree/v0.1.0), 29 October 2026
+
+## Related circuits
+
+- [Firewall](/circuits/firewall): A default-deny ufw or firewalld firewall, picked per host, that opens SSH before it turns on.
+- [Pi-hole](/circuits/pihole): Pi-hole ad blocking for your whole network from the official image under Podman, with local DNS records and blocklists.
+- [AdGuard Home](/circuits/adguardhome): AdGuard Home blocking ads and trackers for every device on your network, configured without the setup wizard.
+- [BIND](/circuits/bind): BIND 9 serving your zones, written as HCL, with serials that go up when records change and TSIG-signed secondaries.
+
 ## Source
 
 - Repository: [conn3xorg/circuit-unbound](https://github.com/conn3xorg/circuit-unbound). This page covers [v0.3.2](https://github.com/conn3xorg/circuit-unbound/tree/v0.3.2); the repository's [tags](https://github.com/conn3xorg/circuit-unbound/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-unbound/tree/v0.3.2/examples/local).
-- Related circuits: [Firewall](/circuits/firewall), [Pi-hole](/circuits/pihole), [AdGuard Home](/circuits/adguardhome), [BIND](/circuits/bind).

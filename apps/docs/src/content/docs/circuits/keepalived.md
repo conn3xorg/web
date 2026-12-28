@@ -118,8 +118,38 @@ On two Ubuntu 24.04 droplets in one DigitalOcean VPC, VRRP ran between their pri
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-keepalived/blob/v0.1.3/LICENSE). keepalived itself is GPL-2.0.
 
+## Distributions in CI
+
+At v0.1.3, [CI](https://github.com/conn3xorg/circuit-keepalived/blob/v0.1.3/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+
+## Modules it uses
+
+The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-keepalived/blob/v0.1.3/main.circuit.hcl) at v0.1.3 call 5 Conn3x modules:
+
+- [`command`](/modules/command), in 2 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
+- [`package`](/modules/package), in 1 step: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
+- [`sysctl`](/modules/sysctl), in 1 step: A kernel parameter, set now and kept across reboots in /etc/sysctl.d.
+- [`file`](/modules/file), in 2 steps: A regular file on a host: its content, mode and ownership.
+- [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
+
+## Releases
+
+4 releases since 29 October 2026, newest first.
+
+- [v0.1.3](https://github.com/conn3xorg/circuit-keepalived/tree/v0.1.3), 9 November 2026
+- [v0.1.2](https://github.com/conn3xorg/circuit-keepalived/tree/v0.1.2), 6 November 2026
+- [v0.1.1](https://github.com/conn3xorg/circuit-keepalived/tree/v0.1.1), 5 November 2026
+- [v0.1.0](https://github.com/conn3xorg/circuit-keepalived/tree/v0.1.0), 29 October 2026
+
+## Related circuits
+
+- [HAProxy](/circuits/haproxy): HAProxy load balancing from a map of frontends and backends, with the config checked by haproxy -c before it goes live.
+- [WireGuard](/circuits/wireguard): Joins hosts into a WireGuard network, full mesh or hub and spoke, with each private key made on its host and never leaving it.
+- [Tailscale](/circuits/tailscale): Installs Tailscale from Tailscale's repository and joins your hosts to your tailnet, with subnet routes, exit nodes and Tailscale SSH.
+- [Cloudflare Tunnel](/circuits/cloudflared): Run a Cloudflare Tunnel from a pinned, checksummed cloudflared under systemd, with the token kept out of plan and state.
+- [NetBird](/circuits/netbird): The NetBird client from NetBird's signed repo, joining your hosts to NetBird cloud or your own server.
+
 ## Source
 
 - Repository: [conn3xorg/circuit-keepalived](https://github.com/conn3xorg/circuit-keepalived). This page covers [v0.1.3](https://github.com/conn3xorg/circuit-keepalived/tree/v0.1.3); the repository's [tags](https://github.com/conn3xorg/circuit-keepalived/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-keepalived/tree/v0.1.3/examples/local).
-- Related circuits: [HAProxy](/circuits/haproxy), [WireGuard](/circuits/wireguard), [Tailscale](/circuits/tailscale), [Cloudflare Tunnel](/circuits/cloudflared), [NetBird](/circuits/netbird).

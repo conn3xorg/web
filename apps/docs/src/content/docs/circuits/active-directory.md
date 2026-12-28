@@ -137,7 +137,45 @@ The forest's first admin password becomes the domain admin's. Pass it as `domain
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-active-directory/blob/v0.1.2/LICENSE).
 
+## Distributions in CI
+
+At v0.1.2, [CI](https://github.com/conn3xorg/circuit-active-directory/blob/v0.1.2/.github/workflows/ci.yml) applies this circuit on Windows Server 2025 and Windows Server 2022.
+
+## Modules it uses
+
+The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-active-directory/blob/v0.1.2/main.circuit.hcl) at v0.1.2 call 11 Conn3x modules:
+
+- [`windows_feature`](/modules/windows_feature), in 2 steps: A Windows Server role or feature. It never reboots: reboot_required says whether Windows wants one, and windows_reboot does it.
+- [`windows_ad_forest`](/modules/windows_ad_forest), in 1 step: A new Active Directory forest, with this Windows host as its first domain controller and DNS server. It never reboots: reboot_required says Windows wants one, and windows_reboot does it. Removing the step leaves the forest; nothing is demoted.
+- [`windows_reboot`](/modules/windows_reboot), in 4 steps: Reboots a Windows host when created and whenever triggers change, then waits for it to come back. With only_if_pending it reboots only when Windows is waiting for one. Removing it does nothing.
+- [`windows_wait_for`](/modules/windows_wait_for), in 2 steps: Waits until a path exists, a service is running or a TCP port is listening on a Windows host. Refresh checks again, so a later apply waits again if it stopped.
+- [`windows_powershell`](/modules/windows_powershell), in 2 steps: A PowerShell script on a Windows host, for what no module covers yet. Guards say when it has already done its job.
+- [`windows_dns_client`](/modules/windows_dns_client), in 3 steps: The DNS servers one network interface on a Windows host asks, in order. Removing the step leaves them as they are.
+- [`windows_ad_ou`](/modules/windows_ad_ou), in 2 steps: An organizational unit in Active Directory, run on a domain controller. Settings left unset are left as they are.
+- [`windows_ad_user`](/modules/windows_ad_user), in 1 step: A user in Active Directory, run on a domain controller. Settings left unset are left as they are. Groups are set with windows_ad_group.
+- [`windows_ad_group`](/modules/windows_ad_group), in 1 step: A group in Active Directory, and who is in it, run on a domain controller. Settings left unset are left as they are.
+- [`windows_domain_membership`](/modules/windows_domain_membership), in 2 steps: This Windows host joined to an Active Directory domain as a member. It never reboots: reboot_required says Windows wants one, and windows_reboot does it. Removing the step leaves the host in the domain; nothing is unjoined.
+- [`windows_ad_domain_controller`](/modules/windows_ad_domain_controller), in 1 step: This Windows host as another domain controller, and DNS server, in an Active Directory domain that exists. It never reboots: reboot_required says Windows wants one, and windows_reboot does it. Removing the step leaves the domain controller; nothing is demoted.
+
+## Releases
+
+3 releases since 7 November 2026, newest first.
+
+- [v0.1.2](https://github.com/conn3xorg/circuit-active-directory/tree/v0.1.2), 10 December 2026
+- [v0.1.1](https://github.com/conn3xorg/circuit-active-directory/tree/v0.1.1), 7 November 2026
+- [v0.1.0](https://github.com/conn3xorg/circuit-active-directory/tree/v0.1.0), 7 November 2026
+
+## Related circuits
+
+- [Users](/circuits/users): Creates users, groups and their SSH keys from one map, with optional passwordless sudo.
+- [LLDAP](/circuits/lldap): LLDAP, one small directory every service signs people in against, with the admin password kept out of plan and state.
+- [OpenLDAP](/circuits/openldap): OpenLDAP slapd with cn=config set up for you: base DN, schemas, OUs, LDIF entries, TLS, no anonymous binds.
+- [FreeIPA](/circuits/freeipa): FreeIPA server on Rocky or Fedora, with clients on Debian, Ubuntu, Fedora and Rocky. Sets FQDNs, installs unattended, enrols over SSSD.
+- [Keycloak](/circuits/keycloak): Keycloak for single sign-on, OIDC and SAML on your own hosts, on OpenJDK with dev-file or PostgreSQL storage.
+- [OpenBao](/circuits/openbao): OpenBao from the official release on raft storage, with auto-unseal and self-initialisation, on loopback until you give it TLS.
+- [Infisical](/circuits/infisical): Runs Infisical, the open-source secrets manager, from its official image under Podman, with PostgreSQL and Valkey, keys made on the host.
+- [authentik](/circuits/authentik): Self-host authentik: single sign-on over OIDC and SAML, with users, sessions and audit trail on your own hosts.
+
 ## Source
 
 - Repository: [conn3xorg/circuit-active-directory](https://github.com/conn3xorg/circuit-active-directory). This page covers [v0.1.2](https://github.com/conn3xorg/circuit-active-directory/tree/v0.1.2); the repository's [tags](https://github.com/conn3xorg/circuit-active-directory/tags) list every release.
-- Related circuits: [Users](/circuits/users), [LLDAP](/circuits/lldap), [OpenLDAP](/circuits/openldap), [FreeIPA](/circuits/freeipa), [Keycloak](/circuits/keycloak), [OpenBao](/circuits/openbao), [Infisical](/circuits/infisical), [authentik](/circuits/authentik), [Passbolt CE](/circuits/passbolt), [Teleport](/circuits/teleport).

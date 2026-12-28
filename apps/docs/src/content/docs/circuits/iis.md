@@ -89,8 +89,41 @@ Whoever can change the files a site serves can run code as its app pool, and eve
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-iis/blob/v0.1.0/LICENSE).
 
+## Distributions in CI
+
+At v0.1.0, [CI](https://github.com/conn3xorg/circuit-iis/blob/v0.1.0/.github/workflows/ci.yml) applies this circuit on Windows Server 2025 and Windows Server 2022.
+
+## Modules it uses
+
+The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-iis/blob/v0.1.0/main.circuit.hcl) at v0.1.0 call 10 Conn3x modules:
+
+- [`windows_feature`](/modules/windows_feature), in 2 steps: A Windows Server role or feature. It never reboots: reboot_required says whether Windows wants one, and windows_reboot does it.
+- [`windows_reboot`](/modules/windows_reboot), in 1 step: Reboots a Windows host when created and whenever triggers change, then waits for it to come back. With only_if_pending it reboots only when Windows is waiting for one. Removing it does nothing.
+- [`windows_powershell`](/modules/windows_powershell), in 1 step: A PowerShell script on a Windows host, for what no module covers yet. Guards say when it has already done its job.
+- [`windows_package`](/modules/windows_package), in 1 step: An MSI or EXE installer's package on a Windows host, found by its Uninstall key. It never reboots: reboot_required says whether Windows wants one, and windows_reboot with only_if_pending does it.
+- [`windows_iis_app_pool`](/modules/windows_iis_app_pool), in 1 step: An IIS application pool, found by its name.
+- [`windows_directory`](/modules/windows_directory), in 1 step: A folder on a Windows host, with any missing above it. Removing the step leaves the folder.
+- [`windows_file`](/modules/windows_file), in 1 step: A file on a Windows host, written byte for byte: no line ending conversion. It never writes through a link, and refuses a folder on the way that another account could change.
+- [`windows_iis_site`](/modules/windows_iis_site), in 1 step: An IIS site, found by its name.
+- [`windows_firewall_rule`](/modules/windows_firewall_rule), in 1 step: A Windows Firewall rule, found by its name.
+- [`windows_scheduled_task`](/modules/windows_scheduled_task), in 1 step: A scheduled task on a Windows host that runs one program.
+
+## Releases
+
+1 release since 4 November 2026, newest first.
+
+- [v0.1.0](https://github.com/conn3xorg/circuit-iis/tree/v0.1.0), 4 November 2026
+
+## Related circuits
+
+- [nginx](/circuits/nginx): Installs nginx, writes your site, keeps it running, opens the firewall, and can serve HTTPS with a self-signed certificate.
+- [Apache httpd](/circuits/apache): Apache httpd on Debian, Ubuntu, Rocky and Fedora: virtual hosts, reverse proxy and TLS, config-tested before every reload.
+- [Caddy](/circuits/caddy): Runs Caddy as a web server or reverse proxy, with the Caddyfile built from a map of sites and checked before it goes live.
+- [HAProxy](/circuits/haproxy): HAProxy load balancing from a map of frontends and backends, with the config checked by haproxy -c before it goes live.
+- [Traefik](/circuits/traefik): Traefik 3 routing HTTPS to your backends from a map of sites, with Let's Encrypt certificates and no restart when a site changes.
+- [certbot](/circuits/certbot): Let's Encrypt certificates with certbot for nginx, HAProxy and the rest, renewed by the distro's own timer.
+
 ## Source
 
 - Repository: [conn3xorg/circuit-iis](https://github.com/conn3xorg/circuit-iis). This page covers [v0.1.0](https://github.com/conn3xorg/circuit-iis/tree/v0.1.0); the repository's [tags](https://github.com/conn3xorg/circuit-iis/tags) list every release.
 - Examples: [examples/azure](https://github.com/conn3xorg/circuit-iis/tree/v0.1.0/examples/azure).
-- Related circuits: [nginx](/circuits/nginx), [Apache httpd](/circuits/apache), [Caddy](/circuits/caddy), [HAProxy](/circuits/haproxy), [Traefik](/circuits/traefik), [certbot](/circuits/certbot).

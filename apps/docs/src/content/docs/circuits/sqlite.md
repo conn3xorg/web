@@ -108,8 +108,40 @@ On an Ubuntu 24.04 droplet and a Rocky Linux 10 droplet with SELinux enforcing, 
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-sqlite/blob/v0.1.5/LICENSE). SQLite is in the public domain.
 
+## Distributions in CI
+
+At v0.1.5, [CI](https://github.com/conn3xorg/circuit-sqlite/blob/v0.1.5/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+
+## Modules it uses
+
+The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-sqlite/blob/v0.1.5/main.circuit.hcl) at v0.1.5 call 2 Conn3x modules:
+
+- [`package`](/modules/package), in 1 step: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
+- [`command`](/modules/command), in 1 step: A shell command, for what no module covers yet. Guards say when it has already done its job.
+
+## Releases
+
+6 releases since 31 October 2026, newest first.
+
+- [v0.1.5](https://github.com/conn3xorg/circuit-sqlite/tree/v0.1.5), 11 December 2026
+- [v0.1.4](https://github.com/conn3xorg/circuit-sqlite/tree/v0.1.4), 6 November 2026
+- [v0.1.3](https://github.com/conn3xorg/circuit-sqlite/tree/v0.1.3), 5 November 2026
+- [v0.1.2](https://github.com/conn3xorg/circuit-sqlite/tree/v0.1.2), 2 November 2026
+- [v0.1.1](https://github.com/conn3xorg/circuit-sqlite/tree/v0.1.1), 1 November 2026
+- [v0.1.0](https://github.com/conn3xorg/circuit-sqlite/tree/v0.1.0), 31 October 2026
+
+## Related circuits
+
+- [PostgreSQL](/circuits/postgres): Installs PostgreSQL with your settings, access rules, users and databases, and keeps passwords out of state.
+- [MariaDB](/circuits/mariadb): MariaDB from your distribution with users, databases and grants, locked down the way mysql_secure_installation would.
+- [MySQL](/circuits/mysql): MySQL 9.7 or 8.4 LTS from repo.mysql.com, with my.cnf settings, databases, users and grants. Passwords never reach state.
+- [SQL Server](/circuits/mssql): SQL Server 2025 from Microsoft's repos on Ubuntu 22.04/24.04 and EL 9/10, x86-64. Free editions by default, sa password never in state.
+- [CouchDB](/circuits/couchdb): Apache CouchDB single node from Apache's repos: admin password kept out of state, CORS, and a preset for Obsidian's LiveSync plugin
+- [Valkey](/circuits/valkey): Valkey, the open Redis fork, from your distribution with a write-only password, memory limits and RDB or AOF persistence.
+- [OpenSearch](/circuits/opensearch): Self-hosted single-node OpenSearch 3.x from the official repositories, with the security plugin on and your own TLS certificates.
+- [Cassandra](/circuits/cassandra): Apache Cassandra 5.0 from Apache's checked release tarball, on Temurin 17, with password login on from the first apply.
+
 ## Source
 
 - Repository: [conn3xorg/circuit-sqlite](https://github.com/conn3xorg/circuit-sqlite). This page covers [v0.1.5](https://github.com/conn3xorg/circuit-sqlite/tree/v0.1.5); the repository's [tags](https://github.com/conn3xorg/circuit-sqlite/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-sqlite/tree/v0.1.5/examples/local).
-- Related circuits: [PostgreSQL](/circuits/postgres), [MariaDB](/circuits/mariadb), [MySQL](/circuits/mysql), [SQL Server](/circuits/mssql), [CouchDB](/circuits/couchdb), [Valkey](/circuits/valkey), [OpenSearch](/circuits/opensearch), [Cassandra](/circuits/cassandra), [Oracle AI Database Free](/circuits/oracle-free), [InfluxDB 3 Core](/circuits/influxdb).

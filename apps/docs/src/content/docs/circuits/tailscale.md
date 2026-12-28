@@ -124,8 +124,40 @@ Joining Tailscale's own control plane isn't covered by CI, because it needs a re
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-tailscale/blob/v0.2.1/LICENSE). Tailscale's client is BSD-3-Clause.
 
+## Distributions in CI
+
+At v0.2.1, [CI](https://github.com/conn3xorg/circuit-tailscale/blob/v0.2.1/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+
+## Modules it uses
+
+The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-tailscale/blob/v0.2.1/main.circuit.hcl) at v0.2.1 call 7 Conn3x modules:
+
+- [`repository`](/modules/repository), in 1 step: A package repository and its signing key: a .repo file for dnf or zypper, or a .sources file for apt, which then refreshes its package lists.
+- [`package`](/modules/package), in 1 step: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
+- [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
+- [`sysctl`](/modules/sysctl), in 1 step: A kernel parameter, set now and kept across reboots in /etc/sysctl.d.
+- [`directory`](/modules/directory), in 1 step: A directory, created with its parents.
+- [`file`](/modules/file), in 1 step: A regular file on a host: its content, mode and ownership.
+- [`command`](/modules/command), in 2 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
+
+## Releases
+
+5 releases since 28 October 2026, newest first.
+
+- [v0.2.1](https://github.com/conn3xorg/circuit-tailscale/tree/v0.2.1), 5 November 2026
+- [v0.2.0](https://github.com/conn3xorg/circuit-tailscale/tree/v0.2.0), 5 November 2026
+- [v0.1.2](https://github.com/conn3xorg/circuit-tailscale/tree/v0.1.2), 5 November 2026
+- [v0.1.1](https://github.com/conn3xorg/circuit-tailscale/tree/v0.1.1), 2 November 2026
+- [v0.1.0](https://github.com/conn3xorg/circuit-tailscale/tree/v0.1.0), 28 October 2026
+
+## Related circuits
+
+- [WireGuard](/circuits/wireguard): Joins hosts into a WireGuard network, full mesh or hub and spoke, with each private key made on its host and never leaving it.
+- [keepalived](/circuits/keepalived): A floating IP address shared between hosts with keepalived, moving to a backup within a second when a host or a check fails.
+- [Cloudflare Tunnel](/circuits/cloudflared): Run a Cloudflare Tunnel from a pinned, checksummed cloudflared under systemd, with the token kept out of plan and state.
+- [NetBird](/circuits/netbird): The NetBird client from NetBird's signed repo, joining your hosts to NetBird cloud or your own server.
+
 ## Source
 
 - Repository: [conn3xorg/circuit-tailscale](https://github.com/conn3xorg/circuit-tailscale). This page covers [v0.2.1](https://github.com/conn3xorg/circuit-tailscale/tree/v0.2.1); the repository's [tags](https://github.com/conn3xorg/circuit-tailscale/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-tailscale/tree/v0.2.1/examples/local).
-- Related circuits: [WireGuard](/circuits/wireguard), [keepalived](/circuits/keepalived), [Cloudflare Tunnel](/circuits/cloudflared), [NetBird](/circuits/netbird).

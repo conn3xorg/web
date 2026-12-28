@@ -143,8 +143,43 @@ The same checks passed by hand on an Ubuntu 24.04 droplet and a Rocky Linux 10 d
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-qdrant/blob/v0.1.2/LICENSE). Qdrant itself is Apache-2.0.
 
+## Distributions in CI
+
+At v0.1.2, [CI](https://github.com/conn3xorg/circuit-qdrant/blob/v0.1.2/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+
+## Modules it uses
+
+The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-qdrant/blob/v0.1.2/main.circuit.hcl) at v0.1.2 call 8 Conn3x modules:
+
+- [`package`](/modules/package), in 1 step: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
+- [`user`](/modules/user), in 1 step: A local user account.
+- [`directory`](/modules/directory), in 4 steps: A directory, created with its parents.
+- [`download`](/modules/download), in 1 step: A file downloaded on the host and kept only if its SHA-256 matches.
+- [`archive`](/modules/archive), in 1 step: A tar or zip file on the host, unpacked into a directory unless its creates path exists. Removing it leaves the files.
+- [`file`](/modules/file), in 2 steps: A regular file on a host: its content, mode and ownership.
+- [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
+- [`command`](/modules/command), in 1 step: A shell command, for what no module covers yet. Guards say when it has already done its job.
+
+## Releases
+
+3 releases since 29 October 2026, newest first.
+
+- [v0.1.2](https://github.com/conn3xorg/circuit-qdrant/tree/v0.1.2), 6 November 2026
+- [v0.1.1](https://github.com/conn3xorg/circuit-qdrant/tree/v0.1.1), 5 November 2026
+- [v0.1.0](https://github.com/conn3xorg/circuit-qdrant/tree/v0.1.0), 29 October 2026
+
+## Related circuits
+
+- [Ollama](/circuits/ollama): Runs local LLMs with Ollama from the official release, with the models you name pulled and kept.
+- [Caddy](/circuits/caddy): Runs Caddy as a web server or reverse proxy, with the Caddyfile built from a map of sites and checked before it goes live.
+- [Firewall](/circuits/firewall): A default-deny ufw or firewalld firewall, picked per host, that opens SSH before it turns on.
+- [Open WebUI](/circuits/openwebui): Open WebUI in Podman: private chat for Ollama or a gateway, first admin from code, sign-up closed, per-user model access, no telemetry
+- [LiteLLM](/circuits/litellm): Self-host LiteLLM Proxy: one OpenAI-compatible gateway with per-team keys, budgets, Presidio guardrails and Langfuse tracing.
+- [Presidio](/circuits/presidio): Presidio's PII analyzer and anonymizer on loopback in Podman, to scrub prompts and documents before a model sees them.
+- [Langfuse](/circuits/langfuse): Langfuse LLM observability on one host: prompts, costs and evals traced into ClickHouse, keys generated on the host, sign-up off.
+- [Agent box](/circuits/agentbox): Remote dev box for coding agents: key-only user, git, tmux, ripgrep, Node.js LTS, agent CLIs via npm. Works with Orca or plain SSH.
+
 ## Source
 
 - Repository: [conn3xorg/circuit-qdrant](https://github.com/conn3xorg/circuit-qdrant). This page covers [v0.1.2](https://github.com/conn3xorg/circuit-qdrant/tree/v0.1.2); the repository's [tags](https://github.com/conn3xorg/circuit-qdrant/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-qdrant/tree/v0.1.2/examples/local).
-- Related circuits: [Ollama](/circuits/ollama), [Caddy](/circuits/caddy), [Firewall](/circuits/firewall), [Open WebUI](/circuits/openwebui), [LiteLLM](/circuits/litellm), [Presidio](/circuits/presidio), [Langfuse](/circuits/langfuse), [Agent box](/circuits/agentbox).

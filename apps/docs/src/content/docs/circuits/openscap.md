@@ -220,8 +220,41 @@ The other profiles in the table were each run once by hand: `cis_level2_server` 
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-openscap/blob/v0.1.3/LICENSE). OpenSCAP is LGPL-2.1, and the SCAP Security Guide is BSD-3-Clause.
 
+## Distributions in CI
+
+At v0.1.3, [CI](https://github.com/conn3xorg/circuit-openscap/blob/v0.1.3/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+
+## Modules it uses
+
+The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-openscap/blob/v0.1.3/main.circuit.hcl) at v0.1.3 call 5 Conn3x modules:
+
+- [`package`](/modules/package), in 3 steps: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
+- [`command`](/modules/command), in 5 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
+- [`directory`](/modules/directory), in 2 steps: A directory, created with its parents.
+- [`file`](/modules/file), in 2 steps: A regular file on a host: its content, mode and ownership.
+- [`timer`](/modules/timer), in 1 step: A systemd timer that runs a command on a schedule.
+
+## Releases
+
+4 releases since 29 October 2026, newest first.
+
+- [v0.1.3](https://github.com/conn3xorg/circuit-openscap/tree/v0.1.3), 9 November 2026
+- [v0.1.2](https://github.com/conn3xorg/circuit-openscap/tree/v0.1.2), 6 November 2026
+- [v0.1.1](https://github.com/conn3xorg/circuit-openscap/tree/v0.1.1), 5 November 2026
+- [v0.1.0](https://github.com/conn3xorg/circuit-openscap/tree/v0.1.0), 29 October 2026
+
+## Related circuits
+
+- [Baseline](/circuits/baseline): A sensible start for any server: time zone, chrony, sysctl settings and SSH that only takes keys.
+- [Hardening](/circuits/hardening): SSH and kernel hardening for a fresh server: modern SSH crypto, hardening sysctls, no core dumps, every control switchable.
+- [Firewall](/circuits/firewall): A default-deny ufw or firewalld firewall, picked per host, that opens SSH before it turns on.
+- [fail2ban](/circuits/fail2ban): Bans addresses that keep failing SSH logins, through nftables, with room for jails of your own.
+- [Automatic updates](/circuits/auto-updates): Turns on automatic package updates with unattended-upgrades or dnf-automatic, with security-only updates and a reboot window.
+- [auditd](/circuits/auditd): Installs auditd and loads rules: presets like PCI DSS or the STIG, your own watches, and optional immutability
+- [Trivy](/circuits/trivy): Scan hosts for known vulnerabilities with a pinned Trivy on a systemd timer, read-only, with reports on the host.
+- [CISO Assistant](/circuits/ciso-assistant): Track compliance work with the CISO Assistant community app, in Podman on PostgreSQL.
+
 ## Source
 
 - Repository: [conn3xorg/circuit-openscap](https://github.com/conn3xorg/circuit-openscap). This page covers [v0.1.3](https://github.com/conn3xorg/circuit-openscap/tree/v0.1.3); the repository's [tags](https://github.com/conn3xorg/circuit-openscap/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-openscap/tree/v0.1.3/examples/local).
-- Related circuits: [Baseline](/circuits/baseline), [Hardening](/circuits/hardening), [Firewall](/circuits/firewall), [fail2ban](/circuits/fail2ban), [Automatic updates](/circuits/auto-updates), [auditd](/circuits/auditd), [Trivy](/circuits/trivy), [CISO Assistant](/circuits/ciso-assistant), [ZAP](/circuits/zap), [checkov](/circuits/checkov), [cosign](/circuits/cosign), [in-toto](/circuits/in-toto), [TruffleHog](/circuits/trufflehog).

@@ -145,8 +145,46 @@ On an Ubuntu 24.04 droplet and a Rocky Linux 10 droplet with SELinux enforcing, 
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-valkey/blob/v0.4.2/LICENSE). Valkey itself is BSD-3-Clause.
 
+## Distributions in CI
+
+At v0.4.2, [CI](https://github.com/conn3xorg/circuit-valkey/blob/v0.4.2/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+
+## Modules it uses
+
+The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-valkey/blob/v0.4.2/main.circuit.hcl) at v0.4.2 call 7 Conn3x modules:
+
+- [`package`](/modules/package), in 2 steps: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
+- [`selinux_port`](/modules/selinux_port), in 1 step: Experimental. A local SELinux port rule: the type a port has, so a service of that type may listen on it. On a host without SELinux it reads in sync and does nothing.
+- [`sysctl`](/modules/sysctl), in 1 step: A kernel parameter, set now and kept across reboots in /etc/sysctl.d.
+- [`file`](/modules/file), in 2 steps: A regular file on a host: its content, mode and ownership.
+- [`line`](/modules/line), in 1 step: Part of a text file: a line that should, or should not, be there.
+- [`service_action`](/modules/service_action), in 1 step: Restarts, reloads, starts or stops a systemd unit when its triggers change.
+- [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
+
+## Releases
+
+7 releases since 29 October 2026, newest first.
+
+- [v0.4.2](https://github.com/conn3xorg/circuit-valkey/tree/v0.4.2), 11 December 2026
+- [v0.4.1](https://github.com/conn3xorg/circuit-valkey/tree/v0.4.1), 11 December 2026
+- [v0.4.0](https://github.com/conn3xorg/circuit-valkey/tree/v0.4.0), 23 November 2026
+- [v0.3.0](https://github.com/conn3xorg/circuit-valkey/releases/tag/v0.3.0), 19 November 2026
+- [v0.2.0](https://github.com/conn3xorg/circuit-valkey/tree/v0.2.0), 5 November 2026
+- [v0.1.1](https://github.com/conn3xorg/circuit-valkey/tree/v0.1.1), 5 November 2026
+- [v0.1.0](https://github.com/conn3xorg/circuit-valkey/tree/v0.1.0), 29 October 2026
+
+## Related circuits
+
+- [Firewall](/circuits/firewall): A default-deny ufw or firewalld firewall, picked per host, that opens SSH before it turns on.
+- [PostgreSQL](/circuits/postgres): Installs PostgreSQL with your settings, access rules, users and databases, and keeps passwords out of state.
+- [MariaDB](/circuits/mariadb): MariaDB from your distribution with users, databases and grants, locked down the way mysql_secure_installation would.
+- [MySQL](/circuits/mysql): MySQL 9.7 or 8.4 LTS from repo.mysql.com, with my.cnf settings, databases, users and grants. Passwords never reach state.
+- [SQL Server](/circuits/mssql): SQL Server 2025 from Microsoft's repos on Ubuntu 22.04/24.04 and EL 9/10, x86-64. Free editions by default, sa password never in state.
+- [CouchDB](/circuits/couchdb): Apache CouchDB single node from Apache's repos: admin password kept out of state, CORS, and a preset for Obsidian's LiveSync plugin
+- [OpenSearch](/circuits/opensearch): Self-hosted single-node OpenSearch 3.x from the official repositories, with the security plugin on and your own TLS certificates.
+- [SQLite](/circuits/sqlite): The sqlite3 command line tool from your distribution's packages, with optional empty databases created with an owner and mode.
+
 ## Source
 
 - Repository: [conn3xorg/circuit-valkey](https://github.com/conn3xorg/circuit-valkey). This page covers [v0.4.2](https://github.com/conn3xorg/circuit-valkey/tree/v0.4.2); the repository's [tags](https://github.com/conn3xorg/circuit-valkey/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-valkey/tree/v0.4.2/examples/local).
-- Related circuits: [Firewall](/circuits/firewall), [PostgreSQL](/circuits/postgres), [MariaDB](/circuits/mariadb), [MySQL](/circuits/mysql), [SQL Server](/circuits/mssql), [CouchDB](/circuits/couchdb), [OpenSearch](/circuits/opensearch), [SQLite](/circuits/sqlite), [Cassandra](/circuits/cassandra), [Oracle AI Database Free](/circuits/oracle-free), [InfluxDB 3 Core](/circuits/influxdb).

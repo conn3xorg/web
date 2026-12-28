@@ -155,8 +155,48 @@ CI also restarts the host and runs the same checks, then upgrades: on a fresh ho
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-adguardhome/blob/v0.4.0/LICENSE). AdGuard Home itself is under the GPL-3.0.
 
+## Distributions in CI
+
+At v0.4.0, [CI](https://github.com/conn3xorg/circuit-adguardhome/blob/v0.4.0/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+
+## Modules it uses
+
+The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-adguardhome/blob/v0.4.0/main.circuit.hcl) at v0.4.0 call 10 Conn3x modules:
+
+- [`directory`](/modules/directory), in 4 steps: A directory, created with its parents.
+- [`file`](/modules/file), in 4 steps: A regular file on a host: its content, mode and ownership.
+- [`service_action`](/modules/service_action), in 1 step: Restarts, reloads, starts or stops a systemd unit when its triggers change.
+- [`command`](/modules/command), in 2 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
+- [`package`](/modules/package), in 2 steps: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
+- [`user`](/modules/user), in 1 step: A local user account.
+- [`download`](/modules/download), in 1 step: A file downloaded on the host and kept only if its SHA-256 matches.
+- [`archive`](/modules/archive), in 1 step: A tar or zip file on the host, unpacked into a directory unless its creates path exists. Removing it leaves the files.
+- [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
+- [`wait_for`](/modules/wait_for), in 1 step: Waits until a path exists, a TCP port is listening, or a URL answers on the host. Refresh checks again, so a later apply waits again if it stopped.
+
+## Releases
+
+11 releases since 29 October 2026, newest first. The 1 before them are in the [tag list](https://github.com/conn3xorg/circuit-adguardhome/tags).
+
+- [v0.4.0](https://github.com/conn3xorg/circuit-adguardhome/tree/v0.4.0), 26 December 2026
+- [v0.3.2](https://github.com/conn3xorg/circuit-adguardhome/tree/v0.3.2), 11 December 2026
+- [v0.3.1](https://github.com/conn3xorg/circuit-adguardhome/tree/v0.3.1), 11 December 2026
+- [v0.3.0](https://github.com/conn3xorg/circuit-adguardhome/tree/v0.3.0), 23 November 2026
+- [v0.2.3](https://github.com/conn3xorg/circuit-adguardhome/tree/v0.2.3), 9 November 2026
+- [v0.2.2](https://github.com/conn3xorg/circuit-adguardhome/tree/v0.2.2), 6 November 2026
+- [v0.2.1](https://github.com/conn3xorg/circuit-adguardhome/tree/v0.2.1), 6 November 2026
+- [v0.2.0](https://github.com/conn3xorg/circuit-adguardhome/tree/v0.2.0), 5 November 2026
+- [v0.1.2](https://github.com/conn3xorg/circuit-adguardhome/tree/v0.1.2), 5 November 2026
+- [v0.1.1](https://github.com/conn3xorg/circuit-adguardhome/tree/v0.1.1), 2 November 2026
+
+## Related circuits
+
+- [Firewall](/circuits/firewall): A default-deny ufw or firewalld firewall, picked per host, that opens SSH before it turns on.
+- [Pi-hole](/circuits/pihole): Pi-hole ad blocking for your whole network from the official image under Podman, with local DNS records and blocklists.
+- [Unbound](/circuits/unbound): A validating, caching DNS resolver with Unbound: DNSSEC on, optional DNS over TLS upstreams and local records for your network.
+- [BIND](/circuits/bind): BIND 9 serving your zones, written as HCL, with serials that go up when records change and TSIG-signed secondaries.
+
 ## Source
 
 - Repository: [conn3xorg/circuit-adguardhome](https://github.com/conn3xorg/circuit-adguardhome). This page covers [v0.4.0](https://github.com/conn3xorg/circuit-adguardhome/tree/v0.4.0); the repository's [tags](https://github.com/conn3xorg/circuit-adguardhome/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-adguardhome/tree/v0.4.0/examples/local).
-- Related circuits: [Firewall](/circuits/firewall), [Pi-hole](/circuits/pihole), [Unbound](/circuits/unbound), [BIND](/circuits/bind).

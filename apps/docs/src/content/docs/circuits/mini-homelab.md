@@ -92,8 +92,35 @@ This is the first release, so there's no upgrade to test yet.
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-mini-homelab/blob/v0.1.1/LICENSE). Homepage is GPL-3.0 and Uptime Kuma is MIT; the member circuits' READMEs say more.
 
+## Distributions in CI
+
+At v0.1.1, [CI](https://github.com/conn3xorg/circuit-mini-homelab/blob/v0.1.1/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+
+## Modules it uses
+
+The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-mini-homelab/blob/v0.1.1/main.circuit.hcl) at v0.1.1 call 1 Conn3x module:
+
+- [`file`](/modules/file), in 1 step: A regular file on a host: its content, mode and ownership.
+
+## Releases
+
+2 releases since 7 November 2026, newest first.
+
+- [v0.1.1](https://github.com/conn3xorg/circuit-mini-homelab/tree/v0.1.1), 7 November 2026
+- [v0.1.0](https://github.com/conn3xorg/circuit-mini-homelab/tree/v0.1.0), 7 November 2026
+
+## Related circuits
+
+- [Lempa homelab](/circuits/lempa-homelab): Christian Lempa's 2025 homelab list from official circuits: Traefik, BIND, Homepage and monitoring on, every other category a switch away.
+- [Uptime Kuma](/circuits/uptimekuma): Uptime Kuma under Podman: it watches your sites, ports and services and tells you the moment one stops answering.
+- [Homepage](/circuits/homepage): The Homepage dashboard under Podman: one page for everything you run, its config checked before it lands.
+- [Conn3x web UI](/circuits/conn3x-ui): Runs the Conn3x web UI from pinned, checksummed releases under a locked-down systemd unit, with its credentials key made on the host.
+- [Proxmox VE](/circuits/proxmox): Turns a Debian 13 host into a Proxmox VE 9 node, following Proxmox's own install guide, reboot included.
+- [Forgejo](/circuits/forgejo): Your own Git forge: Forgejo from its signed release, on SQLite or PostgreSQL, with an admin user and git over your host's SSH.
+- [GitLab CE](/circuits/gitlab): Single-node GitLab CE from GitLab's official packages: pinned release, write-only root password, reconfigure only when gitlab.rb changes.
+- [Cockpit](/circuits/cockpit): Cockpit, the web console for Linux servers, with your port, extra pages, TLS certificate and root login off.
+
 ## Source
 
 - Repository: [conn3xorg/circuit-mini-homelab](https://github.com/conn3xorg/circuit-mini-homelab). This page covers [v0.1.1](https://github.com/conn3xorg/circuit-mini-homelab/tree/v0.1.1); the repository's [tags](https://github.com/conn3xorg/circuit-mini-homelab/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-mini-homelab/tree/v0.1.1/examples/local).
-- Related circuits: [Lempa homelab](/circuits/lempa-homelab), [Uptime Kuma](/circuits/uptimekuma), [Homepage](/circuits/homepage), [Conn3x web UI](/circuits/conn3x-ui), [Proxmox VE](/circuits/proxmox), [Forgejo](/circuits/forgejo), [GitLab CE](/circuits/gitlab), [Cockpit](/circuits/cockpit), [n8n](/circuits/n8n), [Fleet](/circuits/fleet), [Home Assistant](/circuits/homeassistant), [Kestra](/circuits/kestra).

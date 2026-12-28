@@ -162,8 +162,42 @@ CI applies [examples/local](https://github.com/conn3xorg/circuit-mssql/tree/v0.2
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-mssql/blob/v0.2.1/LICENSE). SQL Server itself is proprietary Microsoft software under its own licence terms.
 
+## Distributions in CI
+
+At v0.2.1, [CI](https://github.com/conn3xorg/circuit-mssql/blob/v0.2.1/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Rocky Linux 9, Ubuntu 24.04 and Ubuntu 22.04.
+
+## Modules it uses
+
+The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-mssql/blob/v0.2.1/main.circuit.hcl) at v0.2.1 call 6 Conn3x modules:
+
+- [`repository`](/modules/repository), in 2 steps: A package repository and its signing key: a .repo file for dnf or zypper, or a .sources file for apt, which then refreshes its package lists.
+- [`package`](/modules/package), in 1 step: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
+- [`directory`](/modules/directory), in 1 step: A directory, created with its parents.
+- [`file`](/modules/file), in 1 step: A regular file on a host: its content, mode and ownership.
+- [`command`](/modules/command), in 3 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
+- [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
+
+## Releases
+
+4 releases since 30 October 2026, newest first.
+
+- [v0.2.1](https://github.com/conn3xorg/circuit-mssql/tree/v0.2.1), 6 November 2026
+- [v0.2.0](https://github.com/conn3xorg/circuit-mssql/tree/v0.2.0), 5 November 2026
+- [v0.1.1](https://github.com/conn3xorg/circuit-mssql/tree/v0.1.1), 5 November 2026
+- [v0.1.0](https://github.com/conn3xorg/circuit-mssql/tree/v0.1.0), 30 October 2026
+
+## Related circuits
+
+- [Firewall](/circuits/firewall): A default-deny ufw or firewalld firewall, picked per host, that opens SSH before it turns on.
+- [PostgreSQL](/circuits/postgres): Installs PostgreSQL with your settings, access rules, users and databases, and keeps passwords out of state.
+- [MariaDB](/circuits/mariadb): MariaDB from your distribution with users, databases and grants, locked down the way mysql_secure_installation would.
+- [MySQL](/circuits/mysql): MySQL 9.7 or 8.4 LTS from repo.mysql.com, with my.cnf settings, databases, users and grants. Passwords never reach state.
+- [CouchDB](/circuits/couchdb): Apache CouchDB single node from Apache's repos: admin password kept out of state, CORS, and a preset for Obsidian's LiveSync plugin
+- [Valkey](/circuits/valkey): Valkey, the open Redis fork, from your distribution with a write-only password, memory limits and RDB or AOF persistence.
+- [OpenSearch](/circuits/opensearch): Self-hosted single-node OpenSearch 3.x from the official repositories, with the security plugin on and your own TLS certificates.
+- [SQLite](/circuits/sqlite): The sqlite3 command line tool from your distribution's packages, with optional empty databases created with an owner and mode.
+
 ## Source
 
 - Repository: [conn3xorg/circuit-mssql](https://github.com/conn3xorg/circuit-mssql). This page covers [v0.2.1](https://github.com/conn3xorg/circuit-mssql/tree/v0.2.1); the repository's [tags](https://github.com/conn3xorg/circuit-mssql/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-mssql/tree/v0.2.1/examples/local).
-- Related circuits: [Firewall](/circuits/firewall), [PostgreSQL](/circuits/postgres), [MariaDB](/circuits/mariadb), [MySQL](/circuits/mysql), [CouchDB](/circuits/couchdb), [Valkey](/circuits/valkey), [OpenSearch](/circuits/opensearch), [SQLite](/circuits/sqlite), [Cassandra](/circuits/cassandra), [Oracle AI Database Free](/circuits/oracle-free), [InfluxDB 3 Core](/circuits/influxdb).

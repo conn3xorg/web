@@ -244,8 +244,49 @@ A second CI job applies [examples/local](https://github.com/conn3xorg/circuit-op
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-openbao/blob/v0.3.2/LICENSE). OpenBao itself is MPL-2.0.
 
+## Distributions in CI
+
+At v0.3.2, [CI](https://github.com/conn3xorg/circuit-openbao/blob/v0.3.2/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+
+## Modules it uses
+
+The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-openbao/blob/v0.3.2/main.circuit.hcl) at v0.3.2 call 9 Conn3x modules:
+
+- [`package`](/modules/package), in 1 step: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
+- [`user`](/modules/user), in 1 step: A local user account.
+- [`directory`](/modules/directory), in 4 steps: A directory, created with its parents.
+- [`download`](/modules/download), in 1 step: A file downloaded on the host and kept only if its SHA-256 matches.
+- [`archive`](/modules/archive), in 1 step: A tar or zip file on the host, unpacked into a directory unless its creates path exists. Removing it leaves the files.
+- [`command`](/modules/command), in 3 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
+- [`file`](/modules/file), in 3 steps: A regular file on a host: its content, mode and ownership.
+- [`service_action`](/modules/service_action), in 1 step: Restarts, reloads, starts or stops a systemd unit when its triggers change.
+- [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
+
+## Releases
+
+8 releases since 29 October 2026, newest first.
+
+- [v0.3.2](https://github.com/conn3xorg/circuit-openbao/tree/v0.3.2), 17 December 2026
+- [v0.3.1](https://github.com/conn3xorg/circuit-openbao/tree/v0.3.1), 24 November 2026
+- [v0.3.0](https://github.com/conn3xorg/circuit-openbao/tree/v0.3.0), 23 November 2026
+- [v0.2.3](https://github.com/conn3xorg/circuit-openbao/tree/v0.2.3), 6 November 2026
+- [v0.2.2](https://github.com/conn3xorg/circuit-openbao/tree/v0.2.2), 5 November 2026
+- [v0.2.1](https://github.com/conn3xorg/circuit-openbao/tree/v0.2.1), 2 November 2026
+- [v0.2.0](https://github.com/conn3xorg/circuit-openbao/tree/v0.2.0), 29 October 2026
+- [v0.1.0](https://github.com/conn3xorg/circuit-openbao/tree/v0.1.0), 29 October 2026
+
+## Related circuits
+
+- [certbot](/circuits/certbot): Let's Encrypt certificates with certbot for nginx, HAProxy and the rest, renewed by the distro's own timer.
+- [Firewall](/circuits/firewall): A default-deny ufw or firewalld firewall, picked per host, that opens SSH before it turns on.
+- [Users](/circuits/users): Creates users, groups and their SSH keys from one map, with optional passwordless sudo.
+- [Active Directory](/circuits/active-directory): Experimental. An Active Directory domain from roles: a new forest, more DCs, joined members, and OUs, users and groups.
+- [LLDAP](/circuits/lldap): LLDAP, one small directory every service signs people in against, with the admin password kept out of plan and state.
+- [OpenLDAP](/circuits/openldap): OpenLDAP slapd with cn=config set up for you: base DN, schemas, OUs, LDIF entries, TLS, no anonymous binds.
+- [FreeIPA](/circuits/freeipa): FreeIPA server on Rocky or Fedora, with clients on Debian, Ubuntu, Fedora and Rocky. Sets FQDNs, installs unattended, enrols over SSSD.
+- [Keycloak](/circuits/keycloak): Keycloak for single sign-on, OIDC and SAML on your own hosts, on OpenJDK with dev-file or PostgreSQL storage.
+
 ## Source
 
 - Repository: [conn3xorg/circuit-openbao](https://github.com/conn3xorg/circuit-openbao). This page covers [v0.3.2](https://github.com/conn3xorg/circuit-openbao/tree/v0.3.2); the repository's [tags](https://github.com/conn3xorg/circuit-openbao/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-openbao/tree/v0.3.2/examples/local).
-- Related circuits: [certbot](/circuits/certbot), [Firewall](/circuits/firewall), [Users](/circuits/users), [Active Directory](/circuits/active-directory), [LLDAP](/circuits/lldap), [OpenLDAP](/circuits/openldap), [FreeIPA](/circuits/freeipa), [Keycloak](/circuits/keycloak), [Infisical](/circuits/infisical), [authentik](/circuits/authentik), [Passbolt CE](/circuits/passbolt), [Teleport](/circuits/teleport).

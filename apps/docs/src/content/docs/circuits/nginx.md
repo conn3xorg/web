@@ -129,8 +129,44 @@ It was also applied by hand, with six other circuits, to an Ubuntu 24.04 droplet
 
 [MPL-2.0](https://github.com/conn3xorg/circuit-nginx/blob/v0.3.0/LICENSE)
 
+## Distributions in CI
+
+At v0.3.0, [CI](https://github.com/conn3xorg/circuit-nginx/blob/v0.3.0/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+
+## Modules it uses
+
+The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-nginx/blob/v0.3.0/main.circuit.hcl) at v0.3.0 call 9 Conn3x modules:
+
+- [`package`](/modules/package), in 4 steps: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
+- [`command`](/modules/command), in 2 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
+- [`tls_private_key`](/modules/tls_private_key), in 1 step: A private key in a PEM file, generated on the host with its openssl, so the key never leaves it. Only the public key is in state.
+- [`tls_self_signed_cert`](/modules/tls_self_signed_cert), in 1 step: A self-signed certificate for a key already on the host, such as one from tls_private_key, made with the host's openssl and renewed before it expires.
+- [`directory`](/modules/directory), in 1 step: A directory, created with its parents.
+- [`file`](/modules/file), in 2 steps: A regular file on a host: its content, mode and ownership.
+- [`service`](/modules/service), in 2 steps: A systemd unit: whether it runs, and whether it starts at boot.
+- [`firewalld`](/modules/firewalld), in 1 step: A service, port, rich rule or source in firewalld, now and after reboots.
+- [`ufw`](/modules/ufw), in 1 step: A ufw rule for a port or an application profile. Rules take effect once ufw is enabled; allow SSH before enabling it.
+
+## Releases
+
+5 releases since 27 October 2026, newest first.
+
+- [v0.3.0](https://github.com/conn3xorg/circuit-nginx/tree/v0.3.0), 12 November 2026
+- [v0.2.1](https://github.com/conn3xorg/circuit-nginx/tree/v0.2.1), 5 November 2026
+- [v0.2.0](https://github.com/conn3xorg/circuit-nginx/tree/v0.2.0), 4 November 2026
+- [v0.1.1](https://github.com/conn3xorg/circuit-nginx/tree/v0.1.1), 2 November 2026
+- [v0.1.0](https://github.com/conn3xorg/circuit-nginx/tree/v0.1.0), 27 October 2026
+
+## Related circuits
+
+- [certbot](/circuits/certbot): Let's Encrypt certificates with certbot for nginx, HAProxy and the rest, renewed by the distro's own timer.
+- [Apache httpd](/circuits/apache): Apache httpd on Debian, Ubuntu, Rocky and Fedora: virtual hosts, reverse proxy and TLS, config-tested before every reload.
+- [Caddy](/circuits/caddy): Runs Caddy as a web server or reverse proxy, with the Caddyfile built from a map of sites and checked before it goes live.
+- [HAProxy](/circuits/haproxy): HAProxy load balancing from a map of frontends and backends, with the config checked by haproxy -c before it goes live.
+- [Traefik](/circuits/traefik): Traefik 3 routing HTTPS to your backends from a map of sites, with Let's Encrypt certificates and no restart when a site changes.
+- [IIS](/circuits/iis): Experimental. Turns Windows Server 2022 or 2025 into an IIS web server: a site, its own app pool and the firewall port open.
+
 ## Source
 
 - Repository: [conn3xorg/circuit-nginx](https://github.com/conn3xorg/circuit-nginx). This page covers [v0.3.0](https://github.com/conn3xorg/circuit-nginx/tree/v0.3.0); the repository's [tags](https://github.com/conn3xorg/circuit-nginx/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-nginx/tree/v0.3.0/examples/local).
-- Related circuits: [certbot](/circuits/certbot), [Apache httpd](/circuits/apache), [Caddy](/circuits/caddy), [HAProxy](/circuits/haproxy), [Traefik](/circuits/traefik), [IIS](/circuits/iis).

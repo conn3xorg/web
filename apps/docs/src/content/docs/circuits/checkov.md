@@ -128,8 +128,41 @@ Not run: Debian 13 or Fedora 45 on a real host, arm64 on a real host, an upgrade
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-checkov/blob/v0.2.3/LICENSE). checkov is Apache-2.0.
 
+## Distributions in CI
+
+At v0.2.3, [CI](https://github.com/conn3xorg/circuit-checkov/blob/v0.2.3/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+
+## Modules it uses
+
+The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-checkov/blob/v0.2.3/main.circuit.hcl) at v0.2.3 call 4 Conn3x modules:
+
+- [`package`](/modules/package), in 2 steps: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
+- [`file`](/modules/file), in 1 step: A regular file on a host: its content, mode and ownership.
+- [`command`](/modules/command), in 1 step: A shell command, for what no module covers yet. Guards say when it has already done its job.
+- [`link`](/modules/link), in 1 step: A symbolic link.
+
+## Releases
+
+5 releases since 5 November 2026, newest first.
+
+- [v0.2.3](https://github.com/conn3xorg/circuit-checkov/tree/v0.2.3), 11 December 2026
+- [v0.2.2](https://github.com/conn3xorg/circuit-checkov/tree/v0.2.2), 11 December 2026
+- [v0.2.1](https://github.com/conn3xorg/circuit-checkov/tree/v0.2.1), 5 November 2026
+- [v0.2.0](https://github.com/conn3xorg/circuit-checkov/tree/v0.2.0), 5 November 2026
+- [v0.1.0](https://github.com/conn3xorg/circuit-checkov/tree/v0.1.0), 5 November 2026
+
+## Related circuits
+
+- [Baseline](/circuits/baseline): A sensible start for any server: time zone, chrony, sysctl settings and SSH that only takes keys.
+- [Hardening](/circuits/hardening): SSH and kernel hardening for a fresh server: modern SSH crypto, hardening sysctls, no core dumps, every control switchable.
+- [Firewall](/circuits/firewall): A default-deny ufw or firewalld firewall, picked per host, that opens SSH before it turns on.
+- [fail2ban](/circuits/fail2ban): Bans addresses that keep failing SSH logins, through nftables, with room for jails of your own.
+- [Automatic updates](/circuits/auto-updates): Turns on automatic package updates with unattended-upgrades or dnf-automatic, with security-only updates and a reboot window.
+- [OpenSCAP](/circuits/openscap): OpenSCAP scans against CIS, STIG and other SCAP Security Guide profiles on a timer, with HTML reports and opt-in remediation.
+- [auditd](/circuits/auditd): Installs auditd and loads rules: presets like PCI DSS or the STIG, your own watches, and optional immutability
+- [Trivy](/circuits/trivy): Scan hosts for known vulnerabilities with a pinned Trivy on a systemd timer, read-only, with reports on the host.
+
 ## Source
 
 - Repository: [conn3xorg/circuit-checkov](https://github.com/conn3xorg/circuit-checkov). This page covers [v0.2.3](https://github.com/conn3xorg/circuit-checkov/tree/v0.2.3); the repository's [tags](https://github.com/conn3xorg/circuit-checkov/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-checkov/tree/v0.2.3/examples/local).
-- Related circuits: [Baseline](/circuits/baseline), [Hardening](/circuits/hardening), [Firewall](/circuits/firewall), [fail2ban](/circuits/fail2ban), [Automatic updates](/circuits/auto-updates), [OpenSCAP](/circuits/openscap), [auditd](/circuits/auditd), [Trivy](/circuits/trivy), [CISO Assistant](/circuits/ciso-assistant), [ZAP](/circuits/zap), [cosign](/circuits/cosign), [in-toto](/circuits/in-toto), [TruffleHog](/circuits/trufflehog).

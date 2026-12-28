@@ -153,8 +153,45 @@ The CI containers run with SELinux off. On a Rocky Linux 10 droplet with SELinux
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-podman/blob/v0.2.4/LICENSE). Podman itself is Apache-2.0.
 
+## Distributions in CI
+
+At v0.2.4, [CI](https://github.com/conn3xorg/circuit-podman/blob/v0.2.4/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+
+## Modules it uses
+
+The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-podman/blob/v0.2.4/main.circuit.hcl) at v0.2.4 call 4 Conn3x modules:
+
+- [`package`](/modules/package), in 1 step: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
+- [`file`](/modules/file), in 3 steps: A regular file on a host: its content, mode and ownership.
+- [`service_action`](/modules/service_action), in 2 steps: Restarts, reloads, starts or stops a systemd unit when its triggers change.
+- [`service`](/modules/service), in 2 steps: A systemd unit: whether it runs, and whether it starts at boot.
+
+## Releases
+
+9 releases since 28 October 2026, newest first.
+
+- [v0.2.4](https://github.com/conn3xorg/circuit-podman/tree/v0.2.4), 26 November 2026
+- [v0.2.3](https://github.com/conn3xorg/circuit-podman/tree/v0.2.3), 25 November 2026
+- [v0.2.2](https://github.com/conn3xorg/circuit-podman/tree/v0.2.2), 24 November 2026
+- [v0.2.1](https://github.com/conn3xorg/circuit-podman/tree/v0.2.1), 24 November 2026
+- [v0.2.0](https://github.com/conn3xorg/circuit-podman/tree/v0.2.0), 23 November 2026
+- [v0.1.3](https://github.com/conn3xorg/circuit-podman/tree/v0.1.3), 20 November 2026
+- [v0.1.2](https://github.com/conn3xorg/circuit-podman/tree/v0.1.2), 6 November 2026
+- [v0.1.1](https://github.com/conn3xorg/circuit-podman/tree/v0.1.1), 5 November 2026
+- [v0.1.0](https://github.com/conn3xorg/circuit-podman/tree/v0.1.0), 28 October 2026
+
+## Related circuits
+
+- [Firewall](/circuits/firewall): A default-deny ufw or firewalld firewall, picked per host, that opens SSH before it turns on.
+- [Docker](/circuits/docker): Installs Docker Engine from Docker's repository and runs your Compose stacks from files in your configuration.
+- [k3s](/circuits/k3s): A k3s Kubernetes cluster from servers and agents, with embedded etcd for HA and Raspberry Pi OS support.
+- [kubeadm](/circuits/kubeadm): An upstream Kubernetes cluster with kubeadm: containerd, pkgs.k8s.io, HA control planes and a pod network.
+- [MicroShift](/circuits/microshift): Turns one Rocky Linux 10 box into a single-node MicroShift cluster, with every unsigned package pinned by checksum.
+- [Rancher](/circuits/rancher): Install Rancher Manager on a k3s cluster with Helm and cert-manager, at pinned versions, with the bootstrap password kept out of state.
+- [containerd](/circuits/containerd): Install pinned containerd, runc and CNI plugins from upstream releases, with systemd unit and config.toml.
+- [Nomad](/circuits/nomad): A HashiCorp Nomad cluster from a pinned release, with an odd server count, gossip encryption and ACLs on, and no secrets in state.
+
 ## Source
 
 - Repository: [conn3xorg/circuit-podman](https://github.com/conn3xorg/circuit-podman). This page covers [v0.2.4](https://github.com/conn3xorg/circuit-podman/tree/v0.2.4); the repository's [tags](https://github.com/conn3xorg/circuit-podman/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-podman/tree/v0.2.4/examples/local).
-- Related circuits: [Firewall](/circuits/firewall), [Docker](/circuits/docker), [k3s](/circuits/k3s), [kubeadm](/circuits/kubeadm), [MicroShift](/circuits/microshift), [Rancher](/circuits/rancher), [containerd](/circuits/containerd), [Nomad](/circuits/nomad), [Helm](/circuits/helm), [Istio](/circuits/istio), [Flux](/circuits/flux), [Dockge](/circuits/dockge), [Portainer CE](/circuits/portainer).

@@ -140,8 +140,46 @@ Not run: more than one node, arm64 on a real host, ambient mode, an upgrade betw
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-istio/blob/v0.1.6/LICENSE). Istio is Apache-2.0.
 
+## Distributions in CI
+
+At v0.1.6, [CI](https://github.com/conn3xorg/circuit-istio/blob/v0.1.6/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+
+## Modules it uses
+
+The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-istio/blob/v0.1.6/main.circuit.hcl) at v0.1.6 call 7 Conn3x modules:
+
+- [`command`](/modules/command), in 5 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
+- [`package`](/modules/package), in 1 step: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
+- [`download`](/modules/download), in 1 step: A file downloaded on the host and kept only if its SHA-256 matches.
+- [`archive`](/modules/archive), in 1 step: A tar or zip file on the host, unpacked into a directory unless its creates path exists. Removing it leaves the files.
+- [`link`](/modules/link), in 1 step: A symbolic link.
+- [`directory`](/modules/directory), in 1 step: A directory, created with its parents.
+- [`file`](/modules/file), in 1 step: A regular file on a host: its content, mode and ownership.
+
+## Releases
+
+7 releases since 31 October 2026, newest first.
+
+- [v0.1.6](https://github.com/conn3xorg/circuit-istio/tree/v0.1.6), 17 December 2026
+- [v0.1.5](https://github.com/conn3xorg/circuit-istio/tree/v0.1.5), 3 December 2026
+- [v0.1.4](https://github.com/conn3xorg/circuit-istio/tree/v0.1.4), 25 November 2026
+- [v0.1.3](https://github.com/conn3xorg/circuit-istio/tree/v0.1.3), 9 November 2026
+- [v0.1.2](https://github.com/conn3xorg/circuit-istio/tree/v0.1.2), 5 November 2026
+- [v0.1.1](https://github.com/conn3xorg/circuit-istio/releases/tag/v0.1.1), 31 October 2026
+- [v0.1.0](https://github.com/conn3xorg/circuit-istio/tree/v0.1.0), 31 October 2026
+
+## Related circuits
+
+- [k3s](/circuits/k3s): A k3s Kubernetes cluster from servers and agents, with embedded etcd for HA and Raspberry Pi OS support.
+- [Docker](/circuits/docker): Installs Docker Engine from Docker's repository and runs your Compose stacks from files in your configuration.
+- [Podman](/circuits/podman): Installs Podman and runs your containers as systemd services through Quadlet, with secrets kept in a root-only file.
+- [kubeadm](/circuits/kubeadm): An upstream Kubernetes cluster with kubeadm: containerd, pkgs.k8s.io, HA control planes and a pod network.
+- [MicroShift](/circuits/microshift): Turns one Rocky Linux 10 box into a single-node MicroShift cluster, with every unsigned package pinned by checksum.
+- [Rancher](/circuits/rancher): Install Rancher Manager on a k3s cluster with Helm and cert-manager, at pinned versions, with the bootstrap password kept out of state.
+- [containerd](/circuits/containerd): Install pinned containerd, runc and CNI plugins from upstream releases, with systemd unit and config.toml.
+- [Nomad](/circuits/nomad): A HashiCorp Nomad cluster from a pinned release, with an odd server count, gossip encryption and ACLs on, and no secrets in state.
+
 ## Source
 
 - Repository: [conn3xorg/circuit-istio](https://github.com/conn3xorg/circuit-istio). This page covers [v0.1.6](https://github.com/conn3xorg/circuit-istio/tree/v0.1.6); the repository's [tags](https://github.com/conn3xorg/circuit-istio/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-istio/tree/v0.1.6/examples/local).
-- Related circuits: [k3s](/circuits/k3s), [Docker](/circuits/docker), [Podman](/circuits/podman), [kubeadm](/circuits/kubeadm), [MicroShift](/circuits/microshift), [Rancher](/circuits/rancher), [containerd](/circuits/containerd), [Nomad](/circuits/nomad), [Helm](/circuits/helm), [Flux](/circuits/flux), [Dockge](/circuits/dockge), [Portainer CE](/circuits/portainer).

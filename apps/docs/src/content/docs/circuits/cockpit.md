@@ -157,8 +157,49 @@ A loopback address with `behind_proxy`, `allow_unencrypted` and `root_login` was
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-cockpit/blob/v0.4.2/LICENSE). Cockpit itself is LGPL-2.1-or-later.
 
+## Distributions in CI
+
+At v0.4.2, [CI](https://github.com/conn3xorg/circuit-cockpit/blob/v0.4.2/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+
+## Modules it uses
+
+The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-cockpit/blob/v0.4.2/main.circuit.hcl) at v0.4.2 call 9 Conn3x modules:
+
+- [`command`](/modules/command), in 2 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
+- [`package`](/modules/package), in 2 steps: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
+- [`selinux_port`](/modules/selinux_port), in 1 step: Experimental. A local SELinux port rule: the type a port has, so a service of that type may listen on it. On a host without SELinux it reads in sync and does nothing.
+- [`file`](/modules/file), in 2 steps: A regular file on a host: its content, mode and ownership.
+- [`line`](/modules/line), in 1 step: Part of a text file: a line that should, or should not, be there.
+- [`link`](/modules/link), in 1 step: A symbolic link.
+- [`directory`](/modules/directory), in 1 step: A directory, created with its parents.
+- [`service_action`](/modules/service_action), in 1 step: Restarts, reloads, starts or stops a systemd unit when its triggers change.
+- [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
+
+## Releases
+
+8 releases since 29 October 2026, newest first.
+
+- [v0.4.2](https://github.com/conn3xorg/circuit-cockpit/tree/v0.4.2), 11 December 2026
+- [v0.4.1](https://github.com/conn3xorg/circuit-cockpit/tree/v0.4.1), 11 December 2026
+- [v0.4.0](https://github.com/conn3xorg/circuit-cockpit/tree/v0.4.0), 23 November 2026
+- [v0.3.0](https://github.com/conn3xorg/circuit-cockpit/releases/tag/v0.3.0), 19 November 2026
+- [v0.2.1](https://github.com/conn3xorg/circuit-cockpit/tree/v0.2.1), 6 November 2026
+- [v0.2.0](https://github.com/conn3xorg/circuit-cockpit/tree/v0.2.0), 5 November 2026
+- [v0.1.1](https://github.com/conn3xorg/circuit-cockpit/tree/v0.1.1), 5 November 2026
+- [v0.1.0](https://github.com/conn3xorg/circuit-cockpit/tree/v0.1.0), 29 October 2026
+
+## Related circuits
+
+- [Firewall](/circuits/firewall): A default-deny ufw or firewalld firewall, picked per host, that opens SSH before it turns on.
+- [fail2ban](/circuits/fail2ban): Bans addresses that keep failing SSH logins, through nftables, with room for jails of your own.
+- [certbot](/circuits/certbot): Let's Encrypt certificates with certbot for nginx, HAProxy and the rest, renewed by the distro's own timer.
+- [Apache httpd](/circuits/apache): Apache httpd on Debian, Ubuntu, Rocky and Fedora: virtual hosts, reverse proxy and TLS, config-tested before every reload.
+- [Conn3x web UI](/circuits/conn3x-ui): Runs the Conn3x web UI from pinned, checksummed releases under a locked-down systemd unit, with its credentials key made on the host.
+- [Proxmox VE](/circuits/proxmox): Turns a Debian 13 host into a Proxmox VE 9 node, following Proxmox's own install guide, reboot included.
+- [Forgejo](/circuits/forgejo): Your own Git forge: Forgejo from its signed release, on SQLite or PostgreSQL, with an admin user and git over your host's SSH.
+- [GitLab CE](/circuits/gitlab): Single-node GitLab CE from GitLab's official packages: pinned release, write-only root password, reconfigure only when gitlab.rb changes.
+
 ## Source
 
 - Repository: [conn3xorg/circuit-cockpit](https://github.com/conn3xorg/circuit-cockpit). This page covers [v0.4.2](https://github.com/conn3xorg/circuit-cockpit/tree/v0.4.2); the repository's [tags](https://github.com/conn3xorg/circuit-cockpit/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-cockpit/tree/v0.4.2/examples/local).
-- Related circuits: [Firewall](/circuits/firewall), [fail2ban](/circuits/fail2ban), [certbot](/circuits/certbot), [Apache httpd](/circuits/apache), [Conn3x web UI](/circuits/conn3x-ui), [Proxmox VE](/circuits/proxmox), [Forgejo](/circuits/forgejo), [GitLab CE](/circuits/gitlab), [n8n](/circuits/n8n), [Fleet](/circuits/fleet), [Homepage](/circuits/homepage), [Home Assistant](/circuits/homeassistant), [Kestra](/circuits/kestra), [Lempa homelab](/circuits/lempa-homelab), [Mini homelab](/circuits/mini-homelab).

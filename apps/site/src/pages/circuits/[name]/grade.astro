@@ -7,7 +7,7 @@ import SiteFooter from "../../../components/SiteFooter.astro";
 import PageHero from "../../../components/PageHero.astro";
 import GradeTile from "../../../components/GradeTile.astro";
 import { allGrades } from "../../../lib/grade-data";
-import { RUBRIC, PASS_MARK } from "../../../lib/grades.js";
+import { RUBRIC, PASS_MARK, STATE_WORDS } from "../../../lib/grades.js";
 import allCredits from "../../../data/credits.json";
 
 export async function getStaticPaths() {
@@ -24,7 +24,7 @@ const crumbs = [{ label: "Circuits", href: "/circuits" }, { label: g.name, href:
 const url = `https://conn3x.org/circuits/${g.name}/grade`;
 const snippet = `[![Conn3x grade](${url}.svg)](${url})`;
 const checked = new Date(g.checkedAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-const words: Record<string, string> = { pass: "Passed", partial: "Partly", fail: "Failed", na: "Doesn't apply", held: "Held" };
+const words: Record<string, string> = STATE_WORDS;
 const results = new Map(g.checks.map((c: any) => [c.id, c]));
 const groups = [...new Set(RUBRIC.map((r) => r.group))].map((name) => ({
   name,

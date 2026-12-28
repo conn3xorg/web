@@ -1,0 +1,44 @@
+---
+// Copyright (c) The Conn3x Authors
+// SPDX-License-Identifier: MPL-2.0
+
+// A circuit's grade on its docs page, from the same result and rubric as its
+// grade page on conn3x.org, which is noindex: this is where search finds it.
+import AnchorHeading from "@astrojs/starlight/components/AnchorHeading.astro";
+import { RUBRIC, PASS_MARK, STATE_WORDS } from "../../../site/src/lib/grades.js";
+
+const { g } = Astro.props as { g: any };
+const page = `https://conn3x.org/circuits/${g.name}/grade`;
+const checked = new Date(g.checkedAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const results = new Map(g.checks.map((c: any) => [c.id, c]));
+const rows = RUBRIC.filter((r) => results.has(r.id)).map((r) => ({ ...(results.get(r.id) as any), title: r.title }));
+const blocker = RUBRIC.filter((r) => g.gateFailed?.includes(r.id)).map((r) => r.title);
+---
+<AnchorHeading level="2" id="grade">Grade</AnchorHeading>
+<p>
+  {g.name} has a grade of {g.grade}: {g.score}% of the points that apply, read from{" "}
+  <a href={`https://github.com/${g.repo}/tree/${g.tag}`}>{g.tag}</a> on {checked}.
+  {g.passing
+    ? " That's a pass."
+    : blocker.length
+      ? ` That's not a pass, and no score could make it one until this changes: ${blocker.join("; ")}.`
+      : ` That's not a pass: it takes ${PASS_MARK}%.`}{" "}
+  Every point comes from a CI file, a workflow run or a signature that a script read, never from the README.
+  A grade says what we checked, not that the circuit is safe: <a href="/reference/circuit-grades">how grades work</a>{" "}
+  lists what each check reads, and <a href={page}>the grade page</a> has the badge.
+</p>
+<table>
+  <thead>
+    <tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">Points</th><th scope="col">What we saw</th></tr>
+  </thead>
+  <tbody>
+    {rows.map((c) => (
+      <tr>
+        <th scope="row">{c.title}{c.gate && " (must pass)"}</th>
+        <td>{STATE_WORDS[c.state as keyof typeof STATE_WORDS]}</td>
+        <td>{c.state === "na" || c.state === "held" ? "–" : `${c.points} of ${c.max}`}</td>
+        <td>{c.state === "held" ? "Not published yet, for any circuit, and not in the score." : c.detail}</td>
+      </tr>
+    ))}
+  </tbody>
+</table>

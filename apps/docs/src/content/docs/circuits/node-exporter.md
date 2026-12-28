@@ -116,8 +116,45 @@ It was also applied by hand, with six other circuits, to an Ubuntu 24.04 droplet
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-node-exporter/blob/v0.1.5/LICENSE). node_exporter itself is Apache-2.0.
 
+## Distributions in CI
+
+At v0.1.5, [CI](https://github.com/conn3xorg/circuit-node-exporter/blob/v0.1.5/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+
+## Modules it uses
+
+The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-node-exporter/blob/v0.1.5/main.circuit.hcl) at v0.1.5 call 7 Conn3x modules:
+
+- [`package`](/modules/package), in 1 step: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
+- [`user`](/modules/user), in 1 step: A local user account.
+- [`directory`](/modules/directory), in 1 step: A directory, created with its parents.
+- [`download`](/modules/download), in 1 step: A file downloaded on the host and kept only if its SHA-256 matches.
+- [`archive`](/modules/archive), in 1 step: A tar or zip file on the host, unpacked into a directory unless its creates path exists. Removing it leaves the files.
+- [`file`](/modules/file), in 1 step: A regular file on a host: its content, mode and ownership.
+- [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
+
+## Releases
+
+6 releases since 27 October 2026, newest first.
+
+- [v0.1.5](https://github.com/conn3xorg/circuit-node-exporter/tree/v0.1.5), 9 November 2026
+- [v0.1.4](https://github.com/conn3xorg/circuit-node-exporter/tree/v0.1.4), 6 November 2026
+- [v0.1.3](https://github.com/conn3xorg/circuit-node-exporter/tree/v0.1.3), 6 November 2026
+- [v0.1.2](https://github.com/conn3xorg/circuit-node-exporter/tree/v0.1.2), 5 November 2026
+- [v0.1.1](https://github.com/conn3xorg/circuit-node-exporter/tree/v0.1.1), 2 November 2026
+- [v0.1.0](https://github.com/conn3xorg/circuit-node-exporter/tree/v0.1.0), 27 October 2026
+
+## Related circuits
+
+- [Prometheus](/circuits/prometheus): Prometheus from the official release, scraping the targets you list, with each config checked by promtool and reloaded in place.
+- [Grafana](/circuits/grafana): Grafana OSS from Grafana Labs' repositories, with an admin password that stays applied and your datasources and dashboards provisioned.
+- [Monitoring stack](/circuits/monitoring): Prometheus, Grafana and cAdvisor as one Compose stack, scraping the targets you give it.
+- [Netdata](/circuits/netdata): Installs the Netdata Agent from Netdata's own repo: per-second metrics, telemetry off, localhost-only, optional parent/child streaming.
+- [OpenTelemetry Collector](/circuits/otelcol): OpenTelemetry Collector from the official packages: host metrics, journald and OTLP out, with configs validated before they go live
+- [Zabbix](/circuits/zabbix): Zabbix 7.0 LTS server, frontend and agent 2 from Zabbix's repos, with PostgreSQL, API-set Admin password and optional per-agent PSK.
+- [Nagios Core](/circuits/nagios): Nagios Core with plugins, hosts and services from inputs, nagios -v before every reload, and a login-protected web interface on loopback.
+- [Uptime Kuma](/circuits/uptimekuma): Uptime Kuma under Podman: it watches your sites, ports and services and tells you the moment one stops answering.
+
 ## Source
 
 - Repository: [conn3xorg/circuit-node-exporter](https://github.com/conn3xorg/circuit-node-exporter). This page covers [v0.1.5](https://github.com/conn3xorg/circuit-node-exporter/tree/v0.1.5); the repository's [tags](https://github.com/conn3xorg/circuit-node-exporter/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-node-exporter/tree/v0.1.5/examples/local).
-- Related circuits: [Prometheus](/circuits/prometheus), [Grafana](/circuits/grafana), [Monitoring stack](/circuits/monitoring), [Netdata](/circuits/netdata), [OpenTelemetry Collector](/circuits/otelcol), [Zabbix](/circuits/zabbix), [Nagios Core](/circuits/nagios), [Uptime Kuma](/circuits/uptimekuma).

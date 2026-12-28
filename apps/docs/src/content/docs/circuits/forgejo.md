@@ -180,8 +180,44 @@ On an Ubuntu 24.04 droplet and a Rocky Linux 10 droplet with SELinux enforcing, 
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-forgejo/blob/v0.2.0/LICENSE). Forgejo itself is GPL-3.0-or-later.
 
+## Distributions in CI
+
+At v0.2.0, [CI](https://github.com/conn3xorg/circuit-forgejo/blob/v0.2.0/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+
+## Modules it uses
+
+The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-forgejo/blob/v0.2.0/main.circuit.hcl) at v0.2.0 call 8 Conn3x modules:
+
+- [`package`](/modules/package), in 1 step: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
+- [`user`](/modules/user), in 1 step: A local user account.
+- [`directory`](/modules/directory), in 4 steps: A directory, created with its parents.
+- [`download`](/modules/download), in 1 step: A file downloaded on the host and kept only if its SHA-256 matches.
+- [`command`](/modules/command), in 4 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
+- [`file`](/modules/file), in 3 steps: A regular file on a host: its content, mode and ownership.
+- [`service_action`](/modules/service_action), in 1 step: Restarts, reloads, starts or stops a systemd unit when its triggers change.
+- [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
+
+## Releases
+
+4 releases since 29 October 2026, newest first.
+
+- [v0.2.0](https://github.com/conn3xorg/circuit-forgejo/tree/v0.2.0), 23 November 2026
+- [v0.1.2](https://github.com/conn3xorg/circuit-forgejo/tree/v0.1.2), 5 November 2026
+- [v0.1.1](https://github.com/conn3xorg/circuit-forgejo/tree/v0.1.1), 2 November 2026
+- [v0.1.0](https://github.com/conn3xorg/circuit-forgejo/tree/v0.1.0), 29 October 2026
+
+## Related circuits
+
+- [Caddy](/circuits/caddy): Runs Caddy as a web server or reverse proxy, with the Caddyfile built from a map of sites and checked before it goes live.
+- [PostgreSQL](/circuits/postgres): Installs PostgreSQL with your settings, access rules, users and databases, and keeps passwords out of state.
+- [Firewall](/circuits/firewall): A default-deny ufw or firewalld firewall, picked per host, that opens SSH before it turns on.
+- [Conn3x web UI](/circuits/conn3x-ui): Runs the Conn3x web UI from pinned, checksummed releases under a locked-down systemd unit, with its credentials key made on the host.
+- [Proxmox VE](/circuits/proxmox): Turns a Debian 13 host into a Proxmox VE 9 node, following Proxmox's own install guide, reboot included.
+- [GitLab CE](/circuits/gitlab): Single-node GitLab CE from GitLab's official packages: pinned release, write-only root password, reconfigure only when gitlab.rb changes.
+- [Cockpit](/circuits/cockpit): Cockpit, the web console for Linux servers, with your port, extra pages, TLS certificate and root login off.
+- [n8n](/circuits/n8n): Self-hosted n8n workflow automation in Podman: SQLite or PostgreSQL, host-generated encryption key, owner account set up on first apply.
+
 ## Source
 
 - Repository: [conn3xorg/circuit-forgejo](https://github.com/conn3xorg/circuit-forgejo). This page covers [v0.2.0](https://github.com/conn3xorg/circuit-forgejo/tree/v0.2.0); the repository's [tags](https://github.com/conn3xorg/circuit-forgejo/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-forgejo/tree/v0.2.0/examples/local).
-- Related circuits: [Caddy](/circuits/caddy), [PostgreSQL](/circuits/postgres), [Firewall](/circuits/firewall), [Conn3x web UI](/circuits/conn3x-ui), [Proxmox VE](/circuits/proxmox), [GitLab CE](/circuits/gitlab), [Cockpit](/circuits/cockpit), [n8n](/circuits/n8n), [Fleet](/circuits/fleet), [Homepage](/circuits/homepage), [Home Assistant](/circuits/homeassistant), [Kestra](/circuits/kestra), [Lempa homelab](/circuits/lempa-homelab), [Mini homelab](/circuits/mini-homelab).

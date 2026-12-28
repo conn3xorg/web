@@ -185,8 +185,49 @@ The first start was run 26 times on fresh droplets, 14 on Ubuntu 24.04 and 12 on
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-k3s/blob/v0.1.8/LICENSE). k3s itself is Apache-2.0.
 
+## Distributions in CI
+
+At v0.1.8, [CI](https://github.com/conn3xorg/circuit-k3s/blob/v0.1.8/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+
+## Modules it uses
+
+The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-k3s/blob/v0.1.8/main.circuit.hcl) at v0.1.8 call 8 Conn3x modules:
+
+- [`package`](/modules/package), in 3 steps: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
+- [`command`](/modules/command), in 7 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
+- [`reboot`](/modules/reboot), in 3 steps: Reboots the host when created and whenever triggers change, then waits for it to come back. Removing it does nothing.
+- [`download`](/modules/download), in 3 steps: A file downloaded on the host and kept only if its SHA-256 matches.
+- [`directory`](/modules/directory), in 3 steps: A directory, created with its parents.
+- [`file`](/modules/file), in 9 steps: A regular file on a host: its content, mode and ownership.
+- [`service`](/modules/service), in 4 steps: A systemd unit: whether it runs, and whether it starts at boot.
+- [`wait_for`](/modules/wait_for), in 1 step: Waits until a path exists, a TCP port is listening, or a URL answers on the host. Refresh checks again, so a later apply waits again if it stopped.
+
+## Releases
+
+9 releases since 28 October 2026, newest first.
+
+- [v0.1.8](https://github.com/conn3xorg/circuit-k3s/tree/v0.1.8), 6 November 2026
+- [v0.1.7](https://github.com/conn3xorg/circuit-k3s/tree/v0.1.7), 6 November 2026
+- [v0.1.6](https://github.com/conn3xorg/circuit-k3s/tree/v0.1.6), 5 November 2026
+- [v0.1.5](https://github.com/conn3xorg/circuit-k3s/tree/v0.1.5), 31 October 2026
+- [v0.1.4](https://github.com/conn3xorg/circuit-k3s/tree/v0.1.4), 31 October 2026
+- [v0.1.3](https://github.com/conn3xorg/circuit-k3s/tree/v0.1.3), 29 October 2026
+- [v0.1.2](https://github.com/conn3xorg/circuit-k3s/tree/v0.1.2), 29 October 2026
+- [v0.1.1](https://github.com/conn3xorg/circuit-k3s/tree/v0.1.1), 28 October 2026
+- [v0.1.0](https://github.com/conn3xorg/circuit-k3s/tree/v0.1.0), 28 October 2026
+
+## Related circuits
+
+- [Docker](/circuits/docker): Installs Docker Engine from Docker's repository and runs your Compose stacks from files in your configuration.
+- [Podman](/circuits/podman): Installs Podman and runs your containers as systemd services through Quadlet, with secrets kept in a root-only file.
+- [kubeadm](/circuits/kubeadm): An upstream Kubernetes cluster with kubeadm: containerd, pkgs.k8s.io, HA control planes and a pod network.
+- [MicroShift](/circuits/microshift): Turns one Rocky Linux 10 box into a single-node MicroShift cluster, with every unsigned package pinned by checksum.
+- [Rancher](/circuits/rancher): Install Rancher Manager on a k3s cluster with Helm and cert-manager, at pinned versions, with the bootstrap password kept out of state.
+- [containerd](/circuits/containerd): Install pinned containerd, runc and CNI plugins from upstream releases, with systemd unit and config.toml.
+- [Nomad](/circuits/nomad): A HashiCorp Nomad cluster from a pinned release, with an odd server count, gossip encryption and ACLs on, and no secrets in state.
+- [Helm](/circuits/helm): A pinned, checksum-verified Helm, with optional chart releases kept as you configured them.
+
 ## Source
 
 - Repository: [conn3xorg/circuit-k3s](https://github.com/conn3xorg/circuit-k3s). This page covers [v0.1.8](https://github.com/conn3xorg/circuit-k3s/tree/v0.1.8); the repository's [tags](https://github.com/conn3xorg/circuit-k3s/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-k3s/tree/v0.1.8/examples/local).
-- Related circuits: [Docker](/circuits/docker), [Podman](/circuits/podman), [kubeadm](/circuits/kubeadm), [MicroShift](/circuits/microshift), [Rancher](/circuits/rancher), [containerd](/circuits/containerd), [Nomad](/circuits/nomad), [Helm](/circuits/helm), [Istio](/circuits/istio), [Flux](/circuits/flux), [Dockge](/circuits/dockge), [Portainer CE](/circuits/portainer).

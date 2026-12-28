@@ -176,8 +176,42 @@ On an Ubuntu 24.04 droplet and a Rocky Linux 10 droplet with SELinux enforcing, 
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-osquery/blob/v0.3.2/LICENSE). osquery itself is Apache-2.0 or GPL-2.0.
 
+## Distributions in CI
+
+At v0.3.2, [CI](https://github.com/conn3xorg/circuit-osquery/blob/v0.3.2/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+
+## Modules it uses
+
+The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-osquery/blob/v0.3.2/main.circuit.hcl) at v0.3.2 call 6 Conn3x modules:
+
+- [`repository`](/modules/repository), in 1 step: A package repository and its signing key: a .repo file for dnf or zypper, or a .sources file for apt, which then refreshes its package lists.
+- [`package`](/modules/package), in 1 step: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
+- [`file`](/modules/file), in 3 steps: A regular file on a host: its content, mode and ownership.
+- [`command`](/modules/command), in 1 step: A shell command, for what no module covers yet. Guards say when it has already done its job.
+- [`service_action`](/modules/service_action), in 1 step: Restarts, reloads, starts or stops a systemd unit when its triggers change.
+- [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
+
+## Releases
+
+7 releases since 29 October 2026, newest first.
+
+- [v0.3.2](https://github.com/conn3xorg/circuit-osquery/tree/v0.3.2), 11 December 2026
+- [v0.3.1](https://github.com/conn3xorg/circuit-osquery/tree/v0.3.1), 11 December 2026
+- [v0.3.0](https://github.com/conn3xorg/circuit-osquery/tree/v0.3.0), 23 November 2026
+- [v0.2.1](https://github.com/conn3xorg/circuit-osquery/tree/v0.2.1), 6 November 2026
+- [v0.2.0](https://github.com/conn3xorg/circuit-osquery/tree/v0.2.0), 5 November 2026
+- [v0.1.1](https://github.com/conn3xorg/circuit-osquery/tree/v0.1.1), 5 November 2026
+- [v0.1.0](https://github.com/conn3xorg/circuit-osquery/tree/v0.1.0), 29 October 2026
+
+## Related circuits
+
+- [Suricata](/circuits/suricata): Suricata IDS on AF_PACKET, ET Open rules updated daily, your own rules tested before reload, alerts in eve.json
+- [Zeek](/circuits/zeek): Zeek from its official packages under systemd on one interface, with JSON logs, retention, and a check before each change.
+- [Velociraptor](/circuits/velociraptor): Velociraptor server with its GUI, plus Linux clients that enroll to it. Keys are made on the server; nonce and password stay out of state.
+- [Wazuh](/circuits/wazuh): Wazuh manager, indexer and dashboard on one host, agents on the rest: vulnerability detection, file integrity and alerts.
+- [Falco](/circuits/falco): Falco from its official repository on the modern eBPF probe, with your own rules validated before they load.
+
 ## Source
 
 - Repository: [conn3xorg/circuit-osquery](https://github.com/conn3xorg/circuit-osquery). This page covers [v0.3.2](https://github.com/conn3xorg/circuit-osquery/tree/v0.3.2); the repository's [tags](https://github.com/conn3xorg/circuit-osquery/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-osquery/tree/v0.3.2/examples/local).
-- Related circuits: [Suricata](/circuits/suricata), [Zeek](/circuits/zeek), [Velociraptor](/circuits/velociraptor), [Wazuh](/circuits/wazuh), [Falco](/circuits/falco).

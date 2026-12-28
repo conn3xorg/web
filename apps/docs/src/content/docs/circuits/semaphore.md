@@ -188,8 +188,37 @@ MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-semaphore/blob/v0.1.
 
 Semaphore UI is under the [MIT licence](https://github.com/semaphoreui/semaphore/blob/develop/LICENSE).
 
+## Distributions in CI
+
+At v0.1.2, [CI](https://github.com/conn3xorg/circuit-semaphore/blob/v0.1.2/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+
+## Modules it uses
+
+The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-semaphore/blob/v0.1.2/main.circuit.hcl) at v0.1.2 call 2 Conn3x modules:
+
+- [`command`](/modules/command), in 2 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
+- [`wait_for`](/modules/wait_for), in 1 step: Waits until a path exists, a TCP port is listening, or a URL answers on the host. Refresh checks again, so a later apply waits again if it stopped.
+
+## Releases
+
+3 releases since 5 November 2026, newest first.
+
+- [v0.1.2](https://github.com/conn3xorg/circuit-semaphore/tree/v0.1.2), 25 November 2026
+- [v0.1.1](https://github.com/conn3xorg/circuit-semaphore/tree/v0.1.1), 25 November 2026
+- [v0.1.0](https://github.com/conn3xorg/circuit-semaphore/tree/v0.1.0), 5 November 2026
+
+## Related circuits
+
+- [PostgreSQL](/circuits/postgres): Installs PostgreSQL with your settings, access rules, users and databases, and keeps passwords out of state.
+- [Caddy](/circuits/caddy): Runs Caddy as a web server or reverse proxy, with the Caddyfile built from a map of sites and checked before it goes live.
+- [Podman](/circuits/podman): Installs Podman and runs your containers as systemd services through Quadlet, with secrets kept in a root-only file.
+- [restic](/circuits/restic): Scheduled, encrypted backups with restic to SFTP, S3, rest-server or a local path, with retention and repository checks.
+- [Java](/circuits/java): OpenJDK or Eclipse Temurin 21 or 25 on Debian, Ubuntu, Fedora and Rocky, set as the default java with JAVA_HOME exported.
+- [PHP-FPM](/circuits/php): PHP-FPM with your extensions, php.ini settings and pools. Distro PHP or a newer one from Sury or Remi, plus Composer.
+- [Jenkins](/circuits/jenkins): Jenkins LTS from the official repo on distro OpenJDK, with pinned plugins and Configuration as Code instead of the setup wizard.
+- [GitHub Actions runner](/circuits/github-runner): GitHub Actions self-hosted runners on Linux hosts: pinned release, dedicated user, one-time registration, a systemd service per runner.
+
 ## Source
 
 - Repository: [conn3xorg/circuit-semaphore](https://github.com/conn3xorg/circuit-semaphore). This page covers [v0.1.2](https://github.com/conn3xorg/circuit-semaphore/tree/v0.1.2); the repository's [tags](https://github.com/conn3xorg/circuit-semaphore/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-semaphore/tree/v0.1.2/examples/local).
-- Related circuits: [PostgreSQL](/circuits/postgres), [Caddy](/circuits/caddy), [Podman](/circuits/podman), [restic](/circuits/restic), [Java](/circuits/java), [PHP-FPM](/circuits/php), [Jenkins](/circuits/jenkins), [GitHub Actions runner](/circuits/github-runner), [GitLab Runner](/circuits/gitlab-runner), [Cinc Client](/circuits/cinc), [Node.js](/circuits/nodejs), [Perl](/circuits/perl), [Bun](/circuits/bun), [Selenium Grid](/circuits/selenium), [k6](/circuits/k6), [OpenVox](/circuits/openvox), [Rust](/circuits/rust), [Go](/circuits/go), [Python](/circuits/python), [Ruby](/circuits/ruby), [Kotlin](/circuits/kotlin), [.NET](/circuits/dotnet), [C toolchain](/circuits/c-toolchain), [Renovate](/circuits/renovate).

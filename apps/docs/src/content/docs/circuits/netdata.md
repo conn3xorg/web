@@ -215,8 +215,43 @@ It was also applied to an Ubuntu 24.04 droplet as a parent, bound to its private
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-netdata/blob/v0.1.5/LICENSE). Netdata itself is GPL-3.0-or-later.
 
+## Distributions in CI
+
+At v0.1.5, [CI](https://github.com/conn3xorg/circuit-netdata/blob/v0.1.5/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Ubuntu 24.04, Debian 13 and Debian 12.
+
+## Modules it uses
+
+The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-netdata/blob/v0.1.5/main.circuit.hcl) at v0.1.5 call 5 Conn3x modules:
+
+- [`file`](/modules/file), in 6 steps: A regular file on a host: its content, mode and ownership.
+- [`repository`](/modules/repository), in 1 step: A package repository and its signing key: a .repo file for dnf or zypper, or a .sources file for apt, which then refreshes its package lists.
+- [`directory`](/modules/directory), in 1 step: A directory, created with its parents.
+- [`package`](/modules/package), in 1 step: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
+- [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
+
+## Releases
+
+6 releases since 30 October 2026, newest first.
+
+- [v0.1.5](https://github.com/conn3xorg/circuit-netdata/tree/v0.1.5), 21 December 2026
+- [v0.1.4](https://github.com/conn3xorg/circuit-netdata/tree/v0.1.4), 11 December 2026
+- [v0.1.3](https://github.com/conn3xorg/circuit-netdata/tree/v0.1.3), 11 December 2026
+- [v0.1.2](https://github.com/conn3xorg/circuit-netdata/tree/v0.1.2), 6 November 2026
+- [v0.1.1](https://github.com/conn3xorg/circuit-netdata/tree/v0.1.1), 5 November 2026
+- [v0.1.0](https://github.com/conn3xorg/circuit-netdata/tree/v0.1.0), 30 October 2026
+
+## Related circuits
+
+- [nginx](/circuits/nginx): Installs nginx, writes your site, keeps it running, opens the firewall, and can serve HTTPS with a self-signed certificate.
+- [Caddy](/circuits/caddy): Runs Caddy as a web server or reverse proxy, with the Caddyfile built from a map of sites and checked before it goes live.
+- [WireGuard](/circuits/wireguard): Joins hosts into a WireGuard network, full mesh or hub and spoke, with each private key made on its host and never leaving it.
+- [Tailscale](/circuits/tailscale): Installs Tailscale from Tailscale's repository and joins your hosts to your tailnet, with subnet routes, exit nodes and Tailscale SSH.
+- [Prometheus](/circuits/prometheus): Prometheus from the official release, scraping the targets you list, with each config checked by promtool and reloaded in place.
+- [node_exporter](/circuits/node-exporter): Runs Prometheus node_exporter at a pinned, checksummed version as its own system user.
+- [Firewall](/circuits/firewall): A default-deny ufw or firewalld firewall, picked per host, that opens SSH before it turns on.
+- [Grafana](/circuits/grafana): Grafana OSS from Grafana Labs' repositories, with an admin password that stays applied and your datasources and dashboards provisioned.
+
 ## Source
 
 - Repository: [conn3xorg/circuit-netdata](https://github.com/conn3xorg/circuit-netdata). This page covers [v0.1.5](https://github.com/conn3xorg/circuit-netdata/tree/v0.1.5); the repository's [tags](https://github.com/conn3xorg/circuit-netdata/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-netdata/tree/v0.1.5/examples/local).
-- Related circuits: [nginx](/circuits/nginx), [Caddy](/circuits/caddy), [WireGuard](/circuits/wireguard), [Tailscale](/circuits/tailscale), [Prometheus](/circuits/prometheus), [node_exporter](/circuits/node-exporter), [Firewall](/circuits/firewall), [Grafana](/circuits/grafana), [Monitoring stack](/circuits/monitoring), [OpenTelemetry Collector](/circuits/otelcol), [Zabbix](/circuits/zabbix), [Nagios Core](/circuits/nagios), [Uptime Kuma](/circuits/uptimekuma).

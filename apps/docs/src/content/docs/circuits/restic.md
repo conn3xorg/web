@@ -164,8 +164,39 @@ The same checks passed on an amd64 Ubuntu 24.04 droplet and Rocky Linux 10 dropl
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-restic/blob/v0.2.1/LICENSE). restic itself is BSD-2-Clause.
 
+## Distributions in CI
+
+At v0.2.1, [CI](https://github.com/conn3xorg/circuit-restic/blob/v0.2.1/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+
+## Modules it uses
+
+The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-restic/blob/v0.2.1/main.circuit.hcl) at v0.2.1 call 8 Conn3x modules:
+
+- [`command`](/modules/command), in 3 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
+- [`package`](/modules/package), in 2 steps: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
+- [`download`](/modules/download), in 1 step: A file downloaded on the host and kept only if its SHA-256 matches.
+- [`link`](/modules/link), in 1 step: A symbolic link.
+- [`directory`](/modules/directory), in 1 step: A directory, created with its parents.
+- [`file`](/modules/file), in 6 steps: A regular file on a host: its content, mode and ownership.
+- [`timer`](/modules/timer), in 2 steps: A systemd timer that runs a command on a schedule.
+- [`service_action`](/modules/service_action), in 1 step: Restarts, reloads, starts or stops a systemd unit when its triggers change.
+
+## Releases
+
+5 releases since 29 October 2026, newest first.
+
+- [v0.2.1](https://github.com/conn3xorg/circuit-restic/tree/v0.2.1), 11 December 2026
+- [v0.2.0](https://github.com/conn3xorg/circuit-restic/tree/v0.2.0), 23 November 2026
+- [v0.1.2](https://github.com/conn3xorg/circuit-restic/tree/v0.1.2), 6 November 2026
+- [v0.1.1](https://github.com/conn3xorg/circuit-restic/tree/v0.1.1), 5 November 2026
+- [v0.1.0](https://github.com/conn3xorg/circuit-restic/tree/v0.1.0), 29 October 2026
+
+## Related circuits
+
+- [Samba](/circuits/samba): Samba file shares with per-user passwords kept out of state, SMB2 minimum, NetBIOS off and SELinux labels.
+- [NFS](/circuits/nfs): Share folders over NFSv4 from the kernel NFS server, with each export checked by exportfs and v3 off unless you want it.
+
 ## Source
 
 - Repository: [conn3xorg/circuit-restic](https://github.com/conn3xorg/circuit-restic). This page covers [v0.2.1](https://github.com/conn3xorg/circuit-restic/tree/v0.2.1); the repository's [tags](https://github.com/conn3xorg/circuit-restic/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-restic/tree/v0.2.1/examples/local).
-- Related circuits: [Samba](/circuits/samba), [NFS](/circuits/nfs).

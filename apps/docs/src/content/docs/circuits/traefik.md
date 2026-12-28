@@ -138,8 +138,50 @@ Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13. CI applies [examples/loca
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-traefik/blob/v0.2.3/LICENSE). Traefik itself is MIT.
 
+## Distributions in CI
+
+At v0.2.3, [CI](https://github.com/conn3xorg/circuit-traefik/blob/v0.2.3/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+
+## Modules it uses
+
+The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-traefik/blob/v0.2.3/main.circuit.hcl) at v0.2.3 call 10 Conn3x modules:
+
+- [`package`](/modules/package), in 1 step: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
+- [`user`](/modules/user), in 1 step: A local user account.
+- [`directory`](/modules/directory), in 4 steps: A directory, created with its parents.
+- [`download`](/modules/download), in 1 step: A file downloaded on the host and kept only if its SHA-256 matches.
+- [`archive`](/modules/archive), in 1 step: A tar or zip file on the host, unpacked into a directory unless its creates path exists. Removing it leaves the files.
+- [`link`](/modules/link), in 1 step: A symbolic link.
+- [`file`](/modules/file), in 3 steps: A regular file on a host: its content, mode and ownership.
+- [`service_action`](/modules/service_action), in 1 step: Restarts, reloads, starts or stops a systemd unit when its triggers change.
+- [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
+- [`wait_for`](/modules/wait_for), in 1 step: Waits until a path exists, a TCP port is listening, or a URL answers on the host. Refresh checks again, so a later apply waits again if it stopped.
+
+## Releases
+
+8 releases since 29 October 2026, newest first.
+
+- [v0.2.3](https://github.com/conn3xorg/circuit-traefik/tree/v0.2.3), 20 December 2026
+- [v0.2.2](https://github.com/conn3xorg/circuit-traefik/tree/v0.2.2), 10 December 2026
+- [v0.2.1](https://github.com/conn3xorg/circuit-traefik/tree/v0.2.1), 24 November 2026
+- [v0.2.0](https://github.com/conn3xorg/circuit-traefik/tree/v0.2.0), 23 November 2026
+- [v0.1.3](https://github.com/conn3xorg/circuit-traefik/tree/v0.1.3), 6 November 2026
+- [v0.1.2](https://github.com/conn3xorg/circuit-traefik/tree/v0.1.2), 6 November 2026
+- [v0.1.1](https://github.com/conn3xorg/circuit-traefik/tree/v0.1.1), 5 November 2026
+- [v0.1.0](https://github.com/conn3xorg/circuit-traefik/tree/v0.1.0), 29 October 2026
+
+## Related circuits
+
+- [Firewall](/circuits/firewall): A default-deny ufw or firewalld firewall, picked per host, that opens SSH before it turns on.
+- [Docker](/circuits/docker): Installs Docker Engine from Docker's repository and runs your Compose stacks from files in your configuration.
+- [nginx](/circuits/nginx): Installs nginx, writes your site, keeps it running, opens the firewall, and can serve HTTPS with a self-signed certificate.
+- [Apache httpd](/circuits/apache): Apache httpd on Debian, Ubuntu, Rocky and Fedora: virtual hosts, reverse proxy and TLS, config-tested before every reload.
+- [Caddy](/circuits/caddy): Runs Caddy as a web server or reverse proxy, with the Caddyfile built from a map of sites and checked before it goes live.
+- [HAProxy](/circuits/haproxy): HAProxy load balancing from a map of frontends and backends, with the config checked by haproxy -c before it goes live.
+- [certbot](/circuits/certbot): Let's Encrypt certificates with certbot for nginx, HAProxy and the rest, renewed by the distro's own timer.
+- [IIS](/circuits/iis): Experimental. Turns Windows Server 2022 or 2025 into an IIS web server: a site, its own app pool and the firewall port open.
+
 ## Source
 
 - Repository: [conn3xorg/circuit-traefik](https://github.com/conn3xorg/circuit-traefik). This page covers [v0.2.3](https://github.com/conn3xorg/circuit-traefik/tree/v0.2.3); the repository's [tags](https://github.com/conn3xorg/circuit-traefik/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-traefik/tree/v0.2.3/examples/local).
-- Related circuits: [Firewall](/circuits/firewall), [Docker](/circuits/docker), [nginx](/circuits/nginx), [Apache httpd](/circuits/apache), [Caddy](/circuits/caddy), [HAProxy](/circuits/haproxy), [certbot](/circuits/certbot), [IIS](/circuits/iis).

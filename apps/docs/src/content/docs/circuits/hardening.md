@@ -156,8 +156,44 @@ By hand, the circuit ran alongside circuit-baseline on one Debian 13 container, 
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-hardening/blob/v0.3.2/LICENSE).
 
+## Distributions in CI
+
+At v0.3.2, [CI](https://github.com/conn3xorg/circuit-hardening/blob/v0.3.2/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+
+## Modules it uses
+
+The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-hardening/blob/v0.3.2/main.circuit.hcl) at v0.3.2 call 6 Conn3x modules:
+
+- [`file`](/modules/file), in 4 steps: A regular file on a host: its content, mode and ownership.
+- [`command`](/modules/command), in 4 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
+- [`directory`](/modules/directory), in 1 step: A directory, created with its parents.
+- [`sysctl`](/modules/sysctl), in 1 step: A kernel parameter, set now and kept across reboots in /etc/sysctl.d.
+- [`package`](/modules/package), in 2 steps: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
+- [`line`](/modules/line), in 1 step: Part of a text file: a line that should, or should not, be there.
+
+## Releases
+
+6 releases since 29 October 2026, newest first.
+
+- [v0.3.2](https://github.com/conn3xorg/circuit-hardening/tree/v0.3.2), 11 December 2026
+- [v0.3.1](https://github.com/conn3xorg/circuit-hardening/tree/v0.3.1), 11 December 2026
+- [v0.3.0](https://github.com/conn3xorg/circuit-hardening/tree/v0.3.0), 5 November 2026
+- [v0.2.1](https://github.com/conn3xorg/circuit-hardening/tree/v0.2.1), 5 November 2026
+- [v0.2.0](https://github.com/conn3xorg/circuit-hardening/tree/v0.2.0), 4 November 2026
+- [v0.1.0](https://github.com/conn3xorg/circuit-hardening/tree/v0.1.0), 29 October 2026
+
+## Related circuits
+
+- [OpenSCAP](/circuits/openscap): OpenSCAP scans against CIS, STIG and other SCAP Security Guide profiles on a timer, with HTML reports and opt-in remediation.
+- [Baseline](/circuits/baseline): A sensible start for any server: time zone, chrony, sysctl settings and SSH that only takes keys.
+- [Firewall](/circuits/firewall): A default-deny ufw or firewalld firewall, picked per host, that opens SSH before it turns on.
+- [fail2ban](/circuits/fail2ban): Bans addresses that keep failing SSH logins, through nftables, with room for jails of your own.
+- [Automatic updates](/circuits/auto-updates): Turns on automatic package updates with unattended-upgrades or dnf-automatic, with security-only updates and a reboot window.
+- [auditd](/circuits/auditd): Installs auditd and loads rules: presets like PCI DSS or the STIG, your own watches, and optional immutability
+- [Trivy](/circuits/trivy): Scan hosts for known vulnerabilities with a pinned Trivy on a systemd timer, read-only, with reports on the host.
+- [CISO Assistant](/circuits/ciso-assistant): Track compliance work with the CISO Assistant community app, in Podman on PostgreSQL.
+
 ## Source
 
 - Repository: [conn3xorg/circuit-hardening](https://github.com/conn3xorg/circuit-hardening). This page covers [v0.3.2](https://github.com/conn3xorg/circuit-hardening/tree/v0.3.2); the repository's [tags](https://github.com/conn3xorg/circuit-hardening/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-hardening/tree/v0.3.2/examples/local).
-- Related circuits: [OpenSCAP](/circuits/openscap), [Baseline](/circuits/baseline), [Firewall](/circuits/firewall), [fail2ban](/circuits/fail2ban), [Automatic updates](/circuits/auto-updates), [auditd](/circuits/auditd), [Trivy](/circuits/trivy), [CISO Assistant](/circuits/ciso-assistant), [ZAP](/circuits/zap), [checkov](/circuits/checkov), [cosign](/circuits/cosign), [in-toto](/circuits/in-toto), [TruffleHog](/circuits/trufflehog).

@@ -186,8 +186,44 @@ Loading was tested by hand on Ubuntu 24.04, Debian 13, Rocky Linux 10 (SELinux e
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-auditd/blob/v0.3.2/LICENSE). The Linux audit userspace and its sample rules are GPL-2.0-or-later; the circuit copies the samples from each host's own package and doesn't ship them.
 
+## Distributions in CI
+
+At v0.3.2, [CI](https://github.com/conn3xorg/circuit-auditd/blob/v0.3.2/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+
+## Modules it uses
+
+The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-auditd/blob/v0.3.2/main.circuit.hcl) at v0.3.2 call 5 Conn3x modules:
+
+- [`package`](/modules/package), in 1 step: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
+- [`line`](/modules/line), in 1 step: Part of a text file: a line that should, or should not, be there.
+- [`file`](/modules/file), in 2 steps: A regular file on a host: its content, mode and ownership.
+- [`command`](/modules/command), in 5 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
+- [`service`](/modules/service), in 2 steps: A systemd unit: whether it runs, and whether it starts at boot.
+
+## Releases
+
+7 releases since 29 October 2026, newest first.
+
+- [v0.3.2](https://github.com/conn3xorg/circuit-auditd/tree/v0.3.2), 11 December 2026
+- [v0.3.1](https://github.com/conn3xorg/circuit-auditd/tree/v0.3.1), 11 December 2026
+- [v0.3.0](https://github.com/conn3xorg/circuit-auditd/tree/v0.3.0), 28 November 2026
+- [v0.2.1](https://github.com/conn3xorg/circuit-auditd/tree/v0.2.1), 6 November 2026
+- [v0.2.0](https://github.com/conn3xorg/circuit-auditd/tree/v0.2.0), 5 November 2026
+- [v0.1.1](https://github.com/conn3xorg/circuit-auditd/tree/v0.1.1), 5 November 2026
+- [v0.1.0](https://github.com/conn3xorg/circuit-auditd/tree/v0.1.0), 29 October 2026
+
+## Related circuits
+
+- [Baseline](/circuits/baseline): A sensible start for any server: time zone, chrony, sysctl settings and SSH that only takes keys.
+- [Hardening](/circuits/hardening): SSH and kernel hardening for a fresh server: modern SSH crypto, hardening sysctls, no core dumps, every control switchable.
+- [Firewall](/circuits/firewall): A default-deny ufw or firewalld firewall, picked per host, that opens SSH before it turns on.
+- [fail2ban](/circuits/fail2ban): Bans addresses that keep failing SSH logins, through nftables, with room for jails of your own.
+- [Automatic updates](/circuits/auto-updates): Turns on automatic package updates with unattended-upgrades or dnf-automatic, with security-only updates and a reboot window.
+- [OpenSCAP](/circuits/openscap): OpenSCAP scans against CIS, STIG and other SCAP Security Guide profiles on a timer, with HTML reports and opt-in remediation.
+- [Trivy](/circuits/trivy): Scan hosts for known vulnerabilities with a pinned Trivy on a systemd timer, read-only, with reports on the host.
+- [CISO Assistant](/circuits/ciso-assistant): Track compliance work with the CISO Assistant community app, in Podman on PostgreSQL.
+
 ## Source
 
 - Repository: [conn3xorg/circuit-auditd](https://github.com/conn3xorg/circuit-auditd). This page covers [v0.3.2](https://github.com/conn3xorg/circuit-auditd/tree/v0.3.2); the repository's [tags](https://github.com/conn3xorg/circuit-auditd/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-auditd/tree/v0.3.2/examples/local).
-- Related circuits: [Baseline](/circuits/baseline), [Hardening](/circuits/hardening), [Firewall](/circuits/firewall), [fail2ban](/circuits/fail2ban), [Automatic updates](/circuits/auto-updates), [OpenSCAP](/circuits/openscap), [Trivy](/circuits/trivy), [CISO Assistant](/circuits/ciso-assistant), [ZAP](/circuits/zap), [checkov](/circuits/checkov), [cosign](/circuits/cosign), [in-toto](/circuits/in-toto), [TruffleHog](/circuits/trufflehog).

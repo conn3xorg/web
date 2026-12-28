@@ -120,8 +120,34 @@ Joining NetBird's cloud isn't covered, because it needs a real account and key.
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-netbird/blob/v0.1.0/LICENSE). NetBird's client is BSD-3-Clause; its management, signal and relay services are AGPL-3.0.
 
+## Distributions in CI
+
+At v0.1.0, [CI](https://github.com/conn3xorg/circuit-netbird/blob/v0.1.0/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+
+## Modules it uses
+
+The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-netbird/blob/v0.1.0/main.circuit.hcl) at v0.1.0 call 5 Conn3x modules:
+
+- [`repository`](/modules/repository), in 1 step: A package repository and its signing key: a .repo file for dnf or zypper, or a .sources file for apt, which then refreshes its package lists.
+- [`package`](/modules/package), in 1 step: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
+- [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
+- [`file`](/modules/file), in 1 step: A regular file on a host: its content, mode and ownership.
+- [`command`](/modules/command), in 1 step: A shell command, for what no module covers yet. Guards say when it has already done its job.
+
+## Releases
+
+1 release since 5 November 2026, newest first.
+
+- [v0.1.0](https://github.com/conn3xorg/circuit-netbird/tree/v0.1.0), 5 November 2026
+
+## Related circuits
+
+- [WireGuard](/circuits/wireguard): Joins hosts into a WireGuard network, full mesh or hub and spoke, with each private key made on its host and never leaving it.
+- [Tailscale](/circuits/tailscale): Installs Tailscale from Tailscale's repository and joins your hosts to your tailnet, with subnet routes, exit nodes and Tailscale SSH.
+- [keepalived](/circuits/keepalived): A floating IP address shared between hosts with keepalived, moving to a backup within a second when a host or a check fails.
+- [Cloudflare Tunnel](/circuits/cloudflared): Run a Cloudflare Tunnel from a pinned, checksummed cloudflared under systemd, with the token kept out of plan and state.
+
 ## Source
 
 - Repository: [conn3xorg/circuit-netbird](https://github.com/conn3xorg/circuit-netbird). This page covers [v0.1.0](https://github.com/conn3xorg/circuit-netbird/tree/v0.1.0); the repository's [tags](https://github.com/conn3xorg/circuit-netbird/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-netbird/tree/v0.1.0/examples/local).
-- Related circuits: [WireGuard](/circuits/wireguard), [Tailscale](/circuits/tailscale), [keepalived](/circuits/keepalived), [Cloudflare Tunnel](/circuits/cloudflared).

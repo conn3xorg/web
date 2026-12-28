@@ -129,8 +129,19 @@ Real NICs, bonds and switch trunks weren't tested; the bridge's port in CI is a 
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-proxmox-network/blob/v0.1.0/LICENSE). Proxmox VE itself is AGPL-3.0.
 
+## Releases
+
+1 release since 6 November 2026, newest first.
+
+- [v0.1.0](https://github.com/conn3xorg/circuit-proxmox-network/tree/v0.1.0), 6 November 2026
+
+## Related circuits
+
+- [Proxmox VE](/circuits/proxmox): Turns a Debian 13 host into a Proxmox VE 9 node, following Proxmox's own install guide, reboot included.
+- [RouterOS baseline](/circuits/routeros-baseline): Gives a MikroTik RouterOS 7 router its name, NTP, DNS, services, users, VLANs and SNMPv3 over the REST API.
+- [OPNsense VLANs](/circuits/opnsense-vlans): Builds trusted, IoT and guest VLANs on OPNsense, with Kea DHCP, firewall rules and local names in Unbound.
+
 ## Source
 
 - Repository: [conn3xorg/circuit-proxmox-network](https://github.com/conn3xorg/circuit-proxmox-network). This page covers [v0.1.0](https://github.com/conn3xorg/circuit-proxmox-network/tree/v0.1.0); the repository's [tags](https://github.com/conn3xorg/circuit-proxmox-network/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-proxmox-network/tree/v0.1.0/examples/local).
-- Related circuits: [Proxmox VE](/circuits/proxmox), [RouterOS baseline](/circuits/routeros-baseline), [OPNsense VLANs](/circuits/opnsense-vlans).

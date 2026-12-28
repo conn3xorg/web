@@ -247,8 +247,49 @@ On Ubuntu 24.04 and Rocky Linux 10 droplets (1 vCPU, 1 GB), with circuit-apache 
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-php/blob/v0.4.3/LICENSE). PHP itself is under the PHP License, and Composer under MIT.
 
+## Distributions in CI
+
+At v0.4.3, [CI](https://github.com/conn3xorg/circuit-php/blob/v0.4.3/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+
+## Modules it uses
+
+The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-php/blob/v0.4.3/main.circuit.hcl) at v0.4.3 call 8 Conn3x modules:
+
+- [`package`](/modules/package), in 5 steps: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
+- [`repository`](/modules/repository), in 2 steps: A package repository and its signing key: a .repo file for dnf or zypper, or a .sources file for apt, which then refreshes its package lists.
+- [`command`](/modules/command), in 4 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
+- [`service_action`](/modules/service_action), in 1 step: Restarts, reloads, starts or stops a systemd unit when its triggers change.
+- [`file`](/modules/file), in 2 steps: A regular file on a host: its content, mode and ownership.
+- [`download`](/modules/download), in 1 step: A file downloaded on the host and kept only if its SHA-256 matches.
+- [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
+- [`link`](/modules/link), in 1 step: A symbolic link.
+
+## Releases
+
+9 releases since 30 October 2026, newest first.
+
+- [v0.4.3](https://github.com/conn3xorg/circuit-php/tree/v0.4.3), 11 December 2026
+- [v0.4.2](https://github.com/conn3xorg/circuit-php/tree/v0.4.2), 11 December 2026
+- [v0.4.1](https://github.com/conn3xorg/circuit-php/tree/v0.4.1), 10 December 2026
+- [v0.4.0](https://github.com/conn3xorg/circuit-php/tree/v0.4.0), 28 November 2026
+- [v0.3.1](https://github.com/conn3xorg/circuit-php/tree/v0.3.1), 24 November 2026
+- [v0.3.0](https://github.com/conn3xorg/circuit-php/tree/v0.3.0), 5 November 2026
+- [v0.2.0](https://github.com/conn3xorg/circuit-php/tree/v0.2.0), 5 November 2026
+- [v0.1.1](https://github.com/conn3xorg/circuit-php/tree/v0.1.1), 30 October 2026
+- [v0.1.0](https://github.com/conn3xorg/circuit-php/tree/v0.1.0), 30 October 2026
+
+## Related circuits
+
+- [Apache httpd](/circuits/apache): Apache httpd on Debian, Ubuntu, Rocky and Fedora: virtual hosts, reverse proxy and TLS, config-tested before every reload.
+- [nginx](/circuits/nginx): Installs nginx, writes your site, keeps it running, opens the firewall, and can serve HTTPS with a self-signed certificate.
+- [MySQL](/circuits/mysql): MySQL 9.7 or 8.4 LTS from repo.mysql.com, with my.cnf settings, databases, users and grants. Passwords never reach state.
+- [MariaDB](/circuits/mariadb): MariaDB from your distribution with users, databases and grants, locked down the way mysql_secure_installation would.
+- [Users](/circuits/users): Creates users, groups and their SSH keys from one map, with optional passwordless sudo.
+- [Java](/circuits/java): OpenJDK or Eclipse Temurin 21 or 25 on Debian, Ubuntu, Fedora and Rocky, set as the default java with JAVA_HOME exported.
+- [Jenkins](/circuits/jenkins): Jenkins LTS from the official repo on distro OpenJDK, with pinned plugins and Configuration as Code instead of the setup wizard.
+- [GitHub Actions runner](/circuits/github-runner): GitHub Actions self-hosted runners on Linux hosts: pinned release, dedicated user, one-time registration, a systemd service per runner.
+
 ## Source
 
 - Repository: [conn3xorg/circuit-php](https://github.com/conn3xorg/circuit-php). This page covers [v0.4.3](https://github.com/conn3xorg/circuit-php/tree/v0.4.3); the repository's [tags](https://github.com/conn3xorg/circuit-php/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-php/tree/v0.4.3/examples/local).
-- Related circuits: [Apache httpd](/circuits/apache), [nginx](/circuits/nginx), [MySQL](/circuits/mysql), [MariaDB](/circuits/mariadb), [Users](/circuits/users), [Java](/circuits/java), [Jenkins](/circuits/jenkins), [GitHub Actions runner](/circuits/github-runner), [GitLab Runner](/circuits/gitlab-runner), [Cinc Client](/circuits/cinc), [Node.js](/circuits/nodejs), [Perl](/circuits/perl), [Bun](/circuits/bun), [Selenium Grid](/circuits/selenium), [k6](/circuits/k6), [OpenVox](/circuits/openvox), [Rust](/circuits/rust), [Go](/circuits/go), [Python](/circuits/python), [Ruby](/circuits/ruby), [Kotlin](/circuits/kotlin), [.NET](/circuits/dotnet), [C toolchain](/circuits/c-toolchain), [Semaphore UI](/circuits/semaphore), [Renovate](/circuits/renovate).

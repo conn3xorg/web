@@ -161,8 +161,37 @@ MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-homeassistant/blob/v
 
 Home Assistant itself is under the Apache License 2.0.
 
+## Distributions in CI
+
+At v0.1.0, [CI](https://github.com/conn3xorg/circuit-homeassistant/blob/v0.1.0/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+
+## Modules it uses
+
+The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-homeassistant/blob/v0.1.0/main.circuit.hcl) at v0.1.0 call 4 Conn3x modules:
+
+- [`package`](/modules/package), in 1 step: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
+- [`directory`](/modules/directory), in 2 steps: A directory, created with its parents.
+- [`command`](/modules/command), in 2 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
+- [`wait_for`](/modules/wait_for), in 1 step: Waits until a path exists, a TCP port is listening, or a URL answers on the host. Refresh checks again, so a later apply waits again if it stopped.
+
+## Releases
+
+1 release since 5 November 2026, newest first.
+
+- [v0.1.0](https://github.com/conn3xorg/circuit-homeassistant/tree/v0.1.0), 5 November 2026
+
+## Related circuits
+
+- [Caddy](/circuits/caddy): Runs Caddy as a web server or reverse proxy, with the Caddyfile built from a map of sites and checked before it goes live.
+- [Podman](/circuits/podman): Installs Podman and runs your containers as systemd services through Quadlet, with secrets kept in a root-only file.
+- [restic](/circuits/restic): Scheduled, encrypted backups with restic to SFTP, S3, rest-server or a local path, with retention and repository checks.
+- [Conn3x web UI](/circuits/conn3x-ui): Runs the Conn3x web UI from pinned, checksummed releases under a locked-down systemd unit, with its credentials key made on the host.
+- [Proxmox VE](/circuits/proxmox): Turns a Debian 13 host into a Proxmox VE 9 node, following Proxmox's own install guide, reboot included.
+- [Forgejo](/circuits/forgejo): Your own Git forge: Forgejo from its signed release, on SQLite or PostgreSQL, with an admin user and git over your host's SSH.
+- [GitLab CE](/circuits/gitlab): Single-node GitLab CE from GitLab's official packages: pinned release, write-only root password, reconfigure only when gitlab.rb changes.
+- [Cockpit](/circuits/cockpit): Cockpit, the web console for Linux servers, with your port, extra pages, TLS certificate and root login off.
+
 ## Source
 
 - Repository: [conn3xorg/circuit-homeassistant](https://github.com/conn3xorg/circuit-homeassistant). This page covers [v0.1.0](https://github.com/conn3xorg/circuit-homeassistant/tree/v0.1.0); the repository's [tags](https://github.com/conn3xorg/circuit-homeassistant/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-homeassistant/tree/v0.1.0/examples/local).
-- Related circuits: [Caddy](/circuits/caddy), [Podman](/circuits/podman), [restic](/circuits/restic), [Conn3x web UI](/circuits/conn3x-ui), [Proxmox VE](/circuits/proxmox), [Forgejo](/circuits/forgejo), [GitLab CE](/circuits/gitlab), [Cockpit](/circuits/cockpit), [n8n](/circuits/n8n), [Fleet](/circuits/fleet), [Homepage](/circuits/homepage), [Kestra](/circuits/kestra), [Lempa homelab](/circuits/lempa-homelab), [Mini homelab](/circuits/mini-homelab).

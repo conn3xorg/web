@@ -193,8 +193,47 @@ It was also applied to an Ubuntu 24.04 droplet and a Rocky Linux 10 droplet with
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-otelcol/blob/v0.4.3/LICENSE). The OpenTelemetry Collector itself is Apache-2.0.
 
+## Distributions in CI
+
+At v0.4.3, [CI](https://github.com/conn3xorg/circuit-otelcol/blob/v0.4.3/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+
+## Modules it uses
+
+The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-otelcol/blob/v0.4.3/main.circuit.hcl) at v0.4.3 call 6 Conn3x modules:
+
+- [`command`](/modules/command), in 2 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
+- [`package`](/modules/package), in 2 steps: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
+- [`download`](/modules/download), in 1 step: A file downloaded on the host and kept only if its SHA-256 matches.
+- [`file`](/modules/file), in 3 steps: A regular file on a host: its content, mode and ownership.
+- [`service_action`](/modules/service_action), in 1 step: Restarts, reloads, starts or stops a systemd unit when its triggers change.
+- [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
+
+## Releases
+
+9 releases since 29 October 2026, newest first.
+
+- [v0.4.3](https://github.com/conn3xorg/circuit-otelcol/tree/v0.4.3), 11 December 2026
+- [v0.4.2](https://github.com/conn3xorg/circuit-otelcol/tree/v0.4.2), 11 December 2026
+- [v0.4.1](https://github.com/conn3xorg/circuit-otelcol/tree/v0.4.1), 11 December 2026
+- [v0.4.0](https://github.com/conn3xorg/circuit-otelcol/tree/v0.4.0), 27 November 2026
+- [v0.3.0](https://github.com/conn3xorg/circuit-otelcol/tree/v0.3.0), 23 November 2026
+- [v0.2.1](https://github.com/conn3xorg/circuit-otelcol/tree/v0.2.1), 6 November 2026
+- [v0.2.0](https://github.com/conn3xorg/circuit-otelcol/tree/v0.2.0), 5 November 2026
+- [v0.1.1](https://github.com/conn3xorg/circuit-otelcol/tree/v0.1.1), 5 November 2026
+- [v0.1.0](https://github.com/conn3xorg/circuit-otelcol/tree/v0.1.0), 29 October 2026
+
+## Related circuits
+
+- [Prometheus](/circuits/prometheus): Prometheus from the official release, scraping the targets you list, with each config checked by promtool and reloaded in place.
+- [node_exporter](/circuits/node-exporter): Runs Prometheus node_exporter at a pinned, checksummed version as its own system user.
+- [Firewall](/circuits/firewall): A default-deny ufw or firewalld firewall, picked per host, that opens SSH before it turns on.
+- [Grafana](/circuits/grafana): Grafana OSS from Grafana Labs' repositories, with an admin password that stays applied and your datasources and dashboards provisioned.
+- [Monitoring stack](/circuits/monitoring): Prometheus, Grafana and cAdvisor as one Compose stack, scraping the targets you give it.
+- [Netdata](/circuits/netdata): Installs the Netdata Agent from Netdata's own repo: per-second metrics, telemetry off, localhost-only, optional parent/child streaming.
+- [Zabbix](/circuits/zabbix): Zabbix 7.0 LTS server, frontend and agent 2 from Zabbix's repos, with PostgreSQL, API-set Admin password and optional per-agent PSK.
+- [Nagios Core](/circuits/nagios): Nagios Core with plugins, hosts and services from inputs, nagios -v before every reload, and a login-protected web interface on loopback.
+
 ## Source
 
 - Repository: [conn3xorg/circuit-otelcol](https://github.com/conn3xorg/circuit-otelcol). This page covers [v0.4.3](https://github.com/conn3xorg/circuit-otelcol/tree/v0.4.3); the repository's [tags](https://github.com/conn3xorg/circuit-otelcol/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-otelcol/tree/v0.4.3/examples/local).
-- Related circuits: [Prometheus](/circuits/prometheus), [node_exporter](/circuits/node-exporter), [Firewall](/circuits/firewall), [Grafana](/circuits/grafana), [Monitoring stack](/circuits/monitoring), [Netdata](/circuits/netdata), [Zabbix](/circuits/zabbix), [Nagios Core](/circuits/nagios), [Uptime Kuma](/circuits/uptimekuma).

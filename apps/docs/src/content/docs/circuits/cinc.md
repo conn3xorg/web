@@ -132,8 +132,45 @@ On DigitalOcean, an Ubuntu 24.04 droplet and a Rocky Linux 10 droplet with SELin
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-cinc/blob/v0.4.1/LICENSE). Cinc Client is Apache-2.0.
 
+## Distributions in CI
+
+At v0.4.1, [CI](https://github.com/conn3xorg/circuit-cinc/blob/v0.4.1/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Ubuntu 24.04 and Debian 13.
+
+## Modules it uses
+
+The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-cinc/blob/v0.4.1/main.circuit.hcl) at v0.4.1 call 6 Conn3x modules:
+
+- [`package`](/modules/package), in 2 steps: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
+- [`directory`](/modules/directory), in 2 steps: A directory, created with its parents.
+- [`download`](/modules/download), in 1 step: A file downloaded on the host and kept only if its SHA-256 matches.
+- [`file`](/modules/file), in 3 steps: A regular file on a host: its content, mode and ownership.
+- [`service_action`](/modules/service_action), in 2 steps: Restarts, reloads, starts or stops a systemd unit when its triggers change.
+- [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
+
+## Releases
+
+7 releases since 30 October 2026, newest first.
+
+- [v0.4.1](https://github.com/conn3xorg/circuit-cinc/tree/v0.4.1), 11 December 2026
+- [v0.4.0](https://github.com/conn3xorg/circuit-cinc/tree/v0.4.0), 27 November 2026
+- [v0.3.0](https://github.com/conn3xorg/circuit-cinc/tree/v0.3.0), 27 November 2026
+- [v0.2.0](https://github.com/conn3xorg/circuit-cinc/tree/v0.2.0), 23 November 2026
+- [v0.1.2](https://github.com/conn3xorg/circuit-cinc/tree/v0.1.2), 6 November 2026
+- [v0.1.1](https://github.com/conn3xorg/circuit-cinc/tree/v0.1.1), 5 November 2026
+- [v0.1.0](https://github.com/conn3xorg/circuit-cinc/tree/v0.1.0), 30 October 2026
+
+## Related circuits
+
+- [Java](/circuits/java): OpenJDK or Eclipse Temurin 21 or 25 on Debian, Ubuntu, Fedora and Rocky, set as the default java with JAVA_HOME exported.
+- [PHP-FPM](/circuits/php): PHP-FPM with your extensions, php.ini settings and pools. Distro PHP or a newer one from Sury or Remi, plus Composer.
+- [Jenkins](/circuits/jenkins): Jenkins LTS from the official repo on distro OpenJDK, with pinned plugins and Configuration as Code instead of the setup wizard.
+- [GitHub Actions runner](/circuits/github-runner): GitHub Actions self-hosted runners on Linux hosts: pinned release, dedicated user, one-time registration, a systemd service per runner.
+- [GitLab Runner](/circuits/gitlab-runner): GitLab Runner from GitLab's packages, shell or Docker executor, its glrt- token kept out of plan and state.
+- [Node.js](/circuits/nodejs): One exact Node.js LTS from nodejs.org on every distribution, checked against its checksum, with global npm packages at pinned versions.
+- [Perl](/circuits/perl): Perl from each distribution's packages, with distribution modules and CPAN modules pinned through cpanm.
+- [Bun](/circuits/bun): Install one pinned Bun release, checksum-verified, on every Linux host.
+
 ## Source
 
 - Repository: [conn3xorg/circuit-cinc](https://github.com/conn3xorg/circuit-cinc). This page covers [v0.4.1](https://github.com/conn3xorg/circuit-cinc/tree/v0.4.1); the repository's [tags](https://github.com/conn3xorg/circuit-cinc/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-cinc/tree/v0.4.1/examples/local).
-- Related circuits: [Java](/circuits/java), [PHP-FPM](/circuits/php), [Jenkins](/circuits/jenkins), [GitHub Actions runner](/circuits/github-runner), [GitLab Runner](/circuits/gitlab-runner), [Node.js](/circuits/nodejs), [Perl](/circuits/perl), [Bun](/circuits/bun), [Selenium Grid](/circuits/selenium), [k6](/circuits/k6), [OpenVox](/circuits/openvox), [Rust](/circuits/rust), [Go](/circuits/go), [Python](/circuits/python), [Ruby](/circuits/ruby), [Kotlin](/circuits/kotlin), [.NET](/circuits/dotnet), [C toolchain](/circuits/c-toolchain), [Semaphore UI](/circuits/semaphore), [Renovate](/circuits/renovate).

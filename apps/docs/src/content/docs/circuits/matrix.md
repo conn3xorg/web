@@ -222,8 +222,38 @@ Upgrading from one `synapse_version` to the next hasn't been tried yet.
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-matrix/blob/v0.1.3/LICENSE). Synapse itself is AGPL-3.0.
 
+## Distributions in CI
+
+At v0.1.3, [CI](https://github.com/conn3xorg/circuit-matrix/blob/v0.1.3/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+
+## Modules it uses
+
+The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-matrix/blob/v0.1.3/main.circuit.hcl) at v0.1.3 call 6 Conn3x modules:
+
+- [`package`](/modules/package), in 1 step: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
+- [`group`](/modules/group), in 1 step: A local group.
+- [`user`](/modules/user), in 1 step: A local user account.
+- [`directory`](/modules/directory), in 2 steps: A directory, created with its parents.
+- [`command`](/modules/command), in 4 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
+- [`file`](/modules/file), in 2 steps: A regular file on a host: its content, mode and ownership.
+
+## Releases
+
+4 releases since 29 October 2026, newest first.
+
+- [v0.1.3](https://github.com/conn3xorg/circuit-matrix/tree/v0.1.3), 17 December 2026
+- [v0.1.2](https://github.com/conn3xorg/circuit-matrix/tree/v0.1.2), 5 November 2026
+- [v0.1.1](https://github.com/conn3xorg/circuit-matrix/tree/v0.1.1), 2 November 2026
+- [v0.1.0](https://github.com/conn3xorg/circuit-matrix/tree/v0.1.0), 29 October 2026
+
+## Related circuits
+
+- [PostgreSQL](/circuits/postgres): Installs PostgreSQL with your settings, access rules, users and databases, and keeps passwords out of state.
+- [Caddy](/circuits/caddy): Runs Caddy as a web server or reverse proxy, with the Caddyfile built from a map of sites and checked before it goes live.
+- [Podman](/circuits/podman): Installs Podman and runs your containers as systemd services through Quadlet, with secrets kept in a root-only file.
+- [Jellyfin](/circuits/jellyfin): Jellyfin media server: official apt repo or Podman image, read-only media, GPU groups, optional admin that skips the setup wizard.
+
 ## Source
 
 - Repository: [conn3xorg/circuit-matrix](https://github.com/conn3xorg/circuit-matrix). This page covers [v0.1.3](https://github.com/conn3xorg/circuit-matrix/tree/v0.1.3); the repository's [tags](https://github.com/conn3xorg/circuit-matrix/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-matrix/tree/v0.1.3/examples/local).
-- Related circuits: [PostgreSQL](/circuits/postgres), [Caddy](/circuits/caddy), [Podman](/circuits/podman), [Jellyfin](/circuits/jellyfin).

@@ -208,8 +208,49 @@ Not tested: Amazon Linux, RHEL or other Red Hat family servers, arm64 droplets, 
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-wazuh/blob/v0.3.3/LICENSE). Wazuh itself is GPL-2.0.
 
+## Distributions in CI
+
+At v0.3.3, [CI](https://github.com/conn3xorg/circuit-wazuh/blob/v0.3.3/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+
+## Modules it uses
+
+The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-wazuh/blob/v0.3.3/main.circuit.hcl) at v0.3.3 call 9 Conn3x modules:
+
+- [`file`](/modules/file), in 7 steps: A regular file on a host: its content, mode and ownership.
+- [`repository`](/modules/repository), in 2 steps: A package repository and its signing key: a .repo file for dnf or zypper, or a .sources file for apt, which then refreshes its package lists.
+- [`package`](/modules/package), in 6 steps: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
+- [`directory`](/modules/directory), in 1 step: A directory, created with its parents.
+- [`command`](/modules/command), in 14 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
+- [`line`](/modules/line), in 10 steps: Part of a text file: a line that should, or should not, be there.
+- [`service_action`](/modules/service_action), in 4 steps: Restarts, reloads, starts or stops a systemd unit when its triggers change.
+- [`service`](/modules/service), in 5 steps: A systemd unit: whether it runs, and whether it starts at boot.
+- [`download`](/modules/download), in 2 steps: A file downloaded on the host and kept only if its SHA-256 matches.
+
+## Releases
+
+11 releases since 30 October 2026, newest first. The 1 before them are in the [tag list](https://github.com/conn3xorg/circuit-wazuh/tags).
+
+- [v0.3.3](https://github.com/conn3xorg/circuit-wazuh/tree/v0.3.3), 11 December 2026
+- [v0.3.2](https://github.com/conn3xorg/circuit-wazuh/tree/v0.3.2), 11 December 2026
+- [v0.3.1](https://github.com/conn3xorg/circuit-wazuh/tree/v0.3.1), 9 December 2026
+- [v0.3.0](https://github.com/conn3xorg/circuit-wazuh/tree/v0.3.0), 23 November 2026
+- [v0.2.0](https://github.com/conn3xorg/circuit-wazuh/tree/v0.2.0), 5 November 2026
+- [v0.1.5](https://github.com/conn3xorg/circuit-wazuh/tree/v0.1.5), 5 November 2026
+- [v0.1.4](https://github.com/conn3xorg/circuit-wazuh/tree/v0.1.4), 2 November 2026
+- [v0.1.3](https://github.com/conn3xorg/circuit-wazuh/tree/v0.1.3), 2 November 2026
+- [v0.1.2](https://github.com/conn3xorg/circuit-wazuh/tree/v0.1.2), 2 November 2026
+- [v0.1.1](https://github.com/conn3xorg/circuit-wazuh/tree/v0.1.1), 1 November 2026
+
+## Related circuits
+
+- [Firewall](/circuits/firewall): A default-deny ufw or firewalld firewall, picked per host, that opens SSH before it turns on.
+- [Suricata](/circuits/suricata): Suricata IDS on AF_PACKET, ET Open rules updated daily, your own rules tested before reload, alerts in eve.json
+- [Zeek](/circuits/zeek): Zeek from its official packages under systemd on one interface, with JSON logs, retention, and a check before each change.
+- [osquery](/circuits/osquery): osqueryd from osquery's own repos: scheduled queries, packs, file integrity monitoring, rotated JSON logs, optional Fleet enrollment.
+- [Velociraptor](/circuits/velociraptor): Velociraptor server with its GUI, plus Linux clients that enroll to it. Keys are made on the server; nonce and password stay out of state.
+- [Falco](/circuits/falco): Falco from its official repository on the modern eBPF probe, with your own rules validated before they load.
+
 ## Source
 
 - Repository: [conn3xorg/circuit-wazuh](https://github.com/conn3xorg/circuit-wazuh). This page covers [v0.3.3](https://github.com/conn3xorg/circuit-wazuh/tree/v0.3.3); the repository's [tags](https://github.com/conn3xorg/circuit-wazuh/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-wazuh/tree/v0.3.3/examples/local).
-- Related circuits: [Firewall](/circuits/firewall), [Suricata](/circuits/suricata), [Zeek](/circuits/zeek), [osquery](/circuits/osquery), [Velociraptor](/circuits/velociraptor), [Falco](/circuits/falco).

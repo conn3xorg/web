@@ -112,8 +112,42 @@ On an Ubuntu 24.04 droplet and a Rocky Linux 10 droplet with SELinux enforcing, 
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-dotnet/blob/v0.1.4/LICENSE). The .NET SDK tarball is under the MIT license, per its own `LICENSE.txt`, with bundled components listed in `ThirdPartyNotices.txt`.
 
+## Distributions in CI
+
+At v0.1.4, [CI](https://github.com/conn3xorg/circuit-dotnet/blob/v0.1.4/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+
+## Modules it uses
+
+The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-dotnet/blob/v0.1.4/main.circuit.hcl) at v0.1.4 call 5 Conn3x modules:
+
+- [`package`](/modules/package), in 5 steps: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
+- [`directory`](/modules/directory), in 1 step: A directory, created with its parents.
+- [`download`](/modules/download), in 1 step: A file downloaded on the host and kept only if its SHA-256 matches.
+- [`archive`](/modules/archive), in 1 step: A tar or zip file on the host, unpacked into a directory unless its creates path exists. Removing it leaves the files.
+- [`file`](/modules/file), in 2 steps: A regular file on a host: its content, mode and ownership.
+
+## Releases
+
+5 releases since 31 October 2026, newest first.
+
+- [v0.1.4](https://github.com/conn3xorg/circuit-dotnet/tree/v0.1.4), 11 December 2026
+- [v0.1.3](https://github.com/conn3xorg/circuit-dotnet/tree/v0.1.3), 8 December 2026
+- [v0.1.2](https://github.com/conn3xorg/circuit-dotnet/tree/v0.1.2), 25 November 2026
+- [v0.1.1](https://github.com/conn3xorg/circuit-dotnet/tree/v0.1.1), 5 November 2026
+- [v0.1.0](https://github.com/conn3xorg/circuit-dotnet/tree/v0.1.0), 31 October 2026
+
+## Related circuits
+
+- [Java](/circuits/java): OpenJDK or Eclipse Temurin 21 or 25 on Debian, Ubuntu, Fedora and Rocky, set as the default java with JAVA_HOME exported.
+- [PHP-FPM](/circuits/php): PHP-FPM with your extensions, php.ini settings and pools. Distro PHP or a newer one from Sury or Remi, plus Composer.
+- [Jenkins](/circuits/jenkins): Jenkins LTS from the official repo on distro OpenJDK, with pinned plugins and Configuration as Code instead of the setup wizard.
+- [GitHub Actions runner](/circuits/github-runner): GitHub Actions self-hosted runners on Linux hosts: pinned release, dedicated user, one-time registration, a systemd service per runner.
+- [GitLab Runner](/circuits/gitlab-runner): GitLab Runner from GitLab's packages, shell or Docker executor, its glrt- token kept out of plan and state.
+- [Cinc Client](/circuits/cinc): Run Chef cookbooks in local mode with Cinc Client, the free community build, with no Chef Server and a systemd timer if you want one.
+- [Node.js](/circuits/nodejs): One exact Node.js LTS from nodejs.org on every distribution, checked against its checksum, with global npm packages at pinned versions.
+- [Perl](/circuits/perl): Perl from each distribution's packages, with distribution modules and CPAN modules pinned through cpanm.
+
 ## Source
 
 - Repository: [conn3xorg/circuit-dotnet](https://github.com/conn3xorg/circuit-dotnet). This page covers [v0.1.4](https://github.com/conn3xorg/circuit-dotnet/tree/v0.1.4); the repository's [tags](https://github.com/conn3xorg/circuit-dotnet/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-dotnet/tree/v0.1.4/examples/local).
-- Related circuits: [Java](/circuits/java), [PHP-FPM](/circuits/php), [Jenkins](/circuits/jenkins), [GitHub Actions runner](/circuits/github-runner), [GitLab Runner](/circuits/gitlab-runner), [Cinc Client](/circuits/cinc), [Node.js](/circuits/nodejs), [Perl](/circuits/perl), [Bun](/circuits/bun), [Selenium Grid](/circuits/selenium), [k6](/circuits/k6), [OpenVox](/circuits/openvox), [Rust](/circuits/rust), [Go](/circuits/go), [Python](/circuits/python), [Ruby](/circuits/ruby), [Kotlin](/circuits/kotlin), [C toolchain](/circuits/c-toolchain), [Semaphore UI](/circuits/semaphore), [Renovate](/circuits/renovate).
