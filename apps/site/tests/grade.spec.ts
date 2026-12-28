@@ -61,3 +61,17 @@ test("with enforcement on, the builder still offers a passing circuit", async ({
   await page.goto("/build");
   await expect(page.locator('input[name=pick][value="nginx"]')).toHaveCount(1);
 });
+
+test("a grade page stays out of search, and its badge still loads", async ({ page, request }) => {
+  await page.goto("/circuits/postgres/grade");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, follow");
+  const svg = await request.get("/circuits/postgres/grade.svg");
+  expect(svg.status()).toBe(200);
+  expect(svg.headers()["content-type"]).toContain("image/svg+xml");
+});
+
+test("a circuit page names its docs page as the canonical", async ({ page }) => {
+  await page.goto("/circuits/postgres");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://docs.conn3x.org/circuits/postgres");
+  await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+});

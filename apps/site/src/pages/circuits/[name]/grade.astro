@@ -19,6 +19,8 @@ const { g } = Astro.props as { g: any };
 const credit = (allCredits as Record<string, { text: string; links: string[][] }>)[g.name];
 const rubric = "https://docs.conn3x.org/reference/circuit-grades";
 const crumbs = [{ label: "Circuits", href: "/circuits" }, { label: g.name, href: `/circuits/${g.name}` }, { label: "Grade" }];
+// README badges link here, so the page stays, but it's a scorecard with
+// little text of its own: it's noindex and out of the sitemap.
 const url = `https://conn3x.org/circuits/${g.name}/grade`;
 const snippet = `[![Conn3x grade](${url}.svg)](${url})`;
 const checked = new Date(g.checkedAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
@@ -36,6 +38,7 @@ const blocker = g.gateFailed?.length
   title={`${g.name} grade: Conn3x`}
   description={`What's been checked on the ${g.name} circuit, and when. Grade ${g.grade}. A grade reflects checks done, not a security guarantee.`}
   path={`/circuits/${g.name}/grade`}
+  robots="noindex, follow"
 >
   <a class="skip" href="#main">Skip to content</a>
   <SiteHeader />

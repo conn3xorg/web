@@ -6,7 +6,7 @@
       "url": [
         "http://127.0.0.1:8787/",
         "http://127.0.0.1:8787/circuits",
-        "http://127.0.0.1:8787/circuits/nginx/grade"
+        "http://127.0.0.1:8787/blog/circuit-builder"
       ],
       "numberOfRuns": 3,
       "settings": {

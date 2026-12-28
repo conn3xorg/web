@@ -37,7 +37,10 @@ test("every circuit has a page with its breadcrumb and three links", { skip: unb
       if (!html.includes(`href="${href}"`)) bad.push(`${c.name}: no link to ${href}`);
     }
     if (!/"@type":"SoftwareSourceCode"/.test(html)) bad.push(`${c.name}: no SoftwareSourceCode data`);
-    if (!html.includes(`<link rel="canonical" href="https://conn3x.org/circuits/${c.name}"`)) bad.push(`${c.name}: canonical`);
+    // The docs page is the full version, so it's the canonical where there is one.
+    const docs = existsSync(`apps/docs/src/content/docs/circuits/${c.name}.md`);
+    const canonical = docs ? `https://docs.conn3x.org/circuits/${c.name}` : `https://conn3x.org/circuits/${c.name}`;
+    if (!html.includes(`<link rel="canonical" href="${canonical}"`)) bad.push(`${c.name}: canonical`);
   }
   assert.deepEqual(bad, []);
 });
@@ -49,10 +52,13 @@ test("every tile on the Circuits page links to its circuit's page", { skip: unbu
   assert.deepEqual(tiles.sort(), circuits.map((c) => `/circuits/${c.name}`).sort());
 });
 
-test("the circuit pages are in the sitemap", { skip: unbuilt }, () => {
+test("the sitemap lists /circuits, and a circuit's page only when docs has none", { skip: unbuilt }, () => {
   const xml = read(join(SITE, "sitemap-circuits-0.xml"));
-  const missing = circuits.filter((c) => !xml.includes(`<loc>https://conn3x.org/circuits/${c.name}</loc>`)).map((c) => c.name);
-  assert.deepEqual(missing, []);
+  assert.ok(xml.includes("<loc>https://conn3x.org/circuits</loc>"));
+  const wrong = circuits
+    .filter((c) => xml.includes(`<loc>https://conn3x.org/circuits/${c.name}</loc>`) === existsSync(`apps/docs/src/content/docs/circuits/${c.name}.md`))
+    .map((c) => c.name);
+  assert.deepEqual(wrong, []);
 });
 
 test("the public count leaves out circuits marked not to count", { skip: unbuilt }, () => {

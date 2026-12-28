@@ -3,12 +3,29 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { LIMIT, merge, rules, sitemapPaths } from "./permanent-redirects.mjs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { htmlPaths, LIMIT, merge, rules } from "./permanent-redirects.mjs";
 
-test("sitemapPaths reads each loc's path", () => {
-  const xml = '<urlset><url><loc>https://docs.conn3x.org/</loc></url><url><loc>https://docs.conn3x.org/modules/file</loc><lastmod>2026-12-01</lastmod></url></urlset>';
-  assert.deepEqual(sitemapPaths(xml), ["/", "/modules/file"]);
+test("htmlPaths reads each built page's path, and skips the 404 page", () => {
+  const dist = mkdtempSync(join(tmpdir(), "redirects-"));
+  mkdirSync(join(dist, "circuits/nginx"), { recursive: true });
+  mkdirSync(join(dist, "modules"));
+  for (const f of ["index.html", "404.html", "circuits.html", "circuits/nginx.html", "circuits/nginx/grade.html", "modules/index.html", "sitemap.xml"]) writeFileSync(join(dist, f), "");
+  assert.deepEqual(htmlPaths(dist).sort(), ["/", "/circuits", "/circuits/nginx", "/circuits/nginx/grade", "/modules"]);
 });
+
+// A page the sitemap leaves out still needs its /page/ spelling to be a 301:
+// a 307 there is what put 720 pages into "not indexed" (check-redirects.sh).
+for (const dist of ["apps/site/dist", "apps/docs/dist"]) {
+  test(`every page built in ${dist} but 404 has its /page/ 301`, { skip: !existsSync(dist) && !process.env.CI && "not built" }, () => {
+    const have = new Set(readFileSync(join(dist, "_redirects"), "utf8").split("\n").filter((l) => / 301$/.test(l)).map((l) => l.split(/\s+/)[0]));
+    const missing = htmlPaths(dist).filter((p) => p !== "/" && !have.has(`${p}/`));
+    assert.ok(htmlPaths(dist).length > 30);
+    assert.deepEqual(missing, []);
+  });
+}
 
 test("rules send each other spelling of a page to it with a 301", () => {
   assert.deepEqual(rules(["/", "/modules/file", "/modules/file"]), [

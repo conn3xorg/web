@@ -72,9 +72,24 @@ export function lastModified(appUrl) {
   };
 }
 
+/** Whether conn3x.org leaves path out of its sitemap. hasDocs(name) says
+ * whether docs.conn3x.org has a page for that circuit.
+ * - /circuits/<name>/grade: noindex, little text of its own.
+ * - /circuits/<name> with a docs page: its canonical is the docs page.
+ * - /blog/<n>: a page of the post list; /blog and the posts are listed. */
+export function leftOut(path, hasDocs) {
+  if (/^\/circuits\/[^/]+\/grade$/.test(path) || /^\/blog\/\d+$/.test(path)) return true;
+  const circuit = /^\/circuits\/([^/]+)$/.exec(path)?.[1];
+  return circuit !== undefined && hasDocs(circuit);
+}
+
 /** @astrojs/sitemap options for the app at appUrl (its directory, as a
- * file: URL), split into sections by the first path segment. */
-export function sitemapOptions(appUrl, sections) {
+ * file: URL), split into sections by the first path segment. exclude(path)
+ * leaves a page out.
+ * @param {URL} appUrl
+ * @param {string[]} sections
+ * @param {(path: string) => boolean} [exclude] */
+export function sitemapOptions(appUrl, sections, exclude = () => false) {
   const dateOf = lastModified(appUrl);
   const chunk = (name) => (item) => (sectionOf(new URL(item.url).pathname, sections) === name ? item : undefined);
   return {
@@ -89,6 +104,7 @@ export function sitemapOptions(appUrl, sections) {
     },
     // Anything not in a named section lands in @astrojs/sitemap's default "pages".
     chunks: Object.fromEntries(sections.map((s) => [s, chunk(s)])),
+    filter: (page) => !exclude(new URL(page).pathname),
   };
 }
 
