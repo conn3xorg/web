@@ -81,13 +81,20 @@ export async function inlineAssets(html, dist, cache = new Map()) {
     const key = srcs.join(" ");
     if (!cache.has(key)) cache.set(key, bundle(dist, srcs));
     const js = await cache.get(key);
-    // Module scripts all run after parsing, in order, so where the one
-    // script goes changes nothing; the last one's place keeps it after
-    // the content.
+    // Module scripts all run after parsing, so moving them into one
+    // changes when they run only slightly: modules that stay files, such
+    // as search's script, are imports of the bundle, and imports run
+    // first, so those run before the inlined ones instead of in page
+    // order. The last script's place keeps the bundle after the content.
     let left = srcs.length;
     html = html.replace(MODULE, () => (--left ? "" : `<script type="module">${js}</script>`));
   }
-  return html.replace(PRINT, (_, href) => `<style media="print">${readFileSync(join(dist, href), "utf8").trim()}</style>`);
+  return html.replace(PRINT, (_, href) => {
+    const css = readFileSync(join(dist, href), "utf8").trim();
+    // Text that would end the element can't go inline.
+    if (/<\/style/i.test(css)) throw new Error(`inline-assets: ${href} can't be inlined`);
+    return `<style media="print">${css}</style>`;
+  });
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
