@@ -54,6 +54,21 @@ for (const [dist, host, sections] of SITES) {
     assert.deepEqual(locs(readFileSync(index, "utf8")).sort(), files.map((f) => `${host}/${f}`));
   });
 
+  test(`${host}'s sitemaps render through a same-origin sitemap.xsl`, { skip: unbuilt }, () => {
+    // The XML declaration stays first, then the stylesheet; browsers
+    // refuse a stylesheet from another origin.
+    const head = `<?xml version="1.0" encoding="UTF-8"?><?xml-stylesheet type="text/xsl" href="${host}/sitemap.xsl"?>`;
+    for (const name of ["sitemap.xml", ...readdirSync(dist).filter((n) => SECTION_FILE.test(n))]) {
+      assert.ok(readFileSync(join(dist, name), "utf8").startsWith(head), `${name} starts with ${head}`);
+    }
+    for (const f of ["sitemap.xsl", "sitemap.css"]) assert.ok(existsSync(join(dist, f)), `${f} is built`);
+    execFileSync("xmllint", ["--noout", "--nonet", join(dist, "sitemap.xsl")], { stdio: "pipe" });
+    const headers = readFileSync(join(dist, "_headers"), "utf8");
+    assert.match(headers, /^\/sitemap\.xsl\n  Content-Type: text\/xsl; charset=utf-8$/m);
+    // Crawlers fetch and read the sitemaps; no rule for them keeps them out.
+    for (const block of headers.split("\n\n").filter((b) => /^\/sitemap/m.test(b))) assert.doesNotMatch(block, /X-Robots-Tag/);
+  });
+
   test(`every URL in ${host}'s sitemaps is a built page with that canonical`, { skip: unbuilt }, () => {
     const bad = [];
     const seen = new Set();

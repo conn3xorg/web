@@ -16,3 +16,7 @@
 # Data for the circuit directory and the builder, not a page: keep it out of the index.
 /circuits.json
   X-Robots-Tag: noindex
+
+# The stylesheet a browser renders the sitemaps with.
+/sitemap.xsl
+  Content-Type: text/xsl; charset=utf-8

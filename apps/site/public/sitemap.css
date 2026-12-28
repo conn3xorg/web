@@ -1,0 +1,15 @@
+/* Copyright (c) The Conn3x Authors */
+/* SPDX-License-Identifier: MPL-2.0 */
+/* For sitemap.xsl's rendering of the sitemaps in a browser. */
+body { margin: 0; background: #fff; color: #222; font-family: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+main { max-width: 800px; margin: 0 auto; padding: 20px 16px; }
+h1 { font-size: 24px; margin: 0 0 8px; }
+p { font-size: 13px; color: #444; margin: 0 0 20px; }
+a { color: #0a5f78; text-decoration: none; }
+a:hover { text-decoration: underline; }
+table { width: 100%; border-collapse: collapse; font-size: 11px; }
+th { text-align: left; padding: 5px; border-bottom: 1px solid #222; }
+td { padding: 5px; overflow-wrap: anywhere; }
+tbody tr:nth-child(even) { background: #eef5f8; }
+tbody tr:hover { background: #d7ebf2; }
+.date { white-space: nowrap; width: 1%; }
