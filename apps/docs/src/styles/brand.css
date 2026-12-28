@@ -3,24 +3,26 @@
 
 /* The Conn3x design system on Starlight's theme variables. */
 
-/* Both fonts hold only what the docs print: ASCII plus a few letters and
- * marks, about 22 KB less than the Latin files, which Lighthouse's mobile
- * run charges to every page. Any other character shows in the fallback
- * font. To add one, cut them again from the Latin files they replaced
- * (public/fonts/*-latin-wght-normal.woff2 in git history), with fontTools:
- *   pyftsubset <latin file> --flavor=woff2 --layout-features='*' \
- *     --unicodes=U+0020-007E,U+00A0,U+00A9,U+00B7,U+00D7,U+00E9,U+00FD,U+0130,U+0159,U+2013-2014,U+2018-2019,U+201C-201D,U+2022,U+2026,U+2192 */
+/* Both fonts are the core files conn3x.org uses (cut and documented in
+ * apps/site/astro.config.mjs). Anything outside them draws in the fallback
+ * font; there's no second face for the rest of Latin-1, since Safari turns
+ * off underline skip-ink for a family with a unicode-range face it never
+ * loads. The range here leaves out U+2039-203A: the breadcrumb separator has
+ * always drawn in the system font, and changing that would move the
+ * breadcrumbs. */
 @font-face {
   font-family: "Schibsted Grotesk";
-  src: url("/fonts/schibsted-grotesk-docs-wght-normal.woff2") format("woff2");
+  src: url("/fonts/schibsted-grotesk-core-wght-normal.woff2") format("woff2");
   font-weight: 400 800;
   font-display: swap;
+  unicode-range: U+0020-007E, U+00A0, U+00A3, U+00A9, U+00AE, U+00B7, U+00D7, U+00E9, U+00FD, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026;
 }
 @font-face {
   font-family: "JetBrains Mono";
-  src: url("/fonts/jetbrains-mono-docs-wght-normal.woff2") format("woff2");
+  src: url("/fonts/jetbrains-mono-core-wght-normal.woff2") format("woff2");
   font-weight: 400 700;
   font-display: swap;
+  unicode-range: U+0020-007E, U+00A0, U+00A3, U+00A9, U+00AE, U+00B7, U+00D7, U+00E9, U+00FD, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026;
 }
 
 /* Starlight's colours, from the shared tokens (packages/brand/tokens.css,

@@ -63,8 +63,8 @@ export default defineConfig({
         // The fonts are the text a page paints last; fetch them with the HTML,
         // not after the CSS and layout, so they land before the first paint on
         // most loads. Nearly every page has code near the top.
-        { tag: "link", attrs: { rel: "preload", href: "/fonts/schibsted-grotesk-docs-wght-normal.woff2", as: "font", type: "font/woff2", crossorigin: "" } },
-        { tag: "link", attrs: { rel: "preload", href: "/fonts/jetbrains-mono-docs-wght-normal.woff2", as: "font", type: "font/woff2", crossorigin: "" } },
+        { tag: "link", attrs: { rel: "preload", href: "/fonts/schibsted-grotesk-core-wght-normal.woff2", as: "font", type: "font/woff2", crossorigin: "" } },
+        { tag: "link", attrs: { rel: "preload", href: "/fonts/jetbrains-mono-core-wght-normal.woff2", as: "font", type: "font/woff2", crossorigin: "" } },
         // Idle work waits for the largest paint. Starlight's search fetches its
         // 97 KB UI as soon as the browser is idle, which can be just before that
         // paint, and Lighthouse then charges it to LCP. A browser without LCP
