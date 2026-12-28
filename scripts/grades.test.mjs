@@ -363,15 +363,66 @@ test("with a token, a circuit that can't be read fails the build", async () => {
   const { grades } = await import("../apps/site/src/lib/grades.js");
   const [token, get] = [process.env.GITHUB_TOKEN, globalThis.fetch];
   process.env.GITHUB_TOKEN = "test";
-  globalThis.fetch = async () => new Response("down", { status: 503 });
+  // A 404 fails at once; a 5xx would wait through the retries.
+  globalThis.fetch = async () => new Response("gone", { status: 404 });
   const warn = console.warn;
   console.warn = () => {};
   try {
-    await assert.rejects(grades([{ name: "nginx", repo: "conn3xorg/circuit-nginx" }]), /read 0 of 1 circuits/);
+    await assert.rejects(grades([{ name: "nginx", repo: "conn3xorg/circuit-nginx" }]), /read 0 of 1 circuits.*nginx \(GET https:\/\/api\.github\.com\/repos\/conn3xorg\/circuit-nginx\/tags\?per_page=100: 404\)/);
   } finally {
     if (token === undefined) delete process.env.GITHUB_TOKEN;
     else process.env.GITHUB_TOKEN = token;
     globalThis.fetch = get;
     console.warn = warn;
   }
+});
+
+// A GitHub call, against a fetch that answers from a script: 3 retries on a
+// dropped connection, a 429 or a 5xx, never on another 4xx.
+async function withFetch(answers, fn) {
+  const get = globalThis.fetch;
+  const calls = [];
+  globalThis.fetch = async (url) => {
+    calls.push(url);
+    const a = answers.shift();
+    if (a instanceof Error) throw a;
+    return new Response(JSON.stringify({ ok: true }), { status: a, headers: a === 429 ? { "retry-after": "120" } : {} });
+  };
+  try {
+    return await fn(calls);
+  } finally {
+    globalThis.fetch = get;
+  }
+}
+
+test("GitHub calls retry a 429, a 5xx and a dropped connection, and nothing else", async () => {
+  const { get } = await import("../apps/site/src/lib/grades.js");
+  const waits = [];
+  const wait = async (ms) => void waits.push(ms);
+  await withFetch([429, 200], async (calls) => {
+    assert.deepEqual(await get("/x", { wait }), { ok: true });
+    assert.equal(calls.length, 2);
+  });
+  assert.deepEqual(waits, [30_000], "Retry-After of 120 s, capped at 30 s");
+
+  waits.length = 0;
+  await withFetch([500, 502, new Error("fetch failed"), 200], async (calls) => {
+    assert.deepEqual(await get("/x", { wait }), { ok: true });
+    assert.equal(calls.length, 4);
+  });
+  assert.deepEqual(waits, [1000, 2000, 4000]);
+
+  await withFetch([404, 200], async (calls) => {
+    await assert.rejects(get("/x", { wait }), /GET https:\/\/api\.github\.com\/x: 404/);
+    assert.equal(calls.length, 1);
+  });
+  await withFetch([404], async () => assert.equal(await get("/x", { wait, allow404: true }), null));
+
+  await withFetch([500, 500, 500, 503, 200], async (calls) => {
+    await assert.rejects(get("/x", { wait }), /GET https:\/\/api\.github\.com\/x: 503/);
+    assert.equal(calls.length, 4);
+  });
+  await withFetch([1, 2, 3, 4].map(() => new Error("fetch failed")), async () => {
+    await assert.rejects(get("/x", { wait }), /GET https:\/\/api\.github\.com\/x: fetch failed/);
+  });
 });

@@ -177,41 +177,11 @@ Rocky Linux 10, Ubuntu 24.04 and Debian 13. CI applies [examples/local](https://
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-teleport/blob/v0.2.0/LICENSE). Teleport's source is AGPL-3.0, and the packages this circuit installs are under the Teleport Community Edition license: free for personal use and for companies with fewer than 100 employees and less than $10 million in annual revenue. Check it fits before you deploy it at work.
 
-## Distributions in CI
-
-At v0.2.0, [CI](https://github.com/conn3xorg/circuit-teleport/blob/v0.2.0/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Ubuntu 24.04 and Debian 13.
-
-## Modules it uses
-
-The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-teleport/blob/v0.2.0/main.circuit.hcl) at v0.2.0 call 7 Conn3x modules:
-
-- [`package`](/modules/package), in 2 steps: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
-- [`file`](/modules/file), in 4 steps: A regular file on a host: its content, mode and ownership.
-- [`command`](/modules/command), in 3 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
-- [`repository`](/modules/repository), in 1 step: A package repository and its signing key: a .repo file for dnf or zypper, or a .sources file for apt, which then refreshes its package lists.
-- [`directory`](/modules/directory), in 1 step: A directory, created with its parents.
-- [`service_action`](/modules/service_action), in 1 step: Restarts, reloads, starts or stops a systemd unit when its triggers change.
-- [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
-
-## Versions
-
-2 tagged versions since 5 November 2026, newest first.
-
-- [v0.2.0](https://github.com/conn3xorg/circuit-teleport/tree/v0.2.0), 23 November 2026
-- [v0.1.0](https://github.com/conn3xorg/circuit-teleport/tree/v0.1.0), 5 November 2026
-
-## Related circuits
-
-- [certbot](/circuits/certbot): Let's Encrypt certificates with certbot for nginx, HAProxy and the rest, renewed by the distro's own timer.
-- [Users](/circuits/users): Creates users, groups and their SSH keys from one map, with optional passwordless sudo.
-- [Active Directory](/circuits/active-directory): Experimental. An Active Directory domain from roles: a new forest, more DCs, joined members, and OUs, users and groups.
-- [LLDAP](/circuits/lldap): LLDAP, one small directory every service signs people in against, with the admin password kept out of plan and state.
-- [OpenLDAP](/circuits/openldap): OpenLDAP slapd with cn=config set up for you: base DN, schemas, OUs, LDIF entries, TLS, no anonymous binds.
-- [FreeIPA](/circuits/freeipa): FreeIPA server on Rocky or Fedora, with clients on Debian, Ubuntu, Fedora and Rocky. Sets FQDNs, installs unattended, enrols over SSSD.
-- [Keycloak](/circuits/keycloak): Keycloak for single sign-on, OIDC and SAML on your own hosts, on OpenJDK with dev-file or PostgreSQL storage.
-- [OpenBao](/circuits/openbao): OpenBao from the official release on raft storage, with auto-unseal and self-initialisation, on loopback until you give it TLS.
-
 ## Source
 
 - Repository: [conn3xorg/circuit-teleport](https://github.com/conn3xorg/circuit-teleport). This page covers [v0.2.0](https://github.com/conn3xorg/circuit-teleport/tree/v0.2.0); the repository's [tags](https://github.com/conn3xorg/circuit-teleport/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-teleport/tree/v0.2.0/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-teleport/blob/v0.2.0/main.circuit.hcl) call [`package`](/modules/package) (2 steps), [`file`](/modules/file) (4 steps), [`command`](/modules/command) (3 steps), [`repository`](/modules/repository) (1 step), [`directory`](/modules/directory) (1 step), [`service_action`](/modules/service_action) (1 step) and [`service`](/modules/service) (1 step).
+- Distributions in CI: at v0.2.0, [CI](https://github.com/conn3xorg/circuit-teleport/blob/v0.2.0/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Ubuntu 24.04 and Debian 13.
+- Versions: 2 tagged versions since 5 November 2026; newest first: v0.2.0 on 23 November 2026 and v0.1.0 on 5 November 2026.
+- Related circuits: [certbot](/circuits/certbot), [Users](/circuits/users), [Active Directory](/circuits/active-directory), [LLDAP](/circuits/lldap), [OpenLDAP](/circuits/openldap), [FreeIPA](/circuits/freeipa), [Keycloak](/circuits/keycloak), [OpenBao](/circuits/openbao), [Infisical](/circuits/infisical), [authentik](/circuits/authentik), [Passbolt CE](/circuits/passbolt).

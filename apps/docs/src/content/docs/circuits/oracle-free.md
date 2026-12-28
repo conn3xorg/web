@@ -115,42 +115,11 @@ On a Rocky Linux 9 droplet and a Rocky Linux 10 droplet, each with 2 vCPUs, 4 GB
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-oracle-free/blob/v0.2.0/LICENSE). Oracle AI Database Free itself is under the [Oracle Free Use Terms and Conditions](https://www.oracle.com/downloads/licenses/oracle-free-license.html), and this circuit doesn't include any of it: each host downloads it from Oracle.
 
-## Distributions in CI
-
-At v0.2.0, [CI](https://github.com/conn3xorg/circuit-oracle-free/blob/v0.2.0/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10 and Rocky Linux 9.
-
-## Modules it uses
-
-The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-oracle-free/blob/v0.2.0/main.circuit.hcl) at v0.2.0 call 7 Conn3x modules:
-
-- [`package`](/modules/package), in 1 step: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
-- [`command`](/modules/command), in 5 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
-- [`directory`](/modules/directory), in 1 step: A directory, created with its parents.
-- [`file`](/modules/file), in 2 steps: A regular file on a host: its content, mode and ownership.
-- [`line`](/modules/line), in 1 step: Part of a text file: a line that should, or should not, be there.
-- [`service_action`](/modules/service_action), in 1 step: Restarts, reloads, starts or stops a systemd unit when its triggers change.
-- [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
-
-## Versions
-
-3 tagged versions since 5 November 2026, newest first.
-
-- [v0.2.0](https://github.com/conn3xorg/circuit-oracle-free/tree/v0.2.0), 23 November 2026
-- [v0.1.1](https://github.com/conn3xorg/circuit-oracle-free/tree/v0.1.1), 20 November 2026
-- [v0.1.0](https://github.com/conn3xorg/circuit-oracle-free/tree/v0.1.0), 5 November 2026
-
-## Related circuits
-
-- [Firewall](/circuits/firewall): A default-deny ufw or firewalld firewall, picked per host, that opens SSH before it turns on.
-- [PostgreSQL](/circuits/postgres): Installs PostgreSQL with your settings, access rules, users and databases, and keeps passwords out of state.
-- [MariaDB](/circuits/mariadb): MariaDB from your distribution with users, databases and grants, locked down the way mysql_secure_installation would.
-- [MySQL](/circuits/mysql): MySQL 9.7 or 8.4 LTS from repo.mysql.com, with my.cnf settings, databases, users and grants. Passwords never reach state.
-- [SQL Server](/circuits/mssql): SQL Server 2025 from Microsoft's repos on Ubuntu 22.04/24.04 and EL 9/10, x86-64. Free editions by default, sa password never in state.
-- [CouchDB](/circuits/couchdb): Apache CouchDB single node from Apache's repos: admin password kept out of state, CORS, and a preset for Obsidian's LiveSync plugin
-- [Valkey](/circuits/valkey): Valkey, the open Redis fork, from your distribution with a write-only password, memory limits and RDB or AOF persistence.
-- [OpenSearch](/circuits/opensearch): Self-hosted single-node OpenSearch 3.x from the official repositories, with the security plugin on and your own TLS certificates.
-
 ## Source
 
 - Repository: [conn3xorg/circuit-oracle-free](https://github.com/conn3xorg/circuit-oracle-free). This page covers [v0.2.0](https://github.com/conn3xorg/circuit-oracle-free/tree/v0.2.0); the repository's [tags](https://github.com/conn3xorg/circuit-oracle-free/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-oracle-free/tree/v0.2.0/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-oracle-free/blob/v0.2.0/main.circuit.hcl) call [`package`](/modules/package) (1 step), [`command`](/modules/command) (5 steps), [`directory`](/modules/directory) (1 step), [`file`](/modules/file) (2 steps), [`line`](/modules/line) (1 step), [`service_action`](/modules/service_action) (1 step) and [`service`](/modules/service) (1 step).
+- Distributions in CI: at v0.2.0, [CI](https://github.com/conn3xorg/circuit-oracle-free/blob/v0.2.0/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10 and Rocky Linux 9.
+- Versions: 3 tagged versions since 5 November 2026; newest first: v0.2.0 on 23 November 2026, v0.1.1 on 20 November 2026 and v0.1.0 on 5 November 2026.
+- Related circuits: [Firewall](/circuits/firewall), [PostgreSQL](/circuits/postgres), [MariaDB](/circuits/mariadb), [MySQL](/circuits/mysql), [SQL Server](/circuits/mssql), [CouchDB](/circuits/couchdb), [Valkey](/circuits/valkey), [OpenSearch](/circuits/opensearch), [SQLite](/circuits/sqlite), [Cassandra](/circuits/cassandra), [InfluxDB 3 Core](/circuits/influxdb).

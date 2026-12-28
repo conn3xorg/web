@@ -163,39 +163,11 @@ Not run: more than one node, arm64 on a real host, a real Git hosting service, a
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-flux/blob/v0.1.2/LICENSE). Flux is Apache-2.0.
 
-## Distributions in CI
-
-At v0.1.2, [CI](https://github.com/conn3xorg/circuit-flux/blob/v0.1.2/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
-
-## Modules it uses
-
-The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-flux/blob/v0.1.2/main.circuit.hcl) at v0.1.2 call 4 Conn3x modules:
-
-- [`command`](/modules/command), in 4 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
-- [`directory`](/modules/directory), in 3 steps: A directory, created with its parents.
-- [`download`](/modules/download), in 1 step: A file downloaded on the host and kept only if its SHA-256 matches.
-- [`file`](/modules/file), in 3 steps: A regular file on a host: its content, mode and ownership.
-
-## Versions
-
-3 tagged versions since 31 October 2026, newest first.
-
-- [v0.1.2](https://github.com/conn3xorg/circuit-flux/tree/v0.1.2), 5 November 2026
-- [v0.1.1](https://github.com/conn3xorg/circuit-flux/tree/v0.1.1), 31 October 2026
-- [v0.1.0](https://github.com/conn3xorg/circuit-flux/tree/v0.1.0), 31 October 2026
-
-## Related circuits
-
-- [k3s](/circuits/k3s): A k3s Kubernetes cluster from servers and agents, with embedded etcd for HA and Raspberry Pi OS support.
-- [Docker](/circuits/docker): Installs Docker Engine from Docker's repository and runs your Compose stacks from files in your configuration.
-- [Podman](/circuits/podman): Installs Podman and runs your containers as systemd services through Quadlet, with secrets kept in a root-only file.
-- [kubeadm](/circuits/kubeadm): An upstream Kubernetes cluster with kubeadm: containerd, pkgs.k8s.io, HA control planes and a pod network.
-- [MicroShift](/circuits/microshift): Turns one Rocky Linux 10 box into a single-node MicroShift cluster, with every unsigned package pinned by checksum.
-- [Rancher](/circuits/rancher): Install Rancher Manager on a k3s cluster with Helm and cert-manager, at pinned versions, with the bootstrap password kept out of state.
-- [containerd](/circuits/containerd): Install pinned containerd, runc and CNI plugins from upstream releases, with systemd unit and config.toml.
-- [Nomad](/circuits/nomad): A HashiCorp Nomad cluster from a pinned release, with an odd server count, gossip encryption and ACLs on, and no secrets in state.
-
 ## Source
 
 - Repository: [conn3xorg/circuit-flux](https://github.com/conn3xorg/circuit-flux). This page covers [v0.1.2](https://github.com/conn3xorg/circuit-flux/tree/v0.1.2); the repository's [tags](https://github.com/conn3xorg/circuit-flux/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-flux/tree/v0.1.2/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-flux/blob/v0.1.2/main.circuit.hcl) call [`command`](/modules/command) (4 steps), [`directory`](/modules/directory) (3 steps), [`download`](/modules/download) (1 step) and [`file`](/modules/file) (3 steps).
+- Distributions in CI: at v0.1.2, [CI](https://github.com/conn3xorg/circuit-flux/blob/v0.1.2/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 3 tagged versions since 31 October 2026; newest first: v0.1.2 on 5 November 2026, v0.1.1 on 31 October 2026 and v0.1.0 on 31 October 2026.
+- Related circuits: [k3s](/circuits/k3s), [Docker](/circuits/docker), [Podman](/circuits/podman), [kubeadm](/circuits/kubeadm), [MicroShift](/circuits/microshift), [Rancher](/circuits/rancher), [containerd](/circuits/containerd), [Nomad](/circuits/nomad), [Helm](/circuits/helm), [Istio](/circuits/istio), [Dockge](/circuits/dockge), [Portainer CE](/circuits/portainer).

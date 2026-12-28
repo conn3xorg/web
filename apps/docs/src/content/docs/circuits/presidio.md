@@ -231,37 +231,11 @@ Upgrading from one `presidio_version` to the next hasn't been tried yet.
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-presidio/blob/v0.1.1/LICENSE). Presidio itself is under the MIT license.
 
-## Distributions in CI
-
-At v0.1.1, [CI](https://github.com/conn3xorg/circuit-presidio/blob/v0.1.1/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
-
-## Modules it uses
-
-The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-presidio/blob/v0.1.1/main.circuit.hcl) at v0.1.1 call 3 Conn3x modules:
-
-- [`directory`](/modules/directory), in 1 step: A directory, created with its parents.
-- [`file`](/modules/file), in 1 step: A regular file on a host: its content, mode and ownership.
-- [`command`](/modules/command), in 1 step: A shell command, for what no module covers yet. Guards say when it has already done its job.
-
-## Versions
-
-2 tagged versions since 30 October 2026, newest first.
-
-- [v0.1.1](https://github.com/conn3xorg/circuit-presidio/tree/v0.1.1), 5 November 2026
-- [v0.1.0](https://github.com/conn3xorg/circuit-presidio/tree/v0.1.0), 30 October 2026
-
-## Related circuits
-
-- [LiteLLM](/circuits/litellm): Self-host LiteLLM Proxy: one OpenAI-compatible gateway with per-team keys, budgets, Presidio guardrails and Langfuse tracing.
-- [Caddy](/circuits/caddy): Runs Caddy as a web server or reverse proxy, with the Caddyfile built from a map of sites and checked before it goes live.
-- [Podman](/circuits/podman): Installs Podman and runs your containers as systemd services through Quadlet, with secrets kept in a root-only file.
-- [Ollama](/circuits/ollama): Runs local LLMs with Ollama from the official release, with the models you name pulled and kept.
-- [Qdrant](/circuits/qdrant): Runs the Qdrant vector database from its official release under systemd, on loopback until you open it, with an optional API key.
-- [Open WebUI](/circuits/openwebui): Open WebUI in Podman: private chat for Ollama or a gateway, first admin from code, sign-up closed, per-user model access, no telemetry
-- [Langfuse](/circuits/langfuse): Langfuse LLM observability on one host: prompts, costs and evals traced into ClickHouse, keys generated on the host, sign-up off.
-- [Agent box](/circuits/agentbox): Remote dev box for coding agents: key-only user, git, tmux, ripgrep, Node.js LTS, agent CLIs via npm. Works with Orca or plain SSH.
-
 ## Source
 
 - Repository: [conn3xorg/circuit-presidio](https://github.com/conn3xorg/circuit-presidio). This page covers [v0.1.1](https://github.com/conn3xorg/circuit-presidio/tree/v0.1.1); the repository's [tags](https://github.com/conn3xorg/circuit-presidio/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-presidio/tree/v0.1.1/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-presidio/blob/v0.1.1/main.circuit.hcl) call [`directory`](/modules/directory) (1 step), [`file`](/modules/file) (1 step) and [`command`](/modules/command) (1 step).
+- Distributions in CI: at v0.1.1, [CI](https://github.com/conn3xorg/circuit-presidio/blob/v0.1.1/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 2 tagged versions since 30 October 2026; newest first: v0.1.1 on 5 November 2026 and v0.1.0 on 30 October 2026.
+- Related circuits: [LiteLLM](/circuits/litellm), [Caddy](/circuits/caddy), [Podman](/circuits/podman), [Ollama](/circuits/ollama), [Qdrant](/circuits/qdrant), [Open WebUI](/circuits/openwebui), [Langfuse](/circuits/langfuse), [Agent box](/circuits/agentbox).

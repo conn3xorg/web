@@ -170,40 +170,11 @@ Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-nfs/blob/v0.3.2/LICENSE). nfs-utils itself is GPL-2.0.
 
-## Distributions in CI
-
-At v0.3.2, [CI](https://github.com/conn3xorg/circuit-nfs/blob/v0.3.2/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
-
-## Modules it uses
-
-The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-nfs/blob/v0.3.2/main.circuit.hcl) at v0.3.2 call 6 Conn3x modules:
-
-- [`package`](/modules/package), in 1 step: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
-- [`directory`](/modules/directory), in 3 steps: A directory, created with its parents.
-- [`file`](/modules/file), in 2 steps: A regular file on a host: its content, mode and ownership.
-- [`service_action`](/modules/service_action), in 1 step: Restarts, reloads, starts or stops a systemd unit when its triggers change.
-- [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
-- [`command`](/modules/command), in 1 step: A shell command, for what no module covers yet. Guards say when it has already done its job.
-
-## Versions
-
-7 tagged versions since 29 October 2026, newest first.
-
-- [v0.3.2](https://github.com/conn3xorg/circuit-nfs/tree/v0.3.2), 11 December 2026
-- [v0.3.1](https://github.com/conn3xorg/circuit-nfs/tree/v0.3.1), 11 December 2026
-- [v0.3.0](https://github.com/conn3xorg/circuit-nfs/tree/v0.3.0), 23 November 2026
-- [v0.2.1](https://github.com/conn3xorg/circuit-nfs/tree/v0.2.1), 6 November 2026
-- [v0.2.0](https://github.com/conn3xorg/circuit-nfs/tree/v0.2.0), 5 November 2026
-- [v0.1.1](https://github.com/conn3xorg/circuit-nfs/tree/v0.1.1), 5 November 2026
-- [v0.1.0](https://github.com/conn3xorg/circuit-nfs/tree/v0.1.0), 29 October 2026
-
-## Related circuits
-
-- [Firewall](/circuits/firewall): A default-deny ufw or firewalld firewall, picked per host, that opens SSH before it turns on.
-- [Samba](/circuits/samba): Samba file shares with per-user passwords kept out of state, SMB2 minimum, NetBIOS off and SELinux labels.
-- [restic](/circuits/restic): Scheduled, encrypted backups with restic to SFTP, S3, rest-server or a local path, with retention and repository checks.
-
 ## Source
 
 - Repository: [conn3xorg/circuit-nfs](https://github.com/conn3xorg/circuit-nfs). This page covers [v0.3.2](https://github.com/conn3xorg/circuit-nfs/tree/v0.3.2); the repository's [tags](https://github.com/conn3xorg/circuit-nfs/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-nfs/tree/v0.3.2/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-nfs/blob/v0.3.2/main.circuit.hcl) call [`package`](/modules/package) (1 step), [`directory`](/modules/directory) (3 steps), [`file`](/modules/file) (2 steps), [`service_action`](/modules/service_action) (1 step), [`service`](/modules/service) (1 step) and [`command`](/modules/command) (1 step).
+- Distributions in CI: at v0.3.2, [CI](https://github.com/conn3xorg/circuit-nfs/blob/v0.3.2/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 7 tagged versions since 29 October 2026; the latest 3 are v0.3.2 on 11 December 2026, v0.3.1 on 11 December 2026 and v0.3.0 on 23 November 2026.
+- Related circuits: [Firewall](/circuits/firewall), [Samba](/circuits/samba), [restic](/circuits/restic).

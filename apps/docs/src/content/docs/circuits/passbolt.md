@@ -178,37 +178,11 @@ MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-passbolt/blob/v0.1.1
 
 Passbolt Community Edition is under the [AGPL-3.0](https://github.com/passbolt/passbolt_api/blob/master/LICENSE.txt). Running it for your own team is fine; if you change Passbolt's code and let others use it over a network, the AGPL asks you to offer them your changes. MariaDB is under the GPL-2.0. Passbolt is a trademark of Passbolt SA; this circuit isn't affiliated with Passbolt SA.
 
-## Distributions in CI
-
-At v0.1.1, [CI](https://github.com/conn3xorg/circuit-passbolt/blob/v0.1.1/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
-
-## Modules it uses
-
-The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-passbolt/blob/v0.1.1/main.circuit.hcl) at v0.1.1 call 3 Conn3x modules:
-
-- [`directory`](/modules/directory), in 1 step: A directory, created with its parents.
-- [`command`](/modules/command), in 4 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
-- [`file`](/modules/file), in 1 step: A regular file on a host: its content, mode and ownership.
-
-## Versions
-
-2 tagged versions since 5 November 2026, newest first.
-
-- [v0.1.1](https://github.com/conn3xorg/circuit-passbolt/tree/v0.1.1), 21 December 2026
-- [v0.1.0](https://github.com/conn3xorg/circuit-passbolt/tree/v0.1.0), 5 November 2026
-
-## Related circuits
-
-- [Caddy](/circuits/caddy): Runs Caddy as a web server or reverse proxy, with the Caddyfile built from a map of sites and checked before it goes live.
-- [Podman](/circuits/podman): Installs Podman and runs your containers as systemd services through Quadlet, with secrets kept in a root-only file.
-- [restic](/circuits/restic): Scheduled, encrypted backups with restic to SFTP, S3, rest-server or a local path, with retention and repository checks.
-- [Users](/circuits/users): Creates users, groups and their SSH keys from one map, with optional passwordless sudo.
-- [Active Directory](/circuits/active-directory): Experimental. An Active Directory domain from roles: a new forest, more DCs, joined members, and OUs, users and groups.
-- [LLDAP](/circuits/lldap): LLDAP, one small directory every service signs people in against, with the admin password kept out of plan and state.
-- [OpenLDAP](/circuits/openldap): OpenLDAP slapd with cn=config set up for you: base DN, schemas, OUs, LDIF entries, TLS, no anonymous binds.
-- [FreeIPA](/circuits/freeipa): FreeIPA server on Rocky or Fedora, with clients on Debian, Ubuntu, Fedora and Rocky. Sets FQDNs, installs unattended, enrols over SSSD.
-
 ## Source
 
 - Repository: [conn3xorg/circuit-passbolt](https://github.com/conn3xorg/circuit-passbolt). This page covers [v0.1.1](https://github.com/conn3xorg/circuit-passbolt/tree/v0.1.1); the repository's [tags](https://github.com/conn3xorg/circuit-passbolt/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-passbolt/tree/v0.1.1/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-passbolt/blob/v0.1.1/main.circuit.hcl) call [`directory`](/modules/directory) (1 step), [`command`](/modules/command) (4 steps) and [`file`](/modules/file) (1 step).
+- Distributions in CI: at v0.1.1, [CI](https://github.com/conn3xorg/circuit-passbolt/blob/v0.1.1/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 2 tagged versions since 5 November 2026; newest first: v0.1.1 on 21 December 2026 and v0.1.0 on 5 November 2026.
+- Related circuits: [Caddy](/circuits/caddy), [Podman](/circuits/podman), [restic](/circuits/restic), [Users](/circuits/users), [Active Directory](/circuits/active-directory), [LLDAP](/circuits/lldap), [OpenLDAP](/circuits/openldap), [FreeIPA](/circuits/freeipa), [Keycloak](/circuits/keycloak), [OpenBao](/circuits/openbao), [Infisical](/circuits/infisical), [authentik](/circuits/authentik), [Teleport](/circuits/teleport).

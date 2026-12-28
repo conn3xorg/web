@@ -160,42 +160,11 @@ On Ubuntu 24.04 and Debian 13 droplets (1 vCPU, 2 GB) with Zeek 9.0.1 on `eth0`,
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-zeek/blob/v0.2.1/LICENSE). Zeek itself is BSD-3-Clause.
 
-## Distributions in CI
-
-At v0.2.1, [CI](https://github.com/conn3xorg/circuit-zeek/blob/v0.2.1/.github/workflows/ci.yml) applies this circuit on Ubuntu 24.04 and Debian 13.
-
-## Modules it uses
-
-The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-zeek/blob/v0.2.1/main.circuit.hcl) at v0.2.1 call 6 Conn3x modules:
-
-- [`repository`](/modules/repository), in 1 step: A package repository and its signing key: a .repo file for dnf or zypper, or a .sources file for apt, which then refreshes its package lists.
-- [`command`](/modules/command), in 3 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
-- [`service_action`](/modules/service_action), in 1 step: Restarts, reloads, starts or stops a systemd unit when its triggers change.
-- [`package`](/modules/package), in 1 step: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
-- [`file`](/modules/file), in 7 steps: A regular file on a host: its content, mode and ownership.
-- [`service`](/modules/service), in 2 steps: A systemd unit: whether it runs, and whether it starts at boot.
-
-## Versions
-
-7 tagged versions since 29 October 2026, newest first.
-
-- [v0.2.1](https://github.com/conn3xorg/circuit-zeek/tree/v0.2.1), 3 December 2026
-- [v0.2.0](https://github.com/conn3xorg/circuit-zeek/tree/v0.2.0), 28 November 2026
-- [v0.1.4](https://github.com/conn3xorg/circuit-zeek/tree/v0.1.4), 6 November 2026
-- [v0.1.3](https://github.com/conn3xorg/circuit-zeek/tree/v0.1.3), 6 November 2026
-- [v0.1.2](https://github.com/conn3xorg/circuit-zeek/tree/v0.1.2), 5 November 2026
-- [v0.1.1](https://github.com/conn3xorg/circuit-zeek/tree/v0.1.1), 5 November 2026
-- [v0.1.0](https://github.com/conn3xorg/circuit-zeek/tree/v0.1.0), 29 October 2026
-
-## Related circuits
-
-- [Suricata](/circuits/suricata): Suricata IDS on AF_PACKET, ET Open rules updated daily, your own rules tested before reload, alerts in eve.json
-- [osquery](/circuits/osquery): osqueryd from osquery's own repos: scheduled queries, packs, file integrity monitoring, rotated JSON logs, optional Fleet enrollment.
-- [Velociraptor](/circuits/velociraptor): Velociraptor server with its GUI, plus Linux clients that enroll to it. Keys are made on the server; nonce and password stay out of state.
-- [Wazuh](/circuits/wazuh): Wazuh manager, indexer and dashboard on one host, agents on the rest: vulnerability detection, file integrity and alerts.
-- [Falco](/circuits/falco): Falco from its official repository on the modern eBPF probe, with your own rules validated before they load.
-
 ## Source
 
 - Repository: [conn3xorg/circuit-zeek](https://github.com/conn3xorg/circuit-zeek). This page covers [v0.2.1](https://github.com/conn3xorg/circuit-zeek/tree/v0.2.1); the repository's [tags](https://github.com/conn3xorg/circuit-zeek/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-zeek/tree/v0.2.1/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-zeek/blob/v0.2.1/main.circuit.hcl) call [`repository`](/modules/repository) (1 step), [`command`](/modules/command) (3 steps), [`service_action`](/modules/service_action) (1 step), [`package`](/modules/package) (1 step), [`file`](/modules/file) (7 steps) and [`service`](/modules/service) (2 steps).
+- Distributions in CI: at v0.2.1, [CI](https://github.com/conn3xorg/circuit-zeek/blob/v0.2.1/.github/workflows/ci.yml) applies this circuit on Ubuntu 24.04 and Debian 13.
+- Versions: 7 tagged versions since 29 October 2026; the latest 3 are v0.2.1 on 3 December 2026, v0.2.0 on 28 November 2026 and v0.1.4 on 6 November 2026.
+- Related circuits: [Suricata](/circuits/suricata), [osquery](/circuits/osquery), [Velociraptor](/circuits/velociraptor), [Wazuh](/circuits/wazuh), [Falco](/circuits/falco).

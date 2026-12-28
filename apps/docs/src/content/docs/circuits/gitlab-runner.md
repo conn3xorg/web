@@ -188,41 +188,11 @@ Fedora isn't tested, since GitLab Runner has no packages for Fedora 45.
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-gitlab-runner/blob/v0.1.3/LICENSE). GitLab Runner itself is MIT.
 
-## Distributions in CI
-
-At v0.1.3, [CI](https://github.com/conn3xorg/circuit-gitlab-runner/blob/v0.1.3/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Ubuntu 24.04 and Debian 13.
-
-## Modules it uses
-
-The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-gitlab-runner/blob/v0.1.3/main.circuit.hcl) at v0.1.3 call 5 Conn3x modules:
-
-- [`file`](/modules/file), in 1 step: A regular file on a host: its content, mode and ownership.
-- [`repository`](/modules/repository), in 1 step: A package repository and its signing key: a .repo file for dnf or zypper, or a .sources file for apt, which then refreshes its package lists.
-- [`package`](/modules/package), in 1 step: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
-- [`template`](/modules/template), in 1 step: A file rendered from a template on your machine, then written to the host.
-- [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
-
-## Versions
-
-4 tagged versions since 30 October 2026, newest first.
-
-- [v0.1.3](https://github.com/conn3xorg/circuit-gitlab-runner/tree/v0.1.3), 6 November 2026
-- [v0.1.2](https://github.com/conn3xorg/circuit-gitlab-runner/tree/v0.1.2), 6 November 2026
-- [v0.1.1](https://github.com/conn3xorg/circuit-gitlab-runner/tree/v0.1.1), 5 November 2026
-- [v0.1.0](https://github.com/conn3xorg/circuit-gitlab-runner/tree/v0.1.0), 30 October 2026
-
-## Related circuits
-
-- [GitLab CE](/circuits/gitlab): Single-node GitLab CE from GitLab's official packages: pinned release, write-only root password, reconfigure only when gitlab.rb changes.
-- [Docker](/circuits/docker): Installs Docker Engine from Docker's repository and runs your Compose stacks from files in your configuration.
-- [Java](/circuits/java): OpenJDK or Eclipse Temurin 21 or 25 on Debian, Ubuntu, Fedora and Rocky, set as the default java with JAVA_HOME exported.
-- [PHP-FPM](/circuits/php): PHP-FPM with your extensions, php.ini settings and pools. Distro PHP or a newer one from Sury or Remi, plus Composer.
-- [Jenkins](/circuits/jenkins): Jenkins LTS from the official repo on distro OpenJDK, with pinned plugins and Configuration as Code instead of the setup wizard.
-- [GitHub Actions runner](/circuits/github-runner): GitHub Actions self-hosted runners on Linux hosts: pinned release, dedicated user, one-time registration, a systemd service per runner.
-- [Cinc Client](/circuits/cinc): Run Chef cookbooks in local mode with Cinc Client, the free community build, with no Chef Server and a systemd timer if you want one.
-- [Node.js](/circuits/nodejs): One exact Node.js LTS from nodejs.org on every distribution, checked against its checksum, with global npm packages at pinned versions.
-
 ## Source
 
 - Repository: [conn3xorg/circuit-gitlab-runner](https://github.com/conn3xorg/circuit-gitlab-runner). This page covers [v0.1.3](https://github.com/conn3xorg/circuit-gitlab-runner/tree/v0.1.3); the repository's [tags](https://github.com/conn3xorg/circuit-gitlab-runner/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-gitlab-runner/tree/v0.1.3/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-gitlab-runner/blob/v0.1.3/main.circuit.hcl) call [`file`](/modules/file) (1 step), [`repository`](/modules/repository) (1 step), [`package`](/modules/package) (1 step), [`template`](/modules/template) (1 step) and [`service`](/modules/service) (1 step).
+- Distributions in CI: at v0.1.3, [CI](https://github.com/conn3xorg/circuit-gitlab-runner/blob/v0.1.3/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Ubuntu 24.04 and Debian 13.
+- Versions: 4 tagged versions since 30 October 2026; the latest 3 are v0.1.3 on 6 November 2026, v0.1.2 on 6 November 2026 and v0.1.1 on 5 November 2026.
+- Related circuits: [GitLab CE](/circuits/gitlab), [Docker](/circuits/docker), [Java](/circuits/java), [PHP-FPM](/circuits/php), [Jenkins](/circuits/jenkins), [GitHub Actions runner](/circuits/github-runner), [Cinc Client](/circuits/cinc), [Node.js](/circuits/nodejs), [Perl](/circuits/perl), [Bun](/circuits/bun), [Selenium Grid](/circuits/selenium), [k6](/circuits/k6), [OpenVox](/circuits/openvox), [Rust](/circuits/rust), [Go](/circuits/go), [Python](/circuits/python), [Ruby](/circuits/ruby), [Kotlin](/circuits/kotlin), [.NET](/circuits/dotnet), [C toolchain](/circuits/c-toolchain), [Semaphore UI](/circuits/semaphore), [Renovate](/circuits/renovate).

@@ -138,47 +138,11 @@ Also tried by hand, on Ubuntu 24.04 in a container: a rule with a misspelt keywo
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-suricata/blob/v0.3.2/LICENSE). Suricata itself is GPL-2.0.
 
-## Distributions in CI
-
-At v0.3.2, [CI](https://github.com/conn3xorg/circuit-suricata/blob/v0.3.2/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
-
-## Modules it uses
-
-The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-suricata/blob/v0.3.2/main.circuit.hcl) at v0.3.2 call 9 Conn3x modules:
-
-- [`package`](/modules/package), in 3 steps: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
-- [`repository`](/modules/repository), in 1 step: A package repository and its signing key: a .repo file for dnf or zypper, or a .sources file for apt, which then refreshes its package lists.
-- [`command`](/modules/command), in 10 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
-- [`file`](/modules/file), in 6 steps: A regular file on a host: its content, mode and ownership.
-- [`directory`](/modules/directory), in 1 step: A directory, created with its parents.
-- [`line`](/modules/line), in 1 step: Part of a text file: a line that should, or should not, be there.
-- [`service_action`](/modules/service_action), in 1 step: Restarts, reloads, starts or stops a systemd unit when its triggers change.
-- [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
-- [`timer`](/modules/timer), in 1 step: A systemd timer that runs a command on a schedule.
-
-## Versions
-
-9 tagged versions since 29 October 2026, newest first.
-
-- [v0.3.2](https://github.com/conn3xorg/circuit-suricata/tree/v0.3.2), 11 December 2026
-- [v0.3.1](https://github.com/conn3xorg/circuit-suricata/tree/v0.3.1), 11 December 2026
-- [v0.3.0](https://github.com/conn3xorg/circuit-suricata/tree/v0.3.0), 23 November 2026
-- [v0.2.1](https://github.com/conn3xorg/circuit-suricata/tree/v0.2.1), 6 November 2026
-- [v0.2.0](https://github.com/conn3xorg/circuit-suricata/tree/v0.2.0), 5 November 2026
-- [v0.1.3](https://github.com/conn3xorg/circuit-suricata/tree/v0.1.3), 5 November 2026
-- [v0.1.2](https://github.com/conn3xorg/circuit-suricata/tree/v0.1.2), 2 November 2026
-- [v0.1.1](https://github.com/conn3xorg/circuit-suricata/tree/v0.1.1), 1 November 2026
-- [v0.1.0](https://github.com/conn3xorg/circuit-suricata/tree/v0.1.0), 29 October 2026
-
-## Related circuits
-
-- [Zeek](/circuits/zeek): Zeek from its official packages under systemd on one interface, with JSON logs, retention, and a check before each change.
-- [osquery](/circuits/osquery): osqueryd from osquery's own repos: scheduled queries, packs, file integrity monitoring, rotated JSON logs, optional Fleet enrollment.
-- [Velociraptor](/circuits/velociraptor): Velociraptor server with its GUI, plus Linux clients that enroll to it. Keys are made on the server; nonce and password stay out of state.
-- [Wazuh](/circuits/wazuh): Wazuh manager, indexer and dashboard on one host, agents on the rest: vulnerability detection, file integrity and alerts.
-- [Falco](/circuits/falco): Falco from its official repository on the modern eBPF probe, with your own rules validated before they load.
-
 ## Source
 
 - Repository: [conn3xorg/circuit-suricata](https://github.com/conn3xorg/circuit-suricata). This page covers [v0.3.2](https://github.com/conn3xorg/circuit-suricata/tree/v0.3.2); the repository's [tags](https://github.com/conn3xorg/circuit-suricata/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-suricata/tree/v0.3.2/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-suricata/blob/v0.3.2/main.circuit.hcl) call [`package`](/modules/package) (3 steps), [`repository`](/modules/repository) (1 step), [`command`](/modules/command) (10 steps), [`file`](/modules/file) (6 steps), [`directory`](/modules/directory) (1 step), [`line`](/modules/line) (1 step), [`service_action`](/modules/service_action) (1 step), [`service`](/modules/service) (1 step) and [`timer`](/modules/timer) (1 step).
+- Distributions in CI: at v0.3.2, [CI](https://github.com/conn3xorg/circuit-suricata/blob/v0.3.2/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 9 tagged versions since 29 October 2026; the latest 3 are v0.3.2 on 11 December 2026, v0.3.1 on 11 December 2026 and v0.3.0 on 23 November 2026.
+- Related circuits: [Zeek](/circuits/zeek), [osquery](/circuits/osquery), [Velociraptor](/circuits/velociraptor), [Wazuh](/circuits/wazuh), [Falco](/circuits/falco).

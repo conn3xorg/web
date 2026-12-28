@@ -211,37 +211,11 @@ Upgrading from one `ciso_assistant_version` to the next hasn't been tried yet.
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-ciso-assistant/blob/v0.1.1/LICENSE). CISO Assistant's community edition is under the AGPL v3, apart from its `enterprise` directory, and upstream publishes the community images under the AGPL v3 too. This circuit only installs them and includes none of upstream's code.
 
-## Distributions in CI
-
-At v0.1.1, [CI](https://github.com/conn3xorg/circuit-ciso-assistant/blob/v0.1.1/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
-
-## Modules it uses
-
-The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-ciso-assistant/blob/v0.1.1/main.circuit.hcl) at v0.1.1 call 3 Conn3x modules:
-
-- [`directory`](/modules/directory), in 1 step: A directory, created with its parents.
-- [`command`](/modules/command), in 1 step: A shell command, for what no module covers yet. Guards say when it has already done its job.
-- [`wait_for`](/modules/wait_for), in 2 steps: Waits until a path exists, a TCP port is listening, or a URL answers on the host. Refresh checks again, so a later apply waits again if it stopped.
-
-## Versions
-
-2 tagged versions since 30 October 2026, newest first.
-
-- [v0.1.1](https://github.com/conn3xorg/circuit-ciso-assistant/tree/v0.1.1), 5 November 2026
-- [v0.1.0](https://github.com/conn3xorg/circuit-ciso-assistant/tree/v0.1.0), 30 October 2026
-
-## Related circuits
-
-- [PostgreSQL](/circuits/postgres): Installs PostgreSQL with your settings, access rules, users and databases, and keeps passwords out of state.
-- [Caddy](/circuits/caddy): Runs Caddy as a web server or reverse proxy, with the Caddyfile built from a map of sites and checked before it goes live.
-- [Podman](/circuits/podman): Installs Podman and runs your containers as systemd services through Quadlet, with secrets kept in a root-only file.
-- [restic](/circuits/restic): Scheduled, encrypted backups with restic to SFTP, S3, rest-server or a local path, with retention and repository checks.
-- [Baseline](/circuits/baseline): A sensible start for any server: time zone, chrony, sysctl settings and SSH that only takes keys.
-- [Hardening](/circuits/hardening): SSH and kernel hardening for a fresh server: modern SSH crypto, hardening sysctls, no core dumps, every control switchable.
-- [Firewall](/circuits/firewall): A default-deny ufw or firewalld firewall, picked per host, that opens SSH before it turns on.
-- [fail2ban](/circuits/fail2ban): Bans addresses that keep failing SSH logins, through nftables, with room for jails of your own.
-
 ## Source
 
 - Repository: [conn3xorg/circuit-ciso-assistant](https://github.com/conn3xorg/circuit-ciso-assistant). This page covers [v0.1.1](https://github.com/conn3xorg/circuit-ciso-assistant/tree/v0.1.1); the repository's [tags](https://github.com/conn3xorg/circuit-ciso-assistant/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-ciso-assistant/tree/v0.1.1/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-ciso-assistant/blob/v0.1.1/main.circuit.hcl) call [`directory`](/modules/directory) (1 step), [`command`](/modules/command) (1 step) and [`wait_for`](/modules/wait_for) (2 steps).
+- Distributions in CI: at v0.1.1, [CI](https://github.com/conn3xorg/circuit-ciso-assistant/blob/v0.1.1/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 2 tagged versions since 30 October 2026; newest first: v0.1.1 on 5 November 2026 and v0.1.0 on 30 October 2026.
+- Related circuits: [PostgreSQL](/circuits/postgres), [Caddy](/circuits/caddy), [Podman](/circuits/podman), [restic](/circuits/restic), [Baseline](/circuits/baseline), [Hardening](/circuits/hardening), [Firewall](/circuits/firewall), [fail2ban](/circuits/fail2ban), [Automatic updates](/circuits/auto-updates), [OpenSCAP](/circuits/openscap), [auditd](/circuits/auditd), [Trivy](/circuits/trivy), [ZAP](/circuits/zap), [checkov](/circuits/checkov), [cosign](/circuits/cosign), [in-toto](/circuits/in-toto), [TruffleHog](/circuits/trufflehog).

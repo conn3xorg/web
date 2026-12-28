@@ -171,44 +171,11 @@ Integrated DNS (`setup_dns`), RHEL and AlmaLinux haven't been tried.
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-freeipa/blob/v0.2.2/LICENSE). FreeIPA itself is GPL-3.0.
 
-## Distributions in CI
-
-At v0.2.2, [CI](https://github.com/conn3xorg/circuit-freeipa/blob/v0.2.2/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
-
-## Modules it uses
-
-The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-freeipa/blob/v0.2.2/main.circuit.hcl) at v0.2.2 call 7 Conn3x modules:
-
-- [`file`](/modules/file), in 5 steps: A regular file on a host: its content, mode and ownership.
-- [`hostname`](/modules/hostname), in 2 steps: The host's name, set now and across reboots. On cloud images, cloud-init may reset it at boot unless preserve_hostname is true.
-- [`line`](/modules/line), in 5 steps: Part of a text file: a line that should, or should not, be there.
-- [`package`](/modules/package), in 3 steps: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
-- [`directory`](/modules/directory), in 2 steps: A directory, created with its parents.
-- [`command`](/modules/command), in 2 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
-- [`service`](/modules/service), in 2 steps: A systemd unit: whether it runs, and whether it starts at boot.
-
-## Versions
-
-5 tagged versions since 30 October 2026, newest first.
-
-- [v0.2.2](https://github.com/conn3xorg/circuit-freeipa/tree/v0.2.2), 11 December 2026
-- [v0.2.1](https://github.com/conn3xorg/circuit-freeipa/tree/v0.2.1), 6 November 2026
-- [v0.2.0](https://github.com/conn3xorg/circuit-freeipa/tree/v0.2.0), 5 November 2026
-- [v0.1.1](https://github.com/conn3xorg/circuit-freeipa/tree/v0.1.1), 5 November 2026
-- [v0.1.0](https://github.com/conn3xorg/circuit-freeipa/tree/v0.1.0), 30 October 2026
-
-## Related circuits
-
-- [Firewall](/circuits/firewall): A default-deny ufw or firewalld firewall, picked per host, that opens SSH before it turns on.
-- [Users](/circuits/users): Creates users, groups and their SSH keys from one map, with optional passwordless sudo.
-- [Active Directory](/circuits/active-directory): Experimental. An Active Directory domain from roles: a new forest, more DCs, joined members, and OUs, users and groups.
-- [LLDAP](/circuits/lldap): LLDAP, one small directory every service signs people in against, with the admin password kept out of plan and state.
-- [OpenLDAP](/circuits/openldap): OpenLDAP slapd with cn=config set up for you: base DN, schemas, OUs, LDIF entries, TLS, no anonymous binds.
-- [Keycloak](/circuits/keycloak): Keycloak for single sign-on, OIDC and SAML on your own hosts, on OpenJDK with dev-file or PostgreSQL storage.
-- [OpenBao](/circuits/openbao): OpenBao from the official release on raft storage, with auto-unseal and self-initialisation, on loopback until you give it TLS.
-- [Infisical](/circuits/infisical): Runs Infisical, the open-source secrets manager, from its official image under Podman, with PostgreSQL and Valkey, keys made on the host.
-
 ## Source
 
 - Repository: [conn3xorg/circuit-freeipa](https://github.com/conn3xorg/circuit-freeipa). This page covers [v0.2.2](https://github.com/conn3xorg/circuit-freeipa/tree/v0.2.2); the repository's [tags](https://github.com/conn3xorg/circuit-freeipa/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-freeipa/tree/v0.2.2/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-freeipa/blob/v0.2.2/main.circuit.hcl) call [`file`](/modules/file) (5 steps), [`hostname`](/modules/hostname) (2 steps), [`line`](/modules/line) (5 steps), [`package`](/modules/package) (3 steps), [`directory`](/modules/directory) (2 steps), [`command`](/modules/command) (2 steps) and [`service`](/modules/service) (2 steps).
+- Distributions in CI: at v0.2.2, [CI](https://github.com/conn3xorg/circuit-freeipa/blob/v0.2.2/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 5 tagged versions since 30 October 2026; the latest 3 are v0.2.2 on 11 December 2026, v0.2.1 on 6 November 2026 and v0.2.0 on 5 November 2026.
+- Related circuits: [Firewall](/circuits/firewall), [Users](/circuits/users), [Active Directory](/circuits/active-directory), [LLDAP](/circuits/lldap), [OpenLDAP](/circuits/openldap), [Keycloak](/circuits/keycloak), [OpenBao](/circuits/openbao), [Infisical](/circuits/infisical), [authentik](/circuits/authentik), [Passbolt CE](/circuits/passbolt), [Teleport](/circuits/teleport).

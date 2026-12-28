@@ -130,50 +130,11 @@ From a fresh droplet, the first apply took about five minutes and the second pla
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-microshift/blob/v0.4.0/LICENSE). MicroShift is Apache-2.0.
 
-## Distributions in CI
-
-At v0.4.0, [CI](https://github.com/conn3xorg/circuit-microshift/blob/v0.4.0/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10.
-
-## Modules it uses
-
-The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-microshift/blob/v0.4.0/main.circuit.hcl) at v0.4.0 call 10 Conn3x modules:
-
-- [`command`](/modules/command), in 7 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
-- [`reboot`](/modules/reboot), in 1 step: Reboots the host when created and whenever triggers change, then waits for it to come back. Removing it does nothing.
-- [`file`](/modules/file), in 5 steps: A regular file on a host: its content, mode and ownership.
-- [`sysctl`](/modules/sysctl), in 1 step: A kernel parameter, set now and kept across reboots in /etc/sysctl.d.
-- [`directory`](/modules/directory), in 4 steps: A directory, created with its parents.
-- [`download`](/modules/download), in 2 steps: A file downloaded on the host and kept only if its SHA-256 matches.
-- [`archive`](/modules/archive), in 1 step: A tar or zip file on the host, unpacked into a directory unless its creates path exists. Removing it leaves the files.
-- [`repository`](/modules/repository), in 1 step: A package repository and its signing key: a .repo file for dnf or zypper, or a .sources file for apt, which then refreshes its package lists.
-- [`service_action`](/modules/service_action), in 3 steps: Restarts, reloads, starts or stops a systemd unit when its triggers change.
-- [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
-
-## Versions
-
-8 tagged versions since 28 October 2026, newest first.
-
-- [v0.4.0](https://github.com/conn3xorg/circuit-microshift/tree/v0.4.0), 2 December 2026
-- [v0.3.2](https://github.com/conn3xorg/circuit-microshift/tree/v0.3.2), 30 November 2026
-- [v0.3.1](https://github.com/conn3xorg/circuit-microshift/tree/v0.3.1), 24 November 2026
-- [v0.3.0](https://github.com/conn3xorg/circuit-microshift/tree/v0.3.0), 23 November 2026
-- [v0.2.1](https://github.com/conn3xorg/circuit-microshift/tree/v0.2.1), 20 November 2026
-- [v0.2.0](https://github.com/conn3xorg/circuit-microshift/tree/v0.2.0), 5 November 2026
-- [v0.1.1](https://github.com/conn3xorg/circuit-microshift/tree/v0.1.1), 5 November 2026
-- [v0.1.0](https://github.com/conn3xorg/circuit-microshift/tree/v0.1.0), 28 October 2026
-
-## Related circuits
-
-- [Docker](/circuits/docker): Installs Docker Engine from Docker's repository and runs your Compose stacks from files in your configuration.
-- [Podman](/circuits/podman): Installs Podman and runs your containers as systemd services through Quadlet, with secrets kept in a root-only file.
-- [k3s](/circuits/k3s): A k3s Kubernetes cluster from servers and agents, with embedded etcd for HA and Raspberry Pi OS support.
-- [kubeadm](/circuits/kubeadm): An upstream Kubernetes cluster with kubeadm: containerd, pkgs.k8s.io, HA control planes and a pod network.
-- [Rancher](/circuits/rancher): Install Rancher Manager on a k3s cluster with Helm and cert-manager, at pinned versions, with the bootstrap password kept out of state.
-- [containerd](/circuits/containerd): Install pinned containerd, runc and CNI plugins from upstream releases, with systemd unit and config.toml.
-- [Nomad](/circuits/nomad): A HashiCorp Nomad cluster from a pinned release, with an odd server count, gossip encryption and ACLs on, and no secrets in state.
-- [Helm](/circuits/helm): A pinned, checksum-verified Helm, with optional chart releases kept as you configured them.
-
 ## Source
 
 - Repository: [conn3xorg/circuit-microshift](https://github.com/conn3xorg/circuit-microshift). This page covers [v0.4.0](https://github.com/conn3xorg/circuit-microshift/tree/v0.4.0); the repository's [tags](https://github.com/conn3xorg/circuit-microshift/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-microshift/tree/v0.4.0/examples/local), [examples/single-node](https://github.com/conn3xorg/circuit-microshift/tree/v0.4.0/examples/single-node).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-microshift/blob/v0.4.0/main.circuit.hcl) call [`command`](/modules/command) (7 steps), [`reboot`](/modules/reboot) (1 step), [`file`](/modules/file) (5 steps), [`sysctl`](/modules/sysctl) (1 step), [`directory`](/modules/directory) (4 steps), [`download`](/modules/download) (2 steps), [`archive`](/modules/archive) (1 step), [`repository`](/modules/repository) (1 step), [`service_action`](/modules/service_action) (3 steps) and [`service`](/modules/service) (1 step).
+- Distributions in CI: at v0.4.0, [CI](https://github.com/conn3xorg/circuit-microshift/blob/v0.4.0/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10.
+- Versions: 8 tagged versions since 28 October 2026; the latest 3 are v0.4.0 on 2 December 2026, v0.3.2 on 30 November 2026 and v0.3.1 on 24 November 2026.
+- Related circuits: [Docker](/circuits/docker), [Podman](/circuits/podman), [k3s](/circuits/k3s), [kubeadm](/circuits/kubeadm), [Rancher](/circuits/rancher), [containerd](/circuits/containerd), [Nomad](/circuits/nomad), [Helm](/circuits/helm), [Istio](/circuits/istio), [Flux](/circuits/flux), [Dockge](/circuits/dockge), [Portainer CE](/circuits/portainer).

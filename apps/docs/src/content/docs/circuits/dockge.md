@@ -129,39 +129,11 @@ By hand, on two DigitalOcean droplets with 1 GB of memory, on amd64: Ubuntu 24.0
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-dockge/blob/v0.1.0/LICENSE). Dockge itself is under the MIT license.
 
-## Distributions in CI
-
-At v0.1.0, [CI](https://github.com/conn3xorg/circuit-dockge/blob/v0.1.0/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
-
-## Modules it uses
-
-The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-dockge/blob/v0.1.0/main.circuit.hcl) at v0.1.0 call 6 Conn3x modules:
-
-- [`package`](/modules/package), in 1 step: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
-- [`service`](/modules/service), in 2 steps: A systemd unit: whether it runs, and whether it starts at boot.
-- [`file`](/modules/file), in 1 step: A regular file on a host: its content, mode and ownership.
-- [`directory`](/modules/directory), in 2 steps: A directory, created with its parents.
-- [`command`](/modules/command), in 1 step: A shell command, for what no module covers yet. Guards say when it has already done its job.
-- [`wait_for`](/modules/wait_for), in 1 step: Waits until a path exists, a TCP port is listening, or a URL answers on the host. Refresh checks again, so a later apply waits again if it stopped.
-
-## Versions
-
-1 tagged version since 5 November 2026, newest first.
-
-- [v0.1.0](https://github.com/conn3xorg/circuit-dockge/tree/v0.1.0), 5 November 2026
-
-## Related circuits
-
-- [Caddy](/circuits/caddy): Runs Caddy as a web server or reverse proxy, with the Caddyfile built from a map of sites and checked before it goes live.
-- [Docker](/circuits/docker): Installs Docker Engine from Docker's repository and runs your Compose stacks from files in your configuration.
-- [Podman](/circuits/podman): Installs Podman and runs your containers as systemd services through Quadlet, with secrets kept in a root-only file.
-- [restic](/circuits/restic): Scheduled, encrypted backups with restic to SFTP, S3, rest-server or a local path, with retention and repository checks.
-- [k3s](/circuits/k3s): A k3s Kubernetes cluster from servers and agents, with embedded etcd for HA and Raspberry Pi OS support.
-- [kubeadm](/circuits/kubeadm): An upstream Kubernetes cluster with kubeadm: containerd, pkgs.k8s.io, HA control planes and a pod network.
-- [MicroShift](/circuits/microshift): Turns one Rocky Linux 10 box into a single-node MicroShift cluster, with every unsigned package pinned by checksum.
-- [Rancher](/circuits/rancher): Install Rancher Manager on a k3s cluster with Helm and cert-manager, at pinned versions, with the bootstrap password kept out of state.
-
 ## Source
 
 - Repository: [conn3xorg/circuit-dockge](https://github.com/conn3xorg/circuit-dockge). This page covers [v0.1.0](https://github.com/conn3xorg/circuit-dockge/tree/v0.1.0); the repository's [tags](https://github.com/conn3xorg/circuit-dockge/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-dockge/tree/v0.1.0/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-dockge/blob/v0.1.0/main.circuit.hcl) call [`package`](/modules/package) (1 step), [`service`](/modules/service) (2 steps), [`file`](/modules/file) (1 step), [`directory`](/modules/directory) (2 steps), [`command`](/modules/command) (1 step) and [`wait_for`](/modules/wait_for) (1 step).
+- Distributions in CI: at v0.1.0, [CI](https://github.com/conn3xorg/circuit-dockge/blob/v0.1.0/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: one tagged version, v0.1.0, on 5 November 2026.
+- Related circuits: [Caddy](/circuits/caddy), [Docker](/circuits/docker), [Podman](/circuits/podman), [restic](/circuits/restic), [k3s](/circuits/k3s), [kubeadm](/circuits/kubeadm), [MicroShift](/circuits/microshift), [Rancher](/circuits/rancher), [containerd](/circuits/containerd), [Nomad](/circuits/nomad), [Helm](/circuits/helm), [Istio](/circuits/istio), [Flux](/circuits/flux), [Portainer CE](/circuits/portainer).

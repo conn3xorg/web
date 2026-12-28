@@ -145,19 +145,9 @@ Real NICs and switches weren't tested; neither was traffic out to the internet, 
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-opnsense-vlans/blob/v0.2.0/LICENSE). OPNsense is BSD-2-Clause.
 
-## Versions
-
-2 tagged versions since 6 November 2026, newest first.
-
-- [v0.2.0](https://github.com/conn3xorg/circuit-opnsense-vlans/tree/v0.2.0), 24 November 2026
-- [v0.1.0](https://github.com/conn3xorg/circuit-opnsense-vlans/tree/v0.1.0), 6 November 2026
-
-## Related circuits
-
-- [RouterOS baseline](/circuits/routeros-baseline): Gives a MikroTik RouterOS 7 router its name, NTP, DNS, services, users, VLANs and SNMPv3 over the REST API.
-- [Proxmox VE network](/circuits/proxmox-network): Manages a Proxmox VE node's bridges, VLAN interfaces, SDN zones and VNets through the Proxmox API.
-
 ## Source
 
 - Repository: [conn3xorg/circuit-opnsense-vlans](https://github.com/conn3xorg/circuit-opnsense-vlans). This page covers [v0.2.0](https://github.com/conn3xorg/circuit-opnsense-vlans/tree/v0.2.0); the repository's [tags](https://github.com/conn3xorg/circuit-opnsense-vlans/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-opnsense-vlans/tree/v0.2.0/examples/local).
+- Versions: 2 tagged versions since 6 November 2026; newest first: v0.2.0 on 24 November 2026 and v0.1.0 on 6 November 2026.
+- Related circuits: [RouterOS baseline](/circuits/routeros-baseline), [Proxmox VE network](/circuits/proxmox-network).

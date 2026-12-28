@@ -235,52 +235,11 @@ Not tested: a reverse proxy with `tls = false`, certificates of your own, a data
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-fleet/blob/v0.4.3/LICENSE). Fleet's free version is MIT-licensed, apart from its `ee/` directory, which is under Fleet's commercial license.
 
-## Distributions in CI
-
-At v0.4.3, [CI](https://github.com/conn3xorg/circuit-fleet/blob/v0.4.3/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Ubuntu 24.04 and Debian 13.
-
-## Modules it uses
-
-The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-fleet/blob/v0.4.3/main.circuit.hcl) at v0.4.3 call 10 Conn3x modules:
-
-- [`package`](/modules/package), in 2 steps: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
-- [`user`](/modules/user), in 1 step: A local user account.
-- [`directory`](/modules/directory), in 4 steps: A directory, created with its parents.
-- [`download`](/modules/download), in 1 step: A file downloaded on the host and kept only if its SHA-256 matches.
-- [`archive`](/modules/archive), in 1 step: A tar or zip file on the host, unpacked into a directory unless its creates path exists. Removing it leaves the files.
-- [`command`](/modules/command), in 2 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
-- [`file`](/modules/file), in 4 steps: A regular file on a host: its content, mode and ownership.
-- [`service_action`](/modules/service_action), in 2 steps: Restarts, reloads, starts or stops a systemd unit when its triggers change.
-- [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
-- [`wait_for`](/modules/wait_for), in 1 step: Waits until a path exists, a TCP port is listening, or a URL answers on the host. Refresh checks again, so a later apply waits again if it stopped.
-
-## Versions
-
-10 tagged versions since 30 October 2026, newest first.
-
-- [v0.4.3](https://github.com/conn3xorg/circuit-fleet/tree/v0.4.3), 11 December 2026
-- [v0.4.2](https://github.com/conn3xorg/circuit-fleet/tree/v0.4.2), 11 December 2026
-- [v0.4.1](https://github.com/conn3xorg/circuit-fleet/tree/v0.4.1), 10 December 2026
-- [v0.4.0](https://github.com/conn3xorg/circuit-fleet/tree/v0.4.0), 27 November 2026
-- [v0.3.0](https://github.com/conn3xorg/circuit-fleet/tree/v0.3.0), 23 November 2026
-- [v0.2.2](https://github.com/conn3xorg/circuit-fleet/tree/v0.2.2), 6 November 2026
-- [v0.2.1](https://github.com/conn3xorg/circuit-fleet/tree/v0.2.1), 6 November 2026
-- [v0.2.0](https://github.com/conn3xorg/circuit-fleet/tree/v0.2.0), 5 November 2026
-- [v0.1.1](https://github.com/conn3xorg/circuit-fleet/tree/v0.1.1), 5 November 2026
-- [v0.1.0](https://github.com/conn3xorg/circuit-fleet/tree/v0.1.0), 30 October 2026
-
-## Related circuits
-
-- [MySQL](/circuits/mysql): MySQL 9.7 or 8.4 LTS from repo.mysql.com, with my.cnf settings, databases, users and grants. Passwords never reach state.
-- [Valkey](/circuits/valkey): Valkey, the open Redis fork, from your distribution with a write-only password, memory limits and RDB or AOF persistence.
-- [osquery](/circuits/osquery): osqueryd from osquery's own repos: scheduled queries, packs, file integrity monitoring, rotated JSON logs, optional Fleet enrollment.
-- [Conn3x web UI](/circuits/conn3x-ui): Runs the Conn3x web UI from pinned, checksummed releases under a locked-down systemd unit, with its credentials key made on the host.
-- [Proxmox VE](/circuits/proxmox): Turns a Debian 13 host into a Proxmox VE 9 node, following Proxmox's own install guide, reboot included.
-- [Forgejo](/circuits/forgejo): Your own Git forge: Forgejo from its signed release, on SQLite or PostgreSQL, with an admin user and git over your host's SSH.
-- [GitLab CE](/circuits/gitlab): Single-node GitLab CE from GitLab's official packages: pinned release, write-only root password, reconfigure only when gitlab.rb changes.
-- [Cockpit](/circuits/cockpit): Cockpit, the web console for Linux servers, with your port, extra pages, TLS certificate and root login off.
-
 ## Source
 
 - Repository: [conn3xorg/circuit-fleet](https://github.com/conn3xorg/circuit-fleet). This page covers [v0.4.3](https://github.com/conn3xorg/circuit-fleet/tree/v0.4.3); the repository's [tags](https://github.com/conn3xorg/circuit-fleet/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-fleet/tree/v0.4.3/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-fleet/blob/v0.4.3/main.circuit.hcl) call [`package`](/modules/package) (2 steps), [`user`](/modules/user) (1 step), [`directory`](/modules/directory) (4 steps), [`download`](/modules/download) (1 step), [`archive`](/modules/archive) (1 step), [`command`](/modules/command) (2 steps), [`file`](/modules/file) (4 steps), [`service_action`](/modules/service_action) (2 steps), [`service`](/modules/service) (1 step) and [`wait_for`](/modules/wait_for) (1 step).
+- Distributions in CI: at v0.4.3, [CI](https://github.com/conn3xorg/circuit-fleet/blob/v0.4.3/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Ubuntu 24.04 and Debian 13.
+- Versions: 10 tagged versions since 30 October 2026; the latest 3 are v0.4.3 on 11 December 2026, v0.4.2 on 11 December 2026 and v0.4.1 on 10 December 2026.
+- Related circuits: [MySQL](/circuits/mysql), [Valkey](/circuits/valkey), [osquery](/circuits/osquery), [Conn3x web UI](/circuits/conn3x-ui), [Proxmox VE](/circuits/proxmox), [Forgejo](/circuits/forgejo), [GitLab CE](/circuits/gitlab), [Cockpit](/circuits/cockpit), [n8n](/circuits/n8n), [Homepage](/circuits/homepage), [Home Assistant](/circuits/homeassistant), [Kestra](/circuits/kestra), [Lempa homelab](/circuits/lempa-homelab), [Mini homelab](/circuits/mini-homelab).

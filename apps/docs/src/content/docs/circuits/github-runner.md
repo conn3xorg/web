@@ -173,46 +173,11 @@ On DigitalOcean, an Ubuntu 24.04 droplet and a Rocky Linux 10 droplet with SELin
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-github-runner/blob/v0.2.1/LICENSE). GitHub's runner is MIT-licensed.
 
-## Distributions in CI
-
-At v0.2.1, [CI](https://github.com/conn3xorg/circuit-github-runner/blob/v0.2.1/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
-
-## Modules it uses
-
-The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-github-runner/blob/v0.2.1/main.circuit.hcl) at v0.2.1 call 8 Conn3x modules:
-
-- [`package`](/modules/package), in 1 step: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
-- [`user`](/modules/user), in 1 step: A local user account.
-- [`directory`](/modules/directory), in 3 steps: A directory, created with its parents.
-- [`file`](/modules/file), in 2 steps: A regular file on a host: its content, mode and ownership.
-- [`download`](/modules/download), in 1 step: A file downloaded on the host and kept only if its SHA-256 matches.
-- [`command`](/modules/command), in 3 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
-- [`service_action`](/modules/service_action), in 1 step: Restarts, reloads, starts or stops a systemd unit when its triggers change.
-- [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
-
-## Versions
-
-6 tagged versions since 30 October 2026, newest first.
-
-- [v0.2.1](https://github.com/conn3xorg/circuit-github-runner/tree/v0.2.1), 11 December 2026
-- [v0.2.0](https://github.com/conn3xorg/circuit-github-runner/tree/v0.2.0), 27 November 2026
-- [v0.1.3](https://github.com/conn3xorg/circuit-github-runner/tree/v0.1.3), 6 November 2026
-- [v0.1.2](https://github.com/conn3xorg/circuit-github-runner/tree/v0.1.2), 6 November 2026
-- [v0.1.1](https://github.com/conn3xorg/circuit-github-runner/tree/v0.1.1), 5 November 2026
-- [v0.1.0](https://github.com/conn3xorg/circuit-github-runner/tree/v0.1.0), 30 October 2026
-
-## Related circuits
-
-- [Tailscale](/circuits/tailscale): Installs Tailscale from Tailscale's repository and joins your hosts to your tailnet, with subnet routes, exit nodes and Tailscale SSH.
-- [Users](/circuits/users): Creates users, groups and their SSH keys from one map, with optional passwordless sudo.
-- [Java](/circuits/java): OpenJDK or Eclipse Temurin 21 or 25 on Debian, Ubuntu, Fedora and Rocky, set as the default java with JAVA_HOME exported.
-- [PHP-FPM](/circuits/php): PHP-FPM with your extensions, php.ini settings and pools. Distro PHP or a newer one from Sury or Remi, plus Composer.
-- [Jenkins](/circuits/jenkins): Jenkins LTS from the official repo on distro OpenJDK, with pinned plugins and Configuration as Code instead of the setup wizard.
-- [GitLab Runner](/circuits/gitlab-runner): GitLab Runner from GitLab's packages, shell or Docker executor, its glrt- token kept out of plan and state.
-- [Cinc Client](/circuits/cinc): Run Chef cookbooks in local mode with Cinc Client, the free community build, with no Chef Server and a systemd timer if you want one.
-- [Node.js](/circuits/nodejs): One exact Node.js LTS from nodejs.org on every distribution, checked against its checksum, with global npm packages at pinned versions.
-
 ## Source
 
 - Repository: [conn3xorg/circuit-github-runner](https://github.com/conn3xorg/circuit-github-runner). This page covers [v0.2.1](https://github.com/conn3xorg/circuit-github-runner/tree/v0.2.1); the repository's [tags](https://github.com/conn3xorg/circuit-github-runner/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-github-runner/tree/v0.2.1/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-github-runner/blob/v0.2.1/main.circuit.hcl) call [`package`](/modules/package) (1 step), [`user`](/modules/user) (1 step), [`directory`](/modules/directory) (3 steps), [`file`](/modules/file) (2 steps), [`download`](/modules/download) (1 step), [`command`](/modules/command) (3 steps), [`service_action`](/modules/service_action) (1 step) and [`service`](/modules/service) (1 step).
+- Distributions in CI: at v0.2.1, [CI](https://github.com/conn3xorg/circuit-github-runner/blob/v0.2.1/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 6 tagged versions since 30 October 2026; the latest 3 are v0.2.1 on 11 December 2026, v0.2.0 on 27 November 2026 and v0.1.3 on 6 November 2026.
+- Related circuits: [Tailscale](/circuits/tailscale), [Users](/circuits/users), [Java](/circuits/java), [PHP-FPM](/circuits/php), [Jenkins](/circuits/jenkins), [GitLab Runner](/circuits/gitlab-runner), [Cinc Client](/circuits/cinc), [Node.js](/circuits/nodejs), [Perl](/circuits/perl), [Bun](/circuits/bun), [Selenium Grid](/circuits/selenium), [k6](/circuits/k6), [OpenVox](/circuits/openvox), [Rust](/circuits/rust), [Go](/circuits/go), [Python](/circuits/python), [Ruby](/circuits/ruby), [Kotlin](/circuits/kotlin), [.NET](/circuits/dotnet), [C toolchain](/circuits/c-toolchain), [Semaphore UI](/circuits/semaphore), [Renovate](/circuits/renovate).

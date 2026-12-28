@@ -168,45 +168,11 @@ On an Ubuntu 24.04 droplet and a Rocky Linux 10 droplet with SELinux enforcing, 
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-openldap/blob/v0.3.2/LICENSE). OpenLDAP itself is under the OpenLDAP Public License.
 
-## Distributions in CI
-
-At v0.3.2, [CI](https://github.com/conn3xorg/circuit-openldap/blob/v0.3.2/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Rocky Linux 9, Ubuntu 24.04, Debian 13 and Debian 12.
-
-## Modules it uses
-
-The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-openldap/blob/v0.3.2/main.circuit.hcl) at v0.3.2 call 6 Conn3x modules:
-
-- [`package`](/modules/package), in 2 steps: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
-- [`command`](/modules/command), in 7 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
-- [`directory`](/modules/directory), in 1 step: A directory, created with its parents.
-- [`file`](/modules/file), in 5 steps: A regular file on a host: its content, mode and ownership.
-- [`service_action`](/modules/service_action), in 1 step: Restarts, reloads, starts or stops a systemd unit when its triggers change.
-- [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
-
-## Versions
-
-7 tagged versions since 30 October 2026, newest first.
-
-- [v0.3.2](https://github.com/conn3xorg/circuit-openldap/tree/v0.3.2), 11 December 2026
-- [v0.3.1](https://github.com/conn3xorg/circuit-openldap/tree/v0.3.1), 11 December 2026
-- [v0.3.0](https://github.com/conn3xorg/circuit-openldap/tree/v0.3.0), 23 November 2026
-- [v0.2.1](https://github.com/conn3xorg/circuit-openldap/tree/v0.2.1), 6 November 2026
-- [v0.2.0](https://github.com/conn3xorg/circuit-openldap/tree/v0.2.0), 5 November 2026
-- [v0.1.1](https://github.com/conn3xorg/circuit-openldap/tree/v0.1.1), 5 November 2026
-- [v0.1.0](https://github.com/conn3xorg/circuit-openldap/tree/v0.1.0), 30 October 2026
-
-## Related circuits
-
-- [certbot](/circuits/certbot): Let's Encrypt certificates with certbot for nginx, HAProxy and the rest, renewed by the distro's own timer.
-- [LLDAP](/circuits/lldap): LLDAP, one small directory every service signs people in against, with the admin password kept out of plan and state.
-- [Firewall](/circuits/firewall): A default-deny ufw or firewalld firewall, picked per host, that opens SSH before it turns on.
-- [Users](/circuits/users): Creates users, groups and their SSH keys from one map, with optional passwordless sudo.
-- [Active Directory](/circuits/active-directory): Experimental. An Active Directory domain from roles: a new forest, more DCs, joined members, and OUs, users and groups.
-- [FreeIPA](/circuits/freeipa): FreeIPA server on Rocky or Fedora, with clients on Debian, Ubuntu, Fedora and Rocky. Sets FQDNs, installs unattended, enrols over SSSD.
-- [Keycloak](/circuits/keycloak): Keycloak for single sign-on, OIDC and SAML on your own hosts, on OpenJDK with dev-file or PostgreSQL storage.
-- [OpenBao](/circuits/openbao): OpenBao from the official release on raft storage, with auto-unseal and self-initialisation, on loopback until you give it TLS.
-
 ## Source
 
 - Repository: [conn3xorg/circuit-openldap](https://github.com/conn3xorg/circuit-openldap). This page covers [v0.3.2](https://github.com/conn3xorg/circuit-openldap/tree/v0.3.2); the repository's [tags](https://github.com/conn3xorg/circuit-openldap/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-openldap/tree/v0.3.2/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-openldap/blob/v0.3.2/main.circuit.hcl) call [`package`](/modules/package) (2 steps), [`command`](/modules/command) (7 steps), [`directory`](/modules/directory) (1 step), [`file`](/modules/file) (5 steps), [`service_action`](/modules/service_action) (1 step) and [`service`](/modules/service) (1 step).
+- Distributions in CI: at v0.3.2, [CI](https://github.com/conn3xorg/circuit-openldap/blob/v0.3.2/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Rocky Linux 9, Ubuntu 24.04, Debian 13 and Debian 12.
+- Versions: 7 tagged versions since 30 October 2026; the latest 3 are v0.3.2 on 11 December 2026, v0.3.1 on 11 December 2026 and v0.3.0 on 23 November 2026.
+- Related circuits: [certbot](/circuits/certbot), [LLDAP](/circuits/lldap), [Firewall](/circuits/firewall), [Users](/circuits/users), [Active Directory](/circuits/active-directory), [FreeIPA](/circuits/freeipa), [Keycloak](/circuits/keycloak), [OpenBao](/circuits/openbao), [Infisical](/circuits/infisical), [authentik](/circuits/authentik), [Passbolt CE](/circuits/passbolt), [Teleport](/circuits/teleport).

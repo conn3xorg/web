@@ -181,18 +181,9 @@ Things that can only show up on real hardware, such as switch-chip VLAN offload 
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-routeros-baseline/blob/v0.1.0/LICENSE). RouterOS is MikroTik's, under its own licence; CHR's free tier, which CI uses, has no time limit and caps upload at 1 Mbps per interface.
 
-## Versions
-
-1 tagged version since 6 November 2026, newest first.
-
-- [v0.1.0](https://github.com/conn3xorg/circuit-routeros-baseline/tree/v0.1.0), 6 November 2026
-
-## Related circuits
-
-- [OPNsense VLANs](/circuits/opnsense-vlans): Builds trusted, IoT and guest VLANs on OPNsense, with Kea DHCP, firewall rules and local names in Unbound.
-- [Proxmox VE network](/circuits/proxmox-network): Manages a Proxmox VE node's bridges, VLAN interfaces, SDN zones and VNets through the Proxmox API.
-
 ## Source
 
 - Repository: [conn3xorg/circuit-routeros-baseline](https://github.com/conn3xorg/circuit-routeros-baseline). This page covers [v0.1.0](https://github.com/conn3xorg/circuit-routeros-baseline/tree/v0.1.0); the repository's [tags](https://github.com/conn3xorg/circuit-routeros-baseline/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-routeros-baseline/tree/v0.1.0/examples/local).
+- Versions: one tagged version, v0.1.0, on 6 November 2026.
+- Related circuits: [OPNsense VLANs](/circuits/opnsense-vlans), [Proxmox VE network](/circuits/proxmox-network).

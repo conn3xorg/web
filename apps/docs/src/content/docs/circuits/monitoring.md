@@ -128,44 +128,11 @@ It was also applied by hand, with circuit-docker, circuit-node-exporter, circuit
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-monitoring/blob/v0.2.7/LICENSE). Prometheus, Grafana and cAdvisor carry their own licenses: Apache-2.0, AGPL-3.0 and Apache-2.0.
 
-## Distributions in CI
-
-At v0.2.7, [CI](https://github.com/conn3xorg/circuit-monitoring/blob/v0.2.7/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
-
-## Modules it uses
-
-The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-monitoring/blob/v0.2.7/main.circuit.hcl) at v0.2.7 call 3 Conn3x modules:
-
-- [`directory`](/modules/directory), in 1 step: A directory, created with its parents.
-- [`file`](/modules/file), in 2 steps: A regular file on a host: its content, mode and ownership.
-- [`command`](/modules/command), in 1 step: A shell command, for what no module covers yet. Guards say when it has already done its job.
-
-## Versions
-
-9 tagged versions since 28 October 2026, newest first.
-
-- [v0.2.7](https://github.com/conn3xorg/circuit-monitoring/tree/v0.2.7), 21 December 2026
-- [v0.2.6](https://github.com/conn3xorg/circuit-monitoring/tree/v0.2.6), 26 November 2026
-- [v0.2.5](https://github.com/conn3xorg/circuit-monitoring/tree/v0.2.5), 20 November 2026
-- [v0.2.4](https://github.com/conn3xorg/circuit-monitoring/tree/v0.2.4), 7 November 2026
-- [v0.2.3](https://github.com/conn3xorg/circuit-monitoring/tree/v0.2.3), 5 November 2026
-- [v0.2.2](https://github.com/conn3xorg/circuit-monitoring/tree/v0.2.2), 2 November 2026
-- [v0.2.1](https://github.com/conn3xorg/circuit-monitoring/tree/v0.2.1), 2 November 2026
-- [v0.2.0](https://github.com/conn3xorg/circuit-monitoring/tree/v0.2.0), 29 October 2026
-- [v0.1.0](https://github.com/conn3xorg/circuit-monitoring/tree/v0.1.0), 28 October 2026
-
-## Related circuits
-
-- [Docker](/circuits/docker): Installs Docker Engine from Docker's repository and runs your Compose stacks from files in your configuration.
-- [node_exporter](/circuits/node-exporter): Runs Prometheus node_exporter at a pinned, checksummed version as its own system user.
-- [Prometheus](/circuits/prometheus): Prometheus from the official release, scraping the targets you list, with each config checked by promtool and reloaded in place.
-- [Grafana](/circuits/grafana): Grafana OSS from Grafana Labs' repositories, with an admin password that stays applied and your datasources and dashboards provisioned.
-- [Netdata](/circuits/netdata): Installs the Netdata Agent from Netdata's own repo: per-second metrics, telemetry off, localhost-only, optional parent/child streaming.
-- [OpenTelemetry Collector](/circuits/otelcol): OpenTelemetry Collector from the official packages: host metrics, journald and OTLP out, with configs validated before they go live
-- [Zabbix](/circuits/zabbix): Zabbix 7.0 LTS server, frontend and agent 2 from Zabbix's repos, with PostgreSQL, API-set Admin password and optional per-agent PSK.
-- [Nagios Core](/circuits/nagios): Nagios Core with plugins, hosts and services from inputs, nagios -v before every reload, and a login-protected web interface on loopback.
-
 ## Source
 
 - Repository: [conn3xorg/circuit-monitoring](https://github.com/conn3xorg/circuit-monitoring). This page covers [v0.2.7](https://github.com/conn3xorg/circuit-monitoring/tree/v0.2.7); the repository's [tags](https://github.com/conn3xorg/circuit-monitoring/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-monitoring/tree/v0.2.7/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-monitoring/blob/v0.2.7/main.circuit.hcl) call [`directory`](/modules/directory) (1 step), [`file`](/modules/file) (2 steps) and [`command`](/modules/command) (1 step).
+- Distributions in CI: at v0.2.7, [CI](https://github.com/conn3xorg/circuit-monitoring/blob/v0.2.7/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 9 tagged versions since 28 October 2026; the latest 3 are v0.2.7 on 21 December 2026, v0.2.6 on 26 November 2026 and v0.2.5 on 20 November 2026.
+- Related circuits: [Docker](/circuits/docker), [node_exporter](/circuits/node-exporter), [Prometheus](/circuits/prometheus), [Grafana](/circuits/grafana), [Netdata](/circuits/netdata), [OpenTelemetry Collector](/circuits/otelcol), [Zabbix](/circuits/zabbix), [Nagios Core](/circuits/nagios), [Uptime Kuma](/circuits/uptimekuma).

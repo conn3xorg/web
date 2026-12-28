@@ -160,45 +160,11 @@ The same check passed on five droplets on a private network: servers on Ubuntu 2
 
 The circuit is MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-nomad/blob/v0.1.3/LICENSE). Nomad itself is BUSL-1.1, as [above](#nomads-licence).
 
-## Distributions in CI
-
-At v0.1.3, [CI](https://github.com/conn3xorg/circuit-nomad/blob/v0.1.3/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
-
-## Modules it uses
-
-The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-nomad/blob/v0.1.3/main.circuit.hcl) at v0.1.3 call 9 Conn3x modules:
-
-- [`package`](/modules/package), in 5 steps: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
-- [`group`](/modules/group), in 1 step: A local group.
-- [`user`](/modules/user), in 1 step: A local user account.
-- [`directory`](/modules/directory), in 6 steps: A directory, created with its parents.
-- [`download`](/modules/download), in 2 steps: A file downloaded on the host and kept only if its SHA-256 matches.
-- [`command`](/modules/command), in 2 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
-- [`file`](/modules/file), in 7 steps: A regular file on a host: its content, mode and ownership.
-- [`service`](/modules/service), in 2 steps: A systemd unit: whether it runs, and whether it starts at boot.
-- [`wait_for`](/modules/wait_for), in 1 step: Waits until a path exists, a TCP port is listening, or a URL answers on the host. Refresh checks again, so a later apply waits again if it stopped.
-
-## Versions
-
-4 tagged versions since 31 October 2026, newest first.
-
-- [v0.1.3](https://github.com/conn3xorg/circuit-nomad/tree/v0.1.3), 11 December 2026
-- [v0.1.2](https://github.com/conn3xorg/circuit-nomad/tree/v0.1.2), 6 November 2026
-- [v0.1.1](https://github.com/conn3xorg/circuit-nomad/tree/v0.1.1), 5 November 2026
-- [v0.1.0](https://github.com/conn3xorg/circuit-nomad/tree/v0.1.0), 31 October 2026
-
-## Related circuits
-
-- [Docker](/circuits/docker): Installs Docker Engine from Docker's repository and runs your Compose stacks from files in your configuration.
-- [Podman](/circuits/podman): Installs Podman and runs your containers as systemd services through Quadlet, with secrets kept in a root-only file.
-- [k3s](/circuits/k3s): A k3s Kubernetes cluster from servers and agents, with embedded etcd for HA and Raspberry Pi OS support.
-- [kubeadm](/circuits/kubeadm): An upstream Kubernetes cluster with kubeadm: containerd, pkgs.k8s.io, HA control planes and a pod network.
-- [MicroShift](/circuits/microshift): Turns one Rocky Linux 10 box into a single-node MicroShift cluster, with every unsigned package pinned by checksum.
-- [Rancher](/circuits/rancher): Install Rancher Manager on a k3s cluster with Helm and cert-manager, at pinned versions, with the bootstrap password kept out of state.
-- [containerd](/circuits/containerd): Install pinned containerd, runc and CNI plugins from upstream releases, with systemd unit and config.toml.
-- [Helm](/circuits/helm): A pinned, checksum-verified Helm, with optional chart releases kept as you configured them.
-
 ## Source
 
 - Repository: [conn3xorg/circuit-nomad](https://github.com/conn3xorg/circuit-nomad). This page covers [v0.1.3](https://github.com/conn3xorg/circuit-nomad/tree/v0.1.3); the repository's [tags](https://github.com/conn3xorg/circuit-nomad/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-nomad/tree/v0.1.3/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-nomad/blob/v0.1.3/main.circuit.hcl) call [`package`](/modules/package) (5 steps), [`group`](/modules/group) (1 step), [`user`](/modules/user) (1 step), [`directory`](/modules/directory) (6 steps), [`download`](/modules/download) (2 steps), [`command`](/modules/command) (2 steps), [`file`](/modules/file) (7 steps), [`service`](/modules/service) (2 steps) and [`wait_for`](/modules/wait_for) (1 step).
+- Distributions in CI: at v0.1.3, [CI](https://github.com/conn3xorg/circuit-nomad/blob/v0.1.3/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 4 tagged versions since 31 October 2026; the latest 3 are v0.1.3 on 11 December 2026, v0.1.2 on 6 November 2026 and v0.1.1 on 5 November 2026.
+- Related circuits: [Docker](/circuits/docker), [Podman](/circuits/podman), [k3s](/circuits/k3s), [kubeadm](/circuits/kubeadm), [MicroShift](/circuits/microshift), [Rancher](/circuits/rancher), [containerd](/circuits/containerd), [Helm](/circuits/helm), [Istio](/circuits/istio), [Flux](/circuits/flux), [Dockge](/circuits/dockge), [Portainer CE](/circuits/portainer).

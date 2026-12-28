@@ -158,36 +158,11 @@ On Ubuntu 24.04, Debian 13 and Rocky Linux 10 droplets with SELinux enforcing, a
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-falco/blob/v0.1.1/LICENSE). Falco is Apache-2.0.
 
-## Distributions in CI
-
-At v0.1.1, [CI](https://github.com/conn3xorg/circuit-falco/blob/v0.1.1/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
-
-## Modules it uses
-
-The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-falco/blob/v0.1.1/main.circuit.hcl) at v0.1.1 call 5 Conn3x modules:
-
-- [`command`](/modules/command), in 3 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
-- [`repository`](/modules/repository), in 1 step: A package repository and its signing key: a .repo file for dnf or zypper, or a .sources file for apt, which then refreshes its package lists.
-- [`file`](/modules/file), in 3 steps: A regular file on a host: its content, mode and ownership.
-- [`package`](/modules/package), in 1 step: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
-- [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
-
-## Versions
-
-2 tagged versions since 5 November 2026, newest first.
-
-- [v0.1.1](https://github.com/conn3xorg/circuit-falco/tree/v0.1.1), 28 December 2026
-- [v0.1.0](https://github.com/conn3xorg/circuit-falco/tree/v0.1.0), 5 November 2026
-
-## Related circuits
-
-- [Suricata](/circuits/suricata): Suricata IDS on AF_PACKET, ET Open rules updated daily, your own rules tested before reload, alerts in eve.json
-- [Zeek](/circuits/zeek): Zeek from its official packages under systemd on one interface, with JSON logs, retention, and a check before each change.
-- [osquery](/circuits/osquery): osqueryd from osquery's own repos: scheduled queries, packs, file integrity monitoring, rotated JSON logs, optional Fleet enrollment.
-- [Velociraptor](/circuits/velociraptor): Velociraptor server with its GUI, plus Linux clients that enroll to it. Keys are made on the server; nonce and password stay out of state.
-- [Wazuh](/circuits/wazuh): Wazuh manager, indexer and dashboard on one host, agents on the rest: vulnerability detection, file integrity and alerts.
-
 ## Source
 
 - Repository: [conn3xorg/circuit-falco](https://github.com/conn3xorg/circuit-falco). This page covers [v0.1.1](https://github.com/conn3xorg/circuit-falco/tree/v0.1.1); the repository's [tags](https://github.com/conn3xorg/circuit-falco/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-falco/tree/v0.1.1/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-falco/blob/v0.1.1/main.circuit.hcl) call [`command`](/modules/command) (3 steps), [`repository`](/modules/repository) (1 step), [`file`](/modules/file) (3 steps), [`package`](/modules/package) (1 step) and [`service`](/modules/service) (1 step).
+- Distributions in CI: at v0.1.1, [CI](https://github.com/conn3xorg/circuit-falco/blob/v0.1.1/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 2 tagged versions since 5 November 2026; newest first: v0.1.1 on 28 December 2026 and v0.1.0 on 5 November 2026.
+- Related circuits: [Suricata](/circuits/suricata), [Zeek](/circuits/zeek), [osquery](/circuits/osquery), [Velociraptor](/circuits/velociraptor), [Wazuh](/circuits/wazuh).

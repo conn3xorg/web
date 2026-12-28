@@ -109,48 +109,11 @@ It was also applied by hand to an Ubuntu 24.04 droplet and a Rocky Linux 10 drop
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-ollama/blob/v0.1.4/LICENSE). Ollama itself is MIT.
 
-## Distributions in CI
-
-At v0.1.4, [CI](https://github.com/conn3xorg/circuit-ollama/blob/v0.1.4/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
-
-## Modules it uses
-
-The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-ollama/blob/v0.1.4/main.circuit.hcl) at v0.1.4 call 11 Conn3x modules:
-
-- [`package`](/modules/package), in 1 step: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
-- [`group`](/modules/group), in 1 step: A local group.
-- [`user`](/modules/user), in 1 step: A local user account.
-- [`directory`](/modules/directory), in 1 step: A directory, created with its parents.
-- [`download`](/modules/download), in 1 step: A file downloaded on the host and kept only if its SHA-256 matches.
-- [`archive`](/modules/archive), in 1 step: A tar or zip file on the host, unpacked into a directory unless its creates path exists. Removing it leaves the files.
-- [`link`](/modules/link), in 1 step: A symbolic link.
-- [`file`](/modules/file), in 2 steps: A regular file on a host: its content, mode and ownership.
-- [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
-- [`wait_for`](/modules/wait_for), in 1 step: Waits until a path exists, a TCP port is listening, or a URL answers on the host. Refresh checks again, so a later apply waits again if it stopped.
-- [`command`](/modules/command), in 1 step: A shell command, for what no module covers yet. Guards say when it has already done its job.
-
-## Versions
-
-5 tagged versions since 29 October 2026, newest first.
-
-- [v0.1.4](https://github.com/conn3xorg/circuit-ollama/tree/v0.1.4), 6 November 2026
-- [v0.1.3](https://github.com/conn3xorg/circuit-ollama/tree/v0.1.3), 6 November 2026
-- [v0.1.2](https://github.com/conn3xorg/circuit-ollama/tree/v0.1.2), 5 November 2026
-- [v0.1.1](https://github.com/conn3xorg/circuit-ollama/tree/v0.1.1), 29 October 2026
-- [v0.1.0](https://github.com/conn3xorg/circuit-ollama/tree/v0.1.0), 29 October 2026
-
-## Related circuits
-
-- [Tailscale](/circuits/tailscale): Installs Tailscale from Tailscale's repository and joins your hosts to your tailnet, with subnet routes, exit nodes and Tailscale SSH.
-- [Firewall](/circuits/firewall): A default-deny ufw or firewalld firewall, picked per host, that opens SSH before it turns on.
-- [Caddy](/circuits/caddy): Runs Caddy as a web server or reverse proxy, with the Caddyfile built from a map of sites and checked before it goes live.
-- [Qdrant](/circuits/qdrant): Runs the Qdrant vector database from its official release under systemd, on loopback until you open it, with an optional API key.
-- [Open WebUI](/circuits/openwebui): Open WebUI in Podman: private chat for Ollama or a gateway, first admin from code, sign-up closed, per-user model access, no telemetry
-- [LiteLLM](/circuits/litellm): Self-host LiteLLM Proxy: one OpenAI-compatible gateway with per-team keys, budgets, Presidio guardrails and Langfuse tracing.
-- [Presidio](/circuits/presidio): Presidio's PII analyzer and anonymizer on loopback in Podman, to scrub prompts and documents before a model sees them.
-- [Langfuse](/circuits/langfuse): Langfuse LLM observability on one host: prompts, costs and evals traced into ClickHouse, keys generated on the host, sign-up off.
-
 ## Source
 
 - Repository: [conn3xorg/circuit-ollama](https://github.com/conn3xorg/circuit-ollama). This page covers [v0.1.4](https://github.com/conn3xorg/circuit-ollama/tree/v0.1.4); the repository's [tags](https://github.com/conn3xorg/circuit-ollama/tags) list every release.
 - Examples: [examples/digitalocean](https://github.com/conn3xorg/circuit-ollama/tree/v0.1.4/examples/digitalocean), [examples/local](https://github.com/conn3xorg/circuit-ollama/tree/v0.1.4/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-ollama/blob/v0.1.4/main.circuit.hcl) call [`package`](/modules/package) (1 step), [`group`](/modules/group) (1 step), [`user`](/modules/user) (1 step), [`directory`](/modules/directory) (1 step), [`download`](/modules/download) (1 step), [`archive`](/modules/archive) (1 step), [`link`](/modules/link) (1 step), [`file`](/modules/file) (2 steps), [`service`](/modules/service) (1 step), [`wait_for`](/modules/wait_for) (1 step) and [`command`](/modules/command) (1 step).
+- Distributions in CI: at v0.1.4, [CI](https://github.com/conn3xorg/circuit-ollama/blob/v0.1.4/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 5 tagged versions since 29 October 2026; the latest 3 are v0.1.4 on 6 November 2026, v0.1.3 on 6 November 2026 and v0.1.2 on 5 November 2026.
+- Related circuits: [Tailscale](/circuits/tailscale), [Firewall](/circuits/firewall), [Caddy](/circuits/caddy), [Qdrant](/circuits/qdrant), [Open WebUI](/circuits/openwebui), [LiteLLM](/circuits/litellm), [Presidio](/circuits/presidio), [Langfuse](/circuits/langfuse), [Agent box](/circuits/agentbox).

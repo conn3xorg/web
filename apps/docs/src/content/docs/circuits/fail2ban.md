@@ -117,44 +117,11 @@ SSH on another port was tried by hand on an Ubuntu 24.04 droplet with sshd on po
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-fail2ban/blob/v0.3.3/LICENSE). fail2ban itself is GPL-2.0.
 
-## Distributions in CI
-
-At v0.3.3, [CI](https://github.com/conn3xorg/circuit-fail2ban/blob/v0.3.3/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
-
-## Modules it uses
-
-The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-fail2ban/blob/v0.3.3/main.circuit.hcl) at v0.3.3 call 5 Conn3x modules:
-
-- [`package`](/modules/package), in 4 steps: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
-- [`command`](/modules/command), in 1 step: A shell command, for what no module covers yet. Guards say when it has already done its job.
-- [`file`](/modules/file), in 1 step: A regular file on a host: its content, mode and ownership.
-- [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
-- [`wait_for`](/modules/wait_for), in 1 step: Waits until a path exists, a TCP port is listening, or a URL answers on the host. Refresh checks again, so a later apply waits again if it stopped.
-
-## Versions
-
-7 tagged versions since 28 October 2026, newest first.
-
-- [v0.3.3](https://github.com/conn3xorg/circuit-fail2ban/tree/v0.3.3), 11 December 2026
-- [v0.3.2](https://github.com/conn3xorg/circuit-fail2ban/tree/v0.3.2), 11 December 2026
-- [v0.3.1](https://github.com/conn3xorg/circuit-fail2ban/tree/v0.3.1), 6 November 2026
-- [v0.3.0](https://github.com/conn3xorg/circuit-fail2ban/tree/v0.3.0), 5 November 2026
-- [v0.2.1](https://github.com/conn3xorg/circuit-fail2ban/tree/v0.2.1), 5 November 2026
-- [v0.2.0](https://github.com/conn3xorg/circuit-fail2ban/tree/v0.2.0), 29 October 2026
-- [v0.1.0](https://github.com/conn3xorg/circuit-fail2ban/tree/v0.1.0), 28 October 2026
-
-## Related circuits
-
-- [Firewall](/circuits/firewall): A default-deny ufw or firewalld firewall, picked per host, that opens SSH before it turns on.
-- [Baseline](/circuits/baseline): A sensible start for any server: time zone, chrony, sysctl settings and SSH that only takes keys.
-- [Hardening](/circuits/hardening): SSH and kernel hardening for a fresh server: modern SSH crypto, hardening sysctls, no core dumps, every control switchable.
-- [Automatic updates](/circuits/auto-updates): Turns on automatic package updates with unattended-upgrades or dnf-automatic, with security-only updates and a reboot window.
-- [OpenSCAP](/circuits/openscap): OpenSCAP scans against CIS, STIG and other SCAP Security Guide profiles on a timer, with HTML reports and opt-in remediation.
-- [auditd](/circuits/auditd): Installs auditd and loads rules: presets like PCI DSS or the STIG, your own watches, and optional immutability
-- [Trivy](/circuits/trivy): Scan hosts for known vulnerabilities with a pinned Trivy on a systemd timer, read-only, with reports on the host.
-- [CISO Assistant](/circuits/ciso-assistant): Track compliance work with the CISO Assistant community app, in Podman on PostgreSQL.
-
 ## Source
 
 - Repository: [conn3xorg/circuit-fail2ban](https://github.com/conn3xorg/circuit-fail2ban). This page covers [v0.3.3](https://github.com/conn3xorg/circuit-fail2ban/tree/v0.3.3); the repository's [tags](https://github.com/conn3xorg/circuit-fail2ban/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-fail2ban/tree/v0.3.3/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-fail2ban/blob/v0.3.3/main.circuit.hcl) call [`package`](/modules/package) (4 steps), [`command`](/modules/command) (1 step), [`file`](/modules/file) (1 step), [`service`](/modules/service) (1 step) and [`wait_for`](/modules/wait_for) (1 step).
+- Distributions in CI: at v0.3.3, [CI](https://github.com/conn3xorg/circuit-fail2ban/blob/v0.3.3/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 7 tagged versions since 28 October 2026; the latest 3 are v0.3.3 on 11 December 2026, v0.3.2 on 11 December 2026 and v0.3.1 on 6 November 2026.
+- Related circuits: [Firewall](/circuits/firewall), [Baseline](/circuits/baseline), [Hardening](/circuits/hardening), [Automatic updates](/circuits/auto-updates), [OpenSCAP](/circuits/openscap), [auditd](/circuits/auditd), [Trivy](/circuits/trivy), [CISO Assistant](/circuits/ciso-assistant), [ZAP](/circuits/zap), [checkov](/circuits/checkov), [cosign](/circuits/cosign), [in-toto](/circuits/in-toto), [TruffleHog](/circuits/trufflehog).

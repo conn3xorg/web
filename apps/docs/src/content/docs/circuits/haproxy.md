@@ -146,40 +146,11 @@ On Ubuntu 24.04 and Rocky Linux 10 droplets (1 vCPU, 1 GB), the same balance-and
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-haproxy/blob/v0.2.2/LICENSE). HAProxy itself is GPL-2.0.
 
-## Distributions in CI
-
-At v0.2.2, [CI](https://github.com/conn3xorg/circuit-haproxy/blob/v0.2.2/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
-
-## Modules it uses
-
-The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-haproxy/blob/v0.2.2/main.circuit.hcl) at v0.2.2 call 4 Conn3x modules:
-
-- [`command`](/modules/command), in 2 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
-- [`package`](/modules/package), in 1 step: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
-- [`file`](/modules/file), in 2 steps: A regular file on a host: its content, mode and ownership.
-- [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
-
-## Versions
-
-5 tagged versions since 29 October 2026, newest first.
-
-- [v0.2.2](https://github.com/conn3xorg/circuit-haproxy/tree/v0.2.2), 11 December 2026
-- [v0.2.1](https://github.com/conn3xorg/circuit-haproxy/tree/v0.2.1), 11 December 2026
-- [v0.2.0](https://github.com/conn3xorg/circuit-haproxy/tree/v0.2.0), 5 November 2026
-- [v0.1.1](https://github.com/conn3xorg/circuit-haproxy/tree/v0.1.1), 5 November 2026
-- [v0.1.0](https://github.com/conn3xorg/circuit-haproxy/tree/v0.1.0), 29 October 2026
-
-## Related circuits
-
-- [certbot](/circuits/certbot): Let's Encrypt certificates with certbot for nginx, HAProxy and the rest, renewed by the distro's own timer.
-- [Firewall](/circuits/firewall): A default-deny ufw or firewalld firewall, picked per host, that opens SSH before it turns on.
-- [nginx](/circuits/nginx): Installs nginx, writes your site, keeps it running, opens the firewall, and can serve HTTPS with a self-signed certificate.
-- [Apache httpd](/circuits/apache): Apache httpd on Debian, Ubuntu, Rocky and Fedora: virtual hosts, reverse proxy and TLS, config-tested before every reload.
-- [Caddy](/circuits/caddy): Runs Caddy as a web server or reverse proxy, with the Caddyfile built from a map of sites and checked before it goes live.
-- [Traefik](/circuits/traefik): Traefik 3 routing HTTPS to your backends from a map of sites, with Let's Encrypt certificates and no restart when a site changes.
-- [IIS](/circuits/iis): Experimental. Turns Windows Server 2022 or 2025 into an IIS web server: a site, its own app pool and the firewall port open.
-
 ## Source
 
 - Repository: [conn3xorg/circuit-haproxy](https://github.com/conn3xorg/circuit-haproxy). This page covers [v0.2.2](https://github.com/conn3xorg/circuit-haproxy/tree/v0.2.2); the repository's [tags](https://github.com/conn3xorg/circuit-haproxy/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-haproxy/tree/v0.2.2/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-haproxy/blob/v0.2.2/main.circuit.hcl) call [`command`](/modules/command) (2 steps), [`package`](/modules/package) (1 step), [`file`](/modules/file) (2 steps) and [`service`](/modules/service) (1 step).
+- Distributions in CI: at v0.2.2, [CI](https://github.com/conn3xorg/circuit-haproxy/blob/v0.2.2/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 5 tagged versions since 29 October 2026; the latest 3 are v0.2.2 on 11 December 2026, v0.2.1 on 11 December 2026 and v0.2.0 on 5 November 2026.
+- Related circuits: [certbot](/circuits/certbot), [Firewall](/circuits/firewall), [nginx](/circuits/nginx), [Apache httpd](/circuits/apache), [Caddy](/circuits/caddy), [Traefik](/circuits/traefik), [IIS](/circuits/iis).

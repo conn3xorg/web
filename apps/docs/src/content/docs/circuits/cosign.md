@@ -130,37 +130,11 @@ On an Ubuntu 24.04 droplet and a Rocky Linux 10 droplet with SELinux enforcing, 
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-cosign/blob/v0.1.1/LICENSE). cosign is Apache-2.0.
 
-## Distributions in CI
-
-At v0.1.1, [CI](https://github.com/conn3xorg/circuit-cosign/blob/v0.1.1/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
-
-## Modules it uses
-
-The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-cosign/blob/v0.1.1/main.circuit.hcl) at v0.1.1 call 3 Conn3x modules:
-
-- [`package`](/modules/package), in 1 step: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
-- [`download`](/modules/download), in 1 step: A file downloaded on the host and kept only if its SHA-256 matches.
-- [`link`](/modules/link), in 1 step: A symbolic link.
-
-## Versions
-
-2 tagged versions since 5 November 2026, newest first.
-
-- [v0.1.1](https://github.com/conn3xorg/circuit-cosign/tree/v0.1.1), 4 December 2026
-- [v0.1.0](https://github.com/conn3xorg/circuit-cosign/tree/v0.1.0), 5 November 2026
-
-## Related circuits
-
-- [Baseline](/circuits/baseline): A sensible start for any server: time zone, chrony, sysctl settings and SSH that only takes keys.
-- [Hardening](/circuits/hardening): SSH and kernel hardening for a fresh server: modern SSH crypto, hardening sysctls, no core dumps, every control switchable.
-- [Firewall](/circuits/firewall): A default-deny ufw or firewalld firewall, picked per host, that opens SSH before it turns on.
-- [fail2ban](/circuits/fail2ban): Bans addresses that keep failing SSH logins, through nftables, with room for jails of your own.
-- [Automatic updates](/circuits/auto-updates): Turns on automatic package updates with unattended-upgrades or dnf-automatic, with security-only updates and a reboot window.
-- [OpenSCAP](/circuits/openscap): OpenSCAP scans against CIS, STIG and other SCAP Security Guide profiles on a timer, with HTML reports and opt-in remediation.
-- [auditd](/circuits/auditd): Installs auditd and loads rules: presets like PCI DSS or the STIG, your own watches, and optional immutability
-- [Trivy](/circuits/trivy): Scan hosts for known vulnerabilities with a pinned Trivy on a systemd timer, read-only, with reports on the host.
-
 ## Source
 
 - Repository: [conn3xorg/circuit-cosign](https://github.com/conn3xorg/circuit-cosign). This page covers [v0.1.1](https://github.com/conn3xorg/circuit-cosign/tree/v0.1.1); the repository's [tags](https://github.com/conn3xorg/circuit-cosign/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-cosign/tree/v0.1.1/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-cosign/blob/v0.1.1/main.circuit.hcl) call [`package`](/modules/package) (1 step), [`download`](/modules/download) (1 step) and [`link`](/modules/link) (1 step).
+- Distributions in CI: at v0.1.1, [CI](https://github.com/conn3xorg/circuit-cosign/blob/v0.1.1/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 2 tagged versions since 5 November 2026; newest first: v0.1.1 on 4 December 2026 and v0.1.0 on 5 November 2026.
+- Related circuits: [Baseline](/circuits/baseline), [Hardening](/circuits/hardening), [Firewall](/circuits/firewall), [fail2ban](/circuits/fail2ban), [Automatic updates](/circuits/auto-updates), [OpenSCAP](/circuits/openscap), [auditd](/circuits/auditd), [Trivy](/circuits/trivy), [CISO Assistant](/circuits/ciso-assistant), [ZAP](/circuits/zap), [checkov](/circuits/checkov), [in-toto](/circuits/in-toto), [TruffleHog](/circuits/trufflehog).

@@ -145,42 +145,11 @@ Upgrading from one `pihole_version` to the next hasn't been tried yet.
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-pihole/blob/v0.2.2/LICENSE). Pi-hole itself is under the EUPL.
 
-## Distributions in CI
-
-At v0.2.2, [CI](https://github.com/conn3xorg/circuit-pihole/blob/v0.2.2/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
-
-## Modules it uses
-
-The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-pihole/blob/v0.2.2/main.circuit.hcl) at v0.2.2 call 4 Conn3x modules:
-
-- [`file`](/modules/file), in 1 step: A regular file on a host: its content, mode and ownership.
-- [`service_action`](/modules/service_action), in 1 step: Restarts, reloads, starts or stops a systemd unit when its triggers change.
-- [`command`](/modules/command), in 3 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
-- [`wait_for`](/modules/wait_for), in 1 step: Waits until a path exists, a TCP port is listening, or a URL answers on the host. Refresh checks again, so a later apply waits again if it stopped.
-
-## Versions
-
-9 tagged versions since 29 October 2026, newest first.
-
-- [v0.2.2](https://github.com/conn3xorg/circuit-pihole/tree/v0.2.2), 20 December 2026
-- [v0.2.1](https://github.com/conn3xorg/circuit-pihole/tree/v0.2.1), 25 November 2026
-- [v0.2.0](https://github.com/conn3xorg/circuit-pihole/tree/v0.2.0), 23 November 2026
-- [v0.1.5](https://github.com/conn3xorg/circuit-pihole/tree/v0.1.5), 6 November 2026
-- [v0.1.4](https://github.com/conn3xorg/circuit-pihole/tree/v0.1.4), 6 November 2026
-- [v0.1.3](https://github.com/conn3xorg/circuit-pihole/tree/v0.1.3), 5 November 2026
-- [v0.1.2](https://github.com/conn3xorg/circuit-pihole/tree/v0.1.2), 5 November 2026
-- [v0.1.1](https://github.com/conn3xorg/circuit-pihole/tree/v0.1.1), 2 November 2026
-- [v0.1.0](https://github.com/conn3xorg/circuit-pihole/tree/v0.1.0), 29 October 2026
-
-## Related circuits
-
-- [Firewall](/circuits/firewall): A default-deny ufw or firewalld firewall, picked per host, that opens SSH before it turns on.
-- [Podman](/circuits/podman): Installs Podman and runs your containers as systemd services through Quadlet, with secrets kept in a root-only file.
-- [AdGuard Home](/circuits/adguardhome): AdGuard Home blocking ads and trackers for every device on your network, configured without the setup wizard.
-- [Unbound](/circuits/unbound): A validating, caching DNS resolver with Unbound: DNSSEC on, optional DNS over TLS upstreams and local records for your network.
-- [BIND](/circuits/bind): BIND 9 serving your zones, written as HCL, with serials that go up when records change and TSIG-signed secondaries.
-
 ## Source
 
 - Repository: [conn3xorg/circuit-pihole](https://github.com/conn3xorg/circuit-pihole). This page covers [v0.2.2](https://github.com/conn3xorg/circuit-pihole/tree/v0.2.2); the repository's [tags](https://github.com/conn3xorg/circuit-pihole/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-pihole/tree/v0.2.2/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-pihole/blob/v0.2.2/main.circuit.hcl) call [`file`](/modules/file) (1 step), [`service_action`](/modules/service_action) (1 step), [`command`](/modules/command) (3 steps) and [`wait_for`](/modules/wait_for) (1 step).
+- Distributions in CI: at v0.2.2, [CI](https://github.com/conn3xorg/circuit-pihole/blob/v0.2.2/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 9 tagged versions since 29 October 2026; the latest 3 are v0.2.2 on 20 December 2026, v0.2.1 on 25 November 2026 and v0.2.0 on 23 November 2026.
+- Related circuits: [Firewall](/circuits/firewall), [Podman](/circuits/podman), [AdGuard Home](/circuits/adguardhome), [Unbound](/circuits/unbound), [BIND](/circuits/bind).

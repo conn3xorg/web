@@ -364,42 +364,11 @@ Upgrading from one `litellm_version` to the next hasn't been tried yet.
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-litellm/blob/v0.2.5/LICENSE). LiteLLM itself is under the MIT license, apart from its `enterprise` directory.
 
-## Distributions in CI
-
-At v0.2.5, [CI](https://github.com/conn3xorg/circuit-litellm/blob/v0.2.5/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
-
-## Modules it uses
-
-The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-litellm/blob/v0.2.5/main.circuit.hcl) at v0.2.5 call 3 Conn3x modules:
-
-- [`directory`](/modules/directory), in 1 step: A directory, created with its parents.
-- [`command`](/modules/command), in 2 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
-- [`file`](/modules/file), in 1 step: A regular file on a host: its content, mode and ownership.
-
-## Versions
-
-7 tagged versions since 30 October 2026, newest first.
-
-- [v0.2.5](https://github.com/conn3xorg/circuit-litellm/tree/v0.2.5), 21 December 2026
-- [v0.2.4](https://github.com/conn3xorg/circuit-litellm/tree/v0.2.4), 5 December 2026
-- [v0.2.3](https://github.com/conn3xorg/circuit-litellm/tree/v0.2.3), 24 November 2026
-- [v0.2.2](https://github.com/conn3xorg/circuit-litellm/tree/v0.2.2), 20 November 2026
-- [v0.2.1](https://github.com/conn3xorg/circuit-litellm/tree/v0.2.1), 5 November 2026
-- [v0.2.0](https://github.com/conn3xorg/circuit-litellm/tree/v0.2.0), 30 October 2026
-- [v0.1.0](https://github.com/conn3xorg/circuit-litellm/tree/v0.1.0), 30 October 2026
-
-## Related circuits
-
-- [PostgreSQL](/circuits/postgres): Installs PostgreSQL with your settings, access rules, users and databases, and keeps passwords out of state.
-- [Ollama](/circuits/ollama): Runs local LLMs with Ollama from the official release, with the models you name pulled and kept.
-- [Presidio](/circuits/presidio): Presidio's PII analyzer and anonymizer on loopback in Podman, to scrub prompts and documents before a model sees them.
-- [Langfuse](/circuits/langfuse): Langfuse LLM observability on one host: prompts, costs and evals traced into ClickHouse, keys generated on the host, sign-up off.
-- [Caddy](/circuits/caddy): Runs Caddy as a web server or reverse proxy, with the Caddyfile built from a map of sites and checked before it goes live.
-- [Podman](/circuits/podman): Installs Podman and runs your containers as systemd services through Quadlet, with secrets kept in a root-only file.
-- [restic](/circuits/restic): Scheduled, encrypted backups with restic to SFTP, S3, rest-server or a local path, with retention and repository checks.
-- [Qdrant](/circuits/qdrant): Runs the Qdrant vector database from its official release under systemd, on loopback until you open it, with an optional API key.
-
 ## Source
 
 - Repository: [conn3xorg/circuit-litellm](https://github.com/conn3xorg/circuit-litellm). This page covers [v0.2.5](https://github.com/conn3xorg/circuit-litellm/tree/v0.2.5); the repository's [tags](https://github.com/conn3xorg/circuit-litellm/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-litellm/tree/v0.2.5/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-litellm/blob/v0.2.5/main.circuit.hcl) call [`directory`](/modules/directory) (1 step), [`command`](/modules/command) (2 steps) and [`file`](/modules/file) (1 step).
+- Distributions in CI: at v0.2.5, [CI](https://github.com/conn3xorg/circuit-litellm/blob/v0.2.5/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 7 tagged versions since 30 October 2026; the latest 3 are v0.2.5 on 21 December 2026, v0.2.4 on 5 December 2026 and v0.2.3 on 24 November 2026.
+- Related circuits: [PostgreSQL](/circuits/postgres), [Ollama](/circuits/ollama), [Presidio](/circuits/presidio), [Langfuse](/circuits/langfuse), [Caddy](/circuits/caddy), [Podman](/circuits/podman), [restic](/circuits/restic), [Qdrant](/circuits/qdrant), [Open WebUI](/circuits/openwebui), [Agent box](/circuits/agentbox).

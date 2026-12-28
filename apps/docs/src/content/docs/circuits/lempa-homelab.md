@@ -271,43 +271,11 @@ By hand, on two DigitalOcean droplets on amd64. Ubuntu 24.04 with 2 vCPUs and 4 
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-lempa-homelab/blob/v0.1.9/LICENSE). Each app keeps its own licence; the member circuits' READMEs say which.
 
-## Distributions in CI
-
-At v0.1.9, [CI](https://github.com/conn3xorg/circuit-lempa-homelab/blob/v0.1.9/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
-
-## Modules it uses
-
-The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-lempa-homelab/blob/v0.1.9/main.circuit.hcl) at v0.1.9 call 1 Conn3x module:
-
-- [`file`](/modules/file), in 1 step: A regular file on a host: its content, mode and ownership.
-
-## Versions
-
-10 tagged versions since 5 November 2026, newest first.
-
-- [v0.1.9](https://github.com/conn3xorg/circuit-lempa-homelab/tree/v0.1.9), 28 December 2026
-- [v0.1.8](https://github.com/conn3xorg/circuit-lempa-homelab/tree/v0.1.8), 28 December 2026
-- [v0.1.7](https://github.com/conn3xorg/circuit-lempa-homelab/tree/v0.1.7), 26 November 2026
-- [v0.1.6](https://github.com/conn3xorg/circuit-lempa-homelab/tree/v0.1.6), 25 November 2026
-- [v0.1.5](https://github.com/conn3xorg/circuit-lempa-homelab/tree/v0.1.5), 25 November 2026
-- [v0.1.4](https://github.com/conn3xorg/circuit-lempa-homelab/tree/v0.1.4), 24 November 2026
-- [v0.1.3](https://github.com/conn3xorg/circuit-lempa-homelab/tree/v0.1.3), 20 November 2026
-- [v0.1.2](https://github.com/conn3xorg/circuit-lempa-homelab/tree/v0.1.2), 6 November 2026
-- [v0.1.1](https://github.com/conn3xorg/circuit-lempa-homelab/tree/v0.1.1), 5 November 2026
-- [v0.1.0](https://github.com/conn3xorg/circuit-lempa-homelab/tree/v0.1.0), 5 November 2026
-
-## Related circuits
-
-- [Mini homelab](/circuits/mini-homelab): Homepage and Uptime Kuma on one server, on loopback behind an SSH tunnel: the small circuit the private AI box tutorial builds.
-- [Podman](/circuits/podman): Installs Podman and runs your containers as systemd services through Quadlet, with secrets kept in a root-only file.
-- [Portainer CE](/circuits/portainer): Portainer CE and its agent under Podman, HTTPS on loopback, the admin set before anyone else can claim it.
-- [Dockge](/circuits/dockge): Dockge under Podman: write, deploy and update compose stacks from the browser, with no Docker engine.
-- [Home Assistant](/circuits/homeassistant): Home Assistant Container under Podman, on the host's network for discovery, its web server on loopback.
-- [Traefik](/circuits/traefik): Traefik 3 routing HTTPS to your backends from a map of sites, with Let's Encrypt certificates and no restart when a site changes.
-- [BIND](/circuits/bind): BIND 9 serving your zones, written as HCL, with serials that go up when records change and TSIG-signed secondaries.
-- [Uptime Kuma](/circuits/uptimekuma): Uptime Kuma under Podman: it watches your sites, ports and services and tells you the moment one stops answering.
-
 ## Source
 
 - Repository: [conn3xorg/circuit-lempa-homelab](https://github.com/conn3xorg/circuit-lempa-homelab). This page covers [v0.1.9](https://github.com/conn3xorg/circuit-lempa-homelab/tree/v0.1.9); the repository's [tags](https://github.com/conn3xorg/circuit-lempa-homelab/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-lempa-homelab/tree/v0.1.9/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-lempa-homelab/blob/v0.1.9/main.circuit.hcl) call [`file`](/modules/file) (1 step).
+- Distributions in CI: at v0.1.9, [CI](https://github.com/conn3xorg/circuit-lempa-homelab/blob/v0.1.9/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 10 tagged versions since 5 November 2026; the latest 3 are v0.1.9 on 28 December 2026, v0.1.8 on 28 December 2026 and v0.1.7 on 26 November 2026.
+- Related circuits: [Mini homelab](/circuits/mini-homelab), [Podman](/circuits/podman), [Portainer CE](/circuits/portainer), [Dockge](/circuits/dockge), [Home Assistant](/circuits/homeassistant), [Traefik](/circuits/traefik), [BIND](/circuits/bind), [Uptime Kuma](/circuits/uptimekuma), [Prometheus](/circuits/prometheus), [Grafana](/circuits/grafana), [Ollama](/circuits/ollama), [Open WebUI](/circuits/openwebui), [Kestra](/circuits/kestra), [Semaphore UI](/circuits/semaphore), [Renovate](/circuits/renovate), [GitLab CE](/circuits/gitlab), [GitLab Runner](/circuits/gitlab-runner), [Homepage](/circuits/homepage), [MariaDB](/circuits/mariadb), [PostgreSQL](/circuits/postgres), [InfluxDB 3 Core](/circuits/influxdb), [authentik](/circuits/authentik), [Suricata](/circuits/suricata), [Wazuh](/circuits/wazuh), [k3s](/circuits/k3s), [Pi-hole](/circuits/pihole), [Caddy](/circuits/caddy), [Conn3x web UI](/circuits/conn3x-ui), [Proxmox VE](/circuits/proxmox), [Forgejo](/circuits/forgejo), [Cockpit](/circuits/cockpit), [n8n](/circuits/n8n), [Fleet](/circuits/fleet).

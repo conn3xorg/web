@@ -238,38 +238,11 @@ Upgrading from one `langfuse_version` to the next hasn't been tried yet.
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-langfuse/blob/v0.1.1/LICENSE). Langfuse itself is under the MIT license, apart from its `ee` directories. ClickHouse is under the Apache License 2.0, and MinIO under the AGPL v3.
 
-## Distributions in CI
-
-At v0.1.1, [CI](https://github.com/conn3xorg/circuit-langfuse/blob/v0.1.1/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
-
-## Modules it uses
-
-The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-langfuse/blob/v0.1.1/main.circuit.hcl) at v0.1.1 call 4 Conn3x modules:
-
-- [`directory`](/modules/directory), in 1 step: A directory, created with its parents.
-- [`command`](/modules/command), in 1 step: A shell command, for what no module covers yet. Guards say when it has already done its job.
-- [`file`](/modules/file), in 1 step: A regular file on a host: its content, mode and ownership.
-- [`wait_for`](/modules/wait_for), in 1 step: Waits until a path exists, a TCP port is listening, or a URL answers on the host. Refresh checks again, so a later apply waits again if it stopped.
-
-## Versions
-
-2 tagged versions since 30 October 2026, newest first.
-
-- [v0.1.1](https://github.com/conn3xorg/circuit-langfuse/tree/v0.1.1), 5 November 2026
-- [v0.1.0](https://github.com/conn3xorg/circuit-langfuse/tree/v0.1.0), 30 October 2026
-
-## Related circuits
-
-- [PostgreSQL](/circuits/postgres): Installs PostgreSQL with your settings, access rules, users and databases, and keeps passwords out of state.
-- [Valkey](/circuits/valkey): Valkey, the open Redis fork, from your distribution with a write-only password, memory limits and RDB or AOF persistence.
-- [Caddy](/circuits/caddy): Runs Caddy as a web server or reverse proxy, with the Caddyfile built from a map of sites and checked before it goes live.
-- [Podman](/circuits/podman): Installs Podman and runs your containers as systemd services through Quadlet, with secrets kept in a root-only file.
-- [restic](/circuits/restic): Scheduled, encrypted backups with restic to SFTP, S3, rest-server or a local path, with retention and repository checks.
-- [Ollama](/circuits/ollama): Runs local LLMs with Ollama from the official release, with the models you name pulled and kept.
-- [Qdrant](/circuits/qdrant): Runs the Qdrant vector database from its official release under systemd, on loopback until you open it, with an optional API key.
-- [Open WebUI](/circuits/openwebui): Open WebUI in Podman: private chat for Ollama or a gateway, first admin from code, sign-up closed, per-user model access, no telemetry
-
 ## Source
 
 - Repository: [conn3xorg/circuit-langfuse](https://github.com/conn3xorg/circuit-langfuse). This page covers [v0.1.1](https://github.com/conn3xorg/circuit-langfuse/tree/v0.1.1); the repository's [tags](https://github.com/conn3xorg/circuit-langfuse/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-langfuse/tree/v0.1.1/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-langfuse/blob/v0.1.1/main.circuit.hcl) call [`directory`](/modules/directory) (1 step), [`command`](/modules/command) (1 step), [`file`](/modules/file) (1 step) and [`wait_for`](/modules/wait_for) (1 step).
+- Distributions in CI: at v0.1.1, [CI](https://github.com/conn3xorg/circuit-langfuse/blob/v0.1.1/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 2 tagged versions since 30 October 2026; newest first: v0.1.1 on 5 November 2026 and v0.1.0 on 30 October 2026.
+- Related circuits: [PostgreSQL](/circuits/postgres), [Valkey](/circuits/valkey), [Caddy](/circuits/caddy), [Podman](/circuits/podman), [restic](/circuits/restic), [Ollama](/circuits/ollama), [Qdrant](/circuits/qdrant), [Open WebUI](/circuits/openwebui), [LiteLLM](/circuits/litellm), [Presidio](/circuits/presidio), [Agent box](/circuits/agentbox).

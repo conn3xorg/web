@@ -142,41 +142,11 @@ Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13. CI applies [examples/loca
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-influxdb/blob/v0.2.1/LICENSE). InfluxDB 3 Core is MIT or Apache-2.0, at your choice.
 
-## Distributions in CI
-
-At v0.2.1, [CI](https://github.com/conn3xorg/circuit-influxdb/blob/v0.2.1/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
-
-## Modules it uses
-
-The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-influxdb/blob/v0.2.1/main.circuit.hcl) at v0.2.1 call 6 Conn3x modules:
-
-- [`package`](/modules/package), in 2 steps: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
-- [`repository`](/modules/repository), in 1 step: A package repository and its signing key: a .repo file for dnf or zypper, or a .sources file for apt, which then refreshes its package lists.
-- [`file`](/modules/file), in 2 steps: A regular file on a host: its content, mode and ownership.
-- [`service_action`](/modules/service_action), in 1 step: Restarts, reloads, starts or stops a systemd unit when its triggers change.
-- [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
-- [`command`](/modules/command), in 1 step: A shell command, for what no module covers yet. Guards say when it has already done its job.
-
-## Versions
-
-3 tagged versions since 5 November 2026, newest first.
-
-- [v0.2.1](https://github.com/conn3xorg/circuit-influxdb/tree/v0.2.1), 10 December 2026
-- [v0.2.0](https://github.com/conn3xorg/circuit-influxdb/tree/v0.2.0), 23 November 2026
-- [v0.1.0](https://github.com/conn3xorg/circuit-influxdb/tree/v0.1.0), 5 November 2026
-
-## Related circuits
-
-- [Caddy](/circuits/caddy): Runs Caddy as a web server or reverse proxy, with the Caddyfile built from a map of sites and checked before it goes live.
-- [restic](/circuits/restic): Scheduled, encrypted backups with restic to SFTP, S3, rest-server or a local path, with retention and repository checks.
-- [PostgreSQL](/circuits/postgres): Installs PostgreSQL with your settings, access rules, users and databases, and keeps passwords out of state.
-- [MariaDB](/circuits/mariadb): MariaDB from your distribution with users, databases and grants, locked down the way mysql_secure_installation would.
-- [MySQL](/circuits/mysql): MySQL 9.7 or 8.4 LTS from repo.mysql.com, with my.cnf settings, databases, users and grants. Passwords never reach state.
-- [SQL Server](/circuits/mssql): SQL Server 2025 from Microsoft's repos on Ubuntu 22.04/24.04 and EL 9/10, x86-64. Free editions by default, sa password never in state.
-- [CouchDB](/circuits/couchdb): Apache CouchDB single node from Apache's repos: admin password kept out of state, CORS, and a preset for Obsidian's LiveSync plugin
-- [Valkey](/circuits/valkey): Valkey, the open Redis fork, from your distribution with a write-only password, memory limits and RDB or AOF persistence.
-
 ## Source
 
 - Repository: [conn3xorg/circuit-influxdb](https://github.com/conn3xorg/circuit-influxdb). This page covers [v0.2.1](https://github.com/conn3xorg/circuit-influxdb/tree/v0.2.1); the repository's [tags](https://github.com/conn3xorg/circuit-influxdb/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-influxdb/tree/v0.2.1/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-influxdb/blob/v0.2.1/main.circuit.hcl) call [`package`](/modules/package) (2 steps), [`repository`](/modules/repository) (1 step), [`file`](/modules/file) (2 steps), [`service_action`](/modules/service_action) (1 step), [`service`](/modules/service) (1 step) and [`command`](/modules/command) (1 step).
+- Distributions in CI: at v0.2.1, [CI](https://github.com/conn3xorg/circuit-influxdb/blob/v0.2.1/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 3 tagged versions since 5 November 2026; newest first: v0.2.1 on 10 December 2026, v0.2.0 on 23 November 2026 and v0.1.0 on 5 November 2026.
+- Related circuits: [Caddy](/circuits/caddy), [restic](/circuits/restic), [PostgreSQL](/circuits/postgres), [MariaDB](/circuits/mariadb), [MySQL](/circuits/mysql), [SQL Server](/circuits/mssql), [CouchDB](/circuits/couchdb), [Valkey](/circuits/valkey), [OpenSearch](/circuits/opensearch), [SQLite](/circuits/sqlite), [Cassandra](/circuits/cassandra), [Oracle AI Database Free](/circuits/oracle-free).

@@ -192,44 +192,11 @@ On an Ubuntu 24.04 droplet and a Rocky Linux 10 droplet with SELinux enforcing, 
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-trufflehog/blob/v0.3.0/LICENSE). TruffleHog is AGPL-3.0, and this circuit downloads it unchanged from its GitHub release.
 
-## Distributions in CI
-
-At v0.3.0, [CI](https://github.com/conn3xorg/circuit-trufflehog/blob/v0.3.0/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
-
-## Modules it uses
-
-The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-trufflehog/blob/v0.3.0/main.circuit.hcl) at v0.3.0 call 9 Conn3x modules:
-
-- [`package`](/modules/package), in 1 step: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
-- [`download`](/modules/download), in 1 step: A file downloaded on the host and kept only if its SHA-256 matches.
-- [`archive`](/modules/archive), in 1 step: A tar or zip file on the host, unpacked into a directory unless its creates path exists. Removing it leaves the files.
-- [`link`](/modules/link), in 1 step: A symbolic link.
-- [`directory`](/modules/directory), in 2 steps: A directory, created with its parents.
-- [`file`](/modules/file), in 3 steps: A regular file on a host: its content, mode and ownership.
-- [`command`](/modules/command), in 1 step: A shell command, for what no module covers yet. Guards say when it has already done its job.
-- [`service_action`](/modules/service_action), in 2 steps: Restarts, reloads, starts or stops a systemd unit when its triggers change.
-- [`timer`](/modules/timer), in 1 step: A systemd timer that runs a command on a schedule.
-
-## Versions
-
-3 tagged versions since 5 November 2026, newest first.
-
-- [v0.3.0](https://github.com/conn3xorg/circuit-trufflehog/tree/v0.3.0), 27 November 2026
-- [v0.2.0](https://github.com/conn3xorg/circuit-trufflehog/tree/v0.2.0), 23 November 2026
-- [v0.1.0](https://github.com/conn3xorg/circuit-trufflehog/tree/v0.1.0), 5 November 2026
-
-## Related circuits
-
-- [Baseline](/circuits/baseline): A sensible start for any server: time zone, chrony, sysctl settings and SSH that only takes keys.
-- [Hardening](/circuits/hardening): SSH and kernel hardening for a fresh server: modern SSH crypto, hardening sysctls, no core dumps, every control switchable.
-- [Firewall](/circuits/firewall): A default-deny ufw or firewalld firewall, picked per host, that opens SSH before it turns on.
-- [fail2ban](/circuits/fail2ban): Bans addresses that keep failing SSH logins, through nftables, with room for jails of your own.
-- [Automatic updates](/circuits/auto-updates): Turns on automatic package updates with unattended-upgrades or dnf-automatic, with security-only updates and a reboot window.
-- [OpenSCAP](/circuits/openscap): OpenSCAP scans against CIS, STIG and other SCAP Security Guide profiles on a timer, with HTML reports and opt-in remediation.
-- [auditd](/circuits/auditd): Installs auditd and loads rules: presets like PCI DSS or the STIG, your own watches, and optional immutability
-- [Trivy](/circuits/trivy): Scan hosts for known vulnerabilities with a pinned Trivy on a systemd timer, read-only, with reports on the host.
-
 ## Source
 
 - Repository: [conn3xorg/circuit-trufflehog](https://github.com/conn3xorg/circuit-trufflehog). This page covers [v0.3.0](https://github.com/conn3xorg/circuit-trufflehog/tree/v0.3.0); the repository's [tags](https://github.com/conn3xorg/circuit-trufflehog/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-trufflehog/tree/v0.3.0/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-trufflehog/blob/v0.3.0/main.circuit.hcl) call [`package`](/modules/package) (1 step), [`download`](/modules/download) (1 step), [`archive`](/modules/archive) (1 step), [`link`](/modules/link) (1 step), [`directory`](/modules/directory) (2 steps), [`file`](/modules/file) (3 steps), [`command`](/modules/command) (1 step), [`service_action`](/modules/service_action) (2 steps) and [`timer`](/modules/timer) (1 step).
+- Distributions in CI: at v0.3.0, [CI](https://github.com/conn3xorg/circuit-trufflehog/blob/v0.3.0/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 3 tagged versions since 5 November 2026; newest first: v0.3.0 on 27 November 2026, v0.2.0 on 23 November 2026 and v0.1.0 on 5 November 2026.
+- Related circuits: [Baseline](/circuits/baseline), [Hardening](/circuits/hardening), [Firewall](/circuits/firewall), [fail2ban](/circuits/fail2ban), [Automatic updates](/circuits/auto-updates), [OpenSCAP](/circuits/openscap), [auditd](/circuits/auditd), [Trivy](/circuits/trivy), [CISO Assistant](/circuits/ciso-assistant), [ZAP](/circuits/zap), [checkov](/circuits/checkov), [cosign](/circuits/cosign), [in-toto](/circuits/in-toto).

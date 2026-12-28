@@ -164,49 +164,11 @@ On an Ubuntu 24.04 droplet and a Rocky Linux 10 droplet with SELinux enforcing, 
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-cassandra/blob/v0.3.2/LICENSE). Apache Cassandra is Apache-2.0, and Temurin is GPL-2.0 with the Classpath Exception.
 
-## Distributions in CI
-
-At v0.3.2, [CI](https://github.com/conn3xorg/circuit-cassandra/blob/v0.3.2/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
-
-## Modules it uses
-
-The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-cassandra/blob/v0.3.2/main.circuit.hcl) at v0.3.2 call 10 Conn3x modules:
-
-- [`package`](/modules/package), in 4 steps: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
-- [`repository`](/modules/repository), in 1 step: A package repository and its signing key: a .repo file for dnf or zypper, or a .sources file for apt, which then refreshes its package lists.
-- [`user`](/modules/user), in 1 step: A local user account.
-- [`directory`](/modules/directory), in 4 steps: A directory, created with its parents.
-- [`download`](/modules/download), in 1 step: A file downloaded on the host and kept only if its SHA-256 matches.
-- [`command`](/modules/command), in 3 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
-- [`link`](/modules/link), in 1 step: A symbolic link.
-- [`file`](/modules/file), in 5 steps: A regular file on a host: its content, mode and ownership.
-- [`service_action`](/modules/service_action), in 1 step: Restarts, reloads, starts or stops a systemd unit when its triggers change.
-- [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
-
-## Versions
-
-7 tagged versions since 5 November 2026, newest first.
-
-- [v0.3.2](https://github.com/conn3xorg/circuit-cassandra/tree/v0.3.2), 11 December 2026
-- [v0.3.1](https://github.com/conn3xorg/circuit-cassandra/tree/v0.3.1), 11 December 2026
-- [v0.3.0](https://github.com/conn3xorg/circuit-cassandra/tree/v0.3.0), 23 November 2026
-- [v0.2.1](https://github.com/conn3xorg/circuit-cassandra/tree/v0.2.1), 6 November 2026
-- [v0.2.0](https://github.com/conn3xorg/circuit-cassandra/tree/v0.2.0), 5 November 2026
-- [v0.1.1](https://github.com/conn3xorg/circuit-cassandra/tree/v0.1.1), 5 November 2026
-- [v0.1.0](https://github.com/conn3xorg/circuit-cassandra/tree/v0.1.0), 5 November 2026
-
-## Related circuits
-
-- [PostgreSQL](/circuits/postgres): Installs PostgreSQL with your settings, access rules, users and databases, and keeps passwords out of state.
-- [MariaDB](/circuits/mariadb): MariaDB from your distribution with users, databases and grants, locked down the way mysql_secure_installation would.
-- [MySQL](/circuits/mysql): MySQL 9.7 or 8.4 LTS from repo.mysql.com, with my.cnf settings, databases, users and grants. Passwords never reach state.
-- [SQL Server](/circuits/mssql): SQL Server 2025 from Microsoft's repos on Ubuntu 22.04/24.04 and EL 9/10, x86-64. Free editions by default, sa password never in state.
-- [CouchDB](/circuits/couchdb): Apache CouchDB single node from Apache's repos: admin password kept out of state, CORS, and a preset for Obsidian's LiveSync plugin
-- [Valkey](/circuits/valkey): Valkey, the open Redis fork, from your distribution with a write-only password, memory limits and RDB or AOF persistence.
-- [OpenSearch](/circuits/opensearch): Self-hosted single-node OpenSearch 3.x from the official repositories, with the security plugin on and your own TLS certificates.
-- [SQLite](/circuits/sqlite): The sqlite3 command line tool from your distribution's packages, with optional empty databases created with an owner and mode.
-
 ## Source
 
 - Repository: [conn3xorg/circuit-cassandra](https://github.com/conn3xorg/circuit-cassandra). This page covers [v0.3.2](https://github.com/conn3xorg/circuit-cassandra/tree/v0.3.2); the repository's [tags](https://github.com/conn3xorg/circuit-cassandra/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-cassandra/tree/v0.3.2/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-cassandra/blob/v0.3.2/main.circuit.hcl) call [`package`](/modules/package) (4 steps), [`repository`](/modules/repository) (1 step), [`user`](/modules/user) (1 step), [`directory`](/modules/directory) (4 steps), [`download`](/modules/download) (1 step), [`command`](/modules/command) (3 steps), [`link`](/modules/link) (1 step), [`file`](/modules/file) (5 steps), [`service_action`](/modules/service_action) (1 step) and [`service`](/modules/service) (1 step).
+- Distributions in CI: at v0.3.2, [CI](https://github.com/conn3xorg/circuit-cassandra/blob/v0.3.2/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 7 tagged versions since 5 November 2026; the latest 3 are v0.3.2 on 11 December 2026, v0.3.1 on 11 December 2026 and v0.3.0 on 23 November 2026.
+- Related circuits: [PostgreSQL](/circuits/postgres), [MariaDB](/circuits/mariadb), [MySQL](/circuits/mysql), [SQL Server](/circuits/mssql), [CouchDB](/circuits/couchdb), [Valkey](/circuits/valkey), [OpenSearch](/circuits/opensearch), [SQLite](/circuits/sqlite), [Oracle AI Database Free](/circuits/oracle-free), [InfluxDB 3 Core](/circuits/influxdb).

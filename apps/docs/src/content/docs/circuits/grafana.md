@@ -148,49 +148,11 @@ On an Ubuntu 24.04 droplet and a Rocky Linux 10 droplet with SELinux enforcing, 
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-grafana/blob/v0.3.3/LICENSE). Grafana itself is AGPL-3.0.
 
-## Distributions in CI
-
-At v0.3.3, [CI](https://github.com/conn3xorg/circuit-grafana/blob/v0.3.3/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
-
-## Modules it uses
-
-The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-grafana/blob/v0.3.3/main.circuit.hcl) at v0.3.3 call 7 Conn3x modules:
-
-- [`repository`](/modules/repository), in 1 step: A package repository and its signing key: a .repo file for dnf or zypper, or a .sources file for apt, which then refreshes its package lists.
-- [`package`](/modules/package), in 2 steps: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
-- [`command`](/modules/command), in 4 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
-- [`directory`](/modules/directory), in 2 steps: A directory, created with its parents.
-- [`file`](/modules/file), in 5 steps: A regular file on a host: its content, mode and ownership.
-- [`service_action`](/modules/service_action), in 2 steps: Restarts, reloads, starts or stops a systemd unit when its triggers change.
-- [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
-
-## Versions
-
-10 tagged versions since 29 October 2026, newest first.
-
-- [v0.3.3](https://github.com/conn3xorg/circuit-grafana/tree/v0.3.3), 21 December 2026
-- [v0.3.2](https://github.com/conn3xorg/circuit-grafana/tree/v0.3.2), 11 December 2026
-- [v0.3.1](https://github.com/conn3xorg/circuit-grafana/tree/v0.3.1), 11 December 2026
-- [v0.3.0](https://github.com/conn3xorg/circuit-grafana/tree/v0.3.0), 28 November 2026
-- [v0.2.2](https://github.com/conn3xorg/circuit-grafana/tree/v0.2.2), 26 November 2026
-- [v0.2.1](https://github.com/conn3xorg/circuit-grafana/tree/v0.2.1), 26 November 2026
-- [v0.2.0](https://github.com/conn3xorg/circuit-grafana/tree/v0.2.0), 5 November 2026
-- [v0.1.2](https://github.com/conn3xorg/circuit-grafana/tree/v0.1.2), 5 November 2026
-- [v0.1.1](https://github.com/conn3xorg/circuit-grafana/tree/v0.1.1), 2 November 2026
-- [v0.1.0](https://github.com/conn3xorg/circuit-grafana/tree/v0.1.0), 29 October 2026
-
-## Related circuits
-
-- [Firewall](/circuits/firewall): A default-deny ufw or firewalld firewall, picked per host, that opens SSH before it turns on.
-- [Caddy](/circuits/caddy): Runs Caddy as a web server or reverse proxy, with the Caddyfile built from a map of sites and checked before it goes live.
-- [node_exporter](/circuits/node-exporter): Runs Prometheus node_exporter at a pinned, checksummed version as its own system user.
-- [Prometheus](/circuits/prometheus): Prometheus from the official release, scraping the targets you list, with each config checked by promtool and reloaded in place.
-- [Monitoring stack](/circuits/monitoring): Prometheus, Grafana and cAdvisor as one Compose stack, scraping the targets you give it.
-- [Netdata](/circuits/netdata): Installs the Netdata Agent from Netdata's own repo: per-second metrics, telemetry off, localhost-only, optional parent/child streaming.
-- [OpenTelemetry Collector](/circuits/otelcol): OpenTelemetry Collector from the official packages: host metrics, journald and OTLP out, with configs validated before they go live
-- [Zabbix](/circuits/zabbix): Zabbix 7.0 LTS server, frontend and agent 2 from Zabbix's repos, with PostgreSQL, API-set Admin password and optional per-agent PSK.
-
 ## Source
 
 - Repository: [conn3xorg/circuit-grafana](https://github.com/conn3xorg/circuit-grafana). This page covers [v0.3.3](https://github.com/conn3xorg/circuit-grafana/tree/v0.3.3); the repository's [tags](https://github.com/conn3xorg/circuit-grafana/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-grafana/tree/v0.3.3/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-grafana/blob/v0.3.3/main.circuit.hcl) call [`repository`](/modules/repository) (1 step), [`package`](/modules/package) (2 steps), [`command`](/modules/command) (4 steps), [`directory`](/modules/directory) (2 steps), [`file`](/modules/file) (5 steps), [`service_action`](/modules/service_action) (2 steps) and [`service`](/modules/service) (1 step).
+- Distributions in CI: at v0.3.3, [CI](https://github.com/conn3xorg/circuit-grafana/blob/v0.3.3/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 10 tagged versions since 29 October 2026; the latest 3 are v0.3.3 on 21 December 2026, v0.3.2 on 11 December 2026 and v0.3.1 on 11 December 2026.
+- Related circuits: [Firewall](/circuits/firewall), [Caddy](/circuits/caddy), [node_exporter](/circuits/node-exporter), [Prometheus](/circuits/prometheus), [Monitoring stack](/circuits/monitoring), [Netdata](/circuits/netdata), [OpenTelemetry Collector](/circuits/otelcol), [Zabbix](/circuits/zabbix), [Nagios Core](/circuits/nagios), [Uptime Kuma](/circuits/uptimekuma).

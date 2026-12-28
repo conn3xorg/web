@@ -163,46 +163,11 @@ The same checks passed on Ubuntu 24.04 and Rocky Linux 10 droplets, on amd64, wi
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-nagios/blob/v0.2.1/LICENSE). Nagios Core itself is GPL-2.0.
 
-## Distributions in CI
-
-At v0.2.1, [CI](https://github.com/conn3xorg/circuit-nagios/blob/v0.2.1/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
-
-## Modules it uses
-
-The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-nagios/blob/v0.2.1/main.circuit.hcl) at v0.2.1 call 9 Conn3x modules:
-
-- [`package`](/modules/package), in 5 steps: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
-- [`command`](/modules/command), in 8 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
-- [`group`](/modules/group), in 1 step: A local group.
-- [`user`](/modules/user), in 1 step: A local user account.
-- [`download`](/modules/download), in 1 step: A file downloaded on the host and kept only if its SHA-256 matches.
-- [`service`](/modules/service), in 3 steps: A systemd unit: whether it runs, and whether it starts at boot.
-- [`file`](/modules/file), in 3 steps: A regular file on a host: its content, mode and ownership.
-- [`line`](/modules/line), in 4 steps: Part of a text file: a line that should, or should not, be there.
-- [`directory`](/modules/directory), in 1 step: A directory, created with its parents.
-
-## Versions
-
-5 tagged versions since 31 October 2026, newest first.
-
-- [v0.2.1](https://github.com/conn3xorg/circuit-nagios/tree/v0.2.1), 5 November 2026
-- [v0.2.0](https://github.com/conn3xorg/circuit-nagios/tree/v0.2.0), 4 November 2026
-- [v0.1.2](https://github.com/conn3xorg/circuit-nagios/tree/v0.1.2), 2 November 2026
-- [v0.1.1](https://github.com/conn3xorg/circuit-nagios/tree/v0.1.1), 1 November 2026
-- [v0.1.0](https://github.com/conn3xorg/circuit-nagios/tree/v0.1.0), 31 October 2026
-
-## Related circuits
-
-- [Caddy](/circuits/caddy): Runs Caddy as a web server or reverse proxy, with the Caddyfile built from a map of sites and checked before it goes live.
-- [node_exporter](/circuits/node-exporter): Runs Prometheus node_exporter at a pinned, checksummed version as its own system user.
-- [Prometheus](/circuits/prometheus): Prometheus from the official release, scraping the targets you list, with each config checked by promtool and reloaded in place.
-- [Grafana](/circuits/grafana): Grafana OSS from Grafana Labs' repositories, with an admin password that stays applied and your datasources and dashboards provisioned.
-- [Monitoring stack](/circuits/monitoring): Prometheus, Grafana and cAdvisor as one Compose stack, scraping the targets you give it.
-- [Netdata](/circuits/netdata): Installs the Netdata Agent from Netdata's own repo: per-second metrics, telemetry off, localhost-only, optional parent/child streaming.
-- [OpenTelemetry Collector](/circuits/otelcol): OpenTelemetry Collector from the official packages: host metrics, journald and OTLP out, with configs validated before they go live
-- [Zabbix](/circuits/zabbix): Zabbix 7.0 LTS server, frontend and agent 2 from Zabbix's repos, with PostgreSQL, API-set Admin password and optional per-agent PSK.
-
 ## Source
 
 - Repository: [conn3xorg/circuit-nagios](https://github.com/conn3xorg/circuit-nagios). This page covers [v0.2.1](https://github.com/conn3xorg/circuit-nagios/tree/v0.2.1); the repository's [tags](https://github.com/conn3xorg/circuit-nagios/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-nagios/tree/v0.2.1/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-nagios/blob/v0.2.1/main.circuit.hcl) call [`package`](/modules/package) (5 steps), [`command`](/modules/command) (8 steps), [`group`](/modules/group) (1 step), [`user`](/modules/user) (1 step), [`download`](/modules/download) (1 step), [`service`](/modules/service) (3 steps), [`file`](/modules/file) (3 steps), [`line`](/modules/line) (4 steps) and [`directory`](/modules/directory) (1 step).
+- Distributions in CI: at v0.2.1, [CI](https://github.com/conn3xorg/circuit-nagios/blob/v0.2.1/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 5 tagged versions since 31 October 2026; the latest 3 are v0.2.1 on 5 November 2026, v0.2.0 on 4 November 2026 and v0.1.2 on 2 November 2026.
+- Related circuits: [Caddy](/circuits/caddy), [node_exporter](/circuits/node-exporter), [Prometheus](/circuits/prometheus), [Grafana](/circuits/grafana), [Monitoring stack](/circuits/monitoring), [Netdata](/circuits/netdata), [OpenTelemetry Collector](/circuits/otelcol), [Zabbix](/circuits/zabbix), [Uptime Kuma](/circuits/uptimekuma).

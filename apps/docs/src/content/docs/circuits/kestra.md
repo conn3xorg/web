@@ -193,40 +193,11 @@ MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-kestra/blob/v0.2.0/L
 
 Kestra's open-source edition is under the Apache License 2.0.
 
-## Distributions in CI
-
-At v0.2.0, [CI](https://github.com/conn3xorg/circuit-kestra/blob/v0.2.0/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
-
-## Modules it uses
-
-The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-kestra/blob/v0.2.0/main.circuit.hcl) at v0.2.0 call 5 Conn3x modules:
-
-- [`package`](/modules/package), in 1 step: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
-- [`command`](/modules/command), in 2 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
-- [`directory`](/modules/directory), in 4 steps: A directory, created with its parents.
-- [`file`](/modules/file), in 1 step: A regular file on a host: its content, mode and ownership.
-- [`service_action`](/modules/service_action), in 1 step: Restarts, reloads, starts or stops a systemd unit when its triggers change.
-
-## Versions
-
-3 tagged versions since 5 November 2026, newest first.
-
-- [v0.2.0](https://github.com/conn3xorg/circuit-kestra/tree/v0.2.0), 27 November 2026
-- [v0.1.1](https://github.com/conn3xorg/circuit-kestra/tree/v0.1.1), 24 November 2026
-- [v0.1.0](https://github.com/conn3xorg/circuit-kestra/tree/v0.1.0), 5 November 2026
-
-## Related circuits
-
-- [Caddy](/circuits/caddy): Runs Caddy as a web server or reverse proxy, with the Caddyfile built from a map of sites and checked before it goes live.
-- [Podman](/circuits/podman): Installs Podman and runs your containers as systemd services through Quadlet, with secrets kept in a root-only file.
-- [restic](/circuits/restic): Scheduled, encrypted backups with restic to SFTP, S3, rest-server or a local path, with retention and repository checks.
-- [Conn3x web UI](/circuits/conn3x-ui): Runs the Conn3x web UI from pinned, checksummed releases under a locked-down systemd unit, with its credentials key made on the host.
-- [Proxmox VE](/circuits/proxmox): Turns a Debian 13 host into a Proxmox VE 9 node, following Proxmox's own install guide, reboot included.
-- [Forgejo](/circuits/forgejo): Your own Git forge: Forgejo from its signed release, on SQLite or PostgreSQL, with an admin user and git over your host's SSH.
-- [GitLab CE](/circuits/gitlab): Single-node GitLab CE from GitLab's official packages: pinned release, write-only root password, reconfigure only when gitlab.rb changes.
-- [Cockpit](/circuits/cockpit): Cockpit, the web console for Linux servers, with your port, extra pages, TLS certificate and root login off.
-
 ## Source
 
 - Repository: [conn3xorg/circuit-kestra](https://github.com/conn3xorg/circuit-kestra). This page covers [v0.2.0](https://github.com/conn3xorg/circuit-kestra/tree/v0.2.0); the repository's [tags](https://github.com/conn3xorg/circuit-kestra/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-kestra/tree/v0.2.0/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-kestra/blob/v0.2.0/main.circuit.hcl) call [`package`](/modules/package) (1 step), [`command`](/modules/command) (2 steps), [`directory`](/modules/directory) (4 steps), [`file`](/modules/file) (1 step) and [`service_action`](/modules/service_action) (1 step).
+- Distributions in CI: at v0.2.0, [CI](https://github.com/conn3xorg/circuit-kestra/blob/v0.2.0/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 3 tagged versions since 5 November 2026; newest first: v0.2.0 on 27 November 2026, v0.1.1 on 24 November 2026 and v0.1.0 on 5 November 2026.
+- Related circuits: [Caddy](/circuits/caddy), [Podman](/circuits/podman), [restic](/circuits/restic), [Conn3x web UI](/circuits/conn3x-ui), [Proxmox VE](/circuits/proxmox), [Forgejo](/circuits/forgejo), [GitLab CE](/circuits/gitlab), [Cockpit](/circuits/cockpit), [n8n](/circuits/n8n), [Fleet](/circuits/fleet), [Homepage](/circuits/homepage), [Home Assistant](/circuits/homeassistant), [Lempa homelab](/circuits/lempa-homelab), [Mini homelab](/circuits/mini-homelab).

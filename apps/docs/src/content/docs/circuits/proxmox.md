@@ -135,44 +135,11 @@ On each fresh droplet a single apply installed Proxmox VE 9.2 (`pveversion` prin
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-proxmox/blob/v0.1.2/LICENSE). Proxmox VE itself is AGPL-3.0.
 
-## Distributions in CI
-
-At v0.1.2, [CI](https://github.com/conn3xorg/circuit-proxmox/blob/v0.1.2/.github/workflows/ci.yml) applies this circuit on Debian 13.
-
-## Modules it uses
-
-The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-proxmox/blob/v0.1.2/main.circuit.hcl) at v0.1.2 call 9 Conn3x modules:
-
-- [`command`](/modules/command), in 6 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
-- [`hostname`](/modules/hostname), in 1 step: The host's name, set now and across reboots. On cloud images, cloud-init may reset it at boot unless preserve_hostname is true.
-- [`line`](/modules/line), in 2 steps: Part of a text file: a line that should, or should not, be there.
-- [`download`](/modules/download), in 1 step: A file downloaded on the host and kept only if its SHA-256 matches.
-- [`file`](/modules/file), in 2 steps: A regular file on a host: its content, mode and ownership.
-- [`package`](/modules/package), in 3 steps: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
-- [`reboot`](/modules/reboot), in 1 step: Reboots the host when created and whenever triggers change, then waits for it to come back. Removing it does nothing.
-- [`service`](/modules/service), in 2 steps: A systemd unit: whether it runs, and whether it starts at boot.
-- [`wait_for`](/modules/wait_for), in 1 step: Waits until a path exists, a TCP port is listening, or a URL answers on the host. Refresh checks again, so a later apply waits again if it stopped.
-
-## Versions
-
-3 tagged versions since 29 October 2026, newest first.
-
-- [v0.1.2](https://github.com/conn3xorg/circuit-proxmox/tree/v0.1.2), 6 November 2026
-- [v0.1.1](https://github.com/conn3xorg/circuit-proxmox/tree/v0.1.1), 5 November 2026
-- [v0.1.0](https://github.com/conn3xorg/circuit-proxmox/tree/v0.1.0), 29 October 2026
-
-## Related circuits
-
-- [Tailscale](/circuits/tailscale): Installs Tailscale from Tailscale's repository and joins your hosts to your tailnet, with subnet routes, exit nodes and Tailscale SSH.
-- [Automatic updates](/circuits/auto-updates): Turns on automatic package updates with unattended-upgrades or dnf-automatic, with security-only updates and a reboot window.
-- [Conn3x web UI](/circuits/conn3x-ui): Runs the Conn3x web UI from pinned, checksummed releases under a locked-down systemd unit, with its credentials key made on the host.
-- [Forgejo](/circuits/forgejo): Your own Git forge: Forgejo from its signed release, on SQLite or PostgreSQL, with an admin user and git over your host's SSH.
-- [GitLab CE](/circuits/gitlab): Single-node GitLab CE from GitLab's official packages: pinned release, write-only root password, reconfigure only when gitlab.rb changes.
-- [Cockpit](/circuits/cockpit): Cockpit, the web console for Linux servers, with your port, extra pages, TLS certificate and root login off.
-- [n8n](/circuits/n8n): Self-hosted n8n workflow automation in Podman: SQLite or PostgreSQL, host-generated encryption key, owner account set up on first apply.
-- [Fleet](/circuits/fleet): Fleet device management on osquery: enrol hosts and ask them live questions, from a pinned, checksum-verified release.
-
 ## Source
 
 - Repository: [conn3xorg/circuit-proxmox](https://github.com/conn3xorg/circuit-proxmox). This page covers [v0.1.2](https://github.com/conn3xorg/circuit-proxmox/tree/v0.1.2); the repository's [tags](https://github.com/conn3xorg/circuit-proxmox/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-proxmox/tree/v0.1.2/examples/local), [examples/lxc](https://github.com/conn3xorg/circuit-proxmox/tree/v0.1.2/examples/lxc), [examples/single-node](https://github.com/conn3xorg/circuit-proxmox/tree/v0.1.2/examples/single-node).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-proxmox/blob/v0.1.2/main.circuit.hcl) call [`command`](/modules/command) (6 steps), [`hostname`](/modules/hostname) (1 step), [`line`](/modules/line) (2 steps), [`download`](/modules/download) (1 step), [`file`](/modules/file) (2 steps), [`package`](/modules/package) (3 steps), [`reboot`](/modules/reboot) (1 step), [`service`](/modules/service) (2 steps) and [`wait_for`](/modules/wait_for) (1 step).
+- Distributions in CI: at v0.1.2, [CI](https://github.com/conn3xorg/circuit-proxmox/blob/v0.1.2/.github/workflows/ci.yml) applies this circuit on Debian 13.
+- Versions: 3 tagged versions since 29 October 2026; newest first: v0.1.2 on 6 November 2026, v0.1.1 on 5 November 2026 and v0.1.0 on 29 October 2026.
+- Related circuits: [Tailscale](/circuits/tailscale), [Automatic updates](/circuits/auto-updates), [Conn3x web UI](/circuits/conn3x-ui), [Forgejo](/circuits/forgejo), [GitLab CE](/circuits/gitlab), [Cockpit](/circuits/cockpit), [n8n](/circuits/n8n), [Fleet](/circuits/fleet), [Homepage](/circuits/homepage), [Home Assistant](/circuits/homeassistant), [Kestra](/circuits/kestra), [Lempa homelab](/circuits/lempa-homelab), [Mini homelab](/circuits/mini-homelab).

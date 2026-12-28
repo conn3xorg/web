@@ -4,28 +4,32 @@
 
 // A circuit's grade on its docs page, from the same result and rubric as its
 // grade page on conn3x.org, which is noindex: this is where search finds it.
-import AnchorHeading from "@astrojs/starlight/components/AnchorHeading.astro";
+// Kept lean, since the largest circuit page sits near the 2 s budget (web#721):
+// a plain heading, not Starlight's anchor-link wrapper and its SVG, and the
+// checks that don't apply named in one line rather than as rows.
 import { RUBRIC, PASS_MARK, STATE_WORDS } from "../../../site/src/lib/grades.js";
 
 const { g } = Astro.props as { g: any };
 const page = `https://conn3x.org/circuits/${g.name}/grade`;
 const checked = new Date(g.checkedAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 const results = new Map(g.checks.map((c: any) => [c.id, c]));
-const rows = RUBRIC.filter((r) => results.has(r.id)).map((r) => ({ ...(results.get(r.id) as any), title: r.title }));
+const all = RUBRIC.filter((r) => results.has(r.id)).map((r) => ({ ...(results.get(r.id) as any), title: r.title }));
+const rows = all.filter((c) => c.state !== "na");
+const na = all.filter((c) => c.state === "na").map((c) => c.title);
 const blocker = RUBRIC.filter((r) => g.gateFailed?.includes(r.id)).map((r) => r.title);
 ---
-<AnchorHeading level="2" id="grade">Grade</AnchorHeading>
+<h2 id="grade">Grade</h2>
 <p>
-  {g.name} has a grade of {g.grade}: {g.score}% of the points that apply, read from{" "}
+  Grade {g.grade}, with {g.score}% of the points that apply, read from{" "}
   <a href={`https://github.com/${g.repo}/tree/${g.tag}`}>{g.tag}</a> on {checked}.
   {g.passing
     ? " That's a pass."
     : blocker.length
-      ? ` That's not a pass, and no score could make it one until this changes: ${blocker.join("; ")}.`
-      : ` That's not a pass: it takes ${PASS_MARK}%.`}{" "}
-  Every point comes from a CI file, a workflow run or a signature that a script read, never from the README.
-  A grade says what we checked, not that the circuit is safe: <a href="/reference/circuit-grades">how grades work</a>{" "}
-  lists what each check reads, and <a href={page}>the grade page</a> has the badge.
+      ? ` Not a pass until this changes: ${blocker.join("; ")}.`
+      : ` Not a pass: that takes ${PASS_MARK}%.`}{" "}
+  Points come from CI files, workflow runs and signatures, never the README, and a grade isn't a safety
+  guarantee. <a href="/reference/circuit-grades">How grades work</a> says what each check reads, and{" "}
+  <a href={page}>the grade page</a> has the badge.
 </p>
 <table>
   <thead>
@@ -36,9 +40,10 @@ const blocker = RUBRIC.filter((r) => g.gateFailed?.includes(r.id)).map((r) => r.
       <tr>
         <th scope="row">{c.title}{c.gate && " (must pass)"}</th>
         <td>{STATE_WORDS[c.state as keyof typeof STATE_WORDS]}</td>
-        <td>{c.state === "na" || c.state === "held" ? "–" : `${c.points} of ${c.max}`}</td>
+        <td>{c.state === "held" ? "–" : `${c.points} of ${c.max}`}</td>
         <td>{c.state === "held" ? "Not published yet, for any circuit, and not in the score." : c.detail}</td>
       </tr>
     ))}
   </tbody>
 </table>
+{na.length > 0 && <p>Checks that don't apply to this circuit: {na.join(", ")}.</p>}

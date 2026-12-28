@@ -147,46 +147,11 @@ Fedora 45 ran in a container only, as DigitalOcean has no image of it. Neither a
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-containerd/blob/v0.1.7/LICENSE). containerd, runc and the CNI plugins are under the Apache License 2.0, and `files/containerd.service` is copied from containerd unchanged.
 
-## Distributions in CI
-
-At v0.1.7, [CI](https://github.com/conn3xorg/circuit-containerd/blob/v0.1.7/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
-
-## Modules it uses
-
-The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-containerd/blob/v0.1.7/main.circuit.hcl) at v0.1.7 call 6 Conn3x modules:
-
-- [`command`](/modules/command), in 4 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
-- [`package`](/modules/package), in 1 step: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
-- [`download`](/modules/download), in 3 steps: A file downloaded on the host and kept only if its SHA-256 matches.
-- [`directory`](/modules/directory), in 2 steps: A directory, created with its parents.
-- [`file`](/modules/file), in 2 steps: A regular file on a host: its content, mode and ownership.
-- [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
-
-## Versions
-
-8 tagged versions since 31 October 2026, newest first.
-
-- [v0.1.7](https://github.com/conn3xorg/circuit-containerd/tree/v0.1.7), 26 December 2026
-- [v0.1.6](https://github.com/conn3xorg/circuit-containerd/tree/v0.1.6), 20 December 2026
-- [v0.1.5](https://github.com/conn3xorg/circuit-containerd/tree/v0.1.5), 2 December 2026
-- [v0.1.4](https://github.com/conn3xorg/circuit-containerd/tree/v0.1.4), 24 November 2026
-- [v0.1.3](https://github.com/conn3xorg/circuit-containerd/tree/v0.1.3), 20 November 2026
-- [v0.1.2](https://github.com/conn3xorg/circuit-containerd/tree/v0.1.2), 6 November 2026
-- [v0.1.1](https://github.com/conn3xorg/circuit-containerd/tree/v0.1.1), 5 November 2026
-- [v0.1.0](https://github.com/conn3xorg/circuit-containerd/tree/v0.1.0), 31 October 2026
-
-## Related circuits
-
-- [Docker](/circuits/docker): Installs Docker Engine from Docker's repository and runs your Compose stacks from files in your configuration.
-- [kubeadm](/circuits/kubeadm): An upstream Kubernetes cluster with kubeadm: containerd, pkgs.k8s.io, HA control planes and a pod network.
-- [Podman](/circuits/podman): Installs Podman and runs your containers as systemd services through Quadlet, with secrets kept in a root-only file.
-- [k3s](/circuits/k3s): A k3s Kubernetes cluster from servers and agents, with embedded etcd for HA and Raspberry Pi OS support.
-- [MicroShift](/circuits/microshift): Turns one Rocky Linux 10 box into a single-node MicroShift cluster, with every unsigned package pinned by checksum.
-- [Rancher](/circuits/rancher): Install Rancher Manager on a k3s cluster with Helm and cert-manager, at pinned versions, with the bootstrap password kept out of state.
-- [Nomad](/circuits/nomad): A HashiCorp Nomad cluster from a pinned release, with an odd server count, gossip encryption and ACLs on, and no secrets in state.
-- [Helm](/circuits/helm): A pinned, checksum-verified Helm, with optional chart releases kept as you configured them.
-
 ## Source
 
 - Repository: [conn3xorg/circuit-containerd](https://github.com/conn3xorg/circuit-containerd). This page covers [v0.1.7](https://github.com/conn3xorg/circuit-containerd/tree/v0.1.7); the repository's [tags](https://github.com/conn3xorg/circuit-containerd/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-containerd/tree/v0.1.7/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-containerd/blob/v0.1.7/main.circuit.hcl) call [`command`](/modules/command) (4 steps), [`package`](/modules/package) (1 step), [`download`](/modules/download) (3 steps), [`directory`](/modules/directory) (2 steps), [`file`](/modules/file) (2 steps) and [`service`](/modules/service) (1 step).
+- Distributions in CI: at v0.1.7, [CI](https://github.com/conn3xorg/circuit-containerd/blob/v0.1.7/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 8 tagged versions since 31 October 2026; the latest 3 are v0.1.7 on 26 December 2026, v0.1.6 on 20 December 2026 and v0.1.5 on 2 December 2026.
+- Related circuits: [Docker](/circuits/docker), [kubeadm](/circuits/kubeadm), [Podman](/circuits/podman), [k3s](/circuits/k3s), [MicroShift](/circuits/microshift), [Rancher](/circuits/rancher), [Nomad](/circuits/nomad), [Helm](/circuits/helm), [Istio](/circuits/istio), [Flux](/circuits/flux), [Dockge](/circuits/dockge), [Portainer CE](/circuits/portainer).

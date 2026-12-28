@@ -161,47 +161,11 @@ On an Ubuntu 24.04 droplet and a Rocky Linux 10 droplet with SELinux enforcing, 
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-jellyfin/blob/v0.3.2/LICENSE). Jellyfin itself is GPL-2.0.
 
-## Distributions in CI
-
-At v0.3.2, [CI](https://github.com/conn3xorg/circuit-jellyfin/blob/v0.3.2/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
-
-## Modules it uses
-
-The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-jellyfin/blob/v0.3.2/main.circuit.hcl) at v0.3.2 call 8 Conn3x modules:
-
-- [`repository`](/modules/repository), in 1 step: A package repository and its signing key: a .repo file for dnf or zypper, or a .sources file for apt, which then refreshes its package lists.
-- [`package`](/modules/package), in 4 steps: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
-- [`directory`](/modules/directory), in 5 steps: A directory, created with its parents.
-- [`file`](/modules/file), in 3 steps: A regular file on a host: its content, mode and ownership.
-- [`command`](/modules/command), in 8 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
-- [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
-- [`user`](/modules/user), in 1 step: A local user account.
-- [`service_action`](/modules/service_action), in 2 steps: Restarts, reloads, starts or stops a systemd unit when its triggers change.
-
-## Versions
-
-9 tagged versions since 29 October 2026, newest first.
-
-- [v0.3.2](https://github.com/conn3xorg/circuit-jellyfin/tree/v0.3.2), 11 December 2026
-- [v0.3.1](https://github.com/conn3xorg/circuit-jellyfin/tree/v0.3.1), 11 December 2026
-- [v0.3.0](https://github.com/conn3xorg/circuit-jellyfin/tree/v0.3.0), 23 November 2026
-- [v0.2.0](https://github.com/conn3xorg/circuit-jellyfin/tree/v0.2.0), 5 November 2026
-- [v0.1.4](https://github.com/conn3xorg/circuit-jellyfin/tree/v0.1.4), 5 November 2026
-- [v0.1.3](https://github.com/conn3xorg/circuit-jellyfin/tree/v0.1.3), 2 November 2026
-- [v0.1.2](https://github.com/conn3xorg/circuit-jellyfin/tree/v0.1.2), 2 November 2026
-- [v0.1.1](https://github.com/conn3xorg/circuit-jellyfin/tree/v0.1.1), 1 November 2026
-- [v0.1.0](https://github.com/conn3xorg/circuit-jellyfin/tree/v0.1.0), 29 October 2026
-
-## Related circuits
-
-- [Samba](/circuits/samba): Samba file shares with per-user passwords kept out of state, SMB2 minimum, NetBIOS off and SELinux labels.
-- [NFS](/circuits/nfs): Share folders over NFSv4 from the kernel NFS server, with each export checked by exportfs and v3 off unless you want it.
-- [Firewall](/circuits/firewall): A default-deny ufw or firewalld firewall, picked per host, that opens SSH before it turns on.
-- [Podman](/circuits/podman): Installs Podman and runs your containers as systemd services through Quadlet, with secrets kept in a root-only file.
-- [Caddy](/circuits/caddy): Runs Caddy as a web server or reverse proxy, with the Caddyfile built from a map of sites and checked before it goes live.
-- [Matrix Synapse](/circuits/matrix): Synapse Matrix homeserver under Podman, behind your reverse proxy, with host-generated secrets and SQLite or Postgres.
-
 ## Source
 
 - Repository: [conn3xorg/circuit-jellyfin](https://github.com/conn3xorg/circuit-jellyfin). This page covers [v0.3.2](https://github.com/conn3xorg/circuit-jellyfin/tree/v0.3.2); the repository's [tags](https://github.com/conn3xorg/circuit-jellyfin/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-jellyfin/tree/v0.3.2/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-jellyfin/blob/v0.3.2/main.circuit.hcl) call [`repository`](/modules/repository) (1 step), [`package`](/modules/package) (4 steps), [`directory`](/modules/directory) (5 steps), [`file`](/modules/file) (3 steps), [`command`](/modules/command) (8 steps), [`service`](/modules/service) (1 step), [`user`](/modules/user) (1 step) and [`service_action`](/modules/service_action) (2 steps).
+- Distributions in CI: at v0.3.2, [CI](https://github.com/conn3xorg/circuit-jellyfin/blob/v0.3.2/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 9 tagged versions since 29 October 2026; the latest 3 are v0.3.2 on 11 December 2026, v0.3.1 on 11 December 2026 and v0.3.0 on 23 November 2026.
+- Related circuits: [Samba](/circuits/samba), [NFS](/circuits/nfs), [Firewall](/circuits/firewall), [Podman](/circuits/podman), [Caddy](/circuits/caddy), [Matrix Synapse](/circuits/matrix).

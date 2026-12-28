@@ -153,42 +153,11 @@ Over the internet, an Ubuntu 24.04 droplet and a Rocky Linux 10 droplet, SELinux
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-wireguard/blob/v0.2.4/LICENSE). WireGuard is a registered trademark of Jason A. Donenfeld; wireguard-tools is GPL-2.0.
 
-## Distributions in CI
-
-At v0.2.4, [CI](https://github.com/conn3xorg/circuit-wireguard/blob/v0.2.4/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
-
-## Modules it uses
-
-The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-wireguard/blob/v0.2.4/main.circuit.hcl) at v0.2.4 call 6 Conn3x modules:
-
-- [`package`](/modules/package), in 2 steps: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
-- [`directory`](/modules/directory), in 1 step: A directory, created with its parents.
-- [`command`](/modules/command), in 1 step: A shell command, for what no module covers yet. Guards say when it has already done its job.
-- [`file`](/modules/file), in 1 step: A regular file on a host: its content, mode and ownership.
-- [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
-- [`sysctl`](/modules/sysctl), in 1 step: A kernel parameter, set now and kept across reboots in /etc/sysctl.d.
-
-## Versions
-
-7 tagged versions since 29 October 2026, newest first.
-
-- [v0.2.4](https://github.com/conn3xorg/circuit-wireguard/tree/v0.2.4), 11 December 2026
-- [v0.2.3](https://github.com/conn3xorg/circuit-wireguard/tree/v0.2.3), 11 December 2026
-- [v0.2.2](https://github.com/conn3xorg/circuit-wireguard/tree/v0.2.2), 9 November 2026
-- [v0.2.1](https://github.com/conn3xorg/circuit-wireguard/tree/v0.2.1), 6 November 2026
-- [v0.2.0](https://github.com/conn3xorg/circuit-wireguard/tree/v0.2.0), 5 November 2026
-- [v0.1.1](https://github.com/conn3xorg/circuit-wireguard/tree/v0.1.1), 5 November 2026
-- [v0.1.0](https://github.com/conn3xorg/circuit-wireguard/tree/v0.1.0), 29 October 2026
-
-## Related circuits
-
-- [Firewall](/circuits/firewall): A default-deny ufw or firewalld firewall, picked per host, that opens SSH before it turns on.
-- [Tailscale](/circuits/tailscale): Installs Tailscale from Tailscale's repository and joins your hosts to your tailnet, with subnet routes, exit nodes and Tailscale SSH.
-- [keepalived](/circuits/keepalived): A floating IP address shared between hosts with keepalived, moving to a backup within a second when a host or a check fails.
-- [Cloudflare Tunnel](/circuits/cloudflared): Run a Cloudflare Tunnel from a pinned, checksummed cloudflared under systemd, with the token kept out of plan and state.
-- [NetBird](/circuits/netbird): The NetBird client from NetBird's signed repo, joining your hosts to NetBird cloud or your own server.
-
 ## Source
 
 - Repository: [conn3xorg/circuit-wireguard](https://github.com/conn3xorg/circuit-wireguard). This page covers [v0.2.4](https://github.com/conn3xorg/circuit-wireguard/tree/v0.2.4); the repository's [tags](https://github.com/conn3xorg/circuit-wireguard/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-wireguard/tree/v0.2.4/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-wireguard/blob/v0.2.4/main.circuit.hcl) call [`package`](/modules/package) (2 steps), [`directory`](/modules/directory) (1 step), [`command`](/modules/command) (1 step), [`file`](/modules/file) (1 step), [`service`](/modules/service) (1 step) and [`sysctl`](/modules/sysctl) (1 step).
+- Distributions in CI: at v0.2.4, [CI](https://github.com/conn3xorg/circuit-wireguard/blob/v0.2.4/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 7 tagged versions since 29 October 2026; the latest 3 are v0.2.4 on 11 December 2026, v0.2.3 on 11 December 2026 and v0.2.2 on 9 November 2026.
+- Related circuits: [Firewall](/circuits/firewall), [Tailscale](/circuits/tailscale), [keepalived](/circuits/keepalived), [Cloudflare Tunnel](/circuits/cloudflared), [NetBird](/circuits/netbird).

@@ -234,44 +234,11 @@ MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-n8n/blob/v0.1.7/LICE
 
 n8n itself is not open source in the OSI sense. It's [fair-code](https://faircode.io), under n8n's [Sustainable Use License](https://github.com/n8n-io/n8n/blob/master/LICENSE.md): you may use and change it for your own internal business purposes, or for non-commercial or personal use, and running it on your own hosts for your team is exactly that. What it doesn't cover is making n8n a product for others: hosting it for customers to connect their own accounts and build workflows, or charging for a copy. That needs a commercial agreement with n8n. Files with `.ee.` in their names are under the separate n8n Enterprise License. If you're unsure whether your use fits, [n8n's licence page](https://docs.n8n.io/n8n-community-license) has worked examples.
 
-## Distributions in CI
-
-At v0.1.7, [CI](https://github.com/conn3xorg/circuit-n8n/blob/v0.1.7/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
-
-## Modules it uses
-
-The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-n8n/blob/v0.1.7/main.circuit.hcl) at v0.1.7 call 4 Conn3x modules:
-
-- [`directory`](/modules/directory), in 1 step: A directory, created with its parents.
-- [`command`](/modules/command), in 3 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
-- [`wait_for`](/modules/wait_for), in 1 step: Waits until a path exists, a TCP port is listening, or a URL answers on the host. Refresh checks again, so a later apply waits again if it stopped.
-- [`file`](/modules/file), in 2 steps: A regular file on a host: its content, mode and ownership.
-
-## Versions
-
-8 tagged versions since 30 October 2026, newest first.
-
-- [v0.1.7](https://github.com/conn3xorg/circuit-n8n/tree/v0.1.7), 26 December 2026
-- [v0.1.6](https://github.com/conn3xorg/circuit-n8n/tree/v0.1.6), 11 December 2026
-- [v0.1.5](https://github.com/conn3xorg/circuit-n8n/tree/v0.1.5), 26 November 2026
-- [v0.1.4](https://github.com/conn3xorg/circuit-n8n/tree/v0.1.4), 25 November 2026
-- [v0.1.3](https://github.com/conn3xorg/circuit-n8n/tree/v0.1.3), 5 November 2026
-- [v0.1.2](https://github.com/conn3xorg/circuit-n8n/tree/v0.1.2), 2 November 2026
-- [v0.1.1](https://github.com/conn3xorg/circuit-n8n/tree/v0.1.1), 2 November 2026
-- [v0.1.0](https://github.com/conn3xorg/circuit-n8n/tree/v0.1.0), 30 October 2026
-
-## Related circuits
-
-- [PostgreSQL](/circuits/postgres): Installs PostgreSQL with your settings, access rules, users and databases, and keeps passwords out of state.
-- [Caddy](/circuits/caddy): Runs Caddy as a web server or reverse proxy, with the Caddyfile built from a map of sites and checked before it goes live.
-- [Podman](/circuits/podman): Installs Podman and runs your containers as systemd services through Quadlet, with secrets kept in a root-only file.
-- [restic](/circuits/restic): Scheduled, encrypted backups with restic to SFTP, S3, rest-server or a local path, with retention and repository checks.
-- [Conn3x web UI](/circuits/conn3x-ui): Runs the Conn3x web UI from pinned, checksummed releases under a locked-down systemd unit, with its credentials key made on the host.
-- [Proxmox VE](/circuits/proxmox): Turns a Debian 13 host into a Proxmox VE 9 node, following Proxmox's own install guide, reboot included.
-- [Forgejo](/circuits/forgejo): Your own Git forge: Forgejo from its signed release, on SQLite or PostgreSQL, with an admin user and git over your host's SSH.
-- [GitLab CE](/circuits/gitlab): Single-node GitLab CE from GitLab's official packages: pinned release, write-only root password, reconfigure only when gitlab.rb changes.
-
 ## Source
 
 - Repository: [conn3xorg/circuit-n8n](https://github.com/conn3xorg/circuit-n8n). This page covers [v0.1.7](https://github.com/conn3xorg/circuit-n8n/tree/v0.1.7); the repository's [tags](https://github.com/conn3xorg/circuit-n8n/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-n8n/tree/v0.1.7/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-n8n/blob/v0.1.7/main.circuit.hcl) call [`directory`](/modules/directory) (1 step), [`command`](/modules/command) (3 steps), [`wait_for`](/modules/wait_for) (1 step) and [`file`](/modules/file) (2 steps).
+- Distributions in CI: at v0.1.7, [CI](https://github.com/conn3xorg/circuit-n8n/blob/v0.1.7/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 8 tagged versions since 30 October 2026; the latest 3 are v0.1.7 on 26 December 2026, v0.1.6 on 11 December 2026 and v0.1.5 on 26 November 2026.
+- Related circuits: [PostgreSQL](/circuits/postgres), [Caddy](/circuits/caddy), [Podman](/circuits/podman), [restic](/circuits/restic), [Conn3x web UI](/circuits/conn3x-ui), [Proxmox VE](/circuits/proxmox), [Forgejo](/circuits/forgejo), [GitLab CE](/circuits/gitlab), [Cockpit](/circuits/cockpit), [Fleet](/circuits/fleet), [Homepage](/circuits/homepage), [Home Assistant](/circuits/homeassistant), [Kestra](/circuits/kestra), [Lempa homelab](/circuits/lempa-homelab), [Mini homelab](/circuits/mini-homelab).

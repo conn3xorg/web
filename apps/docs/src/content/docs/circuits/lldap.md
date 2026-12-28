@@ -189,45 +189,11 @@ PostgreSQL and MySQL through `database_url` haven't been tried.
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-lldap/blob/v0.2.0/LICENSE). LLDAP itself is GPL-3.0.
 
-## Distributions in CI
-
-At v0.2.0, [CI](https://github.com/conn3xorg/circuit-lldap/blob/v0.2.0/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
-
-## Modules it uses
-
-The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-lldap/blob/v0.2.0/main.circuit.hcl) at v0.2.0 call 9 Conn3x modules:
-
-- [`package`](/modules/package), in 1 step: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
-- [`user`](/modules/user), in 1 step: A local user account.
-- [`directory`](/modules/directory), in 4 steps: A directory, created with its parents.
-- [`download`](/modules/download), in 1 step: A file downloaded on the host and kept only if its SHA-256 matches.
-- [`archive`](/modules/archive), in 1 step: A tar or zip file on the host, unpacked into a directory unless its creates path exists. Removing it leaves the files.
-- [`command`](/modules/command), in 2 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
-- [`file`](/modules/file), in 4 steps: A regular file on a host: its content, mode and ownership.
-- [`service_action`](/modules/service_action), in 1 step: Restarts, reloads, starts or stops a systemd unit when its triggers change.
-- [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
-
-## Versions
-
-4 tagged versions since 29 October 2026, newest first.
-
-- [v0.2.0](https://github.com/conn3xorg/circuit-lldap/tree/v0.2.0), 23 November 2026
-- [v0.1.2](https://github.com/conn3xorg/circuit-lldap/tree/v0.1.2), 6 November 2026
-- [v0.1.1](https://github.com/conn3xorg/circuit-lldap/tree/v0.1.1), 5 November 2026
-- [v0.1.0](https://github.com/conn3xorg/circuit-lldap/tree/v0.1.0), 29 October 2026
-
-## Related circuits
-
-- [Caddy](/circuits/caddy): Runs Caddy as a web server or reverse proxy, with the Caddyfile built from a map of sites and checked before it goes live.
-- [PostgreSQL](/circuits/postgres): Installs PostgreSQL with your settings, access rules, users and databases, and keeps passwords out of state.
-- [MariaDB](/circuits/mariadb): MariaDB from your distribution with users, databases and grants, locked down the way mysql_secure_installation would.
-- [Firewall](/circuits/firewall): A default-deny ufw or firewalld firewall, picked per host, that opens SSH before it turns on.
-- [Users](/circuits/users): Creates users, groups and their SSH keys from one map, with optional passwordless sudo.
-- [Active Directory](/circuits/active-directory): Experimental. An Active Directory domain from roles: a new forest, more DCs, joined members, and OUs, users and groups.
-- [OpenLDAP](/circuits/openldap): OpenLDAP slapd with cn=config set up for you: base DN, schemas, OUs, LDIF entries, TLS, no anonymous binds.
-- [FreeIPA](/circuits/freeipa): FreeIPA server on Rocky or Fedora, with clients on Debian, Ubuntu, Fedora and Rocky. Sets FQDNs, installs unattended, enrols over SSSD.
-
 ## Source
 
 - Repository: [conn3xorg/circuit-lldap](https://github.com/conn3xorg/circuit-lldap). This page covers [v0.2.0](https://github.com/conn3xorg/circuit-lldap/tree/v0.2.0); the repository's [tags](https://github.com/conn3xorg/circuit-lldap/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-lldap/tree/v0.2.0/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-lldap/blob/v0.2.0/main.circuit.hcl) call [`package`](/modules/package) (1 step), [`user`](/modules/user) (1 step), [`directory`](/modules/directory) (4 steps), [`download`](/modules/download) (1 step), [`archive`](/modules/archive) (1 step), [`command`](/modules/command) (2 steps), [`file`](/modules/file) (4 steps), [`service_action`](/modules/service_action) (1 step) and [`service`](/modules/service) (1 step).
+- Distributions in CI: at v0.2.0, [CI](https://github.com/conn3xorg/circuit-lldap/blob/v0.2.0/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 4 tagged versions since 29 October 2026; the latest 3 are v0.2.0 on 23 November 2026, v0.1.2 on 6 November 2026 and v0.1.1 on 5 November 2026.
+- Related circuits: [Caddy](/circuits/caddy), [PostgreSQL](/circuits/postgres), [MariaDB](/circuits/mariadb), [Firewall](/circuits/firewall), [Users](/circuits/users), [Active Directory](/circuits/active-directory), [OpenLDAP](/circuits/openldap), [FreeIPA](/circuits/freeipa), [Keycloak](/circuits/keycloak), [OpenBao](/circuits/openbao), [Infisical](/circuits/infisical), [authentik](/circuits/authentik), [Passbolt CE](/circuits/passbolt), [Teleport](/circuits/teleport).

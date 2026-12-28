@@ -203,38 +203,11 @@ Upgrading from one `openwebui_version` to the next hasn't been tried yet.
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-openwebui/blob/v0.1.2/LICENSE). Open WebUI itself is under its own [Open WebUI License](https://github.com/open-webui/open-webui/blob/main/LICENSE), a BSD-3-Clause license with a branding clause.
 
-## Distributions in CI
-
-At v0.1.2, [CI](https://github.com/conn3xorg/circuit-openwebui/blob/v0.1.2/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
-
-## Modules it uses
-
-The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-openwebui/blob/v0.1.2/main.circuit.hcl) at v0.1.2 call 3 Conn3x modules:
-
-- [`directory`](/modules/directory), in 1 step: A directory, created with its parents.
-- [`command`](/modules/command), in 1 step: A shell command, for what no module covers yet. Guards say when it has already done its job.
-- [`wait_for`](/modules/wait_for), in 1 step: Waits until a path exists, a TCP port is listening, or a URL answers on the host. Refresh checks again, so a later apply waits again if it stopped.
-
-## Versions
-
-3 tagged versions since 30 October 2026, newest first.
-
-- [v0.1.2](https://github.com/conn3xorg/circuit-openwebui/tree/v0.1.2), 17 December 2026
-- [v0.1.1](https://github.com/conn3xorg/circuit-openwebui/tree/v0.1.1), 5 November 2026
-- [v0.1.0](https://github.com/conn3xorg/circuit-openwebui/tree/v0.1.0), 30 October 2026
-
-## Related circuits
-
-- [Ollama](/circuits/ollama): Runs local LLMs with Ollama from the official release, with the models you name pulled and kept.
-- [Caddy](/circuits/caddy): Runs Caddy as a web server or reverse proxy, with the Caddyfile built from a map of sites and checked before it goes live.
-- [PostgreSQL](/circuits/postgres): Installs PostgreSQL with your settings, access rules, users and databases, and keeps passwords out of state.
-- [Podman](/circuits/podman): Installs Podman and runs your containers as systemd services through Quadlet, with secrets kept in a root-only file.
-- [restic](/circuits/restic): Scheduled, encrypted backups with restic to SFTP, S3, rest-server or a local path, with retention and repository checks.
-- [Qdrant](/circuits/qdrant): Runs the Qdrant vector database from its official release under systemd, on loopback until you open it, with an optional API key.
-- [LiteLLM](/circuits/litellm): Self-host LiteLLM Proxy: one OpenAI-compatible gateway with per-team keys, budgets, Presidio guardrails and Langfuse tracing.
-- [Presidio](/circuits/presidio): Presidio's PII analyzer and anonymizer on loopback in Podman, to scrub prompts and documents before a model sees them.
-
 ## Source
 
 - Repository: [conn3xorg/circuit-openwebui](https://github.com/conn3xorg/circuit-openwebui). This page covers [v0.1.2](https://github.com/conn3xorg/circuit-openwebui/tree/v0.1.2); the repository's [tags](https://github.com/conn3xorg/circuit-openwebui/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-openwebui/tree/v0.1.2/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-openwebui/blob/v0.1.2/main.circuit.hcl) call [`directory`](/modules/directory) (1 step), [`command`](/modules/command) (1 step) and [`wait_for`](/modules/wait_for) (1 step).
+- Distributions in CI: at v0.1.2, [CI](https://github.com/conn3xorg/circuit-openwebui/blob/v0.1.2/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 3 tagged versions since 30 October 2026; newest first: v0.1.2 on 17 December 2026, v0.1.1 on 5 November 2026 and v0.1.0 on 30 October 2026.
+- Related circuits: [Ollama](/circuits/ollama), [Caddy](/circuits/caddy), [PostgreSQL](/circuits/postgres), [Podman](/circuits/podman), [restic](/circuits/restic), [Qdrant](/circuits/qdrant), [LiteLLM](/circuits/litellm), [Presidio](/circuits/presidio), [Langfuse](/circuits/langfuse), [Agent box](/circuits/agentbox).

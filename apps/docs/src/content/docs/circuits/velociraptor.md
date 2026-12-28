@@ -173,45 +173,11 @@ By hand, on DigitalOcean droplets: a Rocky Linux 10 server with SELinux enforcin
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-velociraptor/blob/v0.2.1/LICENSE). Velociraptor itself is AGPL-3.0.
 
-## Distributions in CI
-
-At v0.2.1, [CI](https://github.com/conn3xorg/circuit-velociraptor/blob/v0.2.1/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
-
-## Modules it uses
-
-The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-velociraptor/blob/v0.2.1/main.circuit.hcl) at v0.2.1 call 9 Conn3x modules:
-
-- [`package`](/modules/package), in 2 steps: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
-- [`user`](/modules/user), in 1 step: A local user account.
-- [`directory`](/modules/directory), in 5 steps: A directory, created with its parents.
-- [`download`](/modules/download), in 2 steps: A file downloaded on the host and kept only if its SHA-256 matches.
-- [`command`](/modules/command), in 10 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
-- [`link`](/modules/link), in 2 steps: A symbolic link.
-- [`file`](/modules/file), in 6 steps: A regular file on a host: its content, mode and ownership.
-- [`service_action`](/modules/service_action), in 1 step: Restarts, reloads, starts or stops a systemd unit when its triggers change.
-- [`service`](/modules/service), in 2 steps: A systemd unit: whether it runs, and whether it starts at boot.
-
-## Versions
-
-6 tagged versions since 29 October 2026, newest first.
-
-- [v0.2.1](https://github.com/conn3xorg/circuit-velociraptor/tree/v0.2.1), 30 November 2026
-- [v0.2.0](https://github.com/conn3xorg/circuit-velociraptor/tree/v0.2.0), 27 November 2026
-- [v0.1.3](https://github.com/conn3xorg/circuit-velociraptor/tree/v0.1.3), 9 November 2026
-- [v0.1.2](https://github.com/conn3xorg/circuit-velociraptor/tree/v0.1.2), 6 November 2026
-- [v0.1.1](https://github.com/conn3xorg/circuit-velociraptor/tree/v0.1.1), 5 November 2026
-- [v0.1.0](https://github.com/conn3xorg/circuit-velociraptor/tree/v0.1.0), 29 October 2026
-
-## Related circuits
-
-- [Firewall](/circuits/firewall): A default-deny ufw or firewalld firewall, picked per host, that opens SSH before it turns on.
-- [Suricata](/circuits/suricata): Suricata IDS on AF_PACKET, ET Open rules updated daily, your own rules tested before reload, alerts in eve.json
-- [Zeek](/circuits/zeek): Zeek from its official packages under systemd on one interface, with JSON logs, retention, and a check before each change.
-- [osquery](/circuits/osquery): osqueryd from osquery's own repos: scheduled queries, packs, file integrity monitoring, rotated JSON logs, optional Fleet enrollment.
-- [Wazuh](/circuits/wazuh): Wazuh manager, indexer and dashboard on one host, agents on the rest: vulnerability detection, file integrity and alerts.
-- [Falco](/circuits/falco): Falco from its official repository on the modern eBPF probe, with your own rules validated before they load.
-
 ## Source
 
 - Repository: [conn3xorg/circuit-velociraptor](https://github.com/conn3xorg/circuit-velociraptor). This page covers [v0.2.1](https://github.com/conn3xorg/circuit-velociraptor/tree/v0.2.1); the repository's [tags](https://github.com/conn3xorg/circuit-velociraptor/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-velociraptor/tree/v0.2.1/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-velociraptor/blob/v0.2.1/main.circuit.hcl) call [`package`](/modules/package) (2 steps), [`user`](/modules/user) (1 step), [`directory`](/modules/directory) (5 steps), [`download`](/modules/download) (2 steps), [`command`](/modules/command) (10 steps), [`link`](/modules/link) (2 steps), [`file`](/modules/file) (6 steps), [`service_action`](/modules/service_action) (1 step) and [`service`](/modules/service) (2 steps).
+- Distributions in CI: at v0.2.1, [CI](https://github.com/conn3xorg/circuit-velociraptor/blob/v0.2.1/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 6 tagged versions since 29 October 2026; the latest 3 are v0.2.1 on 30 November 2026, v0.2.0 on 27 November 2026 and v0.1.3 on 9 November 2026.
+- Related circuits: [Firewall](/circuits/firewall), [Suricata](/circuits/suricata), [Zeek](/circuits/zeek), [osquery](/circuits/osquery), [Wazuh](/circuits/wazuh), [Falco](/circuits/falco).

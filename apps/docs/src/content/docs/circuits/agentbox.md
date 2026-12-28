@@ -141,44 +141,11 @@ The same apply and checks passed by hand on arm64 containers of all four, and on
 
 Moving `node_major` from 24 to 26 was tried by hand on Debian 13 and Rocky Linux 10 containers: the apply upgraded Node.js and the next plan had no changes.
 
-## Distributions in CI
-
-At v0.2.2, [CI](https://github.com/conn3xorg/circuit-agentbox/blob/v0.2.2/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
-
-## Modules it uses
-
-The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-agentbox/blob/v0.2.2/main.circuit.hcl) at v0.2.2 call 7 Conn3x modules:
-
-- [`package`](/modules/package), in 3 steps: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
-- [`repository`](/modules/repository), in 1 step: A package repository and its signing key: a .repo file for dnf or zypper, or a .sources file for apt, which then refreshes its package lists.
-- [`command`](/modules/command), in 6 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
-- [`file`](/modules/file), in 2 steps: A regular file on a host: its content, mode and ownership.
-- [`user`](/modules/user), in 1 step: A local user account.
-- [`authorized_key`](/modules/authorized_key), in 1 step: One public key in a user's ~/.ssh/authorized_keys.
-- [`directory`](/modules/directory), in 1 step: A directory, created with its parents.
-
-## Versions
-
-5 tagged versions since 29 October 2026, newest first.
-
-- [v0.2.2](https://github.com/conn3xorg/circuit-agentbox/tree/v0.2.2), 11 December 2026
-- [v0.2.1](https://github.com/conn3xorg/circuit-agentbox/tree/v0.2.1), 11 December 2026
-- [v0.2.0](https://github.com/conn3xorg/circuit-agentbox/tree/v0.2.0), 5 November 2026
-- [v0.1.1](https://github.com/conn3xorg/circuit-agentbox/tree/v0.1.1), 5 November 2026
-- [v0.1.0](https://github.com/conn3xorg/circuit-agentbox/tree/v0.1.0), 29 October 2026
-
-## Related circuits
-
-- [Baseline](/circuits/baseline): A sensible start for any server: time zone, chrony, sysctl settings and SSH that only takes keys.
-- [Hardening](/circuits/hardening): SSH and kernel hardening for a fresh server: modern SSH crypto, hardening sysctls, no core dumps, every control switchable.
-- [Users](/circuits/users): Creates users, groups and their SSH keys from one map, with optional passwordless sudo.
-- [Ollama](/circuits/ollama): Runs local LLMs with Ollama from the official release, with the models you name pulled and kept.
-- [Qdrant](/circuits/qdrant): Runs the Qdrant vector database from its official release under systemd, on loopback until you open it, with an optional API key.
-- [Open WebUI](/circuits/openwebui): Open WebUI in Podman: private chat for Ollama or a gateway, first admin from code, sign-up closed, per-user model access, no telemetry
-- [LiteLLM](/circuits/litellm): Self-host LiteLLM Proxy: one OpenAI-compatible gateway with per-team keys, budgets, Presidio guardrails and Langfuse tracing.
-- [Presidio](/circuits/presidio): Presidio's PII analyzer and anonymizer on loopback in Podman, to scrub prompts and documents before a model sees them.
-
 ## Source
 
 - Repository: [conn3xorg/circuit-agentbox](https://github.com/conn3xorg/circuit-agentbox). This page covers [v0.2.2](https://github.com/conn3xorg/circuit-agentbox/tree/v0.2.2); the repository's [tags](https://github.com/conn3xorg/circuit-agentbox/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-agentbox/tree/v0.2.2/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-agentbox/blob/v0.2.2/main.circuit.hcl) call [`package`](/modules/package) (3 steps), [`repository`](/modules/repository) (1 step), [`command`](/modules/command) (6 steps), [`file`](/modules/file) (2 steps), [`user`](/modules/user) (1 step), [`authorized_key`](/modules/authorized_key) (1 step) and [`directory`](/modules/directory) (1 step).
+- Distributions in CI: at v0.2.2, [CI](https://github.com/conn3xorg/circuit-agentbox/blob/v0.2.2/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 5 tagged versions since 29 October 2026; the latest 3 are v0.2.2 on 11 December 2026, v0.2.1 on 11 December 2026 and v0.2.0 on 5 November 2026.
+- Related circuits: [Baseline](/circuits/baseline), [Hardening](/circuits/hardening), [Users](/circuits/users), [Ollama](/circuits/ollama), [Qdrant](/circuits/qdrant), [Open WebUI](/circuits/openwebui), [LiteLLM](/circuits/litellm), [Presidio](/circuits/presidio), [Langfuse](/circuits/langfuse).

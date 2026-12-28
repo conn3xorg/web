@@ -176,46 +176,11 @@ On DigitalOcean, a Rocky Linux 10 droplet with SELinux enforcing ran PostgreSQL,
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-zabbix/blob/v0.2.0/LICENSE). Zabbix itself is AGPL-3.0.
 
-## Distributions in CI
-
-At v0.2.0, [CI](https://github.com/conn3xorg/circuit-zabbix/blob/v0.2.0/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Ubuntu 24.04 and Debian 13.
-
-## Modules it uses
-
-The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-zabbix/blob/v0.2.0/main.circuit.hcl) at v0.2.0 call 7 Conn3x modules:
-
-- [`repository`](/modules/repository), in 2 steps: A package repository and its signing key: a .repo file for dnf or zypper, or a .sources file for apt, which then refreshes its package lists.
-- [`package`](/modules/package), in 11 steps: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
-- [`line`](/modules/line), in 9 steps: Part of a text file: a line that should, or should not, be there.
-- [`command`](/modules/command), in 5 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
-- [`file`](/modules/file), in 4 steps: A regular file on a host: its content, mode and ownership.
-- [`service`](/modules/service), in 4 steps: A systemd unit: whether it runs, and whether it starts at boot.
-- [`service_action`](/modules/service_action), in 2 steps: Restarts, reloads, starts or stops a systemd unit when its triggers change.
-
-## Versions
-
-7 tagged versions since 30 October 2026, newest first.
-
-- [v0.2.0](https://github.com/conn3xorg/circuit-zabbix/tree/v0.2.0), 23 November 2026
-- [v0.1.5](https://github.com/conn3xorg/circuit-zabbix/tree/v0.1.5), 6 November 2026
-- [v0.1.4](https://github.com/conn3xorg/circuit-zabbix/tree/v0.1.4), 5 November 2026
-- [v0.1.3](https://github.com/conn3xorg/circuit-zabbix/tree/v0.1.3), 2 November 2026
-- [v0.1.2](https://github.com/conn3xorg/circuit-zabbix/tree/v0.1.2), 2 November 2026
-- [v0.1.1](https://github.com/conn3xorg/circuit-zabbix/tree/v0.1.1), 1 November 2026
-- [v0.1.0](https://github.com/conn3xorg/circuit-zabbix/tree/v0.1.0), 30 October 2026
-
-## Related circuits
-
-- [PostgreSQL](/circuits/postgres): Installs PostgreSQL with your settings, access rules, users and databases, and keeps passwords out of state.
-- [Firewall](/circuits/firewall): A default-deny ufw or firewalld firewall, picked per host, that opens SSH before it turns on.
-- [Caddy](/circuits/caddy): Runs Caddy as a web server or reverse proxy, with the Caddyfile built from a map of sites and checked before it goes live.
-- [node_exporter](/circuits/node-exporter): Runs Prometheus node_exporter at a pinned, checksummed version as its own system user.
-- [Prometheus](/circuits/prometheus): Prometheus from the official release, scraping the targets you list, with each config checked by promtool and reloaded in place.
-- [Grafana](/circuits/grafana): Grafana OSS from Grafana Labs' repositories, with an admin password that stays applied and your datasources and dashboards provisioned.
-- [Monitoring stack](/circuits/monitoring): Prometheus, Grafana and cAdvisor as one Compose stack, scraping the targets you give it.
-- [Netdata](/circuits/netdata): Installs the Netdata Agent from Netdata's own repo: per-second metrics, telemetry off, localhost-only, optional parent/child streaming.
-
 ## Source
 
 - Repository: [conn3xorg/circuit-zabbix](https://github.com/conn3xorg/circuit-zabbix). This page covers [v0.2.0](https://github.com/conn3xorg/circuit-zabbix/tree/v0.2.0); the repository's [tags](https://github.com/conn3xorg/circuit-zabbix/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-zabbix/tree/v0.2.0/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-zabbix/blob/v0.2.0/main.circuit.hcl) call [`repository`](/modules/repository) (2 steps), [`package`](/modules/package) (11 steps), [`line`](/modules/line) (9 steps), [`command`](/modules/command) (5 steps), [`file`](/modules/file) (4 steps), [`service`](/modules/service) (4 steps) and [`service_action`](/modules/service_action) (2 steps).
+- Distributions in CI: at v0.2.0, [CI](https://github.com/conn3xorg/circuit-zabbix/blob/v0.2.0/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Ubuntu 24.04 and Debian 13.
+- Versions: 7 tagged versions since 30 October 2026; the latest 3 are v0.2.0 on 23 November 2026, v0.1.5 on 6 November 2026 and v0.1.4 on 5 November 2026.
+- Related circuits: [PostgreSQL](/circuits/postgres), [Firewall](/circuits/firewall), [Caddy](/circuits/caddy), [node_exporter](/circuits/node-exporter), [Prometheus](/circuits/prometheus), [Grafana](/circuits/grafana), [Monitoring stack](/circuits/monitoring), [Netdata](/circuits/netdata), [OpenTelemetry Collector](/circuits/otelcol), [Nagios Core](/circuits/nagios), [Uptime Kuma](/circuits/uptimekuma).

@@ -185,50 +185,11 @@ CI applies [examples/local](https://github.com/conn3xorg/circuit-conn3x-ui/tree/
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-conn3x-ui/blob/v0.5.11/LICENSE). conn3x-ui and Conn3x are MPL-2.0 too.
 
-## Distributions in CI
-
-At v0.5.11, [CI](https://github.com/conn3xorg/circuit-conn3x-ui/blob/v0.5.11/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
-
-## Modules it uses
-
-The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-conn3x-ui/blob/v0.5.11/main.circuit.hcl) at v0.5.11 call 8 Conn3x modules:
-
-- [`package`](/modules/package), in 2 steps: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
-- [`user`](/modules/user), in 1 step: A local user account.
-- [`directory`](/modules/directory), in 3 steps: A directory, created with its parents.
-- [`download`](/modules/download), in 2 steps: A file downloaded on the host and kept only if its SHA-256 matches.
-- [`archive`](/modules/archive), in 2 steps: A tar or zip file on the host, unpacked into a directory unless its creates path exists. Removing it leaves the files.
-- [`command`](/modules/command), in 1 step: A shell command, for what no module covers yet. Guards say when it has already done its job.
-- [`file`](/modules/file), in 1 step: A regular file on a host: its content, mode and ownership.
-- [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
-
-## Versions
-
-65 tagged versions since 16 November 2026, newest first. The 55 before them are in the [tag list](https://github.com/conn3xorg/circuit-conn3x-ui/tags).
-
-- [v0.5.11](https://github.com/conn3xorg/circuit-conn3x-ui/tree/v0.5.11), 28 December 2026
-- [v0.5.10](https://github.com/conn3xorg/circuit-conn3x-ui/tree/v0.5.10), 26 December 2026
-- [v0.5.9](https://github.com/conn3xorg/circuit-conn3x-ui/tree/v0.5.9), 26 December 2026
-- [v0.5.8](https://github.com/conn3xorg/circuit-conn3x-ui/tree/v0.5.8), 25 December 2026
-- [v0.5.7](https://github.com/conn3xorg/circuit-conn3x-ui/tree/v0.5.7), 25 December 2026
-- [v0.5.6](https://github.com/conn3xorg/circuit-conn3x-ui/tree/v0.5.6), 25 December 2026
-- [v0.5.5](https://github.com/conn3xorg/circuit-conn3x-ui/tree/v0.5.5), 25 December 2026
-- [v0.5.4](https://github.com/conn3xorg/circuit-conn3x-ui/tree/v0.5.4), 24 December 2026
-- [v0.5.3](https://github.com/conn3xorg/circuit-conn3x-ui/tree/v0.5.3), 24 December 2026
-- [v0.5.2](https://github.com/conn3xorg/circuit-conn3x-ui/tree/v0.5.2), 24 December 2026
-
-## Related circuits
-
-- [Caddy](/circuits/caddy): Runs Caddy as a web server or reverse proxy, with the Caddyfile built from a map of sites and checked before it goes live.
-- [Proxmox VE](/circuits/proxmox): Turns a Debian 13 host into a Proxmox VE 9 node, following Proxmox's own install guide, reboot included.
-- [Forgejo](/circuits/forgejo): Your own Git forge: Forgejo from its signed release, on SQLite or PostgreSQL, with an admin user and git over your host's SSH.
-- [GitLab CE](/circuits/gitlab): Single-node GitLab CE from GitLab's official packages: pinned release, write-only root password, reconfigure only when gitlab.rb changes.
-- [Cockpit](/circuits/cockpit): Cockpit, the web console for Linux servers, with your port, extra pages, TLS certificate and root login off.
-- [n8n](/circuits/n8n): Self-hosted n8n workflow automation in Podman: SQLite or PostgreSQL, host-generated encryption key, owner account set up on first apply.
-- [Fleet](/circuits/fleet): Fleet device management on osquery: enrol hosts and ask them live questions, from a pinned, checksum-verified release.
-- [Homepage](/circuits/homepage): The Homepage dashboard under Podman: one page for everything you run, its config checked before it lands.
-
 ## Source
 
 - Repository: [conn3xorg/circuit-conn3x-ui](https://github.com/conn3xorg/circuit-conn3x-ui). This page covers [v0.5.11](https://github.com/conn3xorg/circuit-conn3x-ui/tree/v0.5.11); the repository's [tags](https://github.com/conn3xorg/circuit-conn3x-ui/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-conn3x-ui/tree/v0.5.11/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-conn3x-ui/blob/v0.5.11/main.circuit.hcl) call [`package`](/modules/package) (2 steps), [`user`](/modules/user) (1 step), [`directory`](/modules/directory) (3 steps), [`download`](/modules/download) (2 steps), [`archive`](/modules/archive) (2 steps), [`command`](/modules/command) (1 step), [`file`](/modules/file) (1 step) and [`service`](/modules/service) (1 step).
+- Distributions in CI: at v0.5.11, [CI](https://github.com/conn3xorg/circuit-conn3x-ui/blob/v0.5.11/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 65 tagged versions since 16 November 2026; the latest 3 are v0.5.11 on 28 December 2026, v0.5.10 on 26 December 2026 and v0.5.9 on 26 December 2026. GitHub has release notes for [v0.1.9](https://github.com/conn3xorg/circuit-conn3x-ui/releases/tag/v0.1.9), [v0.1.8](https://github.com/conn3xorg/circuit-conn3x-ui/releases/tag/v0.1.8) and [v0.1.7](https://github.com/conn3xorg/circuit-conn3x-ui/releases/tag/v0.1.7).
+- Related circuits: [Caddy](/circuits/caddy), [Proxmox VE](/circuits/proxmox), [Forgejo](/circuits/forgejo), [GitLab CE](/circuits/gitlab), [Cockpit](/circuits/cockpit), [n8n](/circuits/n8n), [Fleet](/circuits/fleet), [Homepage](/circuits/homepage), [Home Assistant](/circuits/homeassistant), [Kestra](/circuits/kestra), [Lempa homelab](/circuits/lempa-homelab), [Mini homelab](/circuits/mini-homelab).

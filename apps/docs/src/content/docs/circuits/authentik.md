@@ -196,39 +196,11 @@ Upgrading from one `authentik_version` to the next hasn't been tried yet.
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-authentik/blob/v0.1.3/LICENSE). authentik itself is under the MIT license, apart from its `authentik/enterprise` directory, which has its own licence, and its `website` directory, under CC BY-SA 4.0.
 
-## Distributions in CI
-
-At v0.1.3, [CI](https://github.com/conn3xorg/circuit-authentik/blob/v0.1.3/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
-
-## Modules it uses
-
-The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-authentik/blob/v0.1.3/main.circuit.hcl) at v0.1.3 call 3 Conn3x modules:
-
-- [`directory`](/modules/directory), in 1 step: A directory, created with its parents.
-- [`command`](/modules/command), in 2 steps: A shell command, for what no module covers yet. Guards say when it has already done its job.
-- [`wait_for`](/modules/wait_for), in 1 step: Waits until a path exists, a TCP port is listening, or a URL answers on the host. Refresh checks again, so a later apply waits again if it stopped.
-
-## Versions
-
-4 tagged versions since 30 October 2026, newest first.
-
-- [v0.1.3](https://github.com/conn3xorg/circuit-authentik/tree/v0.1.3), 25 November 2026
-- [v0.1.2](https://github.com/conn3xorg/circuit-authentik/tree/v0.1.2), 5 November 2026
-- [v0.1.1](https://github.com/conn3xorg/circuit-authentik/tree/v0.1.1), 2 November 2026
-- [v0.1.0](https://github.com/conn3xorg/circuit-authentik/tree/v0.1.0), 30 October 2026
-
-## Related circuits
-
-- [PostgreSQL](/circuits/postgres): Installs PostgreSQL with your settings, access rules, users and databases, and keeps passwords out of state.
-- [Caddy](/circuits/caddy): Runs Caddy as a web server or reverse proxy, with the Caddyfile built from a map of sites and checked before it goes live.
-- [Podman](/circuits/podman): Installs Podman and runs your containers as systemd services through Quadlet, with secrets kept in a root-only file.
-- [restic](/circuits/restic): Scheduled, encrypted backups with restic to SFTP, S3, rest-server or a local path, with retention and repository checks.
-- [Users](/circuits/users): Creates users, groups and their SSH keys from one map, with optional passwordless sudo.
-- [Active Directory](/circuits/active-directory): Experimental. An Active Directory domain from roles: a new forest, more DCs, joined members, and OUs, users and groups.
-- [LLDAP](/circuits/lldap): LLDAP, one small directory every service signs people in against, with the admin password kept out of plan and state.
-- [OpenLDAP](/circuits/openldap): OpenLDAP slapd with cn=config set up for you: base DN, schemas, OUs, LDIF entries, TLS, no anonymous binds.
-
 ## Source
 
 - Repository: [conn3xorg/circuit-authentik](https://github.com/conn3xorg/circuit-authentik). This page covers [v0.1.3](https://github.com/conn3xorg/circuit-authentik/tree/v0.1.3); the repository's [tags](https://github.com/conn3xorg/circuit-authentik/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-authentik/tree/v0.1.3/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-authentik/blob/v0.1.3/main.circuit.hcl) call [`directory`](/modules/directory) (1 step), [`command`](/modules/command) (2 steps) and [`wait_for`](/modules/wait_for) (1 step).
+- Distributions in CI: at v0.1.3, [CI](https://github.com/conn3xorg/circuit-authentik/blob/v0.1.3/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 4 tagged versions since 30 October 2026; the latest 3 are v0.1.3 on 25 November 2026, v0.1.2 on 5 November 2026 and v0.1.1 on 2 November 2026.
+- Related circuits: [PostgreSQL](/circuits/postgres), [Caddy](/circuits/caddy), [Podman](/circuits/podman), [restic](/circuits/restic), [Users](/circuits/users), [Active Directory](/circuits/active-directory), [LLDAP](/circuits/lldap), [OpenLDAP](/circuits/openldap), [FreeIPA](/circuits/freeipa), [Keycloak](/circuits/keycloak), [OpenBao](/circuits/openbao), [Infisical](/circuits/infisical), [Passbolt CE](/circuits/passbolt), [Teleport](/circuits/teleport).

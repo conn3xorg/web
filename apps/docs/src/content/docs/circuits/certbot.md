@@ -149,41 +149,11 @@ Against Let's Encrypt's staging server, on `s-1vcpu-1gb` droplets with sslip.io 
 
 MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-certbot/blob/v0.2.3/LICENSE). certbot itself is Apache-2.0.
 
-## Distributions in CI
-
-At v0.2.3, [CI](https://github.com/conn3xorg/circuit-certbot/blob/v0.2.3/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
-
-## Modules it uses
-
-The steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-certbot/blob/v0.2.3/main.circuit.hcl) at v0.2.3 call 4 Conn3x modules:
-
-- [`package`](/modules/package), in 4 steps: An OS package, installed with dnf on the Red Hat family and apt on Debian and Ubuntu.
-- [`file`](/modules/file), in 1 step: A regular file on a host: its content, mode and ownership.
-- [`command`](/modules/command), in 1 step: A shell command, for what no module covers yet. Guards say when it has already done its job.
-- [`service`](/modules/service), in 1 step: A systemd unit: whether it runs, and whether it starts at boot.
-
-## Versions
-
-6 tagged versions since 29 October 2026, newest first.
-
-- [v0.2.3](https://github.com/conn3xorg/circuit-certbot/tree/v0.2.3), 11 December 2026
-- [v0.2.2](https://github.com/conn3xorg/circuit-certbot/tree/v0.2.2), 11 December 2026
-- [v0.2.1](https://github.com/conn3xorg/circuit-certbot/tree/v0.2.1), 6 November 2026
-- [v0.2.0](https://github.com/conn3xorg/circuit-certbot/tree/v0.2.0), 5 November 2026
-- [v0.1.1](https://github.com/conn3xorg/circuit-certbot/tree/v0.1.1), 5 November 2026
-- [v0.1.0](https://github.com/conn3xorg/circuit-certbot/tree/v0.1.0), 29 October 2026
-
-## Related circuits
-
-- [Caddy](/circuits/caddy): Runs Caddy as a web server or reverse proxy, with the Caddyfile built from a map of sites and checked before it goes live.
-- [nginx](/circuits/nginx): Installs nginx, writes your site, keeps it running, opens the firewall, and can serve HTTPS with a self-signed certificate.
-- [Firewall](/circuits/firewall): A default-deny ufw or firewalld firewall, picked per host, that opens SSH before it turns on.
-- [Apache httpd](/circuits/apache): Apache httpd on Debian, Ubuntu, Rocky and Fedora: virtual hosts, reverse proxy and TLS, config-tested before every reload.
-- [HAProxy](/circuits/haproxy): HAProxy load balancing from a map of frontends and backends, with the config checked by haproxy -c before it goes live.
-- [Traefik](/circuits/traefik): Traefik 3 routing HTTPS to your backends from a map of sites, with Let's Encrypt certificates and no restart when a site changes.
-- [IIS](/circuits/iis): Experimental. Turns Windows Server 2022 or 2025 into an IIS web server: a site, its own app pool and the firewall port open.
-
 ## Source
 
 - Repository: [conn3xorg/circuit-certbot](https://github.com/conn3xorg/circuit-certbot). This page covers [v0.2.3](https://github.com/conn3xorg/circuit-certbot/tree/v0.2.3); the repository's [tags](https://github.com/conn3xorg/circuit-certbot/tags) list every release.
 - Examples: [examples/local](https://github.com/conn3xorg/circuit-certbot/tree/v0.2.3/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-certbot/blob/v0.2.3/main.circuit.hcl) call [`package`](/modules/package) (4 steps), [`file`](/modules/file) (1 step), [`command`](/modules/command) (1 step) and [`service`](/modules/service) (1 step).
+- Distributions in CI: at v0.2.3, [CI](https://github.com/conn3xorg/circuit-certbot/blob/v0.2.3/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 6 tagged versions since 29 October 2026; the latest 3 are v0.2.3 on 11 December 2026, v0.2.2 on 11 December 2026 and v0.2.1 on 6 November 2026.
+- Related circuits: [Caddy](/circuits/caddy), [nginx](/circuits/nginx), [Firewall](/circuits/firewall), [Apache httpd](/circuits/apache), [HAProxy](/circuits/haproxy), [Traefik](/circuits/traefik), [IIS](/circuits/iis).
