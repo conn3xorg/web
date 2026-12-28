@@ -6,3 +6,7 @@
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Resource-Policy: same-origin
   Strict-Transport-Security: max-age=31536000; includeSubDomains
+
+# The stylesheet a browser renders the sitemaps with.
+/sitemap.xsl
+  Content-Type: text/xsl; charset=utf-8

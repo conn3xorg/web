@@ -73,6 +73,9 @@ export function sitemapOptions(appUrl, sections) {
   return {
     // Only the sitemap 0.9 namespace: no page lists news, images, video or alternates.
     namespaces: { news: false, xhtml: false, image: false, video: false },
+    // A browser renders each file through public/sitemap.xsl, as a table.
+    // It must be same-origin, which the site URL @astrojs/sitemap joins it to is.
+    xslURL: "/sitemap.xsl",
     serialize(item) {
       const lastmod = dateOf(new URL(item.url).pathname);
       return lastmod ? { ...item, lastmod } : item;

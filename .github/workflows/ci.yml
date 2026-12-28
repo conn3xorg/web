@@ -64,7 +64,7 @@ jobs:
           # --with-deps installs Chromium's libraries with apt. When the
           # runner can't reach Ubuntu's mirrors, the image's own libraries
           # are enough, and a missing one still fails the tests below.
-          pnpm exec playwright install --with-deps chromium || pnpm exec playwright install chromium
+          pnpm exec playwright install --with-deps chromium firefox || pnpm exec playwright install chromium firefox
           pnpm exec playwright test
 
   # Every page has to show its largest content in under 2 seconds on
