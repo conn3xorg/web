@@ -87,3 +87,7 @@ A step lowers to the `conn3x_windows_wait_for` resource, one instance per host, 
 ## Removal
 
 Deleting a `windows_wait_for` step does nothing on the host.
+
+## See also
+
+[`wait_for`](/modules/wait_for), [`windows_reboot`](/modules/windows_reboot), [`windows_update`](/modules/windows_update).

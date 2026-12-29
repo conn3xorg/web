@@ -102,3 +102,7 @@ When you delete a `filesystem` step, the device keeps its file system. There's n
 ## From Ansible
 
 `conn3x convert ansible` turns `community.general.filesystem` tasks with `state: present` into `filesystem` steps: `dev` becomes `device`, `fstype` becomes `type`, `resizefs` becomes `resize`, and `opts` is split into words. A task with `force: true` keeps it, with a TODO to take it off once the hosts have the file system.
+
+## See also
+
+[`luks_device`](/modules/luks_device), [`lvm_logical_volume`](/modules/lvm_logical_volume), [`lvm_volume_group`](/modules/lvm_volume_group), [`mount`](/modules/mount), [`partition`](/modules/partition), [`swap`](/modules/swap), [`windows_volume`](/modules/windows_volume).

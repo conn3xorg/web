@@ -122,3 +122,7 @@ When you delete a `block` step, `on_remove` decides what happens on the host. Th
 ## From Ansible
 
 `conn3x convert ansible` turns `blockinfile` tasks into `block` steps. It keeps Ansible's marker, `# {mark} ANSIBLE MANAGED BLOCK` by default, so the block Ansible already wrote is the one Conn3x manages. `validate` is carried across. `marker_begin` and `marker_end` carry over too.
+
+## See also
+
+[`line`](/modules/line), [`patch`](/modules/patch), [`replace`](/modules/replace), [`template`](/modules/template).

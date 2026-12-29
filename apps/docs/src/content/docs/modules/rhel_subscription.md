@@ -115,3 +115,7 @@ A task stays a TODO with the reason when:
 - it sets both `activationkey` and `password`, `activationkey` without `org_id`, or `password` without `username`
 - it sets `pool_ids`, `pool`, `release`, `auto_attach`, `environment`, `consumer_name`, `server_hostname`, `syspurpose`, `force_register` or any other option the step doesn't have
 - it's a loop, or `key=value` text
+
+## See also
+
+[`alternatives`](/modules/alternatives), [`debconf`](/modules/debconf), [`package`](/modules/package), [`package_hold`](/modules/package_hold), [`package_sources`](/modules/package_sources), [`repository`](/modules/repository).

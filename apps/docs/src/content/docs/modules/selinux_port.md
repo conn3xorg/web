@@ -96,3 +96,7 @@ When you delete a `selinux_port` step, `on_remove` decides what happens on the h
 ## From Ansible
 
 `conn3x convert ansible` turns `community.general.seport` tasks into `selinux_port` steps, with `ports`, `proto` and `setype`. `reload`, `ignore_selinux_state` and `local` are dropped. A task naming more than one port or range stays a TODO, since a step takes one: give each its own. So does `state: absent`. Where seport fails on a host without SELinux, unless `ignore_selinux_state` is set, this step does nothing, and the converted step says so in a note.
+
+## See also
+
+[`selinux_boolean`](/modules/selinux_boolean), [`selinux_fcontext`](/modules/selinux_fcontext), [`selinux_mode`](/modules/selinux_mode), [`selinux_permissive`](/modules/selinux_permissive).

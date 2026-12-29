@@ -102,3 +102,7 @@ A step lowers to the `conn3x_windows_acl` resource, one instance per host, and c
 ## Removal
 
 Deleting a `windows_acl` step leaves the rules as they are.
+
+## See also
+
+[`acl`](/modules/acl), [`windows_directory`](/modules/windows_directory), [`windows_file`](/modules/windows_file), [`windows_line`](/modules/windows_line), [`windows_share`](/modules/windows_share).

@@ -84,3 +84,7 @@ Deleting a `windows_hostname` step leaves the name as it is.
 ## From Ansible
 
 `conn3x convert ansible` turns `ansible.windows.win_hostname` tasks into `windows_hostname` steps, with `name` carried across. Ansible doesn't reboot either: its task result has `reboot_required`, and so does the step, so a play that reboots when it's set can use a `windows_reboot` step with `only_if_pending = true` instead. Ansible compares only the running name, so its next run before the reboot shows a change again, where Conn3x's plan is clean.
+
+## See also
+
+[`hostname`](/modules/hostname), [`windows_dns_client`](/modules/windows_dns_client), [`windows_domain_membership`](/modules/windows_domain_membership), [`windows_timezone`](/modules/windows_timezone).

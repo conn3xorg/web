@@ -96,3 +96,7 @@ A step lowers to the `conn3x_windows_registry_value` resource, one instance per 
 ## Removal
 
 By default, deleting a `windows_registry_value` step leaves the value. With `on_remove = "delete"` it deletes the value and leaves the key.
+
+## See also
+
+[`windows_environment`](/modules/windows_environment), [`windows_path`](/modules/windows_path).

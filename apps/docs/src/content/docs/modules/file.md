@@ -187,3 +187,7 @@ When you delete a `file` step, `on_remove` decides what happens on the host. The
 `file` tasks with `state: absent` become `file` steps with `state = "absent"`. Ansible removes whatever is at the path, even a directory and everything in it, while a `file` step removes a file and stops with an error at anything else, so the step carries a note saying so. If the path holds a directory or a link, change the step to [`directory`](/modules/directory) or [`link`](/modules/link). Other arguments alongside `state: absent` send the task to review.
 
 A play that sets `become_user`, or `remote_user` without `become`, or that has `ansible.cfg`, `group_vars`, `host_vars` or a `vars_files` file beside it setting who its tasks run as, sends these tasks to review with the reason, because who runs them decides who owns what they create. A circuit runs as root under `become` and otherwise as its login user.
+
+## See also
+
+[`acl`](/modules/acl), [`directory`](/modules/directory), [`directory_copy`](/modules/directory_copy), [`fetch`](/modules/fetch), [`file_capabilities`](/modules/file_capabilities), [`link`](/modules/link), [`template`](/modules/template), [`windows_file`](/modules/windows_file).

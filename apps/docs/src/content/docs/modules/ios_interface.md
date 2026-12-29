@@ -95,3 +95,7 @@ By default, deleting an `ios_interface` step stops tracking it and leaves the po
 - **`cisco.ios.ios_l2_interfaces`:** `mode` (`access` or `trunk`) and `access.vlan` carry over. `trunk.allowed_vlans` converts under `state: replaced`, which sets the trunk's whole list as this step does, with ranges such as `10-12` written out. Under `merged`, the default, it stays a TODO: Ansible adds the VLANs to what the trunk carries, but this step's `allowed_vlans` is the whole list, so a converted task would remove every VLAN it didn't name. Write the full list yourself, or use `state: replaced`. `trunk.encapsulation: dot1q` becomes `encapsulation`. `trunk.native_vlan`, an `isl` or `negotiate` encapsulation, a voice VLAN, the other modes and the other switchport settings stay TODOs too.
 
 `state: merged` converts for both modules, and `replaced` converts for `ios_l2_interfaces`. An interface's name must be the full one `show running-config` prints. Ansible expands a short name such as `Gi1/0/1` for you, but the converter leaves that task for review. A setting the step would refuse, such as a switchport on a `Vlan` interface, stays for review too, with the step's own message.
+
+## See also
+
+[`eos_interface`](/modules/eos_interface), [`ios_banner`](/modules/ios_banner), [`ios_config`](/modules/ios_config), [`ios_hostname`](/modules/ios_hostname), [`ios_static_route`](/modules/ios_static_route), [`ios_user`](/modules/ios_user), [`ios_vlan`](/modules/ios_vlan), [`junos_interface`](/modules/junos_interface), [`vyos_interface`](/modules/vyos_interface).

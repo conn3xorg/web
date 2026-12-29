@@ -111,3 +111,7 @@ When you delete a `crontab` step, `on_remove` decides what happens on the host. 
 ## From Ansible
 
 Ansible's `cron` module has no way to own a whole crontab. `conn3x convert ansible` turns each `cron` task into a [`cron`](/modules/cron) step. A playbook whose `cron` tasks make up a user's whole crontab can become one `crontab` step by hand.
+
+## See also
+
+[`cron`](/modules/cron), [`timer`](/modules/timer).

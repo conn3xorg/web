@@ -139,3 +139,7 @@ A step lowers to the `conn3x_compose_project` resource, one instance per host, a
 `conn3x convert ansible` turns `community.docker.docker_compose_v2` tasks into `compose_project` steps with `engine = "docker"`. `project_src`, `project_name`, `files`, `env_files`, `profiles`, `services`, `remove_orphans`, `pull`, `wait` and `state` `present`, `stopped` and `absent` carry over. `recreate: auto`, `build: policy` and `dependencies: true`, the defaults, are dropped, since the step does the same.
 
 What stays a TODO: `state: restarted`, which is an action rather than a state, so it belongs in a handler; `definition`, which Ansible writes to a temporary directory and deletes, where this step needs a directory on the host (move it into `content` with a `project_dir`); `remove_volumes` and `remove_images`, which this step never does; and `build`, `recreate`, `dependencies: false`, `scale`, `timeout` and `wait_timeout`.
+
+## See also
+
+[`container`](/modules/container), [`container_image`](/modules/container_image), [`container_network`](/modules/container_network), [`container_volume`](/modules/container_volume).

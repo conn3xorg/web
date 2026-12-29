@@ -91,3 +91,7 @@ A step lowers to the `conn3x_container_network` resource, one instance per host,
 ## From Ansible
 
 `conn3x convert ansible` turns `community.docker.docker_network` and `containers.podman.podman_network` tasks with `state: present` into `container_network` steps, with `engine` set to match. `name` and `driver` carry over. Docker's `ipam_config` with one entry that sets only `subnet`, and Podman's `subnet`, become `subnet`. More than one subnet, a gateway or IP range, Swarm's overlay driver, any other `state` and arguments the step doesn't have stay a TODO.
+
+## See also
+
+[`compose_project`](/modules/compose_project), [`container`](/modules/container), [`container_image`](/modules/container_image), [`container_volume`](/modules/container_volume).

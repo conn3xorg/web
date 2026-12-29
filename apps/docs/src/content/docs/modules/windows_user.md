@@ -83,3 +83,7 @@ Anything you leave unset is left as the host has it, so you can manage one setti
 ## Removal
 
 By default, deleting a `windows_user` step leaves the account. With `on_remove = "delete"` it deletes the account and leaves its profile folder.
+
+## See also
+
+[`user`](/modules/user), [`windows_audit_policy`](/modules/windows_audit_policy), [`windows_group`](/modules/windows_group), [`windows_security_policy`](/modules/windows_security_policy), [`windows_user_right`](/modules/windows_user_right).

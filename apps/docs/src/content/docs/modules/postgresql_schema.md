@@ -101,3 +101,7 @@ When you delete a `postgresql_schema` step, `on_remove` decides what happens on 
 ## From Ansible
 
 `conn3x convert ansible` turns `community.postgresql.postgresql_schema` tasks into `postgresql_schema` steps. `name` (or `schema`) and `owner` carry over, and `db` (or `login_db` or `database`) becomes `database`. A task without one gets `database = "postgres"`, since that's where Ansible makes the schema then. These stay a TODO with the reason: `state: absent`, `cascade_drop: true`, `comment`, and connection settings such as `login_host`, `login_user` or `port`, since Conn3x connects as `postgres` on the host.
+
+## See also
+
+[`postgresql_database`](/modules/postgresql_database), [`postgresql_extension`](/modules/postgresql_extension), [`postgresql_role`](/modules/postgresql_role), [`postgresql_setting`](/modules/postgresql_setting).

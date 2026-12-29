@@ -89,3 +89,7 @@ A step lowers to the `conn3x_container_image` resource, one instance per host, a
 ## From Ansible
 
 `conn3x convert ansible` turns `community.docker.docker_image` and `containers.podman.podman_image` tasks with `state: present` into `container_image` steps, with `engine` set to match. `name` and `tag` carry over; a tag in `name` wins, as it does in Ansible. `source: build`, `source: load`, `source: local`, a `build` block, `pull: false`, any other `state` and arguments the step doesn't have stay a TODO.
+
+## See also
+
+[`compose_project`](/modules/compose_project), [`container`](/modules/container), [`container_network`](/modules/container_network), [`container_volume`](/modules/container_volume).

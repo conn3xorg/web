@@ -158,3 +158,7 @@ When you delete a `git` step, Conn3x stops managing it and leaves the checkout w
 ## From Ansible
 
 `conn3x convert ansible` turns `git` tasks into `git` steps, with `version` becoming `ref`, and `depth` and `key_file` kept as they are. A task's `become_user` becomes `user`. `accept_hostkey` and `accept_newhostkey` aren't carried over: the converted step gets a note to add a `known_hosts` step for the server instead. `force: true` needs nothing, because a `git` step always discards changes to tracked files. Without it, Ansible stops when the checkout has local changes, so the converted step carries a note saying that it won't stop. Ansible checks out submodules unless `recursive` is false, so a task without `recursive`, or with `recursive: true`, gets `submodules = true`, and `recursive: false` gets nothing. `track_submodules: true` is left for review: it moves each submodule to its branch's latest commit, so the checkout would change without the circuit changing. `update: false` is left for review too, and so is a task whose `repo`, `dest`, `version` or `key_file` a `git` step wouldn't accept, such as plain `http://` with a branch.
+
+## See also
+
+[`archive`](/modules/archive), [`download`](/modules/download), [`pack`](/modules/pack), [`uri`](/modules/uri).

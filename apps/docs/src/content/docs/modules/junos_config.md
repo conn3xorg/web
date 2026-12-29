@@ -150,3 +150,7 @@ Planning `lines_wo` needs the HMAC key, `CONN3X_HMAC_KEY` or `~/.config/conn3x/h
 ## From Ansible
 
 `conn3x convert ansible` turns `junipernetworks.junos.junos_config` tasks into `junos_config` steps: `lines` (or its alias `commands`) carry over. Ansible's defaults, `match: line` and `update: merge`, are what this step does, so they need nothing. `save` becomes a note, since a Junos commit persists by itself; `confirm` becomes one too, since every change goes in under a revert timer; and `backup` becomes a note to set `device_backup_dir` on the circuit. `src`, any other `update`, and a line that isn't a `set` statement, `delete` lines included, stay TODOs. A play whose tasks are all network modules takes `connection: network_cli` without a TODO.
+
+## See also
+
+[`eos_config`](/modules/eos_config), [`ios_config`](/modules/ios_config), [`junos_hostname`](/modules/junos_hostname), [`junos_interface`](/modules/junos_interface), [`junos_static_route`](/modules/junos_static_route), [`junos_user`](/modules/junos_user), [`junos_vlan`](/modules/junos_vlan), [`vyos_config`](/modules/vyos_config).

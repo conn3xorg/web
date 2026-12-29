@@ -98,3 +98,7 @@ When you delete a `postgresql_extension` step, `on_remove` decides what happens 
 ## From Ansible
 
 `conn3x convert ansible` turns `community.postgresql.postgresql_ext` tasks into `postgresql_extension` steps. `name` (or `ext`) and `db` (or `login_db`) carry over, along with `schema`, `version` and `cascade`. These stay a TODO with the reason: `state: absent`, `version: latest`, `comment`, and connection settings such as `login_host`, `login_user` or `port`, since Conn3x connects as `postgres` on the host.
+
+## See also
+
+[`postgresql_database`](/modules/postgresql_database), [`postgresql_role`](/modules/postgresql_role), [`postgresql_schema`](/modules/postgresql_schema), [`postgresql_setting`](/modules/postgresql_setting).

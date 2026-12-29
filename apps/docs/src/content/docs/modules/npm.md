@@ -127,3 +127,7 @@ A task stays a TODO with the reason when:
 - it's a loop, or `key=value` text
 
 One thing differs. Ansible under `become` runs npm as root in a project directory whoever owns it; a step runs as the directory's owner, so what it installs belongs to them.
+
+## See also
+
+[`flatpak`](/modules/flatpak), [`gem`](/modules/gem), [`pip`](/modules/pip), [`pipx`](/modules/pipx), [`snap`](/modules/snap).

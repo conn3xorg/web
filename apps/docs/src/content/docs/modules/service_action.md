@@ -184,3 +184,7 @@ step "restart" {
 ```
 
 becomes a `service_action` step with the same `triggers`. The `daemon-reload` isn't needed: Conn3x runs it when the unit file changed.
+
+## See also
+
+[`service`](/modules/service), [`supervisor_program`](/modules/supervisor_program), [`timer`](/modules/timer).

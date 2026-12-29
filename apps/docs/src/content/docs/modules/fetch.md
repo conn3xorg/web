@@ -90,3 +90,7 @@ A step lowers to the `conn3x_fetch` resource, one instance per host, and connect
 ## From Ansible
 
 `conn3x convert ansible` turns `ansible.builtin.fetch` tasks into `fetch` steps. Without `flat`, Ansible writes the copy at `dest/<host>/<src>`, and the converted `dest` is the same layout with `${each.key}`. With `flat: true`, `dest` carries over, and the step gets a note that every host writes that one file. `fail_on_missing` carries over, and `validate_checksum` is dropped: the step always compares the two copies. A `src` or `dest` built from a variable, and a relative `src`, stay TODOs.
+
+## See also
+
+[`directory_copy`](/modules/directory_copy), [`file`](/modules/file), [`template`](/modules/template).

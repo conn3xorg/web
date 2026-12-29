@@ -72,3 +72,7 @@ By default, deleting an `ios_banner` step stops tracking it and leaves the banne
 ## From Ansible
 
 `conn3x convert ansible` turns `cisco.ios.ios_banner` tasks into `ios_banner` steps: `banner` becomes `type`, and `text` carries over. `multiline_delimiter` is dropped, since Conn3x picks its own and the banner comes out the same. `state: present`, the default, converts. `state: absent` stays a TODO, since removing a banner is deleting its step with `on_remove = "delete"`. So do the `incoming` and `slip-ppp` banners, and a text the step would refuse, with the step's own message.
+
+## See also
+
+[`ios_config`](/modules/ios_config), [`ios_hostname`](/modules/ios_hostname), [`ios_interface`](/modules/ios_interface), [`ios_static_route`](/modules/ios_static_route), [`ios_user`](/modules/ios_user), [`ios_vlan`](/modules/ios_vlan).

@@ -100,3 +100,7 @@ Deleting a `package_sources` step changes nothing on the host. The files it move
 ## From Ansible
 
 Ansible has no single module for this, so `conn3x convert ansible` has nothing to turn into a `package_sources` step.
+
+## See also
+
+[`alternatives`](/modules/alternatives), [`debconf`](/modules/debconf), [`package`](/modules/package), [`package_hold`](/modules/package_hold), [`repository`](/modules/repository), [`rhel_subscription`](/modules/rhel_subscription).

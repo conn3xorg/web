@@ -189,6 +189,7 @@ New in v0.17.0, and experimental like the EOS modules. Conn3x talks to Junos the
 | [`junos_config`](/modules/junos_config) | Set statements, written the way `show configuration \| display set` prints them. Other statements are left alone, or with `match = "block"` the statements under a `prefix` must be exactly these. |
 | [`junos_hostname`](/modules/junos_hostname) | The device's host name. |
 | [`junos_interface`](/modules/junos_interface) | One interface's description, enabled or disabled, MTU, and on a switch port, access or trunk and its VLAN members. |
+| [`junos_static_route`](/modules/junos_static_route) | One static route, owned whole: its next hops and its preference. A next hop or a `discard` added by hand is drift. Since v0.20.0, tested on vJunos-switch 26.2R1.7. |
 | [`junos_user`](/modules/junos_user) | A local account: login class, SSH keys, and a password that stays out of state. |
 | [`junos_vlan`](/modules/junos_vlan) | A VLAN by name and its ID. Removing the step deletes the VLAN. |
 
@@ -240,6 +241,8 @@ New in v0.18.0, and experimental. VyOS is a common router in homelabs and small 
 | [`vyos_config`](/modules/vyos_config) | Set statements, written the way `show configuration commands` prints them, with quotes compared loosely: `'uplink'`, `"uplink"` and `uplink` are the same value. Other statements are left alone, or with `match = "block"` the statements under a `prefix` must be exactly these. |
 | [`vyos_hostname`](/modules/vyos_hostname) | The router's host name. |
 | [`vyos_interface`](/modules/vyos_interface) | One interface's description, its whole list of addresses, enabled or disabled, and its MTU. |
+| [`vyos_static_route`](/modules/vyos_static_route) | One static route, owned whole: its next hops and their distance. Since v0.20.0. |
+| [`vyos_user`](/modules/vyos_user) | A local account: full name, password and SSH keys. Every VyOS account can configure the router, and Conn3x won't delete the account it logs in as or take all its keys away. Since v0.20.0. |
 
 A `conn3x_vyos_device` data source reads the host name and VyOS version, for preconditions.
 

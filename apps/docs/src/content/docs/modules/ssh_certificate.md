@@ -225,3 +225,7 @@ Missing directories above `path` are made `0755`, as a `file` step makes them, s
 ## From Ansible
 
 `conn3x convert ansible` turns `community.crypto.openssh_cert` tasks into `ssh_certificate` steps, with `signing_key` as `signing_key_path`, `public_key` as `public_key_path`, `serial_number` as `serial`, and `type`, `path`, `principals`, `identifier`, `options`, `owner`, `group` and `mode` as they are. Dates such as `2027-01-01` or `2027-01-01T12:00:00` become `20270101` or `20270101120000`, both UTC in Ansible too. A `valid_at` of `+2w` with a relative `valid_to` becomes `renew_before = "2w"`: Ansible signs again when the certificate wouldn't be valid then. `ignore_timestamps` has nothing to change, since the step never compares a relative time. A task stays a TODO, with the reason, when it lacks `signing_key`, `public_key`, `path`, `valid_from` or `valid_to`, all of which Ansible requires, when it sets `state: absent`, `force`, a `regenerate` other than `partial_idempotence` or `full_idempotence`, `use_agent`, `pkcs11_provider`, a `signature_algorithm` other than `rsa-sha2-512`, any other `valid_at`, a `valid_to` in the past, or anything the step itself refuses, such as a relative `signing_key`, a `path` that is the key, a `valid_at` as long as `valid_to`, or an option it doesn't sign.
+
+## See also
+
+[`authorized_key`](/modules/authorized_key), [`known_hosts`](/modules/known_hosts), [`ssh_keypair`](/modules/ssh_keypair).

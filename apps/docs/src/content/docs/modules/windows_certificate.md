@@ -95,3 +95,7 @@ A step lowers to the `conn3x_windows_certificate` resource, one instance per hos
 ## From Ansible
 
 `conn3x convert ansible` turns `ansible.windows.win_certificate_store` tasks that import a file, or take one out with `state: absent`, into `windows_certificate` steps, with `path`, `store_name` (`My` when unset, as in Ansible) and `store_location`. A task with `password` gets a note to set `password_wo` from an ephemeral variable, and the password itself isn't copied into the output. Ansible marks a PFX's private key exportable unless `key_exportable` is `no`, and this step imports it not exportable, so a converted PFX task says so in a note. A task stays a TODO, with the reason, when it names only a `thumbprint`, has `state: exported`, or uses a `service` store or a `key_storage` other than `default`.
+
+## See also
+
+[`tls_self_signed_cert`](/modules/tls_self_signed_cert), [`windows_iis_app_pool`](/modules/windows_iis_app_pool), [`windows_iis_site`](/modules/windows_iis_site).

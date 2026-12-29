@@ -84,3 +84,7 @@ A step lowers to the `conn3x_vyos_static_route` resource, one instance per host,
 ## From Ansible
 
 `conn3x convert ansible` turns `vyos.vyos.vyos_static_routes` tasks into a `vyos_static_route` step per IPv4 route, with `dest` as `prefix` and each next hop's `forward_router_address` in `next_hops`. An `admin_distance` becomes `distance` when every next hop has the same one. Only `state: replaced` converts. Under `merged`, the default, Ansible adds the next hops to the ones the route has, while this step's `next_hops` are all of them, so a converted task would drop the route's other next hops. That task stays a TODO asking for every next hop. IPv6 routes, interface next hops and `blackhole_config` stay TODOs.
+
+## See also
+
+[`eos_static_route`](/modules/eos_static_route), [`ios_static_route`](/modules/ios_static_route), [`junos_static_route`](/modules/junos_static_route), [`vyos_config`](/modules/vyos_config), [`vyos_hostname`](/modules/vyos_hostname), [`vyos_interface`](/modules/vyos_interface), [`vyos_user`](/modules/vyos_user).

@@ -124,3 +124,7 @@ A task stays a TODO with the reason when:
 - it's a loop, or `key=value` text
 
 One thing differs. Ansible compares a pinned version as text, so a pin of `1.0` on a gem that calls itself `1.0.0` installs again on every run, where a step settles.
+
+## See also
+
+[`flatpak`](/modules/flatpak), [`npm`](/modules/npm), [`pip`](/modules/pip), [`pipx`](/modules/pipx), [`snap`](/modules/snap).

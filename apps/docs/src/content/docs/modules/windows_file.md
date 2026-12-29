@@ -133,3 +133,7 @@ By default, deleting a `windows_file` step leaves the file. With `on_remove = "d
 ## From Ansible
 
 `conn3x convert ansible` turns `win_copy` tasks with `content` into `windows_file` steps, and reads `src` from your playbook's `files/` directory. With `remote_src: true`, a `src` that's a full path on a local drive, such as `C:\app\app.conf.sample`, becomes `source_path`. A `src` ending in `\` or `/` copies a folder recursively, which a `windows_file` step can't, so it stays a TODO, and so does any other `src` with `remote_src`. `force: no` stays a TODO too, since Ansible then writes the file only when it's missing.
+
+## See also
+
+[`file`](/modules/file), [`windows_acl`](/modules/windows_acl), [`windows_archive`](/modules/windows_archive), [`windows_directory`](/modules/windows_directory), [`windows_download`](/modules/windows_download), [`windows_line`](/modules/windows_line), [`windows_share`](/modules/windows_share).

@@ -114,3 +114,7 @@ A step lowers to the `conn3x_acl` resource, one instance per host, and connects 
 ## Removal
 
 Deleting an `acl` step leaves the entry. With `on_remove = "delete"`, a user or group entry is taken out.
+
+## See also
+
+[`directory`](/modules/directory), [`file`](/modules/file), [`file_capabilities`](/modules/file_capabilities), [`link`](/modules/link), [`windows_acl`](/modules/windows_acl).

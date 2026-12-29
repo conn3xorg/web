@@ -129,6 +129,19 @@ circuit "web" {
 
 Index a map by family rather than writing `os_family == "debian" ? "apache2" : "httpd"`. With the map, a host from a family the step doesn't name stops the plan with an error. With the condition, it quietly gets `httpd`.
 
+A fact can also decide whether a step runs on a host at all. With [`when`](/reference/circuits/steps#when), only the small hosts get a [`swap`](/modules/swap) file:
+
+```hcl
+  step "swap" {
+    when = data.conn3x_host.facts[each.key].memory_mb < 2048
+
+    swap {
+      path = "/swapfile"
+      size = "2G"
+    }
+  }
+```
+
 Facts are read fresh on every plan and aren't stored as anything to change, so they never show up as drift.
 
 ## Hosts that don't exist yet

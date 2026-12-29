@@ -114,3 +114,7 @@ When you delete a `postgresql_setting` step, `on_remove` decides what happens on
 ## From Ansible
 
 `conn3x convert ansible` turns `community.postgresql.postgresql_alter_system` tasks into `postgresql_setting` steps, and the older `postgresql_set` tasks too. `param` (or `name`) and `value` carry over. `login_db` is dropped, since settings are server-wide. These stay a TODO with the reason: `value: _RESET` and `reset: true`, since this step resets only when it's removed with `on_remove = "delete"`, and connection settings such as `login_host`, `login_user`, `port` or `session_role`, since Conn3x connects as `postgres` on the host.
+
+## See also
+
+[`postgresql_database`](/modules/postgresql_database), [`postgresql_extension`](/modules/postgresql_extension), [`postgresql_role`](/modules/postgresql_role), [`postgresql_schema`](/modules/postgresql_schema).

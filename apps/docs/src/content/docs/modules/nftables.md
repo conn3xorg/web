@@ -90,3 +90,7 @@ A step lowers to the `conn3x_nftables` resource, one instance per host, and conn
 ## Removal
 
 `on_remove = "delete"`, the default, deletes the table and its boot unit when the step goes, as with every firewall step. `on_remove = "forget"` leaves them.
+
+## See also
+
+[`firewalld`](/modules/firewalld), [`iptables_rule`](/modules/iptables_rule), [`ufw`](/modules/ufw), [`ufw_settings`](/modules/ufw_settings).

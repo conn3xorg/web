@@ -111,3 +111,7 @@ On a host without IIS, a site reads as missing rather than failing.
 ## Removal
 
 By default, deleting a `windows_iis_site` step deletes the site, and its files stay. With `on_remove = "forget"` the site stays.
+
+## See also
+
+[`windows_certificate`](/modules/windows_certificate), [`windows_iis_app_pool`](/modules/windows_iis_app_pool).

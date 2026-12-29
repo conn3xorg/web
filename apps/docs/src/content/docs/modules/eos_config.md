@@ -154,3 +154,7 @@ A line in `lines_wo` must hold a secret Conn3x knows, a key, secret or password;
 ## From Ansible
 
 `conn3x convert ansible` turns `arista.eos.eos_config` tasks into `eos_config` steps: `lines` (or its alias `commands`) and `parents` carry over. Ansible's defaults, `match: line` and `replace: line`, are what this step does, so they need nothing. `save_when` becomes a note, since Conn3x saves the running configuration after every change; `confirm` becomes one too, since every change goes in under a revert timer; and `backup` becomes a note to set `device_backup_dir` on the circuit. `src`, and any other `match` or `replace`, stay TODOs. `become: true` with `become_method: enable` becomes the `ssh` block's `become`; any other `become_method` stays a TODO, with `become` left off. An enable password in `ansible_become_password` (or `ansible_become_pass`), from the play, `vars_files`, `group_vars` or `host_vars`, is never copied into the output: the `ssh` block gets `become_password_file = var.become_password_file` and a TODO to put the secret on one line in a file only you can read. A play whose tasks are all network modules takes `connection: network_cli` without a TODO.
+
+## See also
+
+[`eos_hostname`](/modules/eos_hostname), [`eos_interface`](/modules/eos_interface), [`eos_static_route`](/modules/eos_static_route), [`eos_user`](/modules/eos_user), [`eos_vlan`](/modules/eos_vlan), [`ios_config`](/modules/ios_config), [`junos_config`](/modules/junos_config), [`vyos_config`](/modules/vyos_config).

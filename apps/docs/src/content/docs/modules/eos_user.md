@@ -92,3 +92,7 @@ Conn3x won't lower the privilege or change the role of the account it logs in as
 ## From Ansible
 
 `conn3x convert ansible` turns `arista.eos.eos_user` tasks into `eos_user` steps, carrying over `role`, `privilege`, `nopassword`, and `sshkey` as `ssh_key`. A `configured_password` isn't copied: the step gets a TODO to set `password_wo` from a secret. `aggregate`, `purge`, `state: absent` and `update_password: on_create` stay TODOs.
+
+## See also
+
+[`eos_config`](/modules/eos_config), [`eos_hostname`](/modules/eos_hostname), [`eos_interface`](/modules/eos_interface), [`eos_static_route`](/modules/eos_static_route), [`eos_vlan`](/modules/eos_vlan), [`ios_user`](/modules/ios_user), [`junos_user`](/modules/junos_user), [`user`](/modules/user), [`vyos_user`](/modules/vyos_user).

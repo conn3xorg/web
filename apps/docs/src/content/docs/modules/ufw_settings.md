@@ -114,3 +114,7 @@ Deleting a `ufw_settings` step leaves ufw as it is: on or off, with the policies
 - `logging` becomes `logging`. A bare `logging: on`, `yes` or `true` is a YAML boolean, which Ansible turns back into `on`; a bare `off`, `no` or `false` becomes `off`.
 
 `state: reloaded` and `reset`, a `logging` value Ansible refuses, such as `'ON'` in quotes, and `direction: in` or `out` with `default`, which Ansible refuses, stay TODOs.
+
+## See also
+
+[`firewalld`](/modules/firewalld), [`iptables_rule`](/modules/iptables_rule), [`nftables`](/modules/nftables), [`ufw`](/modules/ufw).

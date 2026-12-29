@@ -84,3 +84,7 @@ A `selinux_mode` step has no `on_remove`. When you delete it, Conn3x stops manag
 ## From Ansible
 
 `conn3x convert ansible` turns `ansible.posix.selinux` tasks with `state: enforcing` or `permissive` into `selinux_mode` steps. `policy` is dropped with a note, since the step leaves `SELINUXTYPE` as it is. `state: disabled`, `update_kernel_param` and a `configfile` other than `/etc/selinux/config` stay TODOs.
+
+## See also
+
+[`selinux_boolean`](/modules/selinux_boolean), [`selinux_fcontext`](/modules/selinux_fcontext), [`selinux_permissive`](/modules/selinux_permissive), [`selinux_port`](/modules/selinux_port).

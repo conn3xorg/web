@@ -94,3 +94,7 @@ While Windows servicing is still running, Conn3x waits up to three minutes for i
 ## Removal
 
 Deleting a `windows_reboot` step does nothing on the host.
+
+## See also
+
+[`reboot`](/modules/reboot), [`windows_update`](/modules/windows_update), [`windows_wait_for`](/modules/windows_wait_for).

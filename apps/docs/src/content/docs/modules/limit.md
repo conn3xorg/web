@@ -128,3 +128,7 @@ When you delete a `limit` step, `on_remove` decides what happens on the host. Th
 A task stays a TODO with the reason when it sets `use_min`, `use_max`, `backup` or `comment`, or an argument `limit` doesn't have. So does a task written as `key=value` text, one with a loop, and one with a value YAML could read as something else, such as `010` or `1.5`.
 
 Three things differ and can't be seen from the playbook, though PAM ends up with the same limit in each. The converted step writes through a symlink at `path`, where `pam_limits` replaces the link with a file. It keeps one line for a limit, where `pam_limits` updates every copy and leaves them. It creates missing parent directories, where `pam_limits` fails.
+
+## See also
+
+[`pam_rule`](/modules/pam_rule), [`realm_join`](/modules/realm_join), [`sudoers`](/modules/sudoers).

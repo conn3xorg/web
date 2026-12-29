@@ -91,3 +91,7 @@ A step lowers to the `conn3x_alternatives` resource, one instance per host, and 
 ## From Ansible
 
 `conn3x convert ansible` turns `community.general.alternatives` tasks with `state: selected`, the default, into `alternatives` steps, keeping `name`, `path`, `link` and `priority`. `state: present`, `auto` and `absent`, and `subcommands`, stay for review, since the step always selects `path` and has no slave links.
+
+## See also
+
+[`debconf`](/modules/debconf), [`package`](/modules/package), [`package_hold`](/modules/package_hold), [`package_sources`](/modules/package_sources), [`repository`](/modules/repository), [`rhel_subscription`](/modules/rhel_subscription).

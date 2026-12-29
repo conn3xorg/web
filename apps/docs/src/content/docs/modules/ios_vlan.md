@@ -75,3 +75,7 @@ By default, deleting an `ios_vlan` step deletes the VLAN with `no vlan`. Ports i
 ## From Ansible
 
 `conn3x convert ansible` turns `cisco.ios.ios_vlans` tasks into an `ios_vlan` step per VLAN in `config`, with `vlan_id` and `name`. `state: merged`, the default, and `replaced` convert. `overridden` and `deleted` remove VLANs the play doesn't name, so they stay TODOs. Under `merged`, a VLAN without `name` also stays a TODO, since Ansible leaves the switch's name while this step resets it; set `name`, or use `replaced`. `mtu`, `shutdown`, `state: suspend` and the other VLAN settings stay TODOs, and so does a VLAN this step refuses, such as VLAN 1002, with the step's own message. The converted circuit still needs the switch in VTP transparent mode.
+
+## See also
+
+[`eos_vlan`](/modules/eos_vlan), [`ios_banner`](/modules/ios_banner), [`ios_config`](/modules/ios_config), [`ios_hostname`](/modules/ios_hostname), [`ios_interface`](/modules/ios_interface), [`ios_static_route`](/modules/ios_static_route), [`ios_user`](/modules/ios_user), [`junos_vlan`](/modules/junos_vlan).

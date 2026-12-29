@@ -131,3 +131,7 @@ These stay a TODO with the reason:
 - `backup`, `validate`, `mode`, `owner`, `group`, an `encoding` other than UTF-8, tasks written as `key=value` text, loops, and unquoted values that YAML could read as something else, such as `yes` or `1.5`.
 
 Ansible leaves a growing replacement to you: it would append again on every play. A step with a group that grows, like `(foo)` and `\1\1`, converts, then fails at plan or apply with the reason instead.
+
+## See also
+
+[`block`](/modules/block), [`line`](/modules/line), [`patch`](/modules/patch), [`template`](/modules/template).

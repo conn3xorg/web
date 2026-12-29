@@ -70,3 +70,7 @@ By default, deleting an `eos_static_route` step stops tracking the route and lea
 ## From Ansible
 
 `conn3x convert ansible` turns `arista.eos.eos_static_routes` tasks into an `eos_static_route` step per destination, IPv4 or IPv6, with each next hop's `forward_router_address` in `next_hops`. `admin_distance` becomes `distance` when every next hop has the same one. Only `state: replaced` converts. In this module, `replaced` also removes the address family's other static routes, the ones the task doesn't name. The converted steps leave those routes alone, so the first one gets a TODO saying so. Add a step with `on_remove = "delete"` for each route that should still go. Under `merged`, the default, Ansible adds the next hops to the ones the route has, while this step's `next_hops` are all of them, so a converted task would drop the route's other next hops. That task stays a TODO asking for every next hop. A `vrf`, an `interface` next hop, unequal distances and a route this step would refuse stay TODOs too.
+
+## See also
+
+[`eos_config`](/modules/eos_config), [`eos_hostname`](/modules/eos_hostname), [`eos_interface`](/modules/eos_interface), [`eos_user`](/modules/eos_user), [`eos_vlan`](/modules/eos_vlan), [`ios_static_route`](/modules/ios_static_route), [`junos_static_route`](/modules/junos_static_route), [`vyos_static_route`](/modules/vyos_static_route).

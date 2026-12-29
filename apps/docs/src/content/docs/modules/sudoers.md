@@ -102,3 +102,7 @@ When you delete a `sudoers` step, `on_remove` decides what happens on the host. 
 ## From Ansible
 
 `conn3x convert ansible` turns `community.general.sudoers` tasks with `state: present` into `sudoers` steps. Ansible's `nopassword` defaults to true and this step's to false, so a task that doesn't set it gets `nopassword = true` written out. `validation` is dropped: Conn3x always checks with `visudo`. A task with `setenv`, `noexec`, or a `sudoers_path` other than `/etc/sudoers.d` stays a TODO.
+
+## See also
+
+[`authorized_key`](/modules/authorized_key), [`group`](/modules/group), [`limit`](/modules/limit), [`pam_rule`](/modules/pam_rule), [`realm_join`](/modules/realm_join), [`user`](/modules/user).

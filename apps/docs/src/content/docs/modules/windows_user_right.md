@@ -83,3 +83,7 @@ A principal that doesn't exist yet, such as a user a later step makes, shows the
 ## Removal
 
 By default, deleting a `windows_user_right` step leaves the right as it is. With `on_remove = "delete"` it takes the right from the step's `principals`.
+
+## See also
+
+[`windows_audit_policy`](/modules/windows_audit_policy), [`windows_group`](/modules/windows_group), [`windows_security_policy`](/modules/windows_security_policy), [`windows_user`](/modules/windows_user).

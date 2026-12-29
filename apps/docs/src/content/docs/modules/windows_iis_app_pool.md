@@ -75,3 +75,7 @@ Conn3x reads pools through `Microsoft.Web.Administration`, opened read-only, and
 ## Removal
 
 By default, deleting a `windows_iis_app_pool` step deletes the pool. With `on_remove = "forget"` the pool stays. A site still using a deleted pool won't serve until it gets another.
+
+## See also
+
+[`windows_certificate`](/modules/windows_certificate), [`windows_iis_site`](/modules/windows_iis_site).

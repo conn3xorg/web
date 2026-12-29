@@ -128,3 +128,7 @@ When you delete a `windows_volume` step, the disk keeps its partition, file syst
 ## From Ansible
 
 `conn3x convert ansible` turns a `win_partition` task with `disk_number`, `drive_letter` and `partition_size: -1`, followed right away by the `win_format` task for the same drive letter, into one `windows_volume` step. `file_system` (`ntfs` or `refs`), `new_label` and `allocation_unit_size` come from the `win_format` task, and a TODO suggests `disk_unique_id` in place of the number. The pair stays for review when either task has a condition, loop or variable, makes a partition of a set size, or sets anything else, such as `force` or `full`. A `win_initialize_disk` task stays a TODO, since the step initializes the disk itself; delete it once the pair converts.
+
+## See also
+
+[`filesystem`](/modules/filesystem), [`windows_directory`](/modules/windows_directory), [`windows_pagefile`](/modules/windows_pagefile).

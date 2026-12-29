@@ -115,3 +115,7 @@ When you delete a `kernel_args` step, `on_remove` decides what happens. The defa
 ## From Ansible
 
 There's no conversion. Ansible has no module for the kernel command line, in `ansible.builtin`, `ansible.posix` or `community.general`, so playbooks edit `/etc/default/grub` with `lineinfile` and run `grub2-mkconfig` or `update-grub` from a handler. `conn3x convert ansible` turns that into a `line` step and a handler; replace them with a `kernel_args` step.
+
+## See also
+
+[`modprobe`](/modules/modprobe), [`reboot`](/modules/reboot), [`sysctl`](/modules/sysctl).
