@@ -3,7 +3,7 @@ title: Conn3x web UI
 description: "Runs the Conn3x web UI from pinned, checksummed releases under a locked-down systemd unit, with its credentials key made on the host."
 ---
 
-<!-- Generated from the README, variables and outputs of conn3xorg/circuit-conn3x-ui at v0.5.12. -->
+<!-- Generated from the README, variables and outputs of conn3xorg/circuit-conn3x-ui at v0.5.13. -->
 
 [![Conn3x grade](https://conn3x.org/circuits/conn3x-ui/grade.svg)](https://conn3x.org/circuits/conn3x-ui/grade)
 
@@ -13,7 +13,7 @@ A Conn3x circuit that installs [conn3x-ui](https://github.com/conn3xorg/conn3x-u
 
 ```hcl
 module "conn3x_ui" {
-  source = "github.com/conn3xorg/circuit-conn3x-ui?ref=v0.5.12"
+  source = "github.com/conn3xorg/circuit-conn3x-ui?ref=v0.5.13"
 
   hosts                = { ops1 = "203.0.113.20" }
   ssh_private_key_file = "~/.ssh/id_ed25519"
@@ -36,7 +36,7 @@ journalctl -u conn3x-ui | grep -i password
 
 To serve it to your team, put a TLS proxy in front, such as [circuit-caddy](/circuits/caddy), and keep the UI on loopback. Off localhost, the session cookie needs https, so plain http to another machine won't sign anyone in.
 
-To try it on a throwaway container first, see [examples/local](https://github.com/conn3xorg/circuit-conn3x-ui/tree/v0.5.12/examples/local).
+To try it on a throwaway container first, see [examples/local](https://github.com/conn3xorg/circuit-conn3x-ui/tree/v0.5.13/examples/local).
 
 ## Before you run it for others
 
@@ -50,7 +50,7 @@ On each host, in order:
 2. Creates the `conn3x-ui` system user, with home `/var/lib/conn3x-ui` and no login shell.
 3. Makes `/var/lib/conn3x-ui` (`0700`, the UI's user only) for the database, saved plans and run credentials, and `/etc/conn3x-ui` (`0750`, root and the UI's group).
 4. Downloads the `conn3x-ui` and `conn3x` release archives for the host's architecture into `/opt/conn3x-ui`. If a checksum doesn't match, the apply fails and nothing is unpacked.
-5. Unpacks each into a directory of its own, such as `/opt/conn3x-ui/conn3x-ui-0.13.11/`.
+5. Unpacks each into a directory of its own, such as `/opt/conn3x-ui/conn3x-ui-0.13.12/`.
 6. Makes the credentials key, `/etc/conn3x-ui/key` (`0640`, root and the UI's group), from `/dev/urandom`, if there isn't one. It's made once and never replaced by the circuit.
 7. Writes `/etc/systemd/system/conn3x-ui.service`, and restarts the UI when the file changes. A project's `conn3x` binary, the default, is the pinned release, through the unit's `PATH`.
 8. Starts the UI now and at boot.
@@ -71,18 +71,20 @@ Set a version and its checksums together, from the release's `checksums.txt`:
 
 ```hcl
 module "conn3x_ui" {
-  source = "github.com/conn3xorg/circuit-conn3x-ui?ref=v0.5.12"
+  source = "github.com/conn3xorg/circuit-conn3x-ui?ref=v0.5.13"
 
   hosts             = { ops1 = "203.0.113.20" }
-  conn3x_ui_version = "0.13.11"
+  conn3x_ui_version = "0.13.12"
   conn3x_ui_checksums = {
-    amd64 = "693a7fa2dcf8360bde20c4d3e0fa64111caa72f45bd7e503a91dab4bfc9805ec"
-    arm64 = "566b4d8f5f128f24252232522a24be21fce30554cbef8a0d295c681309f851d8"
+    amd64 = "89bac337afb242651653025400c965b11bcbc14c22ec8f6222c65a5e0dcf247f"
+    arm64 = "92bbd0337a80d5863384e861f5761d2767961452f458b29835bc8689c304e67b"
   }
 }
 ```
 
 `conn3x_version` and `conn3x_checksums` work the same way. The new release unpacks beside the old one, the unit file points at it, and the handler restarts the UI. The old directory stays until you remove it.
+
+From 0.13.11, conn3x-ui 0.13.12 has no database migration, and signed-in users stay signed in. Nothing in the UI itself changed: its image ships Conn3x v0.71.0, and the default Conn3x here moves from 0.70.0 to 0.71.0 with it. A UI run plans and applies exactly as before. If you run `conn3x convert ansible` with the pinned binary, it finds a play's become password however `hosts:` is written, and passes the password file to the roles a play calls. The [v0.71.0 notes](https://github.com/conn3xorg/conn3x/releases/tag/v0.71.0) have the details.
 
 From 0.13.10, conn3x-ui 0.13.11 has no database migration, and signed-in users stay signed in. Nothing in the UI itself changed: its image ships Conn3x v0.70.0, and the default Conn3x here moves from 0.69.0 to 0.70.0 with it. In a UI run, a reload handler written after a restart of the same service is now skipped where that restart runs. If you run `conn3x convert ansible` with the pinned binary, it finds a become password in more places. The [v0.70.0 notes](https://github.com/conn3xorg/conn3x/releases/tag/v0.70.0) have the details.
 
@@ -161,10 +163,10 @@ Put the secret in `/etc/conn3x-ui/oidc-secret`, readable by the `conn3x-ui` grou
 | `ssh_private_key_file` | string | `null` | Path to a private key. When null, Conn3x uses the SSH agent. |
 | `ssh_known_hosts_file` | string | `null` | known_hosts file to check host keys against. When null, `~/.ssh/known_hosts`. |
 | `ssh_become` | bool | `false` | Run commands as root through sudo. Set it when `ssh_user` isn't root. |
-| `conn3x_ui_version` | string | `"0.13.11"` | conn3x-ui release to install, without the leading `v`. |
-| `conn3x_ui_checksums` | map(string) | The 0.13.11 checksums | SHA-256 of the conn3x-ui archive for `amd64` and `arm64`. |
-| `conn3x_version` | string | `"0.70.0"` | Conn3x release the UI runs, without the leading `v`. A project can name another binary. |
-| `conn3x_checksums` | map(string) | The 0.70.0 checksums | SHA-256 of the conn3x archive for `amd64` and `arm64`. |
+| `conn3x_ui_version` | string | `"0.13.12"` | conn3x-ui release to install, without the leading `v`. |
+| `conn3x_ui_checksums` | map(string) | The 0.13.12 checksums | SHA-256 of the conn3x-ui archive for `amd64` and `arm64`. |
+| `conn3x_version` | string | `"0.71.0"` | Conn3x release the UI runs, without the leading `v`. A project can name another binary. |
+| `conn3x_checksums` | map(string) | The 0.71.0 checksums | SHA-256 of the conn3x archive for `amd64` and `arm64`. |
 | `listen` | string | `"127.0.0.1:8080"` | Address the UI listens on. Keep it on loopback behind a TLS proxy. |
 | `extra_args` | list(string) | `[]` | More flags for `conn3x-ui serve`, such as the `-oidc-*` ones. Each one is passed as a single argument, as written. |
 
@@ -181,17 +183,17 @@ Requires Conn3x v0.21.0 or later, systemd on each host, and outbound HTTPS to gi
 
 ## Tested on
 
-CI applies [examples/local](https://github.com/conn3xorg/circuit-conn3x-ui/tree/v0.5.12/examples/local) to Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13 on amd64. It checks that the second plan has no changes, that the sign-in page answers from outside the host, that the first admin password is in the log, that the key is `0640`, and that the UI's user runs the pinned `conn3x`. Then it restarts the UI and checks the sign-in page again. On a fresh host it then installs conn3x-ui 0.1.0, applies the circuit's pin over it, and checks that the plan has no changes, the running UI is the pinned release, and the key is the one it started with.
+CI applies [examples/local](https://github.com/conn3xorg/circuit-conn3x-ui/tree/v0.5.13/examples/local) to Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13 on amd64. It checks that the second plan has no changes, that the sign-in page answers from outside the host, that the first admin password is in the log, that the key is `0640`, and that the UI's user runs the pinned `conn3x`. Then it restarts the UI and checks the sign-in page again. On a fresh host it then installs conn3x-ui 0.1.0, applies the circuit's pin over it, and checks that the plan has no changes, the running UI is the pinned release, and the key is the one it started with.
 
 ## License
 
-MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-conn3x-ui/blob/v0.5.12/LICENSE). conn3x-ui and Conn3x are MPL-2.0 too.
+MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-conn3x-ui/blob/v0.5.13/LICENSE). conn3x-ui and Conn3x are MPL-2.0 too.
 
 ## Source
 
-- Repository: [conn3xorg/circuit-conn3x-ui](https://github.com/conn3xorg/circuit-conn3x-ui). This page covers [v0.5.12](https://github.com/conn3xorg/circuit-conn3x-ui/tree/v0.5.12); the repository's [tags](https://github.com/conn3xorg/circuit-conn3x-ui/tags) list every release.
-- Examples: [examples/local](https://github.com/conn3xorg/circuit-conn3x-ui/tree/v0.5.12/examples/local).
-- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-conn3x-ui/blob/v0.5.12/main.circuit.hcl) call [`package`](/modules/package) (2 steps), [`user`](/modules/user) (1 step), [`directory`](/modules/directory) (3 steps), [`download`](/modules/download) (2 steps), [`archive`](/modules/archive) (2 steps), [`command`](/modules/command) (1 step), [`file`](/modules/file) (1 step) and [`service`](/modules/service) (1 step).
-- Distributions in CI: at v0.5.12, [CI](https://github.com/conn3xorg/circuit-conn3x-ui/blob/v0.5.12/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
-- Versions: 66 tagged versions since 16 November 2026; the latest 3 are v0.5.12 on 28 December 2026, v0.5.11 on 28 December 2026 and v0.5.10 on 26 December 2026. GitHub has release notes for [v0.1.9](https://github.com/conn3xorg/circuit-conn3x-ui/releases/tag/v0.1.9), [v0.1.8](https://github.com/conn3xorg/circuit-conn3x-ui/releases/tag/v0.1.8) and [v0.1.7](https://github.com/conn3xorg/circuit-conn3x-ui/releases/tag/v0.1.7).
+- Repository: [conn3xorg/circuit-conn3x-ui](https://github.com/conn3xorg/circuit-conn3x-ui). This page covers [v0.5.13](https://github.com/conn3xorg/circuit-conn3x-ui/tree/v0.5.13); the repository's [tags](https://github.com/conn3xorg/circuit-conn3x-ui/tags) list every release.
+- Examples: [examples/local](https://github.com/conn3xorg/circuit-conn3x-ui/tree/v0.5.13/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-conn3x-ui/blob/v0.5.13/main.circuit.hcl) call [`package`](/modules/package) (2 steps), [`user`](/modules/user) (1 step), [`directory`](/modules/directory) (3 steps), [`download`](/modules/download) (2 steps), [`archive`](/modules/archive) (2 steps), [`command`](/modules/command) (1 step), [`file`](/modules/file) (1 step) and [`service`](/modules/service) (1 step).
+- Distributions in CI: at v0.5.13, [CI](https://github.com/conn3xorg/circuit-conn3x-ui/blob/v0.5.13/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 67 tagged versions since 16 November 2026; the latest 3 are v0.5.13 on 29 December 2026, v0.5.12 on 28 December 2026 and v0.5.11 on 28 December 2026. GitHub has release notes for [v0.1.9](https://github.com/conn3xorg/circuit-conn3x-ui/releases/tag/v0.1.9), [v0.1.8](https://github.com/conn3xorg/circuit-conn3x-ui/releases/tag/v0.1.8) and [v0.1.7](https://github.com/conn3xorg/circuit-conn3x-ui/releases/tag/v0.1.7).
 - Related circuits: [Caddy](/circuits/caddy), [Proxmox VE](/circuits/proxmox), [Forgejo](/circuits/forgejo), [GitLab CE](/circuits/gitlab), [Cockpit](/circuits/cockpit), [n8n](/circuits/n8n), [Fleet](/circuits/fleet), [Homepage](/circuits/homepage), [Home Assistant](/circuits/homeassistant), [Kestra](/circuits/kestra), [Lempa homelab](/circuits/lempa-homelab), [Mini homelab](/circuits/mini-homelab).
