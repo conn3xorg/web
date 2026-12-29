@@ -138,3 +138,7 @@ When you delete an `iptables_rule` step, `on_remove` decides what happens on the
 `conn3x convert ansible` turns `ansible.builtin.iptables` tasks into `iptables_rule` steps, argument for argument. `action: insert` becomes `position = "insert"`, and `ip_version: both` becomes two steps, one per version. A `match` that only names what another argument already loads, such as `tcp` with `protocol: tcp` or `conntrack` with `ctstate`, is dropped. Ansible's module never saves the rules, so neither does the converted step: add `persist = true` to keep them across reboots.
 
 A task stays for review when it sets `policy`, `flush` or `chain_management`, which change a whole chain; `goto`, `to_ports`, `to_destination` or `to_source`, the NAT and jump options a rule step doesn't carry yet; `limit`; `state: absent`; a `match` with options of its own; a value negated with `!`; or any other argument.
+
+## See also
+
+[`firewalld`](/modules/firewalld), [`nftables`](/modules/nftables), [`ufw`](/modules/ufw), [`ufw_settings`](/modules/ufw_settings).

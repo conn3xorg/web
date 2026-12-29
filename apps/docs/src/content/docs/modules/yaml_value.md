@@ -135,3 +135,7 @@ As a last check, Conn3x reads the edited file back before writing it. If anythin
 ## Removal
 
 Deleting a `yaml_value` step leaves the value. With `on_remove = "delete"`, it takes the key out.
+
+## See also
+
+[`ini`](/modules/ini), [`json_value`](/modules/json_value), [`line`](/modules/line), [`xml_value`](/modules/xml_value).

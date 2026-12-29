@@ -111,3 +111,7 @@ A `partition` step has no `on_remove`, like the other storage steps. Taking it o
 ## From Ansible
 
 `conn3x convert ansible` turns `community.general.parted` tasks with `state: present` into `partition` steps, with `device`, `number`, `part_start` as `start`, `part_end` as `end` (`100%` when unset, as in Ansible), `flags`, `resize` and `label`. Ansible's `label` defaults to `msdos`, and this step's to `gpt`, so a task without `label` gets `label = "msdos"`. A task stays a TODO, with the reason, when it sets no `part_start`, since Ansible's default of `0%` isn't a size this step takes, when its start or end isn't one this step takes, or when it sets `name`, `fs_type`, a `part_type` other than `primary` or an `align` other than `optimal`. `state: absent` and Ansible's default `state: info` stay TODOs too.
+
+## See also
+
+[`filesystem`](/modules/filesystem), [`luks_device`](/modules/luks_device), [`lvm_logical_volume`](/modules/lvm_logical_volume), [`lvm_volume_group`](/modules/lvm_volume_group), [`mount`](/modules/mount), [`swap`](/modules/swap).

@@ -62,3 +62,7 @@ retry {
 ```
 
 A step lowers to the `conn3x_vyos_interface` resource, one instance per host, and connects with its circuit's `ssh` block.
+
+## See also
+
+[`eos_interface`](/modules/eos_interface), [`ios_interface`](/modules/ios_interface), [`junos_interface`](/modules/junos_interface), [`vyos_config`](/modules/vyos_config), [`vyos_hostname`](/modules/vyos_hostname), [`vyos_static_route`](/modules/vyos_static_route), [`vyos_user`](/modules/vyos_user).

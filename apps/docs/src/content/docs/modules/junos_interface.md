@@ -98,3 +98,7 @@ retry {
 ```
 
 A step lowers to the `conn3x_junos_interface` resource, one instance per host, and connects with its circuit's `ssh` block.
+
+## See also
+
+[`eos_interface`](/modules/eos_interface), [`ios_interface`](/modules/ios_interface), [`junos_config`](/modules/junos_config), [`junos_hostname`](/modules/junos_hostname), [`junos_static_route`](/modules/junos_static_route), [`junos_user`](/modules/junos_user), [`junos_vlan`](/modules/junos_vlan), [`vyos_interface`](/modules/vyos_interface).

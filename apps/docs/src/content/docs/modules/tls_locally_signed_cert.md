@@ -137,3 +137,7 @@ When you delete a `tls_locally_signed_cert` step, `on_remove` decides what happe
 ## From Ansible
 
 This is `community.crypto.x509_certificate` with `provider: ownca`. `conn3x convert ansible` turns `ownca_path` into `ca_cert_path` and `ownca_privatekey_path` into `ca_key_path`. Ansible's validity defaults to `+3650d`, so a task without `ownca_not_after` gets `days = 3650`, and `+Nd` becomes `days = N`. A task stays a TODO, with the reason, when it sets a CA key passphrase, `force`, an `ownca_not_before` other than now, a digest other than `sha256`, a version other than 3, or key identifiers turned off. The passphrase is left out of the TODO.
+
+## See also
+
+[`tls_csr`](/modules/tls_csr), [`tls_dh_params`](/modules/tls_dh_params), [`tls_private_key`](/modules/tls_private_key), [`tls_self_signed_cert`](/modules/tls_self_signed_cert).

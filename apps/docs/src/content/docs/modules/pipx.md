@@ -110,3 +110,7 @@ A step lowers to the `conn3x_pipx` resource, one instance per host, and connects
 ## Removal
 
 When you delete a `pipx` step, `on_remove` decides what happens on the host. The default, `"forget"`, leaves the tool. `"delete"` runs `pipx uninstall`, which removes its venv and its commands.
+
+## See also
+
+[`flatpak`](/modules/flatpak), [`gem`](/modules/gem), [`npm`](/modules/npm), [`pip`](/modules/pip), [`snap`](/modules/snap).

@@ -31,6 +31,24 @@ step "fqdn" {
 }
 ```
 
+Set the name and make it resolve on the host itself, as some services expect at start-up. `hostname` leaves `/etc/hosts` alone, so a [`line`](/modules/line) step adds the entry:
+
+```hcl
+step "name" {
+  hostname {
+    name = "${each.key}.example.com"
+  }
+}
+
+step "hosts_entry" {
+  line {
+    path   = "/etc/hosts"
+    regexp = "^127\\.0\\.1\\.1\\s"
+    line   = "127.0.1.1 ${each.key}.example.com ${each.key}"
+  }
+}
+```
+
 ## Arguments
 
 | Name | Type | Required | Description |
@@ -70,9 +88,17 @@ A step lowers to the `conn3x_hostname` resource, one instance per host, and conn
 
 **Applying.** Conn3x runs `hostnamectl set-hostname`, which sets the running name and writes `/etc/hostname`. It doesn't change `/etc/hosts`; manage that with a [`line`](/modules/line) step if you need the name to resolve locally.
 
-**Names.** `name` must be 1 to 64 characters, made of dot-separated labels of letters, digits and inner hyphens. Conn3x checks this before it connects to the host.
+**Changes and drift.** `name` is a setting, not part of the step's identity, so a new name plans an in-place update. If someone renames the host by hand, or changes only `/etc/hostname`, the next plan sees that one of the two no longer matches and plans the update that puts both back. Once both match, a plan shows no changes.
+
+**Names.** `name` must be 1 to 64 characters, made of dot-separated labels of letters, digits and inner hyphens. Conn3x checks this before it connects to the host, so `web_1` fails `conn3x validate` with `hostname "web_1" may only use letters, digits and inner hyphens between dots`.
+
+**What the host needs.** `hostnamectl`, which comes with systemd. In a container without systemd, `hostnamectl` fails and the apply fails with its message, prefixed `hostname <name>:`.
 
 **Cloud images.** cloud-init may set the name again at boot. Set `preserve_hostname: true` in its configuration to stop that.
+
+## Platforms
+
+Tested on a Rocky Linux 10 droplet on DigitalOcean, where a plan creates the droplet and names it in one run. For Windows hosts, use [`windows_hostname`](/modules/windows_hostname). Network devices have their own: [`eos_hostname`](/modules/eos_hostname), [`ios_hostname`](/modules/ios_hostname), [`junos_hostname`](/modules/junos_hostname) and [`vyos_hostname`](/modules/vyos_hostname).
 
 ## Removal
 
@@ -81,3 +107,7 @@ A `hostname` step has no `on_remove`. When you delete it, Conn3x stops managing 
 ## From Ansible
 
 `conn3x convert ansible` turns `ansible.builtin.hostname` tasks into `hostname` steps. `use` is dropped, since Conn3x always uses `hostnamectl`.
+
+## See also
+
+[`eos_hostname`](/modules/eos_hostname), [`ios_hostname`](/modules/ios_hostname), [`junos_hostname`](/modules/junos_hostname), [`locale`](/modules/locale), [`locale_gen`](/modules/locale_gen), [`nm_connection`](/modules/nm_connection), [`timezone`](/modules/timezone), [`vyos_hostname`](/modules/vyos_hostname), [`windows_hostname`](/modules/windows_hostname).

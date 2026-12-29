@@ -116,3 +116,7 @@ Write that file with a `file` step whose content comes from a write-only or ephe
 ## Removal
 
 `on_remove = "forget"`, the default, leaves the program as it is. `on_remove = "delete"` stops it and removes it from supervisord. Neither touches the program's file.
+
+## See also
+
+[`service`](/modules/service), [`service_action`](/modules/service_action), [`timer`](/modules/timer).

@@ -87,3 +87,7 @@ When you delete a `tls_csr` step, `on_remove` decides what happens on the host. 
 ## From Ansible
 
 `conn3x convert ansible` turns `community.crypto.openssl_csr` tasks with a common name and `DNS:` or `IP:` alternative names into `tls_csr` steps. With no alternative names, the common name becomes the one DNS name, as Ansible's `use_common_name_for_san` does. Other subject fields, key usages, other extensions and a key passphrase stay a TODO.
+
+## See also
+
+[`tls_dh_params`](/modules/tls_dh_params), [`tls_locally_signed_cert`](/modules/tls_locally_signed_cert), [`tls_private_key`](/modules/tls_private_key), [`tls_self_signed_cert`](/modules/tls_self_signed_cert).

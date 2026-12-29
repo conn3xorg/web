@@ -93,3 +93,7 @@ A step lowers to the `conn3x_ssh_keypair` resource, one instance per host, and c
 ## From Ansible
 
 `conn3x convert ansible` turns `community.crypto.openssh_keypair` tasks into `ssh_keypair` steps, with `path`, `type`, `size` as `bits`, `comment`, `owner` and `group`. Ansible's default key is RSA 4096, so a task without `type` gets `type = "rsa"` and `bits = 4096`, not this step's ed25519. A task stays a TODO, with the reason, when it sets a `passphrase`, `force`, a `regenerate` other than `partial_idempotence` or `full_idempotence`, a `private_key_format` other than `auto` or `ssh`, a mode other than `0600`, or a key this step doesn't make, such as DSA or a 2048-bit RSA key. The passphrase is left out of the TODO.
+
+## See also
+
+[`authorized_key`](/modules/authorized_key), [`known_hosts`](/modules/known_hosts), [`ssh_certificate`](/modules/ssh_certificate).

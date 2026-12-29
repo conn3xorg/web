@@ -130,3 +130,7 @@ Deleting a `windows_pagefile` step leaves the page files as they are. There's no
 - `state: absent` and a task that only queries stay for review.
 
 When writing the sizes through CIM fails, Ansible writes them to the `PagingFiles` registry value instead. The step doesn't: it fails and says why.
+
+## See also
+
+[`swap`](/modules/swap), [`windows_directory`](/modules/windows_directory), [`windows_volume`](/modules/windows_volume).

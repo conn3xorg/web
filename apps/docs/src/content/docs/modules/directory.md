@@ -149,3 +149,7 @@ When you delete a `directory` step, `on_remove` decides what happens on the host
 ## From Ansible
 
 `conn3x convert ansible` turns `file` tasks with `state: directory` into `directory` steps, with `mode`, `owner` and `group`. `recurse: yes` carries over with a symbolic `mode`, such as `u=rwX,g=rX,o=`, or with only `owner` and `group`. A task that sets `recurse` with a numeric mode stays a TODO, since Ansible gives that mode to files and directories alike.
+
+## See also
+
+[`acl`](/modules/acl), [`file`](/modules/file), [`file_capabilities`](/modules/file_capabilities), [`link`](/modules/link), [`windows_directory`](/modules/windows_directory).

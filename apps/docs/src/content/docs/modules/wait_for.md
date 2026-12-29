@@ -157,3 +157,7 @@ Deleting a `wait_for` step does nothing on the host.
 ## From Ansible
 
 `conn3x convert ansible` turns `wait_for` tasks on the host itself into `wait_for` steps, carrying over `path` and `port`, `search_regex` with `path` as `contains`, and turning `timeout` in seconds into a duration such as `"300s"`. `delay` is dropped. `state: stopped` and `state: absent` become `state = "absent"`. A task that waits for another host, or with `state: drained`, which waits for a port's open connections to finish, stays a TODO, as does a `port` that isn't a whole number. `search_regex` on a `port`, which reads what the socket sends, stays a TODO, and so does a pattern that might match differently in Go than in Python, as for `replace`.
+
+## See also
+
+[`command`](/modules/command), [`reboot`](/modules/reboot), [`script`](/modules/script), [`windows_wait_for`](/modules/windows_wait_for).

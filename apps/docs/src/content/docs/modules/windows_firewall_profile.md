@@ -98,3 +98,7 @@ Deleting a `windows_firewall_profile` step leaves the profile as it is.
 ## From Ansible
 
 `conn3x convert ansible` turns `community.windows.win_firewall` tasks into `windows_firewall_profile` steps, one for each profile in `profiles`, which defaults to all three, as it does in Ansible. `state: enabled` or `disabled` becomes `enabled`, and `inbound_action` and `outbound_action` become `default_inbound` and `default_outbound`. `not_configured`, which hands an action back to the default, stays a TODO, and so does a task that sets nothing.
+
+## See also
+
+[`windows_firewall_rule`](/modules/windows_firewall_rule).

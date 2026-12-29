@@ -158,3 +158,7 @@ By default, deleting a `windows_dsc` step leaves the host as it is. With `on_rem
 - a credential, which `win_dsc` takes as two options ending in `_username` and `_password`: write `credentials_wo` by hand;
 - a value the converter can't fill in, such as a variable from the inventory;
 - the `Script` resource, whose properties are code.
+
+## See also
+
+[`windows_powershell`](/modules/windows_powershell), [`windows_scheduled_task`](/modules/windows_scheduled_task), [`windows_service`](/modules/windows_service).

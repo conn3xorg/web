@@ -281,3 +281,7 @@ Ansible's list form, `argv`, converts as well: `command: {argv: [/usr/bin/touch,
 The two modules part company on expansion: `shell` joins a list with `shlex.quote` and expands nothing, which quoting matches exactly, but `command` passes every argument through `expanduser` and `expandvars` first, in both the line and `argv` forms. So an argument starting with `~`, or holding a `$` followed by a letter, digit, `_` or `{`, such as `$HOME`, `${NAME}` or the `$1` in `awk '{print $1}'`, stays a TODO with a reason that names it: Ansible replaces it with the host's value whenever that variable is set, and a quoted word would give the program the text. Add `expand_argument_vars: false` to have `command` mean exactly what quoting does, and the task converts. A `$` followed by anything else is left as it is by Ansible too, so it converts.
 
 A play that sets `become_user`, or `remote_user` without `become`, or that has `ansible.cfg`, `group_vars`, `host_vars` or a `vars_files` file beside it setting who its tasks run as, sends these tasks to review with the reason, because a command does what its user can do. A circuit runs as root under `become` and otherwise as its login user.
+
+## See also
+
+[`reboot`](/modules/reboot), [`script`](/modules/script), [`wait_for`](/modules/wait_for).

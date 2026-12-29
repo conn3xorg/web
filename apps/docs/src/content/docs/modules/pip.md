@@ -129,3 +129,7 @@ A task stays a TODO with the reason when:
 - it's a loop, or `key=value` text, or the play sets `become_user`, or `remote_user` without `become`
 
 Three things differ and can't be seen from the playbook. Ansible builds a missing venv with the `virtualenv` tool unless told otherwise, and fails if that isn't installed, where Conn3x uses `python3 -m venv`, so the venv's seed packages can differ. Ansible builds a missing venv even for `state: absent`, and Conn3x leaves it missing. And a step refuses a venv another user could change, where Ansible runs it anyway: a play under `become` with `/opt/app` owned by `app` needs `user = "app"` on the step.
+
+## See also
+
+[`flatpak`](/modules/flatpak), [`gem`](/modules/gem), [`npm`](/modules/npm), [`pipx`](/modules/pipx), [`snap`](/modules/snap).

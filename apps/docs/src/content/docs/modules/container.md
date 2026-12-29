@@ -138,3 +138,7 @@ When you delete a `container` step, `on_remove` decides what happens on the host
 ## From Ansible
 
 `conn3x convert ansible` turns `community.docker.docker_container` and `containers.podman.podman_container` tasks with `state: started` into `container` steps, with `engine` set to match. `published_ports`, `publish` and `ports` become `ports`; `volumes` and `volume` become `volumes`; `restart_policy` becomes `restart`; `env`, `command`, `user`, `memory`, `cpus` and `log_driver` carry over; Docker's `labels` and `log_options`, and Podman's `label` and `log_opt`, become `labels` and `log_options`, with Podman's `max_size` written as `max-size`, the option it passes; `memory: "0"` and `cpus: 0`, which Ansible takes as no limit, are left out; Docker's `networks`, each with only a `name`, and Podman's `network` become `networks`. A `command` written as one string with quotes or shell characters, any other `state`, and arguments the step doesn't have, such as `healthcheck`, `privileged` or a network's `aliases`, stay a TODO. So does a `memory` that isn't a size, a `cpus` that isn't a number, and `log_options` without `log_driver`.
+
+## See also
+
+[`compose_project`](/modules/compose_project), [`container_image`](/modules/container_image), [`container_network`](/modules/container_network), [`container_volume`](/modules/container_volume).

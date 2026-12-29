@@ -91,3 +91,7 @@ When you delete a `selinux_fcontext` step, `on_remove` decides what happens on t
 ## From Ansible
 
 `conn3x convert ansible` turns `community.general.sefcontext` tasks into `selinux_fcontext` steps. `reload` is dropped, since Conn3x always relabels. A task with `state: absent`, or with any other argument, such as `ftype` or `selevel`, stays a TODO.
+
+## See also
+
+[`selinux_boolean`](/modules/selinux_boolean), [`selinux_mode`](/modules/selinux_mode), [`selinux_permissive`](/modules/selinux_permissive), [`selinux_port`](/modules/selinux_port).

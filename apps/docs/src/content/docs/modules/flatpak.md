@@ -109,3 +109,7 @@ When you delete a `flatpak` step, `on_remove` decides what happens on the host. 
 ## From Ansible
 
 `conn3x convert ansible` turns `community.general.flatpak` tasks into `flatpak` steps, one for each name, keeping `remote`, `method` and `state`. A task stays a TODO with the reason when a name is a ref such as `app/org.gnome.Calculator/x86_64/stable` or a URL to a `.flatpakref` file, when it sets `executable` to something other than `flatpak`, or when it sets `no_dependencies`, which the step doesn't have.
+
+## See also
+
+[`gem`](/modules/gem), [`npm`](/modules/npm), [`pip`](/modules/pip), [`pipx`](/modules/pipx), [`snap`](/modules/snap).

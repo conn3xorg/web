@@ -100,3 +100,7 @@ Some updates only appear once others are in. Defender's platform update turned u
 ## Removal
 
 Removing the step installs and removes nothing.
+
+## See also
+
+[`windows_choco_package`](/modules/windows_choco_package), [`windows_feature`](/modules/windows_feature), [`windows_hotfix`](/modules/windows_hotfix), [`windows_optional_feature`](/modules/windows_optional_feature), [`windows_package`](/modules/windows_package), [`windows_reboot`](/modules/windows_reboot), [`windows_wait_for`](/modules/windows_wait_for).

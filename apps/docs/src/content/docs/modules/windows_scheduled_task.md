@@ -108,3 +108,7 @@ A step lowers to the `conn3x_windows_scheduled_task` resource, one instance per 
 ## Removal
 
 By default, deleting a `windows_scheduled_task` step deletes the task. With `on_remove = "forget"` the task stays.
+
+## See also
+
+[`cron`](/modules/cron), [`windows_dsc`](/modules/windows_dsc), [`windows_powershell`](/modules/windows_powershell), [`windows_service`](/modules/windows_service).

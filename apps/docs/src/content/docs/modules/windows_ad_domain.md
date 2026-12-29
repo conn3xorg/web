@@ -144,3 +144,7 @@ A step lowers to the `conn3x_windows_ad_domain` resource, one instance per host,
 ## Removal
 
 Deleting a `windows_ad_domain` step leaves the domain and its domain controller as they are. Conn3x never demotes one. Delete the VM, or run `Uninstall-ADDSDomainController` yourself, which for the last domain controller of a domain also removes the domain from the forest.
+
+## See also
+
+[`windows_ad_domain_controller`](/modules/windows_ad_domain_controller), [`windows_ad_forest`](/modules/windows_ad_forest), [`windows_ad_group`](/modules/windows_ad_group), [`windows_ad_ou`](/modules/windows_ad_ou), [`windows_ad_user`](/modules/windows_ad_user).

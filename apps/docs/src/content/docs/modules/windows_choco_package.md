@@ -95,3 +95,7 @@ Package IDs ignore case, so `git` matches a package installed as `Git`. Versions
 ## Removal
 
 Deleting a `windows_choco_package` step leaves the package as it is. To remove it, set `state = "absent"` and apply before deleting the step.
+
+## See also
+
+[`windows_feature`](/modules/windows_feature), [`windows_hotfix`](/modules/windows_hotfix), [`windows_optional_feature`](/modules/windows_optional_feature), [`windows_package`](/modules/windows_package), [`windows_update`](/modules/windows_update).

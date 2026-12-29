@@ -96,3 +96,7 @@ Deleting a `windows_audit_policy` step leaves the setting as it is. There's no `
 ## From Ansible
 
 `conn3x convert ansible` turns `ansible.windows.win_audit_policy_system` tasks with `subcategory` into `windows_audit_policy` steps. In Ansible, `audit_type` is the whole setting: `success` in the list turns success auditing on and leaving it out turns it off, the same for `failure`, and `none` turns on neither. So the step sets both `success` and `failure`. Ansible checks the name against the host's `auditpol` list, so an English playbook names subcategories in English, which the step takes on any host. A task with `category` sets every subcategory in it, so it stays a TODO: give each subcategory its own step.
+
+## See also
+
+[`windows_group`](/modules/windows_group), [`windows_security_policy`](/modules/windows_security_policy), [`windows_user`](/modules/windows_user), [`windows_user_right`](/modules/windows_user_right).

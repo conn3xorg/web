@@ -92,3 +92,7 @@ A step lowers to the `conn3x_windows_share` resource, one instance per host, and
 `conn3x convert ansible` turns `ansible.windows.win_share` tasks into `windows_share` steps. `full`, `change` and `read`, comma-separated in Ansible, become the three lists. All three are always written, empty or not, since with Ansible's default `rule_action: set` they're the share's whole set of Allow entries, as the lists are here. As in Ansible, an account named under more than one right keeps only the highest. A task without `description` gets `description = ""`, since Ansible clears it.
 
 `win_share` also turns on access-based enumeration, sets caching to `Manual` and turns encryption off on every run. This step leaves those as the share has them, so the step says so in a note. A task stays a TODO, with the reason, when it sets `deny`, `rule_action: add`, `list: yes`, another `caching_mode`, `encrypt`, `scope_name` or `state: absent`.
+
+## See also
+
+[`windows_acl`](/modules/windows_acl), [`windows_directory`](/modules/windows_directory), [`windows_file`](/modules/windows_file), [`windows_line`](/modules/windows_line).

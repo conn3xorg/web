@@ -119,3 +119,7 @@ Changing `mode` from `persist` to `global` leaves what `mysqld-auto.cnf` holds.
 ## From Ansible
 
 `conn3x convert ansible` turns `mysql_variables` tasks, from `community.mysql` or `ansible.mysql`, into `mysql_variable` steps, with `variable` as `name`, and `value` and `mode` carried across. A value with a size suffix converts, with a note: Ansible sends it to `SET` as a string, which MySQL refuses for a number, where this step turns it into bytes. A task without `value`, which only reads the variable, stays a TODO, and so does one with connection settings such as `login_host` or `login_port`, since Conn3x connects as root over the socket.
+
+## See also
+
+[`mysql_database`](/modules/mysql_database), [`mysql_user`](/modules/mysql_user).

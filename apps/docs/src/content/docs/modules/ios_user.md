@@ -122,3 +122,7 @@ By default, deleting an `ios_user` step deletes the account and its keys. With `
 ## From Ansible
 
 `conn3x convert ansible` turns `cisco.ios.ios_user` tasks into `ios_user` steps: `name`, `privilege` and `view` carry over, and `state: absent` becomes `state = "absent"`. `sshkey` converts to `ssh_keys` only with `purge_keys: true`, because without it Ansible adds the keys to the account's, while this step's `ssh_keys` are all of them. `configured_password` becomes a TODO to set `password_wo`, and its value isn't copied. `hashed_password`, `nopassword`, `password_type: password`, `aggregate` and `purge` stay TODOs.
+
+## See also
+
+[`eos_user`](/modules/eos_user), [`ios_banner`](/modules/ios_banner), [`ios_config`](/modules/ios_config), [`ios_hostname`](/modules/ios_hostname), [`ios_interface`](/modules/ios_interface), [`ios_static_route`](/modules/ios_static_route), [`ios_vlan`](/modules/ios_vlan), [`junos_user`](/modules/junos_user), [`user`](/modules/user), [`vyos_user`](/modules/vyos_user).

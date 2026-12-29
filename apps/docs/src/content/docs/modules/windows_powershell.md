@@ -94,3 +94,7 @@ A step lowers to the `conn3x_windows_powershell` resource, one instance per host
 ## Removal
 
 Deleting a `windows_powershell` step does nothing on the host.
+
+## See also
+
+[`windows_dsc`](/modules/windows_dsc), [`windows_scheduled_task`](/modules/windows_scheduled_task), [`windows_service`](/modules/windows_service).

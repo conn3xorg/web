@@ -86,3 +86,7 @@ A step lowers to the `conn3x_directory_copy` resource, one instance per host, an
 - Each changed file is its own write, so a first copy of thousands of files is slow. After that, only the files that differ are sent.
 - If the source changes between plan and apply, the apply stops and asks you to plan again, so it never writes files the plan didn't show.
 - Removing the step leaves the files, unless `on_remove = "delete"`, which removes the files the step last copied and nothing else.
+
+## See also
+
+[`fetch`](/modules/fetch), [`file`](/modules/file), [`template`](/modules/template).

@@ -96,3 +96,7 @@ A step lowers to the `conn3x_debconf` resource, one instance per host, and conne
 ## From Ansible
 
 `conn3x convert ansible` turns `ansible.builtin.debconf` tasks that set a question into `debconf` steps. A `password` question gets a TODO to set `value_wo` from an ephemeral variable, since the converter never copies a secret. In a role, a `password` question in a task with `no_log` whose `value` is one role default and nothing else sets `value_wo` from that variable instead. Such a task converts only when every templated argument it passes is one role default and nothing else, such as `mysql_root_password`, that goes to a write-only argument; the variable is then `sensitive`, and also `ephemeral` when no other step reads it. Any other templated argument, or a secret written into the role, keeps the task a TODO. A task with only `name`, which lists a package's answers, and `vtype: seen` or `unseen: true`, which only touch the seen flag, stay for review.
+
+## See also
+
+[`alternatives`](/modules/alternatives), [`package`](/modules/package), [`package_hold`](/modules/package_hold), [`package_sources`](/modules/package_sources), [`repository`](/modules/repository), [`rhel_subscription`](/modules/rhel_subscription).

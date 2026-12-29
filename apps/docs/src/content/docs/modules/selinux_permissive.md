@@ -91,3 +91,7 @@ A step lowers to the `conn3x_selinux_permissive` resource, one instance per host
 ## Removal
 
 When you delete a `selinux_permissive` step, `on_remove` decides what happens on the host. The default, `"delete"`, runs `semanage permissive -d` if the domain is still on the customized list, and the domain is enforcing again. `"forget"` leaves it permissive.
+
+## See also
+
+[`selinux_boolean`](/modules/selinux_boolean), [`selinux_fcontext`](/modules/selinux_fcontext), [`selinux_mode`](/modules/selinux_mode), [`selinux_port`](/modules/selinux_port).

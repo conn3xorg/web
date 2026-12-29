@@ -91,3 +91,7 @@ A step lowers to the `conn3x_windows_environment` resource, one instance per hos
 `level: user` converts, with a review note. The step sets the variable for the account the `ssh` block logs in as, where Ansible sets it for the user the task runs as, which is the become user under `become`. With `level: user`, a play or task that sets `become_user` stays a TODO. `level: process` stays a TODO too: it lasts only as long as the Ansible module's own process, so there's nothing for a step to keep. A task that sets `Path` whole stays a TODO; give each folder a `windows_path` step instead.
 
 One difference is in the registry type. Ansible writes with .NET's `[Environment]::SetEnvironmentVariable`, which always stores plain text (`REG_SZ`), even for a value with `%` in it and even over a variable that was stored to expand. So under Ansible, `%ProgramData%\App\logs` reaches programs as those literal characters. Conn3x keeps an existing variable's type and stores a new one with `%` to expand (`REG_EXPAND_SZ`), so the same value reaches programs as `C:\ProgramData\App\logs`. If a program needs the `%` kept as written, create the variable as plain text first; Conn3x keeps that type from then on.
+
+## See also
+
+[`windows_path`](/modules/windows_path), [`windows_registry_value`](/modules/windows_registry_value).

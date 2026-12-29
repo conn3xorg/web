@@ -107,3 +107,7 @@ Deleting a `windows_hotfix` step leaves the update installed. To remove it, set 
 ## What isn't tested yet
 
 GitHub's runners test reading a KB, refusing a file with the wrong SHA-256, and refusing a file that isn't an `.msu`. An install and a removal need a host that's behind on updates and can reboot, which a runner isn't. `TestHotfixInstallOnEC2` in `test/windows` runs them on such a host, by hand.
+
+## See also
+
+[`windows_choco_package`](/modules/windows_choco_package), [`windows_feature`](/modules/windows_feature), [`windows_optional_feature`](/modules/windows_optional_feature), [`windows_package`](/modules/windows_package), [`windows_update`](/modules/windows_update).

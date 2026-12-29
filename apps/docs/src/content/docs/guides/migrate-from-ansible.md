@@ -193,6 +193,39 @@ A probe, such as a version check, can read a value from `vars/<family>.yml`, so 
 
 Since v0.50.1, a handler can restart a service that a `set_fact` picks per family. geerlingguy.ntp restarts `{{ ntp_daemon }}`, which is `ntpsec` on Debian and `chronyd` on Red Hat unless you set it, and its handler now restarts your `ntp_daemon` when you set one and the family's service when you don't, as ansible-core 2.22.0 does. A family value built with Jinja, or one that comes through an `include_vars` the converter doesn't follow, still leaves its handler for you.
 
+### More modules, one step each
+
+These tasks convert too, each into the step in the second column. Every step's page has a **From Ansible** section that says which options carry over, which defaults differ, and what stays for review.
+
+| Ansible task | Conn3x step |
+| --- | --- |
+| `ansible.builtin.debconf` | [debconf](/modules/debconf#from-ansible) |
+| `ansible.builtin.fetch` | [fetch](/modules/fetch#from-ansible) |
+| `ansible.posix.selinux` | [selinux_mode](/modules/selinux_mode#from-ansible) |
+| `community.general.alternatives` | [alternatives](/modules/alternatives#from-ansible) |
+| `community.general.flatpak` | [flatpak](/modules/flatpak#from-ansible) |
+| `community.general.htpasswd` | [htpasswd](/modules/htpasswd#from-ansible) |
+| `community.general.modprobe` | [modprobe](/modules/modprobe#from-ansible) |
+| `community.general.nmcli` | [nm_connection](/modules/nm_connection#from-ansible) |
+| `community.general.npm` | [npm](/modules/npm#from-ansible) |
+| `community.general.parted` | [partition](/modules/partition#from-ansible) |
+| `community.general.snap` | [snap](/modules/snap#from-ansible) |
+| `community.general.sudoers` | [sudoers](/modules/sudoers#from-ansible) |
+| `community.crypto.openssh_keypair` | [ssh_keypair](/modules/ssh_keypair#from-ansible) |
+| `community.crypto.openssl_csr` | [tls_csr](/modules/tls_csr#from-ansible) |
+| `community.crypto.openssl_dhparam` | [tls_dh_params](/modules/tls_dh_params#from-ansible) |
+| `community.docker.docker_container`, `containers.podman.podman_container` | [container](/modules/container#from-ansible) |
+| `community.postgresql.postgresql_schema` | [postgresql_schema](/modules/postgresql_schema#from-ansible) |
+| `community.postgresql.postgresql_ext` | [postgresql_extension](/modules/postgresql_extension#from-ansible) |
+| `community.postgresql.postgresql_alter_system`, `postgresql_set` | [postgresql_setting](/modules/postgresql_setting#from-ansible) |
+| `community.mysql.mysql_variables` | [mysql_variable](/modules/mysql_variable#from-ansible) |
+| `ansible.windows.win_environment` | [windows_environment](/modules/windows_environment#from-ansible) |
+| `ansible.windows.win_share` | [windows_share](/modules/windows_share#from-ansible) |
+| `ansible.windows.win_certificate_store` | [windows_certificate](/modules/windows_certificate#from-ansible) |
+| `win_dns_record` | [windows_dns_record](/modules/windows_dns_record#from-ansible) |
+
+One that doesn't: `community.general.capabilities` stays for review. It adds or takes off one capability and keeps the rest, while a [file_capabilities](/modules/file_capabilities#from-ansible) step owns the file's whole set, so converting it could take away a capability a package gave the file.
+
 ## What it leaves for you
 
 How much that is on real roles, measured on fifteen from Ansible Galaxy, is on [How much of a role converts](/guides/ansible-convert-coverage).

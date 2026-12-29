@@ -142,3 +142,7 @@ The step keeps the header's UUID in state as `uuid`, so it finds its line even a
 ## From Ansible
 
 `conn3x convert ansible` turns `community.crypto.luks_device` tasks into `luks_device` steps: `device`, `name` and `state` carry over, and `keyfile` becomes `key_file`. A task with `passphrase` converts with a TODO to set `passphrase_wo` from an ephemeral variable. Its value is never copied. A task with `state: absent`, which erases the header, a task without `name`, and one that adds or removes keys stay for review.
+
+## See also
+
+[`filesystem`](/modules/filesystem), [`mount`](/modules/mount), [`partition`](/modules/partition), [`swap`](/modules/swap).

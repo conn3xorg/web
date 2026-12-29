@@ -93,3 +93,7 @@ A step lowers to the `conn3x_uri` resource, one instance per host, and connects 
 ## Removal
 
 Deleting a `uri` step calls nothing. To undo what a call did, such as taking the host out of the load balancer, add a step that makes that call.
+
+## See also
+
+[`archive`](/modules/archive), [`download`](/modules/download), [`git`](/modules/git), [`pack`](/modules/pack).

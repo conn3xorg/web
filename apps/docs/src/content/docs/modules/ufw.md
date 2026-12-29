@@ -143,3 +143,7 @@ When you delete a `ufw` step, `on_remove` decides what happens on the host. The 
 ## From Ansible
 
 `conn3x convert ansible` turns `community.general.ufw` tasks that set `rule` into `ufw` steps. `port` or `to_port` becomes `port`, with `proto` added unless it is `any`; `name` or `app` becomes `app`; and `from_ip`, `from` or `src` becomes `from`, left out when it's `any`. A task that sets `name` together with `port` or `proto` stays a TODO, since a step allows either a profile or a port. A port given by service name, such as `port: ssh`, stays a TODO: ufw looks the name up in the host's `/etc/services`, which the converter can't see, so write the port number instead. So does any rule this step would refuse, such as a port range without `proto`. A task without `rule`, which changes ufw itself, becomes a [`ufw_settings`](/modules/ufw_settings) step. A rule task with any other argument, such as `direction` or `comment`, stays a TODO.
+
+## See also
+
+[`firewalld`](/modules/firewalld), [`iptables_rule`](/modules/iptables_rule), [`nftables`](/modules/nftables), [`ufw_settings`](/modules/ufw_settings).

@@ -96,3 +96,7 @@ When you delete a `windows_download` step, `on_remove` decides what happens on t
 ## From Ansible
 
 `conn3x convert ansible` turns `ansible.windows.win_get_url` tasks into `windows_download` steps when they give a SHA-256: `checksum` with `checksum_algorithm: sha256`. Ansible's algorithm defaults to `sha1`, so a `checksum` without `checksum_algorithm` isn't one. `url` and `dest` carry across, and `force` is dropped, since the step downloads whenever `dest`'s hash isn't `sha256`. A task without a SHA-256 stays a TODO, since `windows_download` only keeps what it can verify. So does one with a login, headers or proxy settings, which the step doesn't offer yet.
+
+## See also
+
+[`download`](/modules/download), [`windows_archive`](/modules/windows_archive), [`windows_file`](/modules/windows_file).

@@ -94,3 +94,7 @@ A step lowers to the `conn3x_timer` resource, one instance per host, and connect
 ## Removal
 
 When you delete a `timer` step, `on_remove` decides what happens on the host. The default, `"delete"`, stops and disables the timer, removes both unit files and reloads systemd. `"forget"` leaves the timer running.
+
+## See also
+
+[`cron`](/modules/cron), [`crontab`](/modules/crontab), [`service`](/modules/service), [`service_action`](/modules/service_action), [`supervisor_program`](/modules/supervisor_program).

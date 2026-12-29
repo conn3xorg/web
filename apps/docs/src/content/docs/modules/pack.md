@@ -110,3 +110,7 @@ What stays for review:
 ## Removal
 
 `on_remove = "forget"`, the default, leaves the archive where it is. `on_remove = "delete"` deletes the archive. The packed files are never touched.
+
+## See also
+
+[`archive`](/modules/archive), [`download`](/modules/download), [`git`](/modules/git), [`uri`](/modules/uri).

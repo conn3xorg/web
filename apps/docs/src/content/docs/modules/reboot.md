@@ -81,3 +81,7 @@ Deleting a `reboot` step does nothing on the host.
 ## From Ansible
 
 `conn3x convert ansible` leaves `reboot` tasks as TODOs. Ansible reboots on every play, while a Conn3x `reboot` step reboots once and again when its triggers change, so you choose the triggers.
+
+## See also
+
+[`command`](/modules/command), [`kernel_args`](/modules/kernel_args), [`modprobe`](/modules/modprobe), [`script`](/modules/script), [`sysctl`](/modules/sysctl), [`wait_for`](/modules/wait_for), [`windows_reboot`](/modules/windows_reboot).

@@ -88,3 +88,7 @@ By default, deleting an `ios_static_route` step stops tracking the route and lea
 ## From Ansible
 
 `conn3x convert ansible` turns `cisco.ios.ios_static_routes` tasks into an `ios_static_route` step per destination, IPv4 or IPv6, with each next hop's `forward_router_address` in `next_hops`. `distance_metric` becomes `distance` when every next hop has the same one. Only `state: replaced` converts. In this module, `replaced` also removes the address family's other static routes, the ones the task doesn't name. The converted steps leave those routes alone, so the first one gets a TODO saying so. Add a step with `on_remove = "delete"` for each route that should still go. Under `merged`, the default, Ansible adds the next hops to the ones the route has, while this step's `next_hops` are all of them, so a converted task would drop the route's other next hops. That task stays a TODO asking for every next hop. A `vrf`, an `interface` next hop, unequal distances and a route this step would refuse stay TODOs too.
+
+## See also
+
+[`eos_static_route`](/modules/eos_static_route), [`ios_banner`](/modules/ios_banner), [`ios_config`](/modules/ios_config), [`ios_hostname`](/modules/ios_hostname), [`ios_interface`](/modules/ios_interface), [`ios_user`](/modules/ios_user), [`ios_vlan`](/modules/ios_vlan), [`junos_static_route`](/modules/junos_static_route), [`vyos_static_route`](/modules/vyos_static_route).

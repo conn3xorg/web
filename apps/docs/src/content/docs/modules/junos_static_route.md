@@ -84,3 +84,7 @@ A step lowers to the `conn3x_junos_static_route` resource, one instance per host
 ## From Ansible
 
 `conn3x convert ansible` turns `junipernetworks.junos.junos_static_routes` tasks into a `junos_static_route` step per IPv4 route, with `dest` as `prefix` and each next hop's `forward_router_address` in `next_hops`. Only `state: replaced` converts. Under `merged`, the default, Ansible adds the next hops to the ones the route has, while this step's `next_hops` are all of them, so a converted task would drop the route's other next hops. That task stays a TODO asking for every next hop. IPv6 routes, a `vrf`, and `metric` stay TODOs: Junos keeps a route's metric apart from the preference this step sets.
+
+## See also
+
+[`eos_static_route`](/modules/eos_static_route), [`ios_static_route`](/modules/ios_static_route), [`junos_config`](/modules/junos_config), [`junos_hostname`](/modules/junos_hostname), [`junos_interface`](/modules/junos_interface), [`junos_user`](/modules/junos_user), [`junos_vlan`](/modules/junos_vlan), [`vyos_static_route`](/modules/vyos_static_route).

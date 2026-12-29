@@ -12,15 +12,15 @@ conn3x version [-json]
 conn3x -version
 ```
 
-`conn3x version` and `conn3x -version` print the same thing.
+`conn3x version`, `conn3x -version`, `conn3x -v` and `conn3x --version` print the same thing. Run it before you report a bug, and paste all three lines: the agent hashes say exactly which build you have.
 
 ## Output
 
 ```text
 $ conn3x version
-Conn3x v0.10.0 (built on OpenTofu v1.13.2)
+Conn3x v0.71.0 (built on OpenTofu v1.13.13)
 on darwin_arm64
-agent: linux/amd64 6117b07a45e6, linux/arm64 4352d611dfe9
+agent: linux/amd64 567b10b7710a, linux/arm64 60c86bccf8cc
 ```
 
 The platform is `OS_ARCH`, such as `linux_amd64` or `darwin_arm64`.
@@ -32,16 +32,38 @@ Scripts should ask for `-json`, which prints one object:
 ```text
 $ conn3x version -json
 {
-  "conn3x_version": "0.10.0",
-  "terraform_version": "1.13.2",
+  "conn3x_version": "0.71.0",
+  "terraform_version": "1.13.13",
   "platform": "darwin_arm64",
   "provider_selections": {},
   "agent": {
-    "linux/amd64": "6117b07a45e630181f91e3206f16e29c02128100669075a1a146a4d3b4b4990b",
-    "linux/arm64": "4352d611dfe90fbb913c836811db5b10d841fa61918a833a1aaf3a2d7a415f89"
+    "linux/amd64": "567b10b7710a745a3262bf05ed1648670ac8497b8072169991b5339d4a6dc54b",
+    "linux/arm64": "60c86bccf8cc43bb2fd783a16f4bb92a747888e896178dc93c8ce6569e8488c6"
   }
 }
 ```
+
+## In scripts
+
+Read one field with `jq`:
+
+```text
+$ conn3x version -json | jq -r .conn3x_version
+0.71.0
+```
+
+Fail a CI job that runs an older Conn3x than your circuits need:
+
+```sh
+want=0.71.0
+have=$(conn3x version -json | jq -r .conn3x_version)
+if [ "$(printf '%s\n' "$want" "$have" | sort -V | head -n1)" != "$want" ]; then
+  echo "conn3x $have is older than $want" >&2
+  exit 1
+fi
+```
+
+A binary built from a source checkout with `scripts/build-conn3x.sh`, rather than downloaded from a release, prints `v0.0.0-dev`, and its `terraform_version` ends in `-dev`. See [Install](/install) for released builds.
 
 ## What Conn3x changes
 

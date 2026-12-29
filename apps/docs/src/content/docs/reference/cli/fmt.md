@@ -23,6 +23,8 @@ conn3x fmt web.circuit.hcl
 
 So `conn3x fmt -check -recursive` in CI covers your circuits as well.
 
+`fmt` aligns the `=` signs of arguments that sit together and indents each block two spaces, inside steps and module blocks too. It doesn't add or remove blank lines between blocks, reorder arguments or change a value. JSON files, `.tf.json` and `.tfvars.json`, aren't touched.
+
 ## Options
 
 | Option | Description |
@@ -50,10 +52,24 @@ Fail CI when a file isn't formatted:
 conn3x fmt -check -recursive
 ```
 
-Preview the changes:
+Preview the changes, here to a circuit in a subdirectory and a `main.tf`:
 
-```sh
-$ conn3x fmt -diff -write=false
+```text
+$ conn3x fmt -recursive -diff -write=false
+circuits/web.circuit.hcl
+--- old/circuits/web.circuit.hcl
++++ new/circuits/web.circuit.hcl
+@@ -5,8 +5,8 @@
+   }
+   step "nginx" {
+     package {
+-    name = "nginx"
+-    state="present"
++      name  = "nginx"
++      state = "present"
+     }
+   }
+ }
 main.tf
 --- old/main.tf
 +++ new/main.tf
@@ -63,6 +79,26 @@ main.tf
 +  type = string
  }
 ```
+
+Format a snippet from standard input, as an editor does on save:
+
+```text
+$ printf 'x=1\nyy  =  2\n' | conn3x fmt -
+x  = 1
+yy = 2
+```
+
+## Without -recursive
+
+With no `-recursive`, `fmt` looks only at the directory you give it. In the layout above, `conn3x fmt -check` lists `main.tf` and exits 3 without reading `circuits/web.circuit.hcl`. Pass `-recursive` in CI, or name each directory.
+
+## Errors
+
+| Message | Cause |
+| --- | --- |
+| `Invalid file extension` | A file named on the command line that `fmt` doesn't handle, such as `.yaml` or `.tf.json`. The message lists `.tf`, `.tofu`, `.tfvars`, `.tftest.hcl` and `.tofutest.hcl`; `.circuit.hcl` works too. |
+| `Invalid file or directory path` | Nothing at the path you gave. |
+| A syntax error, such as `Missing expression` | The file doesn't parse. `fmt` changes nothing in it and exits 2. |
 
 ## Exit codes
 

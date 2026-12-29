@@ -101,3 +101,7 @@ A step lowers to the `conn3x_snap` resource, one instance per host, and connects
 ## From Ansible
 
 `conn3x convert ansible` turns `community.general.snap` tasks with `state: present` or `absent` into `snap` steps, keeping `name`, `channel` and `classic`. `state: enabled` and `disabled`, `options` and `dangerous` stay for review, since the step has no equivalent.
+
+## See also
+
+[`flatpak`](/modules/flatpak), [`gem`](/modules/gem), [`npm`](/modules/npm), [`pip`](/modules/pip), [`pipx`](/modules/pipx).

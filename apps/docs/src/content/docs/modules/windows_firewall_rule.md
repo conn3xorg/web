@@ -89,3 +89,7 @@ An inbound allow rule has to say what it lets in. With only a `name`, Windows wo
 ## Removal
 
 By default, deleting a `windows_firewall_rule` step deletes the rule. With `on_remove = "forget"` the rule stays.
+
+## See also
+
+[`firewalld`](/modules/firewalld), [`windows_firewall_profile`](/modules/windows_firewall_profile).

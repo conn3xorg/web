@@ -94,3 +94,7 @@ Deleting a `windows_optional_feature` step leaves the feature as it is. To turn 
 ## From Ansible
 
 `conn3x convert ansible` turns `ansible.windows.win_optional_feature` tasks into `windows_optional_feature` steps, a step for each `name` in the list. `state`, `include_parent` and `source` carry across. Ansible's task result has `reboot_required`, and so does the step, so a play that reboots when it's set can use a `windows_reboot` step with `only_if_pending = true` instead.
+
+## See also
+
+[`windows_choco_package`](/modules/windows_choco_package), [`windows_feature`](/modules/windows_feature), [`windows_hotfix`](/modules/windows_hotfix), [`windows_package`](/modules/windows_package), [`windows_update`](/modules/windows_update).

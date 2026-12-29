@@ -103,3 +103,7 @@ When you delete a `windows_archive` step, Conn3x stops managing it and leaves th
 ## From Ansible
 
 `conn3x convert ansible` turns `win_unzip` tasks with `src`, `dest` and `creates` into `windows_archive` steps. A task without `creates`, or with `delete_archive: true`, stays a TODO.
+
+## See also
+
+[`archive`](/modules/archive), [`windows_download`](/modules/windows_download), [`windows_file`](/modules/windows_file).

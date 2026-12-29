@@ -85,3 +85,7 @@ When you delete an `archive` step, Conn3x stops managing it and leaves the unpac
 ## From Ansible
 
 `conn3x convert ansible` turns `unarchive` tasks with `remote_src: true` and a `creates` path into `archive` steps. A task that unpacks a file from the controller, or has no `creates`, stays a TODO. For a file from the controller, download it first, then use an `archive` step.
+
+## See also
+
+[`download`](/modules/download), [`git`](/modules/git), [`pack`](/modules/pack), [`uri`](/modules/uri), [`windows_archive`](/modules/windows_archive).

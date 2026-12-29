@@ -93,3 +93,7 @@ A step lowers to the `conn3x_mysql_user` resource, one instance per host, and co
 ## Removal
 
 When you delete a `mysql_user` step, `on_remove` decides what happens on the host. The default, `"forget"`, leaves the account. `"delete"` drops it, and its grants with it.
+
+## See also
+
+[`mysql_database`](/modules/mysql_database), [`mysql_variable`](/modules/mysql_variable).

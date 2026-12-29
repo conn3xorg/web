@@ -119,3 +119,7 @@ A step lowers to the `conn3x_json_value` resource, one instance per host, and co
 ## Removal
 
 Deleting a `json_value` step leaves the value. With `on_remove = "delete"`, it takes the key out.
+
+## See also
+
+[`ini`](/modules/ini), [`line`](/modules/line), [`xml_value`](/modules/xml_value), [`yaml_value`](/modules/yaml_value).

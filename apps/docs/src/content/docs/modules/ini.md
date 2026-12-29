@@ -146,3 +146,7 @@ When you delete an `ini` step, `on_remove` decides what happens on the host. The
 A task stays a TODO with the reason when it changes a whole section, or sets `exclusive: no`, `values`, `section_has_values`, `allow_no_value`, `ignore_spaces`, `backup`, `mode`, `owner`, `group` or any other argument `ini` doesn't have. So does a task written as `key=value` text, one with a loop, and one with an unquoted value that YAML could read as something else, such as `yes`, `1.10` or `0644`. Quote those and convert again.
 
 Three things differ and can't be seen from the playbook, so check them on hosts where they apply. The converted step writes through a symlink at `path`, where `ini_file` without `follow` replaces the link with a file. It keeps CRLF line endings, where `ini_file` rewrites them. A file it creates has mode `"0644"` whatever the host's umask.
+
+## See also
+
+[`json_value`](/modules/json_value), [`line`](/modules/line), [`xml_value`](/modules/xml_value), [`yaml_value`](/modules/yaml_value).

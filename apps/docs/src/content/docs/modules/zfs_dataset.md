@@ -139,3 +139,7 @@ A name with a space in it is valid to zfs, but not to the step, so it can't mana
 **Quoting.** Names, property names and values are checked before anything runs: a name is `pool/dataset` without `@`, `#`, whitespace or a part starting with `-`, a property name is zfsprops(7)'s, under 256 bytes, and a value is under 8,192 bytes and can't hold a newline or a NUL. Short names zfs also takes, such as `compress`, `recsize` or `volblock`, are refused with the full name to use, since `zfs get` prints the full one and the step would never see its property set. Every value is quoted for the shell. `zfs get`, `zfs create`, `zfs list` and `zfs destroy` get `--` before the name. `zfs set` doesn't: in OpenZFS 2.1 it takes no options, so it refuses a first argument starting with `-` as an invalid option, and reads a later `--` as a dataset name. Nothing the step passes it starts with `-`.
 
 One gap remains. `zfs get` prints a user property's value as it is, so someone allowed to set user properties on the dataset, root or a user given `userprop` with `zfs allow`, could put a newline in one and make a user property the step sets, and the dataset lacks, read as set.
+
+## See also
+
+[`mount`](/modules/mount).

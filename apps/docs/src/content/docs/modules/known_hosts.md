@@ -112,3 +112,7 @@ When you delete a `known_hosts` step, `on_remove` decides what happens on the ho
 A task stays a TODO with the reason when `path` is anything else, because Ansible may have acted there as root, leaving a file the user doesn't own. So does a task with `hash_host: yes`, or with `key` under `state: absent`, or whose `key` doesn't start with exactly its `name`: several names, a hashed name or a marker. So does a `name` with capitals, a loop, or `key=value` text.
 
 Four things differ and can't be seen from the playbook. If a line lists this host with other names, Ansible rewrites or removes the whole line, and Conn3x keeps the other names. Ansible fails when `~/.ssh` is missing, and Conn3x creates it. On the system file, Ansible replaces a symlink, and Conn3x writes through it. Conn3x doesn't count a wildcard line as an entry for the host.
+
+## See also
+
+[`authorized_key`](/modules/authorized_key), [`ssh_certificate`](/modules/ssh_certificate), [`ssh_keypair`](/modules/ssh_keypair).

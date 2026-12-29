@@ -126,3 +126,7 @@ A step lowers to the `conn3x_patch` resource, one instance per host, and connect
 ## Removal
 
 `on_remove = "forget"`, the default, leaves the files as they are. `on_remove = "delete"` takes the patch out when it's in, and fails, changing nothing, when it fits neither way.
+
+## See also
+
+[`block`](/modules/block), [`line`](/modules/line), [`replace`](/modules/replace), [`template`](/modules/template).

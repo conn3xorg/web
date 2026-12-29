@@ -84,3 +84,7 @@ A step lowers to the `conn3x_swap` resource, one instance per host, and connects
 ## Removal
 
 `on_remove = "forget"`, the default, leaves the swap on and in `/etc/fstab`. `on_remove = "delete"` turns it off, removes its `/etc/fstab` entry and, for a swap file made with `size`, deletes the file.
+
+## See also
+
+[`filesystem`](/modules/filesystem), [`luks_device`](/modules/luks_device), [`mount`](/modules/mount), [`partition`](/modules/partition), [`windows_pagefile`](/modules/windows_pagefile).

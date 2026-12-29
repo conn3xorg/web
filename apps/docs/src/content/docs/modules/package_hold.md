@@ -95,3 +95,7 @@ A step lowers to the `conn3x_package_hold` resource, one instance per host, and 
 ## Removal
 
 Deleting a `package_hold` step leaves the hold as it is. With `on_remove = "delete"`, it releases it.
+
+## See also
+
+[`alternatives`](/modules/alternatives), [`debconf`](/modules/debconf), [`package`](/modules/package), [`package_sources`](/modules/package_sources), [`repository`](/modules/repository), [`rhel_subscription`](/modules/rhel_subscription).

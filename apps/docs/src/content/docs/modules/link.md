@@ -95,3 +95,7 @@ When you delete a `link` step, `on_remove` decides what happens on the host. The
 ## From Ansible
 
 `conn3x convert ansible` turns `file` tasks with `state: link` into `link` steps, with `src` becoming `target`.
+
+## See also
+
+[`acl`](/modules/acl), [`directory`](/modules/directory), [`file`](/modules/file), [`file_capabilities`](/modules/file_capabilities).
