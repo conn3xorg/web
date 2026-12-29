@@ -18,7 +18,7 @@ Conn3x reads and writes OpenTofu state, and OpenTofu reads Terraform state up to
 
 ## What's new on the first run
 
-Commands such as `init`, `validate` and `apply` print a warning while state isn't encrypted:
+`conn3x init` ends with a warning while state isn't encrypted:
 
 ```text
 Warning: This configuration's state isn't encrypted

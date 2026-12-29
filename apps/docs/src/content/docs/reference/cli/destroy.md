@@ -33,7 +33,7 @@ Like `plan`, `destroy` reads the cloud and the hosts first, unless you pass `-re
 | `-auto-approve` | Don't ask for confirmation. |
 | `-target=ADDRESS` | Destroy only this address and what depends on it. Repeat it for more. |
 | `-target-file=FILE` | Read `-target` addresses from a file, one per line. |
-| `-exclude=ADDRESS` | Destroy everything except this address and what depends on it. Can't be used with `-target`. |
+| `-exclude=ADDRESS` | Keep this address and what it depends on. Everything else is destroyed, including what depends on it. Can't be used with `-target`. |
 | `-parallelism=N` | How many objects to remove at once. Defaults to 50. |
 | `-var` and `-var-file` | Set input variables. |
 | `-refresh=false` | Don't read the cloud or the hosts first. |

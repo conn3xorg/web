@@ -99,9 +99,9 @@ Leave it out and the plan stops with `Error: Output refers to sensitive values`.
 
 ## Sensitive values
 
-The text form hides a sensitive output as `<sensitive>`. Two forms don't:
+Only the list you get with no `NAME` hides a sensitive output, as `<sensitive>`. Everything else prints it:
 
-- `-raw NAME` prints the value itself, since you named it and asked for the bare value.
+- `conn3x output NAME` and `-raw NAME` print the value itself, since you named it.
 - `-json`, with or without `NAME`, prints every value, with `"sensitive": true` beside the ones that are.
 
 So don't send `-json` output to a CI log you wouldn't paste a password into.

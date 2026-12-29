@@ -31,7 +31,7 @@ Providers required by state:
     provider[terraform.io/builtin/terraform]
 ```
 
-A configuration with only circuits needs nothing but the built-in provider, before and after it's applied:
+Once it's applied, a configuration with only circuits lists nothing but the built-in provider:
 
 ```text
 $ conn3x providers
