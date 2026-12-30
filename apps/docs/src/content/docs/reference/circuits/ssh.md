@@ -271,7 +271,7 @@ circuit "edge" {
 }
 ```
 
-The first time Conn3x uses a host, it runs `doas -n true`. If a rule lets the login run commands as root without a password, in `/etc/doas.conf` (or `/etc/doas.d/*.conf` on Alpine), every command runs with `doas -n`, and nothing is ever typed:
+The first time Conn3x uses a host, it runs `doas -n -- /bin/sh -c true`, then `doas -L`. If a rule lets the login run commands as root without a password, in `/etc/doas.conf` (or `/etc/doas.d/*.conf` on Alpine), every command runs with `doas -n`, and nothing is ever typed:
 
 ```
 permit nopass deploy as root
@@ -302,10 +302,10 @@ circuit "lab" {
 
 su, and doas with a password, read the password from a terminal and nowhere else. So for each command Conn3x asks the SSH server for one, which `PermitTTY no` in `sshd_config` or `no-pty` in `authorized_keys` would refuse, and types the password at the prompt. What it types, and when, is narrow on purpose:
 
-- **Only the real prompt gets an answer.** The login shell prints a random marker just before it starts su or doas, and only what follows counts. That has to be su's `Password: `, or doas's `doas (user@host) password: `, whole and alone. A login banner, an rc file that prints `Password:`, or any other text where the prompt should be gets no answer, and the step stops with what the host printed.
-- **Once, and only before the command starts.** The root shell makes the terminal raw, turns echo off and prints a second marker. From then on nothing is answered, so a command whose output asks for a password just has that in its output. The terminal starts with echo off too, and everything the host prints before the command starts is dropped, so the password can't come back in a step's output or an error.
-- **One wrong password per host.** If su or doas rejects it, the step stops with an error saying so, and Conn3x doesn't try it on that host again in the run, even with steps in parallel. A host that never asks within 30 seconds stops the step too.
-- **No cached credentials.** su caches nothing. A doas `persist` rule records the authentication for the shell that ran doas, so that shell runs `doas -L` as soon as doas exits, which clears it: the same promise `-k` makes for sudo.
+- **Only the real prompt gets an answer.** The login shell prints a marker just before it starts su or doas, and only what follows counts. The marker carries a random value Conn3x types to the host with echo off, never in a command line, so no other user on the host can read it from the process list. That has to be su's `Password: `, or doas's `doas (user@host) password: `, whole and alone. A login banner, an rc file that prints `Password:`, or any other text where the prompt should be gets no answer, and the step stops with what the host printed.
+- **Once, and only before the command starts.** The root shell makes the terminal raw, turns echo off and prints a second marker, with a second random value. From then on nothing is answered, so a command whose output asks for a password just has that in its output. The terminal starts with echo off too, and everything the host prints before the command starts is dropped. An error that quotes what the host printed has the password taken out first, so it can't come back in a step's output or an error.
+- **The password goes to a host once, unless it works.** Once it has been sent, a run that ends in any way before the command starts, rejected, timed out after 30 seconds or cancelled, marks the host: the step stops, and no other step sends the password there again in that run, even in parallel. If it's wrong, fix it and run again.
+- **No cached credentials.** su caches nothing. A doas `persist` rule records the authentication for the shell that ran doas. The root shell deletes that record before the command starts, so it's gone even if the run is cancelled, and the shell runs `doas -L` once doas exits too: the same promise `-k` makes for sudo.
 
 The command's input goes through the terminal byte for byte, and its standard error comes back apart from its output, as over sudo. Two things differ. The [host agent](/reference/maturity) can't start through a terminal, so with su, or doas with a password, the steps run in the shell, and `CONN3X_AGENT=require` fails the apply. And a password with a control character in it, such as a tab, is refused rather than typed, because the terminal would act on it.
 
