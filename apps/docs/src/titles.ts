@@ -330,6 +330,7 @@ const OWN: Record<string, string> = {
   "guides/test-a-circuit": "Test a circuit with conn3x test",
   "guides/undo-a-change": "Undo a change to a server",
   "guides/web-ui": "Run the Conn3x web UI on a server",
+  modules: "Conn3x modules: every module a step can hold",
   "network-devices": "Network devices: switches and routers",
   "reference/assurance-case": "Conn3x security assurance case",
   "reference/circuit-grades": "How circuit grades work, A to F",

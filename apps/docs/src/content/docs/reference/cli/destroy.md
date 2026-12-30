@@ -18,7 +18,7 @@ Destroying a cloud resource deletes it, as in OpenTofu. Destroying a host step r
 - `"forget"` leaves the host as it is. This is the default for files, packages, users and most settings, so `destroy` can't break a running server by surprise.
 - `"delete"` removes what the step made. This is the default for SSH keys, firewall rules, cron jobs and timers, so an old key or an open port isn't left behind.
 
-Each [module's page](/modules/file) gives its default. To remove something from the hosts on destroy, set `on_remove = "delete"` in the step's module block and apply that change before you run `destroy`. Conn3x uses the `on_remove` recorded in state.
+Each [module's page](/modules) gives its default. To remove something from the hosts on destroy, set `on_remove = "delete"` in the step's module block and apply that change before you run `destroy`. Conn3x uses the `on_remove` recorded in state.
 
 Steps are removed in the reverse of the order they run in: the last step first. When a circuit's hosts are created in the same configuration, `destroy` removes the host steps before the servers they run on.
 

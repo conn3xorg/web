@@ -9,15 +9,22 @@ import Default from "@astrojs/starlight/components/MarkdownContent.astro";
 import CircuitGrade from "./CircuitGrade.astro";
 import { gradeOf } from "../grades";
 
+//
+// specs/tools/gen-circuit-docs.py heads every circuit page with the same
+// "Conn3x grade" badge, whose alt is the link's text; naming the circuit
+// keeps 128 links to 128 grade pages from sharing one anchor text.
 const id = Astro.locals.starlightRoute.id;
-const g = /^circuits\/[a-z0-9-]+$/.test(id) ? gradeOf(id.slice("circuits/".length)) : undefined;
-const html = g ? await Astro.slots.render("default") : "";
+const name = /^circuits\/([a-z0-9-]+)$/.exec(id)?.[1];
+const g = name ? gradeOf(name) : undefined;
+const html = name ? (await Astro.slots.render("default")).replace('alt="Conn3x grade"', `alt="Conn3x grade for the ${name} circuit"`) : "";
 const at = html.indexOf('<div class="sl-heading-wrapper level-h2"><h2 id="source">');
 ---
 {g && at >= 0 ? (
   <Default><Fragment set:html={html.slice(0, at)} /><CircuitGrade g={g} /><Fragment set:html={html.slice(at)} /></Default>
 ) : g ? (
   <Default><Fragment set:html={html} /><CircuitGrade g={g} /></Default>
+) : name ? (
+  <Default><Fragment set:html={html} /></Default>
 ) : (
   <Default><slot /></Default>
 )}

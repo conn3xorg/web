@@ -109,3 +109,15 @@ test("built docs: a circuit page has its grade, every check, before Source and i
   // No grade on the circuits overview.
   assert.doesNotMatch(readFileSync(join(DOCS_DIST, "../circuits.html"), "utf8"), /<h2 id="grade">/);
 });
+
+test("built docs: each circuit's grade badge names its circuit", { skip: docsUnbuilt }, () => {
+  const bad = pages.filter((f) => !readFileSync(join(DOCS_DIST, f.replace(/\.md$/, ".html")), "utf8").includes(`alt="Conn3x grade for the ${f.slice(0, -3)} circuit"`));
+  assert.deepEqual(bad, []);
+});
+
+test("built docs: the modules overview links every module page, and counts them", { skip: docsUnbuilt }, () => {
+  const html = readFileSync("apps/docs/dist/modules.html", "utf8");
+  const names = readdirSync(MODULES).filter((f) => f.endsWith(".md")).map((f) => f.slice(0, -3));
+  assert.deepEqual(names.filter((m) => !html.includes(`href="/modules/${m}"`)), []);
+  assert.ok(html.includes(`Conn3x has ${names.length} of them`));
+});

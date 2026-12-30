@@ -1086,7 +1086,7 @@ The `locals` work out the values once. The ports live in one map, so the tiles, 
 
 The two `module` blocks reuse official circuits, the way part 1 did. Why write Uptime Kuma's install yourself when [circuit-uptimekuma](/circuits/uptimekuma) already runs it from the official image, pinned by tag and digest, as a systemd service under Podman, and waits for its port? Pass your inputs through and set what's different: the port, the title and the tiles. Both circuits install Podman for themselves; asking twice is harmless, since a step that's already done changes nothing. You'll see this composition throughout circuit-lempa-homelab.
 
-The `circuit` block holds a step of your own. A circuit is a list of hosts, a way in, and steps that run in order on each host. This one has one step, a [`file`](/modules/file) that writes `/etc/motd`, so whoever logs in sees what runs there and how to reach it. Add more steps below it, such as a [`package`](/modules/package) or a [`service`](/modules/service); the [module reference](/modules/file) lists them all. Conn3x names each step's resource after the circuit and the step, so this one becomes `conn3x_file.mini_homelab__motd`.
+The `circuit` block holds a step of your own. A circuit is a list of hosts, a way in, and steps that run in order on each host. This one has one step, a [`file`](/modules/file) that writes `/etc/motd`, so whoever logs in sees what runs there and how to reach it. Add more steps below it, such as a [`package`](/modules/package) or a [`service`](/modules/service); the [module reference](/modules) lists them all. Conn3x names each step's resource after the circuit and the step, so this one becomes `conn3x_file.mini_homelab__motd`.
 
 ### Outputs: outputs.tf
 

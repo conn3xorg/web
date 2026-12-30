@@ -6,14 +6,13 @@ import starlight from "@astrojs/starlight";
 import sitemap from "@astrojs/sitemap";
 import { sitemapOptions } from "../../scripts/sitemap.mjs";
 import { readdirSync, readFileSync } from "node:fs";
+import { isDevice, isWindows } from "./src/module-groups.mjs";
 
 // Module pages are generated flat, so the Windows ones are split out here rather than by folder.
 const modules = readdirSync(new URL("./src/content/docs/modules/", import.meta.url))
   .filter((f) => f.endsWith(".md"))
   .map((f) => `modules/${f.slice(0, -3)}`)
   .sort();
-const isWindows = (slug) => slug.startsWith("modules/windows_");
-const isDevice = (slug) => /^modules\/(eos|ios|junos|vyos)_/.test(slug);
 // A module whose description starts "Experimental." gets the badge, so the sidebar can't disagree with its page.
 const isExperimental = (slug) =>
   /^description: "Experimental\./m.test(readFileSync(new URL(`./src/content/docs/${slug}.md`, import.meta.url), "utf8"));
@@ -145,6 +144,7 @@ export default defineConfig({
           label: "Modules",
           collapsed: true,
           items: [
+            { slug: "modules", label: "Modules overview" },
             ...modules.filter((m) => !isWindows(m) && !isDevice(m)).map(badged),
             {
               label: "Windows",

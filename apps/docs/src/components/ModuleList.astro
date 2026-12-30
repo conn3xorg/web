@@ -1,0 +1,35 @@
+---
+// Copyright (c) The Conn3x Authors
+// SPDX-License-Identifier: MPL-2.0
+
+// The modules overview's lists, read from the module pages when the docs
+// build, so the overview can't miss a module or count one that's gone.
+// count renders the number of modules in the group instead of the list;
+// experimental narrows it to those whose description starts "Experimental.",
+// the test the sidebar's badge uses, and the list shows that badge too.
+import { Badge } from "@astrojs/starlight/components";
+import { getCollection, type CollectionEntry } from "astro:content";
+import { isDevice, isWindows } from "../module-groups.mjs";
+
+interface Props {
+  group: "linux" | "windows" | "devices" | "all";
+  count?: boolean;
+  experimental?: boolean;
+}
+const { group, count = false, experimental = false } = Astro.props as Props;
+const groups: Record<Props["group"], (id: string) => boolean> = {
+  linux: (id: string) => !isWindows(id) && !isDevice(id),
+  windows: isWindows,
+  devices: isDevice,
+  all: () => true,
+};
+type Page = CollectionEntry<"docs">;
+const EXPERIMENTAL = /^Experimental\.\s*/;
+const isExperimental = (p: Page) => EXPERIMENTAL.test(p.data.description ?? "");
+const pages: Page[] = (await getCollection("docs", (e: Page) => e.id.startsWith("modules/") && groups[group](e.id) && (!experimental || isExperimental(e)))).sort((a: Page, b: Page) => (a.id < b.id ? -1 : 1));
+---
+{count ? pages.length : (
+  <ul>
+    {pages.map((p: Page) => <li><a href={`/${p.id}`}><code>{p.data.title}</code></a>{isExperimental(p) && <> <Badge text="Experimental" variant="caution" /></>}: {(p.data.description ?? "").replace(EXPERIMENTAL, "")}</li>)}
+  </ul>
+)}

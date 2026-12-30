@@ -349,6 +349,8 @@ const experimental = new Set(
 const windows = moduleNames.filter((m) => m.startsWith("windows_"));
 const windowsOut = windows.filter((m) => !experimental.has(m)).length;
 const devices = moduleNames.filter((m) => /^(eos|ios|junos|vyos)_/.test(m)).length;
+const linux = moduleNames.length - windows.length - devices;
+const linuxExperimental = moduleNames.filter((m) => experimental.has(m) && !m.startsWith("windows_") && !/^(eos|ios|junos|vyos)_/.test(m)).length;
 const WORDS = { seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, "twenty-one": 21, "twenty-two": 22, "twenty-three": 23, "twenty-four": 24, "twenty-five": 25 };
 
 // "N of its M modules ... out of experimental" is about Windows; "N experimental modules" about devices.
@@ -357,6 +359,11 @@ function badCounts(text) {
   for (const m of text.matchAll(/\b(\d+) of (?:its|the) (\d+)\b(?: `windows_\*`| Windows)? modules\b|\b(\d+) of (?:its|the) (\d+)\b[^.\n]{0,30}out of \[?experimental/gi)) {
     const [n, total] = [Number(m[1] ?? m[3]), Number(m[2] ?? m[4])];
     if (n !== windowsOut || total !== windows.length) bad.push(`"${m[0]}": want ${windowsOut} of ${windows.length}`);
+  }
+  // The whole set, as the Ansible comparison counts it.
+  for (const m of text.matchAll(/\b(\d+) Linux modules, (\d+) Windows modules and (\d+) network device modules, (\d+) of them \[experimental\]\([^)]*\) \((\d+) Linux, (\d+) Windows/g)) {
+    const want = [linux, windows.length, devices, experimental.size, linuxExperimental, windows.length - windowsOut];
+    if (m.slice(1).map(Number).join() !== want.join()) bad.push(`"${m[0]}": want ${want.join(", ")}`);
   }
   for (const m of text.matchAll(/\b([a-z]+(?:-[a-z]+)?|\d+) experimental modules\b/gi)) {
     const n = WORDS[m[1].toLowerCase()] ?? Number(m[1]);
@@ -375,6 +382,7 @@ test("the count check catches the old counts", () => {
   assert.ok(badCounts("Windows in Conn3x is a preview, and 38 of its 43 modules are out of experimental.").length);
   assert.ok(badCounts("tested on cEOS-lab: seventeen experimental modules over the device's own CLI").length);
   assert.ok(badCounts("Windows modules, 33 of the 38 out of [experimental](/reference/maturity)").length);
+  assert.ok(badCounts("97 Linux modules, 45 Windows modules and 24 network device modules, 35 of them [experimental](/reference/maturity) (20 Linux, 15 Windows").length);
   assert.deepEqual(badCounts(`${windowsOut} of its ${windows.length} modules are out of experimental`), []);
 });
 

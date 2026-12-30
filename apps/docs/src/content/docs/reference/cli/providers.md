@@ -59,7 +59,7 @@ In v0.71.0, `conn3x providers schema -json` lists 177 resource types under `terr
 | `conn3x_eos_device` | An Arista EOS switch's model, version and serial. | [EOS device facts](/reference/eos-device) |
 | `conn3x_ios_device`, `conn3x_junos_device`, `conn3x_vyos_device` | Facts from a Cisco IOS, Junos or VyOS device, such as its version. | [Network devices](/network-devices) |
 
-You write steps as module blocks inside a circuit, not as these resource types: the circuit lowers each step to its `conn3x_*` resource. Each [module's page](/modules/file) names the resource it lowers to.
+You write steps as module blocks inside a circuit, not as these resource types: the circuit lowers each step to its `conn3x_*` resource. Each [module's page](/modules) names the resource it lowers to.
 
 ## Subcommands
 

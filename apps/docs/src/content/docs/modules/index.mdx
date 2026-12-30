@@ -1,0 +1,24 @@
+---
+title: Modules
+description: Every Conn3x module a step can hold, grouped into Linux, Windows and network devices, each linked to its page of arguments.
+---
+
+import ModuleList from "../../../components/ModuleList.astro";
+
+A module is the thing a step manages: a package, a file, a service, a firewall rule, a Windows feature, a VLAN on a switch. Each step holds exactly one module block, and Conn3x has <ModuleList group="all" count /> of them. Every one has its own page with its arguments and the attributes Conn3x computes. To see where the module block sits in a step, read [Steps](/reference/circuits/steps#modules).
+
+## Linux
+
+<ModuleList group="linux" />
+
+## Windows
+
+Windows is in [preview](/reference/maturity), and <ModuleList group="windows" experimental count /> of these <ModuleList group="windows" count /> modules are [experimental](/reference/maturity) as well, marked below.
+
+<ModuleList group="windows" />
+
+## Network devices
+
+Network devices are [experimental](/reference/maturity). These <ModuleList group="devices" count /> modules drive Arista EOS, Cisco IOS XE, Juniper Junos and VyOS over SSH, through each device's own CLI. Setup is on the [network devices](/network-devices) page.
+
+<ModuleList group="devices" />

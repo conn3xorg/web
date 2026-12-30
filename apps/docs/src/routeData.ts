@@ -85,20 +85,17 @@ export const onRequest = defineRouteMiddleware((context) => {
   context.locals.conn3xNav = {
     current: current.id,
     // A section made of one group is that group: no second crumb for it.
-    group: group && !(current.groups.length === 1 && current.groups[0] === group.label) ? { label: group.label, href: hrefOfGroup(group) } : undefined,
+    // Nor one that links to the page it's on, such as Modules on /modules.
+    group: group && !(current.groups.length === 1 && current.groups[0] === group.label) && hrefOfGroup(group) !== bare(context.url.pathname) ? { label: group.label, href: hrefOfGroup(group) } : undefined,
     sections: SECTIONS.map((s) => ({ id: s.id, label: s.label, href: hrefOf(full, s), current: s === current })),
   };
   const mine = entriesOf(full, current);
   route.sidebar = mine as typeof route.sidebar;
 });
 
-// Modules has no overview page of its own, and its first page is acl, so
-// its crumb goes where the footer's Modules link goes: the part of Steps
-// that introduces modules.
-const GROUP_HOME: Record<string, string> = { Modules: "/reference/circuits/steps#modules" };
+// A group's crumb goes to its first page, which for Modules is its overview.
 
 function hrefOfGroup(g: Entry): string {
-  if (g.type === "group" && GROUP_HOME[g.label]) return GROUP_HOME[g.label];
   const walk = (e: Entry): string | undefined => (e.type === "link" ? e.href : e.entries.map(walk).find(Boolean));
   return bare(walk(g) ?? "/").replace(/\/$/, "") || "/";
 }
