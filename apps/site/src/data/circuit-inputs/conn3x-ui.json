@@ -1,12 +1,12 @@
 {
   "name": "conn3x-ui",
-  "version": "v0.5.14",
+  "version": "v0.5.15",
   "hostObjects": true,
   "inputs": [
     {
       "name": "conn3x_ui_version",
       "type": "string",
-      "default": "0.13.13",
+      "default": "0.13.14",
       "description": "conn3x-ui release to install, without the leading v. Null means the default.",
       "sensitive": false,
       "ephemeral": false,
@@ -16,8 +16,8 @@
       "name": "conn3x_ui_checksums",
       "type": "map(string)",
       "default": {
-        "amd64": "0522c65c27dbae3c49b51226f172ba6845b9ff7d434620f8b07127958100e601",
-        "arm64": "48dd98a94dbd6db2cdd01df8067766af41c9c266ae165455f280390d5b06ef43"
+        "amd64": "efaa1613a49e5368e3f092f331e56564e33ea5c085dc3a67eacae4ebe4f1a13e",
+        "arm64": "412af637734d61eb41308bd228e2785b1bee628d62e37fe0095446d365e99303"
       },
       "description": "SHA-256 of the conn3x-ui release archive for each architecture, from the release's checksums.txt. Change these with conn3x_ui_version. Null means the default.",
       "sensitive": false,
@@ -27,7 +27,7 @@
     {
       "name": "conn3x_version",
       "type": "string",
-      "default": "0.71.1",
+      "default": "0.72.0",
       "description": "Conn3x release the UI runs plans and applies with, without the leading v. A project can name another binary. Null means the default.",
       "sensitive": false,
       "ephemeral": false,
@@ -37,8 +37,8 @@
       "name": "conn3x_checksums",
       "type": "map(string)",
       "default": {
-        "amd64": "f26ace42e8ee7aac78a2a7db29c650a9ab22d355e9d19d126d0dfafbe02a5aa8",
-        "arm64": "728d75103f1a95b832aac7d2b4cdddcebf4d7fc5f0b952de1342cf5389f5eaa9"
+        "amd64": "1f8a784c975428f413fb8cf1c12aa53a410dda0662d9b6360c19cdc741bc752c",
+        "arm64": "af9cf1892e135fe9e4af2e85a593df29d91153804c41049aebc099829c74191a"
       },
       "description": "SHA-256 of the conn3x release archive for each architecture, from the release's checksums.txt. Change these with conn3x_version. Null means the default.",
       "sensitive": false,
