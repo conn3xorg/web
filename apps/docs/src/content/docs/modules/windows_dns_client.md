@@ -82,7 +82,7 @@ Conn3x sets these; reference them as `conn3x_windows_dns_client.<circuit>__<step
 
 ## Deciding at apply
 
-A `windows_dns_client` step takes `only_if` beside `when`. Use it when whether the step should run depends on something the plan can't know yet, such as the exit code of a probe that reads the host after an earlier step has changed it. When `only_if` is true the step runs as usual. When it's false the step does nothing on the host, records `skipped = true` and manages nothing until `only_if` is true again. While the answer isn't known, the plan shows the step as one that may change. See [Steps that depend on what an earlier step found](/reference/circuits/steps#steps-that-depend-on-what-an-earlier-step-found).
+A `windows_dns_client` step takes `only_if` beside `when`. Use it when whether the step should run depends on something the plan can't know yet, such as the exit code of a probe that reads the host after an earlier step has changed it. When `only_if` is true the step runs as usual. When it's false the step does nothing on the host, records `skipped = true` and manages nothing until `only_if` is true again. While the answer isn't known, the plan shows the step as one that may change. See [`only_if` in the steps reference](/reference/circuits/steps#steps-that-depend-on-what-an-earlier-step-found).
 
 ## Retrying
 
