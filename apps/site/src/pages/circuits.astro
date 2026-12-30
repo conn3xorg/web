@@ -59,7 +59,7 @@ const nginx = circuits.find((c) => c.name === "nginx")!;
       </p>
       <div class="tools">
         <label class="search">
-          <span class="visually-hidden">Search circuits</span>
+          <span class="sr-only">Search circuits</span>
           <input id="q" type="search" placeholder="Search circuits" autocomplete="off" />
         </label>
         <a class="btn" href="/build">Build a configuration</a>
@@ -75,7 +75,7 @@ const nginx = circuits.find((c) => c.name === "nginx")!;
       {all.extra > 0 && (
         <p class="extra">The counts are official circuits. Plus {all.extra} more {all.extra === 1 ? "is" : "are"} listed and marked "Not in the official count" on {all.extra === 1 ? "its card" : "their cards"}.</p>
       )}
-      <p id="shown" class="visually-hidden" aria-live="polite"></p>
+      <p id="shown" class="sr-only" aria-live="polite"></p>
     </PageHero>
     <div class="wrap page">
     <ol class="grid" id="list">
@@ -269,14 +269,6 @@ const nginx = circuits.find((c) => c.name === "nginx")!;
     text-decoration: none;
     padding: 0.7rem 1.2rem;
     border-radius: 8px;
-  }
-  .visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
   }
   .grid {
     list-style: none;

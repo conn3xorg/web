@@ -229,8 +229,11 @@ const categories = [
     outline: 2px solid var(--color-focus);
     outline-offset: 3px;
   }
-  .ways strong a:focus-visible {
-    outline: none;
+  /* Only where :has() works: without it, the link keeps its own ring. */
+  @supports selector(:has(a)) {
+    .ways strong a:focus-visible {
+      outline: none;
+    }
   }
   .ways > div:hover {
     border-color: var(--color-border-strong);

@@ -92,7 +92,13 @@ export const onRequest = defineRouteMiddleware((context) => {
   route.sidebar = mine as typeof route.sidebar;
 });
 
+// Modules has no overview page of its own, and its first page is acl, so
+// its crumb goes where the footer's Modules link goes: the part of Steps
+// that introduces modules.
+const GROUP_HOME: Record<string, string> = { Modules: "/reference/circuits/steps#modules" };
+
 function hrefOfGroup(g: Entry): string {
+  if (g.type === "group" && GROUP_HOME[g.label]) return GROUP_HOME[g.label];
   const walk = (e: Entry): string | undefined => (e.type === "link" ? e.href : e.entries.map(walk).find(Boolean));
   return bare(walk(g) ?? "/").replace(/\/$/, "") || "/";
 }

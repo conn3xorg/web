@@ -59,13 +59,13 @@ const date = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month:
     </ol>
     {page.lastPage > 1 && (
       <nav class="pages" aria-label="Blog pages">
-        {page.url.prev ? <a class="step" href={href(page.currentPage - 1)} rel="prev">Previous</a> : <span class="step" aria-hidden="true"></span>}
+        {page.url.prev ? <a class="step" href={href(page.currentPage - 1)} rel="prev">Previous<span class="sr-only">, page {page.currentPage - 1}</span></a> : <span class="step" aria-hidden="true"></span>}
         <ol>
           {Array.from({ length: page.lastPage }, (_, i) => i + 1).map((n) => (
             <li>{n === page.currentPage ? <a href={href(n)} aria-current="page">{n}</a> : <a href={href(n)}>{n}</a>}</li>
           ))}
         </ol>
-        {page.url.next ? <a class="step" href={href(page.currentPage + 1)} rel="next">Next</a> : <span class="step" aria-hidden="true"></span>}
+        {page.url.next ? <a class="step" href={href(page.currentPage + 1)} rel="next">Next<span class="sr-only">, page {page.currentPage + 1}</span></a> : <span class="step" aria-hidden="true"></span>}
       </nav>
     )}
     </div>
@@ -179,8 +179,11 @@ const date = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month:
     outline: 2px solid var(--color-focus);
     outline-offset: 3px;
   }
-  h2 a:focus-visible {
-    outline: none;
+  /* Only where :has() works: without it, the link keeps its own ring. */
+  @supports selector(:has(a)) {
+    h2 a:focus-visible {
+      outline: none;
+    }
   }
   .row:hover h2 a {
     text-decoration: underline;

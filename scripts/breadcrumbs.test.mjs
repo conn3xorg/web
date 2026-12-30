@@ -27,7 +27,7 @@ function trail(file) {
 }
 
 const cases = [
-  ["apps/site/dist/circuits/k3s/grade.html", ["Circuits", "k3s", "Grade"]],
+  ["apps/site/dist/circuits/k3s/grade.html", ["Circuits", "Conn3x k3s circuit", "Grade"]],
   ["apps/site/dist/community/giving-back.html", ["Community", "Giving back"]],
   ["apps/docs/dist/reference/cli/state.html", ["Docs", "Reference", "CLI", "conn3x state"]],
   ["apps/docs/dist/guides/drift.html", ["Docs", "Guides", "Find drift"]],

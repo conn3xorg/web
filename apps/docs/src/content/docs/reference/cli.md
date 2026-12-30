@@ -57,7 +57,7 @@ These are the commands most people use. Each has its own page.
 | [`state`](/reference/cli/state) | List, inspect, move and remove items in state. |
 | [`output`](/reference/cli/output) | Print output values. |
 | [`fmt`](/reference/cli/fmt) | Format configuration files. |
-| [`providers`](/reference/cli/providers) | Show the providers the configuration needs. |
+| [`conn3x providers`](/reference/cli/providers) | Show the providers the configuration needs. |
 | [`version`](/reference/cli/version) | Print the Conn3x version. |
 
 The other OpenTofu commands are there too and behave as OpenTofu documents them: [`console`](https://opentofu.org/docs/cli/commands/console/), [`force-unlock`](https://opentofu.org/docs/cli/commands/force-unlock/), [`get`](https://opentofu.org/docs/cli/commands/get/), [`graph`](https://opentofu.org/docs/cli/commands/graph/), [`import`](https://opentofu.org/docs/cli/commands/import/), [`login`](https://opentofu.org/docs/cli/commands/login/), [`logout`](https://opentofu.org/docs/cli/commands/logout/), [`refresh`](https://opentofu.org/docs/cli/commands/refresh/), [`taint`](https://opentofu.org/docs/cli/commands/taint/), [`untaint`](https://opentofu.org/docs/cli/commands/untaint/) and [`workspace`](https://opentofu.org/docs/cli/commands/workspace/). `conn3x metadata functions -json` prints the signatures of the functions available in configuration.

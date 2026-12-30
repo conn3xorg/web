@@ -15,7 +15,7 @@ An `ssh` block setting that runs every command on the host as root, through `sud
 
 ## Circuit
 
-A circuit configures a group of hosts. It names them in `hosts`, says how to reach them in an `ssh` block, and lists the steps to run on them. It lives in a `.circuit.hcl` file, or in an ordinary `.tf` file beside your resources. See [Circuits](/reference/circuits) and [Concepts](/concepts).
+A circuit configures a group of hosts. It names them in `hosts`, says how to reach them in an `ssh` block, and lists the steps to run on them. It lives in a `.circuit.hcl` file, or in an ordinary `.tf` file beside your resources. See [the circuit language](/reference/circuits) and [Concepts](/concepts).
 
 The word also names a published, reusable circuit, such as [circuit-nginx](/circuits/nginx), that you call as a module.
 
@@ -53,7 +53,7 @@ How a circuit becomes plain OpenTofu resources: each step is a `conn3x_MODULE` r
 
 ## Module
 
-What a step does: `package`, `file`, `service`, `firewalld` and more than 160 others. Each step has exactly one module block. Every module has a reference page under [Modules](/modules/acl).
+What a step does: `package`, `file`, `service`, `firewalld` and more than 160 others. Each step has exactly one module block. Every module has its own page in the [module reference](/modules/file).
 
 Terraform's own modules, a directory of `.tf` files you call with a `module` block, work in Conn3x too, and a published circuit is one.
 

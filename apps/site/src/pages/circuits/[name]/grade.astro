@@ -18,7 +18,7 @@ export async function getStaticPaths() {
 const { g } = Astro.props as { g: any };
 const credit = (allCredits as Record<string, { text: string; links: string[][] }>)[g.name];
 const rubric = "https://docs.conn3x.org/reference/circuit-grades";
-const crumbs = [{ label: "Circuits", href: "/circuits" }, { label: g.name, href: `/circuits/${g.name}` }, { label: "Grade" }];
+const crumbs = [{ label: "Circuits", href: "/circuits" }, { label: `Conn3x ${g.name} circuit`, href: `/circuits/${g.name}` }, { label: "Grade" }];
 // README badges link here, so the page stays, but it's a scorecard with
 // little text of its own: it's noindex and out of the sitemap.
 const url = `https://conn3x.org/circuits/${g.name}/grade`;

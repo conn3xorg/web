@@ -71,7 +71,7 @@ A step accepts nothing else. The resource meta-arguments `count`, `provider`, `p
 
 ## Modules
 
-A step holds one module block, and there are 146 of them: everyday ones such as `package`, `file`, `service` and `user`, plus firewalls, databases, containers, Windows and network devices. Each has its own page under [Modules](/modules/acl), with its arguments and the attributes Conn3x computes, and the sidebar lists them all.
+A step holds one module block, and there are 146 of them: everyday ones such as `package`, `file`, `service` and `user`, plus firewalls, databases, containers, Windows and network devices. Each has its own page in the [module reference](/modules/file), with its arguments and the attributes Conn3x computes, and the sidebar lists them all.
 
 ## Order
 

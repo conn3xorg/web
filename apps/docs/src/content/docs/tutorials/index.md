@@ -23,4 +23,4 @@ Work through them in order if you're new. Each one builds on the ones before it,
 | 12 | [Build a private AI box, step by step](/tutorials/private-ai-box) | 50 minutes | An AWS account and Podman. Costs a few cents. |
 | 13 | [Build an Active Directory lab on Azure](/tutorials/active-directory-lab) | 35 minutes | An Azure subscription and Conn3x v0.7.3. Costs about 20 cents a run. |
 
-[Get started](/get-started) is a shorter version of tutorials 1 and 2 in one page. The [guides](/guides/provision-and-configure) explain single tasks without the walkthrough, and the [circuit language](/reference/circuits) and [CLI](/reference/cli) reference pages hold every argument and option.
+The [quick start](/get-started) is a shorter version of tutorials 1 and 2 on one page. The [guides](/guides/provision-and-configure) explain single tasks without the walkthrough, and the [circuit language](/reference/circuits) and [CLI](/reference/cli) reference pages hold every argument and option.

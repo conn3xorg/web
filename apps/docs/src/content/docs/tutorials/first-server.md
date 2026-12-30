@@ -328,4 +328,4 @@ Type `yes` at each prompt. Destroy ends with `Destroy complete! Resources: 4 des
 - [Provision and configure on DigitalOcean](/tutorials/digitalocean), so Conn3x creates the server as well.
 - [Reach hosts through a bastion](/tutorials/bastion), for servers on a private network.
 - [Adopt servers you already run](/guides/adopt-servers), so a circuit takes over what's already on a server instead of starting fresh.
-- Browse the [modules](/modules/file) for users, firewall rules, cron jobs and more.
+- Browse the [module reference](/modules/file) for users, firewall rules, cron jobs and more.
