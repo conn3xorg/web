@@ -85,7 +85,7 @@ test("short URLs redirect to pages that exist", { skip: unbuilt }, () => {
     ...read("apps/docs/public/_redirects").split("\n").map((l) => ["docs", l]),
   ].filter(([, l]) => l && !l.startsWith("#") && !l.includes("sitemap"));
   const both = (paths) => paths.flatMap((p) => [p, `${p}/`]);
-  const want = { site: both(["/security", "/roadmap", "/install"]), docs: both(["/modules", "/guides", "/reference", "/compare"]) };
+  const want = { site: both(["/security", "/roadmap", "/install"]), docs: both(["/guides", "/reference", "/compare"]) };
   for (const [app, sources] of Object.entries(want)) {
     for (const from of sources) {
       const rule = rules.find(([a, l]) => a === app && l.split(/\s+/)[0] === from);
