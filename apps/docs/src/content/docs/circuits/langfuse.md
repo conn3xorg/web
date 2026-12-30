@@ -3,7 +3,7 @@ title: Langfuse
 description: "Langfuse LLM observability on one host: prompts, costs and evals traced into ClickHouse, keys generated on the host, sign-up off."
 ---
 
-<!-- Generated from the README, variables and outputs of conn3xorg/circuit-langfuse at v0.1.1. -->
+<!-- Generated from the README, variables and outputs of conn3xorg/circuit-langfuse at v0.1.2. -->
 
 [![Conn3x grade](https://conn3x.org/circuits/langfuse/grade.svg)](https://conn3x.org/circuits/langfuse/grade)
 
@@ -65,7 +65,7 @@ module "valkey" {
 }
 
 module "langfuse" {
-  source = "github.com/conn3xorg/circuit-langfuse?ref=v0.1.1"
+  source = "github.com/conn3xorg/circuit-langfuse?ref=v0.1.2"
 
   depends_on = [module.postgres, module.valkey]
 
@@ -105,7 +105,7 @@ export LANGFUSE_PUBLIC_KEY=pk-lf-support-bot
 export LANGFUSE_SECRET_KEY=sk-lf-...
 ```
 
-To try it on a throwaway container first, see [examples/local](https://github.com/conn3xorg/circuit-langfuse/tree/v0.1.1/examples/local).
+To try it on a throwaway container first, see [examples/local](https://github.com/conn3xorg/circuit-langfuse/tree/v0.1.2/examples/local).
 
 ### Memory
 
@@ -204,9 +204,9 @@ The circuit sees `keys.env` and keeps all three. Point `database_url` at the exi
 | `listen_address` | string | `"127.0.0.1"` | Address the web server listens on. `"0.0.0.0"` listens on every address. |
 | `port` | number | `3000` | Port the web server listens on. |
 | `min_memory_mb` | number | `3500` | Memory, in MiB, a host needs before the circuit configures it. |
-| `langfuse_version` | string | `"4.72.0"` | Tag of `docker.io/langfuse/langfuse` and `docker.io/langfuse/langfuse-worker`. Change both digests with it. |
-| `web_image_digest` | string | `"sha256:c311fd9d..."` | Digest of the web image for `langfuse_version`. Find it on [Docker Hub](https://hub.docker.com/r/langfuse/langfuse/tags) or with `skopeo inspect docker://docker.io/langfuse/langfuse:TAG`. |
-| `worker_image_digest` | string | `"sha256:aa1724b9..."` | Digest of the worker image for `langfuse_version`. |
+| `langfuse_version` | string | `"4.107.0"` | Tag of `docker.io/langfuse/langfuse` and `docker.io/langfuse/langfuse-worker`. Change both digests with it. |
+| `web_image_digest` | string | `"sha256:81af1b06..."` | Digest of the web image for `langfuse_version`. Find it on [Docker Hub](https://hub.docker.com/r/langfuse/langfuse/tags) or with `skopeo inspect docker://docker.io/langfuse/langfuse:TAG`. |
+| `worker_image_digest` | string | `"sha256:467b96c6..."` | Digest of the worker image for `langfuse_version`. |
 | `clickhouse_version` | string | `"26.8.36.3"` | Tag of `docker.io/clickhouse/clickhouse-server`. 25.12 or later. Change `clickhouse_image_digest` with it. |
 | `clickhouse_image_digest` | string | `"sha256:d426d2f6..."` | Digest of the ClickHouse image for `clickhouse_version`. |
 | `minio_image_digest` | string | `"sha256:e234321f..."` | Digest of `cgr.dev/chainguard/minio:latest` to run. |
@@ -222,27 +222,29 @@ The circuit sees `keys.env` and keeps all three. Point `database_url` at the exi
 
 ## Requirements
 
-Requires Conn3x v0.6.9 or later and systemd on each host, with about 4 GB of memory (see [Memory](#memory)) and room for 3.6 GB of images plus your traces. All four images are built for amd64 and arm64. Each host needs to reach its package mirror, Docker Hub and `cgr.dev`, and a PostgreSQL 15 or later and a Redis 7 or later, or Valkey. `conn3x init` fetches circuit-podman from GitHub.
+Requires Conn3x v0.28.0 or later and systemd on each host, with about 4 GB of memory (see [Memory](#memory)) and room for 3.6 GB of images plus your traces. All four images are built for amd64 and arm64. Each host needs to reach its package mirror, Docker Hub and `cgr.dev`, and a PostgreSQL 15 or later and a Redis 7 or later, or Valkey. `conn3x init` fetches circuit-podman from GitHub.
 
 ## Tested on
 
-Ubuntu 24.04, Debian 13, Rocky Linux 10 with SELinux enforcing, and Fedora 44, each a 4 GB DigitalOcean droplet on amd64 running [examples/local](https://github.com/conn3xorg/circuit-langfuse/tree/v0.1.1/examples/local) with circuit-postgres and circuit-valkey on the same host. On each, the second plan was clean; `/api/public/health` answered `OK`; a sign-up was refused with `Sign up is disabled.`; the keys from headless initialization sent a trace over OTLP, and the worker had it in ClickHouse, readable through `/api/public/v2/observations`, within three seconds. A wrong secret key got a 401. On Debian, all four services were restarted and the same trace read back. Ubuntu and Rocky were rebooted: everything came back on its own, the trace was still there, the plan was clean, and Rocky's audit log had no SELinux denials. From outside the Rocky droplet, ports 3000 and 9002 didn't answer.
+Ubuntu 24.04, Debian 13, Rocky Linux 10 with SELinux enforcing, and Fedora 44, each a 4 GB DigitalOcean droplet on amd64 running [examples/local](https://github.com/conn3xorg/circuit-langfuse/tree/v0.1.2/examples/local) with circuit-postgres and circuit-valkey on the same host. On each, the second plan was clean; `/api/public/health` answered `OK`; a sign-up was refused with `Sign up is disabled.`; the keys from headless initialization sent a trace over OTLP, and the worker had it in ClickHouse, readable through `/api/public/v2/observations`, within three seconds. A wrong secret key got a 401. On Debian, all four services were restarted and the same trace read back. Ubuntu and Rocky were rebooted: everything came back on its own, the trace was still there, the plan was clean, and Rocky's audit log had no SELinux denials. From outside the Rocky droplet, ports 3000 and 9002 didn't answer.
 
 Rocky Linux turned up one thing worth knowing: its cloud image has Cockpit on port 9090, where Langfuse's Compose file puts MinIO, which is why the circuit uses 9002.
 
 Fedora 45 ran in a local container from Conn3x's test images, through the same checks plus a restart of all four services. The CI workflow applies the example to Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13 in containers on amd64 and runs the same checks, with a restart of all four services in place of the reboot.
 
-Upgrading from one `langfuse_version` to the next hasn't been tried yet.
+The droplet runs above used Langfuse 4.72.0. Langfuse 4.107.0 went through the same container checks on Rocky Linux 10, on arm64.
+
+One upgrade has been tried: from 4.72.0 to 4.107.0, in a Rocky Linux 10 container on arm64. The apply replaced the web and worker images and nothing else, Langfuse ran its migrations as it started, the second plan was clean, and a trace sent before the upgrade read back after it. Langfuse 4.105.0 and earlier let a project member run code on the worker through a dataset batch mapping ([GHSA-5mpv-cwg9-33cp](https://github.com/langfuse/langfuse/security/advisories/GHSA-5mpv-cwg9-33cp)), so if your hosts run one of those, upgrade them.
 
 ## License
 
-MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-langfuse/blob/v0.1.1/LICENSE). Langfuse itself is under the MIT license, apart from its `ee` directories. ClickHouse is under the Apache License 2.0, and MinIO under the AGPL v3.
+MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-langfuse/blob/v0.1.2/LICENSE). Langfuse itself is under the MIT license, apart from its `ee` directories. ClickHouse is under the Apache License 2.0, and MinIO under the AGPL v3.
 
 ## Source
 
-- Repository: [conn3xorg/circuit-langfuse](https://github.com/conn3xorg/circuit-langfuse). This page covers [v0.1.1](https://github.com/conn3xorg/circuit-langfuse/tree/v0.1.1); the repository's [tags](https://github.com/conn3xorg/circuit-langfuse/tags) list every release.
-- Examples: [examples/local](https://github.com/conn3xorg/circuit-langfuse/tree/v0.1.1/examples/local).
-- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-langfuse/blob/v0.1.1/main.circuit.hcl) call [`directory`](/modules/directory) (1 step), [`command`](/modules/command) (1 step), [`file`](/modules/file) (1 step) and [`wait_for`](/modules/wait_for) (1 step).
-- Distributions in CI: at v0.1.1, [CI](https://github.com/conn3xorg/circuit-langfuse/blob/v0.1.1/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
-- Versions: 2 tagged versions since 30 October 2026; newest first: v0.1.1 on 5 November 2026 and v0.1.0 on 30 October 2026.
+- Repository: [conn3xorg/circuit-langfuse](https://github.com/conn3xorg/circuit-langfuse). This page covers [v0.1.2](https://github.com/conn3xorg/circuit-langfuse/tree/v0.1.2); the repository's [tags](https://github.com/conn3xorg/circuit-langfuse/tags) list every release.
+- Examples: [examples/local](https://github.com/conn3xorg/circuit-langfuse/tree/v0.1.2/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-langfuse/blob/v0.1.2/main.circuit.hcl) call [`directory`](/modules/directory) (1 step), [`command`](/modules/command) (1 step), [`file`](/modules/file) (1 step) and [`wait_for`](/modules/wait_for) (1 step).
+- Distributions in CI: at v0.1.2, [CI](https://github.com/conn3xorg/circuit-langfuse/blob/v0.1.2/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 3 tagged versions since 30 October 2026; newest first: v0.1.2 on 30 December 2026, v0.1.1 on 5 November 2026 and v0.1.0 on 30 October 2026.
 - Related circuits: [PostgreSQL](/circuits/postgres), [Valkey](/circuits/valkey), [Caddy](/circuits/caddy), [Podman](/circuits/podman), [restic](/circuits/restic), [Ollama](/circuits/ollama), [Qdrant](/circuits/qdrant), [Open WebUI](/circuits/openwebui), [LiteLLM](/circuits/litellm), [Presidio](/circuits/presidio), [Agent box](/circuits/agentbox).
