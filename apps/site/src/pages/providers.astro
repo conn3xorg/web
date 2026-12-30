@@ -43,7 +43,7 @@ module "web" {
   ssh_private_key_file = "~/.ssh/id_ed25519"
 }`;---
 <Base
-  title="Providers: Conn3x"
+  title="Conn3x providers: AWS, Azure, Google Cloud and more"
   description="Conn3x runs providers as OpenTofu does, so anything in the OpenTofu Registry installs the same way. AWS, Azure, Google Cloud and DigitalOcean are tested end to end."
   path="/providers"
 >
@@ -69,8 +69,8 @@ module "web" {
     <ul class="grid">
       {tested.map((p) => (
         <li>
-          <Card href={`https://docs.conn3x.org/tutorials/${p.tutorial}`}>
-            <strong class="card-title">{p.name}</strong>
+          <Card>
+            <strong class="card-title"><a href={`https://docs.conn3x.org/tutorials/${p.tutorial}`}>{p.name}</a></strong>
             <span class="src">{p.source}</span>
             <span class="desc">{p.description}</span>
             <span class="note">Read the {p.name} tutorial</span>
@@ -92,8 +92,8 @@ module "web" {
     <ul class="grid">
       {others.map((p) => (
         <li>
-          <Card href={`https://search.opentofu.org/provider/${p.source}/latest`}>
-            <strong class="card-title">{p.name}</strong>
+          <Card>
+            <strong class="card-title"><a href={`https://search.opentofu.org/provider/${p.source}/latest`}>{p.name}</a></strong>
             <span class="src">{p.source}</span>
             <span class="desc">{p.description}</span>
           </Card>

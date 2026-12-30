@@ -60,7 +60,7 @@ const schema = [
   },
 ];
 ---
-<Base title={post.data.title} description={post.data.description} path={`/blog/${post.id}`} article={article} schema={schema} image={post.data.image} imageAlt={post.data.imageAlt} lcpImage={webp ?? post.data.image} lcpSrcset={srcset} lcpSizes={srcset && sizes}>
+<Base title={post.data.title.length < 30 && !post.data.title.includes("Conn3x") ? `${post.data.title}: Conn3x blog` : post.data.title} description={post.data.description} path={`/blog/${post.id}`} article={article} schema={schema} image={post.data.image} imageAlt={post.data.imageAlt} lcpImage={webp ?? post.data.image} lcpSrcset={srcset} lcpSizes={srcset && sizes}>
   <a class="skip" href="#main">Skip to content</a>
   <SiteHeader />
   <main id="main" class="wrap">

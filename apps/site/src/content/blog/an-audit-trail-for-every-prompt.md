@@ -160,7 +160,7 @@ What a trace holds follows LiteLLM's `log_prompts`. Off, the default, its input 
 
 ## Two things to know before you start
 
-**It can keep the prompts.** That's the whole point of a trace from your own SDK, and it's the opposite of the choice the LiteLLM gateway makes by default. A Langfuse full of traces is also a searchable copy of everything anyone typed into your AI features, customer details included. Keep sign-up off, keep the invite list short, and if [Presidio](/blog/scrub-it-before-the-model-sees-it) is in your stack, think about what it should see before Langfuse does.
+**It can keep the prompts.** That's the whole point of a trace from your own SDK, and it's the opposite of the choice the LiteLLM gateway makes by default. A Langfuse full of traces is also a searchable copy of everything anyone typed into your AI features, customer details included. Keep sign-up off, keep the invite list short, and if Presidio is in your stack ([the Presidio post](/blog/scrub-it-before-the-model-sees-it) has the setup), think about what it should see before Langfuse does.
 
 **About MinIO.** Langfuse's own Docker Compose file runs MinIO as its S3 store, from Chainguard's image, and so does this circuit. You should know that the upstream `minio/minio` repository was archived in April 2026 and says it's no longer maintained. Chainguard keeps building the open-source server from its own fork, under the AGPL v3, and that's what runs here, pinned by digest. Langfuse also documents SeaweedFS; the circuit doesn't offer it yet.
 

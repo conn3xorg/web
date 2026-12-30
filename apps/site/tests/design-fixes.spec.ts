@@ -28,7 +28,8 @@ for (const width of [375, 1280]) {
 for (const path of ["/", "/circuits"]) {
   test(`circuit cards show hover and keyboard focus on ${path}`, async ({ page }) => {
     await page.goto(path);
-    const card = page.locator("a.card").first();
+    const card = page.locator(".card.circuit").first();
+    const link = card.locator(".name a");
     await card.scrollIntoViewIfNeeded();
     const look = () => card.evaluate((el) => { const s = getComputedStyle(el); return [s.borderColor, s.backgroundColor].join(" "); });
     const rest = await look();
@@ -47,14 +48,16 @@ for (const path of ["/", "/circuits"]) {
       return (x + 0.05) / (y + 0.05);
     });
     expect(ratio).toBeGreaterThanOrEqual(3);
-    expect(await card.locator(".name").evaluate((el) => getComputedStyle(el).textDecorationLine)).toBe("underline");
+    expect(await link.evaluate((el) => getComputedStyle(el).textDecorationLine)).toBe("underline");
 
     await page.mouse.move(0, 0);
-    await card.focus();
+    await link.focus();
     await page.keyboard.press("Tab");
     await page.keyboard.press("Shift+Tab");
-    await expect(card).toBeFocused();
-    expect(await card.evaluate((el) => [el.matches(":focus-visible"), getComputedStyle(el).outlineStyle])).toEqual([true, "solid"]);
+    await expect(link).toBeFocused();
+    // The link is the title; the outline goes on the whole card around it.
+    expect(await link.evaluate((el) => el.matches(":focus-visible"))).toBe(true);
+    expect(await card.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe("solid");
   });
 }
 

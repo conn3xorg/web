@@ -11,7 +11,7 @@ In this tutorial you'll add a GitHub Actions workflow that runs `conn3x drift` e
 
 - A Conn3x configuration in a GitHub repository, applied at least once. Any configuration from the earlier tutorials works, except the local container from tutorial 1, which GitHub's runners can't reach.
 - State in a [remote backend](https://opentofu.org/docs/language/settings/backends/configuration/) that the job can read, such as S3 or Postgres. A `terraform.tfstate` on your laptop isn't visible to CI.
-- Hosts that GitHub-hosted runners can reach over SSH. For private hosts, use a [self-hosted runner](https://docs.github.com/en/actions/hosting-your-own-runners) on their network, or a [bastion](/tutorials/bastion).
+- Hosts that GitHub-hosted runners can reach over SSH. For private hosts, use a [self-hosted runner](https://docs.github.com/en/actions/hosting-your-own-runners) on their network, or a jump host, as in [the bastion tutorial](/tutorials/bastion).
 - A private key the runner can log in with. This tutorial assumes the circuit's `private_key_file` is `~/.ssh/id_ed25519` and that host keys are checked against `~/.ssh/known_hosts`, the default.
 
 ## Add the secrets
@@ -22,7 +22,7 @@ In the repository, open **Settings > Secrets and variables > Actions** and add:
 | --- | --- |
 | `SSH_PRIVATE_KEY` | The private key the circuit logs in with. |
 | `SSH_KNOWN_HOSTS` | The `known_hosts` lines for every host and jump host. Copy them from your own `~/.ssh/known_hosts`, or collect them with `ssh-keyscan` and check the fingerprints. |
-| `CONN3X_HMAC_KEY` | The content of `~/.config/conn3x/hmac.key` from the machine that applied. Only needed if state holds [write-only content](/tutorials/secrets). |
+| `CONN3X_HMAC_KEY` | The content of `~/.config/conn3x/hmac.key` from the machine that applied. Only needed if state holds write-only content ([the secrets tutorial](/tutorials/secrets) explains it). |
 
 Add your backend's credentials as secrets too, and a secret for each variable without a default, passed as `TF_VAR_<name>`. `drift` never prompts, so a missing variable is an error.
 

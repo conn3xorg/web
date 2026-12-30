@@ -29,7 +29,7 @@ const blocker = RUBRIC.filter((r) => g.gateFailed?.includes(r.id)).map((r) => r.
       : ` Not a pass: that takes ${PASS_MARK}%.`}{" "}
   Points come from CI files, workflow runs and signatures, never the README, and a grade isn't a safety
   guarantee. <a href="/reference/circuit-grades">How grades work</a> says what each check reads, and{" "}
-  <a href={page}>the grade page</a> has the badge.
+  <a href={page}>the {g.name} grade page</a> has the badge.
 </p>
 <table>
   <thead>

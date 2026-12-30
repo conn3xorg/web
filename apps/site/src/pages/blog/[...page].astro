@@ -21,7 +21,7 @@ export const getStaticPaths = (async ({ paginate }) => {
 const { page } = Astro.props as { page: Page<CollectionEntry<"blog">> };
 const posts = page.data;
 const first = page.currentPage === 1;
-const title = first ? "Blog: Conn3x" : `Blog, page ${page.currentPage}: Conn3x`;
+const title = first ? "Conn3x blog: releases and engineering notes" : `Blog, page ${page.currentPage}: Conn3x`;
 const path = first ? "/blog" : `/blog/${page.currentPage}`;
 const href = (n: number) => (n === 1 ? "/blog" : `/blog/${n}`);
 const date = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
@@ -41,19 +41,19 @@ const date = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month:
     <ol class="posts">
       {posts.map((p, i) => (
         <li class:list={{ first: first && i === 0 }}>
-          <a href={`/blog/${p.id}`}>
+          <div class="row">
             <span class="text">
               <time datetime={p.data.date.toISOString().slice(0, 10)}>{date(p.data.date)}</time>
-              <h2>{p.data.title}</h2>
+              <h2><a href={`/blog/${p.id}`}>{p.data.title}</a></h2>
               <span class="d">{p.data.description}</span>
             </span>
             {/* Only the first cover loads eagerly: a second one competed with the
                 fonts on a phone, where the largest paint is the first post's text. */}
             <picture>
               {webpFor(p.data.image ?? "/og.png") && <source srcset={`${webpFor(p.data.image ?? "/og.png")!.replace(/\.webp$/, "-800.webp")} 800w, ${webpFor(p.data.image ?? "/og.png")} 1200w`} sizes="(max-width: 48rem) 100vw, 18rem" type="image/webp" />}
-              <img src={p.data.image ?? "/og.png"} alt="" width="1200" height="630" loading={first && i < 1 ? "eager" : "lazy"} decoding="async" />
+              <img src={p.data.image ?? "/og.png"} alt={p.data.imageAlt ?? ""} width="1200" height="630" loading={first && i < 1 ? "eager" : "lazy"} decoding="async" />
             </picture>
-          </a>
+          </div>
         </li>
       ))}
     </ol>
@@ -130,7 +130,8 @@ const date = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month:
   .posts li + li {
     border-top: 1px solid var(--color-border);
   }
-  .posts a {
+  .posts .row {
+    position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr) 18rem;
     gap: 2.5rem;
@@ -139,7 +140,7 @@ const date = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month:
     color: var(--color-text);
     text-decoration: none;
   }
-  .first a {
+  .first .row {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
     padding-top: 0;
   }
@@ -164,7 +165,24 @@ const date = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month:
     font-weight: 500;
     letter-spacing: -0.03em;
   }
-  a:hover h2 {
+  h2 a {
+    color: inherit;
+    text-decoration: none;
+  }
+  /* The title is the link; this stretches it over the whole row. */
+  h2 a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .row:has(h2 a:focus-visible) {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+  h2 a:focus-visible {
+    outline: none;
+  }
+  .row:hover h2 a {
     text-decoration: underline;
     text-underline-offset: 0.18em;
   }
@@ -180,13 +198,13 @@ const date = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month:
     border-radius: var(--radius-lg);
     transition: border-color 0.2s, transform 0.3s var(--ease);
   }
-  a:hover img {
+  .row:hover img {
     border-color: var(--color-border-strong);
     transform: translateY(-2px);
   }
   @media (max-width: 760px) {
-    .posts a,
-    .first a {
+    .posts .row,
+    .first .row {
       grid-template-columns: minmax(0, 1fr);
       gap: 1.25rem;
     }

@@ -53,7 +53,7 @@ How a circuit becomes plain OpenTofu resources: each step is a `conn3x_MODULE` r
 
 ## Module
 
-What a step does: `package`, `file`, `service`, `firewalld` and more than 160 others. Each step has exactly one module block. Every module has a reference page under [Modules](/modules/file).
+What a step does: `package`, `file`, `service`, `firewalld` and more than 160 others. Each step has exactly one module block. Every module has a reference page under [Modules](/modules/acl).
 
 Terraform's own modules, a directory of `.tf` files you call with a `module` block, work in Conn3x too, and a published circuit is one.
 

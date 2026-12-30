@@ -57,7 +57,7 @@ Arista EOS, since v0.17.0 Juniper Junos, and since v0.18.0 VyOS; [Junos](#junipe
 | [`eos_static_route`](/modules/eos_static_route) | One static route, owned whole: its next hops and their distance. Since v0.28.0, and tested against parsed configurations only, not yet on cEOS-lab. |
 | [`conn3x_eos_device`](/reference/eos-device) | A data source: model, EOS version, serial and system MAC, for preconditions. |
 
-Plan, `in_sync` and [`conn3x drift`](/guides/drift) work as they do for servers: Conn3x reads `show running-config` and compares only the lines a step owns. Lines no step names aren't drift.
+Plan, `in_sync` and `conn3x drift` work as they do for servers: Conn3x reads `show running-config` and compares only the lines a step owns. Lines no step names aren't drift; the [drift guide](/guides/drift) has the rest.
 
 All of it is [experimental](/reference/maturity). It's tested against cEOS-lab 4.37.0F, Arista's container image, on a local machine. It isn't tested in CI, because the image can't be shared there yet, and it isn't tested on hardware.
 

@@ -16,7 +16,7 @@ export const SECTIONS: Section[] = [
   { id: "start", label: "Get started", groups: ["Start here", "Compare"], links: [], paths: /^$/ },
   { id: "tutorials", label: "Tutorials", groups: ["Tutorials"], links: [], paths: /^tutorials(\/|$)/ },
   { id: "guides", label: "Guides", groups: ["Guides"], links: [], paths: /^guides(\/|$)/ },
-  { id: "circuits", label: "Circuits", groups: ["Circuits"], links: [], paths: /^circuits(\/|$)/ },
+  { id: "circuits", label: "Circuit docs", groups: ["Circuits"], links: [], paths: /^circuits(\/|$)/ },
   { id: "reference", label: "Reference", groups: ["Circuit language", "CLI", "Modules"], links: ["/reference/glossary", "/reference/maturity"], paths: /^(reference|modules)(\/|$)/ },
   { id: "project", label: "Project", groups: ["Internals", "Get involved"], links: [], paths: /^internals(\/|$)/ },
 ];

@@ -15,6 +15,7 @@ import GradeTile from "../../components/GradeTile.astro";
 import { allGrades } from "../../lib/grade-data";
 import { circuitDocs } from "../../lib/circuit-docs";
 import { DISTROS } from "../../lib/distros";
+import { pageTitle, SUFFIX } from "../../../../docs/src/titles";
 import allCredits from "../../data/credits.json";
 
 type Circuit = {
@@ -60,7 +61,7 @@ const schema = [
   },
 ];
 ---
-<Base title={`${c.name} circuit: Conn3x`} description={c.description} path={`/circuits/${c.name}`} canonical={docsUrl} schema={schema}>
+<Base title={`Conn3x ${pageTitle(`circuits/${c.name}`, c.name, c.description).slice(0, -SUFFIX.length)}`} description={c.description} path={`/circuits/${c.name}`} canonical={docsUrl} schema={schema}>
   <a class="skip" href="#main">Skip to content</a>
   <SiteHeader />
 
@@ -96,7 +97,7 @@ const schema = [
               ) : (
                 <p set:html={docs.overview} />
               )}
-              {docs.more > 0 && <p class="more">And {docs.more} more in <a href={`${docsUrl}#what-it-does`}>the docs</a>.</p>}
+              {docs.more > 0 && <p class="more">And {docs.more} more in <a href={`${docsUrl}#what-it-does`}>the full list for {c.name}</a>.</p>}
             </section>
           )}
 
@@ -129,8 +130,8 @@ const schema = [
             )}
           </dl>
           <ul class="links">
-            {docsUrl && <li><a class="btn" href={docsUrl}>Read the full docs</a></li>}
-            {g && <li><a class="btn btn-ghost" href={`/circuits/${c.name}/grade`}>See the grade</a></li>}
+            {docsUrl && <li><a class="btn" href={docsUrl}>Read the {c.name} docs</a></li>}
+            {g && <li><a class="btn btn-ghost" href={`/circuits/${c.name}/grade`}>See the {c.name} grade</a></li>}
             <li><a class="btn btn-ghost" href={repoUrl}>View the source on GitHub</a></li>
           </ul>
         </aside>

@@ -29,9 +29,9 @@ test("the released checks show a result, and none shows as held", async ({ page 
 // Grades are read live at build time, so which circuit (if any) fails changes.
 test("a circuit that fails a must-pass check says so and isn't a pass", async ({ page }) => {
   await page.goto("/circuits");
-  const failing = page.locator("a.card", { has: page.getByRole("img", { name: /^Grade: F$/ }) }).first();
+  const failing = page.locator(".card", { has: page.getByRole("img", { name: /^Grade: F$/ }) }).first();
   test.skip((await failing.count()) === 0, "no circuit fails a must-pass check in this build");
-  const name = (await failing.getAttribute("href"))!.split("/")[2];
+  const name = (await failing.locator(".name a").getAttribute("href"))!.split("/")[2];
   await page.goto(`/circuits/${name}/grade`);
   await expect(page.locator("h1")).toHaveText(name);
   await expect(page.getByRole("img", { name: /^Grade: F,/ })).toBeVisible();
@@ -48,12 +48,12 @@ test("the badge is an SVG another site can embed", async ({ request }) => {
 
 test("the directory's tile shows the grade, and the circuit's page links to it", async ({ page }) => {
   await page.goto("/circuits");
-  const tile = page.locator('a.card[href="/circuits/nginx"]');
+  const tile = page.locator('.card:has(a[href="/circuits/nginx"])');
   await expect(tile.getByRole("img", { name: /^Grade: [A-F]$/ })).toBeVisible();
   await tile.click();
   await expect(page).toHaveURL(/\/circuits\/nginx$/);
   await expect(page.locator("h1")).toHaveText("nginx");
-  await page.getByRole("link", { name: "See the grade" }).click();
+  await page.getByRole("link", { name: "See the nginx grade" }).click();
   await expect(page).toHaveURL(/\/circuits\/nginx\/grade$/);
 });
 

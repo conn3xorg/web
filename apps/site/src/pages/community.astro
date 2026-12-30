@@ -27,7 +27,7 @@ const categories = [
 ] as const;
 ---
 <Base
-  title="Community: Conn3x"
+  title="Community: the people who build Conn3x"
   description="Who builds Conn3x, how to join them, and where we talk."
   path="/community"
 >
@@ -65,21 +65,21 @@ const categories = [
       <section aria-labelledby="involved">
         <h2 class="sub" id="involved">Get involved</h2>
         <div class="ways">
-          <a href={`${repo}/issues/new/choose`}>
+          <div>
             <span class="label">Feedback</span>
-            <strong>Tell us what broke</strong>
+            <strong><a href={`${repo}/issues/new/choose`}>Tell us what broke</a></strong>
             <span class="d">A plan that surprised you is a bug report we want, with the output.</span>
-          </a>
-          <a href={`${docs}/guides/share-a-circuit`}>
+          </div>
+          <div>
             <span class="label">Circuits</span>
-            <strong>Share a circuit</strong>
+            <strong><a href={`${docs}/guides/share-a-circuit`}>Share a circuit</a></strong>
             <span class="d">Wrote one for something you run? Package it, and list it in the directory.</span>
-          </a>
-          <a href={`${repo}/labels/good%20first%20issue`}>
+          </div>
+          <div>
             <span class="label">Code</span>
-            <strong>Pick up an issue</strong>
+            <strong><a href={`${repo}/labels/good%20first%20issue`}>Pick up an issue</a></strong>
             <span class="d">Good first issues name the file to change and the test to add.</span>
-          </a>
+          </div>
         </div>
         <p class="fine">
           Writers, we need you most: READMEs, docs, the site and social, no code needed, all under{" "}
@@ -203,7 +203,8 @@ const categories = [
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1rem;
   }
-  .ways a {
+  .ways > div {
+    position: relative;
     display: grid;
     gap: 0.5rem;
     align-content: start;
@@ -211,11 +212,27 @@ const categories = [
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
     background: var(--color-surface);
-    color: var(--color-text);
-    text-decoration: none;
     transition: border-color 0.2s, transform 0.2s var(--ease);
   }
-  .ways a:hover {
+  .ways strong a {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+  /* The title is the link; this stretches it over the whole box. */
+  .ways strong a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .ways > div:has(strong a:focus-visible) {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+  .ways strong a:focus-visible {
+    outline: none;
+  }
+  .ways > div:hover {
     border-color: var(--color-border-strong);
     transform: translateY(-2px);
   }

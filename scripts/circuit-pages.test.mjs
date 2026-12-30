@@ -48,7 +48,8 @@ test("every circuit has a page with its breadcrumb and three links", { skip: unb
 test("every tile on the Circuits page links to its circuit's page", { skip: unbuilt }, () => {
   const html = read(join(SITE, "circuits.html"));
   // Circuit tiles only: the "Share yours" cards are on the same Card base.
-  const tiles = [...html.matchAll(/<a class="card circuit[^"]*" href="([^"]+)"/g)].map((m) => m[1]);
+  // The link is the tile's title; its ::after covers the rest of the tile.
+  const tiles = [...html.matchAll(/<div class="card circuit[^"]*">[\s\S]*?<h2 class="name card-title[^"]*"><a href="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(tiles.sort(), circuits.map((c) => `/circuits/${c.name}`).sort());
 });
 
