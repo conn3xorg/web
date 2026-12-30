@@ -87,6 +87,8 @@ export default defineConfig({
         { tag: "meta", attrs: { property: "og:image", content: "https://docs.conn3x.org/og.png" } },
         { tag: "meta", attrs: { name: "twitter:card", content: "summary_large_image" } },
         { tag: "meta", attrs: { name: "twitter:image", content: "https://docs.conn3x.org/og.png" } },
+        { tag: "meta", attrs: { property: "og:image:alt", content: "The Conn3x logo above the line: One plan for your cloud and the servers it creates. Open source, built on OpenTofu." } },
+        { tag: "meta", attrs: { name: "twitter:image:alt", content: "The Conn3x logo above the line: One plan for your cloud and the servers it creates. Open source, built on OpenTofu." } },
         // Cloudflare Web Analytics, shared with conn3x.org; filter by host to see the docs.
         { tag: "script", content: 'if(/(^|\\.)conn3x\\.org$/.test(location.hostname)){const s=document.createElement("script");s.defer=true;s.src="https://static.cloudflareinsights.com/beacon.min.js";s.dataset.cfBeacon=\'{"token":"a6d1b39fdbab4414a50520fcbe318d8a"}\';document.head.append(s)}' },
       ],
@@ -95,7 +97,7 @@ export default defineConfig({
         {
           label: "Tutorials",
           items: [
-            { slug: "tutorials", label: "Overview" },
+            { slug: "tutorials", label: "All tutorials" },
             // try-locally and first-server are under Get started, so each page sits in one section.
             ...["digitalocean", "google-cloud", "azure", "aws", "bastion", "secrets", "drift-in-ci", "migrate-ansible", "bigquery", "private-ai-box", "active-directory-lab"].map((page) => `tutorials/${page}`),
           ],
@@ -114,12 +116,12 @@ export default defineConfig({
         {
           label: "Circuits",
           collapsed: true,
-          items: [{ slug: "circuits", label: "Overview" }, { slug: "reference/circuit-grades", label: "How grades work" }, { autogenerate: { directory: "circuits" } }],
+          items: [{ slug: "circuits", label: "Circuits overview" }, { slug: "reference/circuit-grades", label: "How grades work" }, { autogenerate: { directory: "circuits" } }],
         },
         {
           label: "Circuit language",
           items: [
-            { slug: "reference/circuits", label: "Overview" },
+            { slug: "reference/circuits", label: "Language overview" },
             ...["hosts", "ssh", "steps", "handlers", "rescues", "removal", "secrets", "addresses", "expressions"].map((page) => `reference/circuits/${page}`),
             "reference/host-facts",
             "reference/host-packages-and-services",
@@ -133,7 +135,7 @@ export default defineConfig({
           label: "CLI",
           collapsed: true,
           items: [
-            { slug: "reference/cli", label: "Overview" },
+            { slug: "reference/cli", label: "CLI overview" },
             ...["init", "validate", "plan", "apply", "destroy", "drift", "rollback", "run", "json-output", "convert-ansible", "convert-salt", "convert-puppet", "convert-chef", "generate-step", "each", "lint", "test", "lsp", "mcp", "show", "state", "output", "fmt", "providers", "version"].map(
               (cmd) => `reference/cli/${cmd}`,
             ),

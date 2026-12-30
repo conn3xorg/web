@@ -191,20 +191,20 @@ const maturity = [
       </div>
       <ul class="ways">
         <li>
-          <Card href={`${repo}/issues?q=is%3Aopen+label%3A%22good+first+issue%22%2C%22help+wanted%22`}>
-            <strong class="card-title">Pick up an issue</strong>
+          <Card>
+            <strong class="card-title"><a href={`${repo}/issues?q=is%3Aopen+label%3A%22good+first+issue%22%2C%22help+wanted%22`}>Pick up an issue</a></strong>
             <span>Ones marked good first issue come with the files to touch and how to test.</span>
           </Card>
         </li>
         <li>
-          <Card href="https://github.com/conn3xorg/web">
-            <strong class="card-title">Fix the docs</strong>
+          <Card>
+            <strong class="card-title"><a href="https://github.com/conn3xorg/web">Fix the docs</a></strong>
             <span>Every page has an edit link. Spotted something wrong? That's a pull request.</span>
           </Card>
         </li>
         <li>
-          <Card href={`${repo}/issues/new/choose`}>
-            <strong class="card-title">Tell us what broke</strong>
+          <Card>
+            <strong class="card-title"><a href={`${repo}/issues/new/choose`}>Tell us what broke</a></strong>
             <span>A plan that surprised you is a bug report we want, with the output.</span>
           </Card>
         </li>
@@ -220,12 +220,12 @@ const maturity = [
         <ol class="posts">
           {posts.map((p) => (
             <li>
-              <a href={`/blog/${p.id}`}>
-                <img src={p.data.image ?? "/og.png"} alt="" width="600" height="315" loading="lazy" decoding="async" />
+              <div class="row">
+                <img src={p.data.image ?? "/og.png"} alt={p.data.imageAlt ?? ""} width="600" height="315" loading="lazy" decoding="async" />
                 <time datetime={p.data.date.toISOString().slice(0, 10)}>{date(p.data.date)}</time>
-                <strong>{p.data.title}</strong>
+                <strong><a href={`/blog/${p.id}`}>{p.data.title}</a></strong>
                 <span>{p.data.description}</span>
-              </a>
+              </div>
             </li>
           ))}
         </ol>
@@ -461,11 +461,27 @@ const maturity = [
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-6);
   }
-  .posts a {
+  .posts .row {
+    position: relative;
     display: grid;
     gap: var(--space-2);
+  }
+  .posts strong a {
     color: var(--color-text);
     text-decoration: none;
+  }
+  /* The title is the link; this stretches it over the whole post. */
+  .posts strong a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .posts .row:has(strong a:focus-visible) {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+  .posts strong a:focus-visible {
+    outline: none;
   }
   .posts img {
     width: 100%;
@@ -476,7 +492,7 @@ const maturity = [
     border-radius: var(--radius-lg);
     margin-bottom: var(--space-2);
   }
-  .posts a:hover strong {
+  .posts .row:hover strong a {
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }

@@ -111,6 +111,6 @@ conn3x drift
 
 ## Where to go next
 
-When you're ready for a real server, point `hosts` at its address. When you want the server created too, add a cloud provider's resource beside the circuit and let one plan do both; the [DigitalOcean example](https://github.com/conn3xorg/conn3x/tree/main/examples/digitalocean) shows how. [Get started](https://docs.conn3x.org/get-started) walks through a real server in about fifteen minutes.
+When you're ready for a real server, point `hosts` at its address. When you want the server created too, add a cloud provider's resource beside the circuit and let one plan do both; the [DigitalOcean example](https://github.com/conn3xorg/conn3x/tree/main/examples/digitalocean) shows how. [The get started guide](https://docs.conn3x.org/get-started) walks through a real server in about fifteen minutes.
 
 And if something in this loop confused you, that's useful to us. [Ask in Discussions](https://github.com/conn3xorg/conn3x/discussions); a question from someone new is how the docs get better.

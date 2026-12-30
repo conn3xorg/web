@@ -158,4 +158,4 @@ It's early, and the [v0.1](/blog/conn3x-v0-1) and [v0.2.2](https://github.com/co
 brew install conn3xorg/tap/conn3x
 ```
 
-Or [download a release](https://docs.conn3x.org/install) for Linux. [Get started](https://docs.conn3x.org/get-started) takes about fifteen minutes. If Conn3x saves you a script, [star the repo](https://github.com/conn3xorg/conn3x) so the next person finds it, and tell us what you'd want next in [Discussions](https://github.com/conn3xorg/conn3x/discussions).
+Or [download a release](https://docs.conn3x.org/install) for Linux. [The get started guide](https://docs.conn3x.org/get-started) takes about fifteen minutes. If Conn3x saves you a script, [star the repo](https://github.com/conn3xorg/conn3x) so the next person finds it, and tell us what you'd want next in [Discussions](https://github.com/conn3xorg/conn3x/discussions).

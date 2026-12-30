@@ -2,22 +2,23 @@
 // Copyright (c) The Conn3x Authors
 // SPDX-License-Identifier: MPL-2.0
 
-// The one card: a whole-surface link with the same padding, edge, radius,
-// hover and focus everywhere. Circuit, provider and "ways to join in" cards
-// are this with their own content. Give the card's title the class
-// "card-title" and it underlines on hover.
+// The one card: a whole-surface click target with the same padding, edge,
+// radius, hover and focus everywhere. Circuit, provider and "ways to join in"
+// cards are this with their own content. Put the link inside the card's
+// title, the element with the class "card-title": its anchor text stays the
+// title alone, not the whole card, and a stretched ::after makes the rest of
+// the card click through to it.
 //
 // Hover takes a 3:1 edge (--color-border-control), the raised surface and a
 // hairline lift, with no movement; transitions are off under reduced motion
 // (styles/site.css).
 interface Props {
-  href: string;
   // Extra classes for the caller's own layout, such as "circuit".
   class?: string;
 }
-const { href, class: extra } = Astro.props;
+const { class: extra } = Astro.props;
 ---
-<a class:list={["card", extra]} href={href}><slot /></a>
+<div class:list={["card", extra]}><slot /></div>
 
 <style>
   .card {
@@ -39,12 +40,25 @@ const { href, class: extra } = Astro.props;
     background: var(--color-surface-raised);
     box-shadow: var(--shadow-1);
   }
-  .card:hover :global(.card-title) {
+  .card :global(.card-title a) {
+    color: inherit;
+    text-decoration: none;
+  }
+  .card :global(.card-title a)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .card:hover :global(.card-title a) {
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
-  .card:focus-visible {
+  .card:has(:global(.card-title a:focus-visible)) {
     outline: 2px solid var(--color-focus);
     outline-offset: 3px;
+  }
+  .card :global(.card-title a:focus-visible) {
+    outline: none;
   }
 </style>

@@ -44,7 +44,7 @@ const form = "https://github.com/conn3xorg/web/issues/new?template=share-a-circu
 const nginx = circuits.find((c) => c.name === "nginx")!;
 ---
 <Base
-  title="Circuits: Conn3x"
+  title={`${all.n} Conn3x circuits for the jobs every server needs`}
   description="Shared circuits for Conn3x: set up nginx, users, a hardened baseline and more on any server, with one module block."
   path="/circuits"
 >
@@ -112,12 +112,12 @@ const nginx = circuits.find((c) => c.name === "nginx")!;
         tagged release and a README, then list it here, either way:
       </p>
       <div class="ways">
-        <Card href={form}>
-          <strong class="card-title">Fill in the form</strong>
+        <Card>
+          <strong class="card-title"><a href={form}>Fill in the form</a></strong>
           <span>Tell us the repo and we'll check it and add it.</span>
         </Card>
-        <Card href="https://github.com/conn3xorg/web/tree/main/apps/site/src/data/circuits">
-          <strong class="card-title">Open a pull request</strong>
+        <Card>
+          <strong class="card-title"><a href="https://github.com/conn3xorg/web/tree/main/apps/site/src/data/circuits">Open a pull request</a></strong>
           <span>Add one JSON file next to the others. That's the whole change.</span>
         </Card>
       </div>

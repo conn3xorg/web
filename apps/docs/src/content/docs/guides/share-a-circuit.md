@@ -12,7 +12,7 @@ module "web" {
 }
 ```
 
-`conn3x init` fetches it, and the plan shows every step it will take on every host, the same as for a circuit of your own. This guide covers writing one to share. The [official circuits](https://conn3x.org/circuits) follow it, so read one of them alongside.
+`conn3x init` fetches it, and the plan shows every step it will take on every host, the same as for a circuit of your own. This guide covers writing one to share. The circuits in the [circuit directory](https://conn3x.org/circuits) follow it, so read one of them alongside.
 
 Shared circuits need Conn3x v0.6.4 or later.
 

@@ -20,7 +20,10 @@ interface Props {
 
 import { jsonLd as safeJson } from "../../../../scripts/json-ld.mjs";
 
-const { title, description, path, image = "/og.png", imageAlt, schema = [], robots, canonical, article } = Astro.props;
+// What the default share card (public/og.png) shows, for pages without their own.
+const DEFAULT_ALT = "The Conn3x logo above the line: One plan for your cloud and the servers it creates. Open source, built on OpenTofu.";
+
+const { title, description, path, image = "/og.png", imageAlt = image === "/og.png" ? DEFAULT_ALT : undefined, schema = [], robots, canonical, article } = Astro.props;
 const site = "https://conn3x.org";
 const url = canonical ?? new URL(path, site).href;
 const imageUrl = new URL(image, site).href;

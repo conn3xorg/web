@@ -4,7 +4,7 @@
 
 // One circuit as a card: its category, grade, name, description and
 // repository, on the shared Card. The homepage and the Circuits page both
-// use it, and the whole card links to the circuit's page.
+// use it, and the whole card clicks through to the circuit's page.
 import Card from "../Card.astro";
 import GradeTile from "../GradeTile.astro";
 
@@ -23,18 +23,28 @@ interface Props {
 const { name, repo, description, version, category, heading = "h3", grade, note } = Astro.props;
 const H = heading;
 ---
-<Card href={`/circuits/${name}`} class="circuit">
+<Card class="circuit">
   <span class="top">
     {category && <span class="cat">{category}</span>}
     {grade ? <GradeTile grade={grade} size="sm" /> : <span class="v">{version}</span>}
   </span>
-  <H class="name card-title">{name}</H>
+  <H class="name card-title"><a href={`/circuits/${name}`}>{name}<span class="visually-hidden"> circuit</span></a></H>
   {note && <span class="note">{note}</span>}
   <span class="d">{description}</span>
   <code>{repo}{grade && <span class="vv"> {version}</span>}</code>
 </Card>
 
 <style>
+  /* " circuit" after the name, for link text alone: a bare "go" reads as
+     a generic "go" link to Lighthouse's link-text audit. */
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
   .top {
     display: flex;
     justify-content: space-between;

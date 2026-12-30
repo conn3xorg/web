@@ -98,7 +98,7 @@ The search needs the Cloud Asset API turned on in the project, and the identity 
 
 ## Private addresses
 
-Over a VPN, or through a [bastion](/guides/bastions), use the private address: `i.private_ip` in AWS, `vm.private_ip_address` in Azure, `vm.network_interface[0].network_ip` in Google Cloud. Host names and keys stay the same.
+Over a VPN, or through a bastion as in [the bastion guide](/guides/bastions), use the private address: `i.private_ip` in AWS, `vm.private_ip_address` in Azure, `vm.network_interface[0].network_ip` in Google Cloud. Host names and keys stay the same.
 
 ## Host keys
 
