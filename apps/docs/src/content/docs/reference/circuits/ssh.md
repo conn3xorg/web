@@ -21,7 +21,7 @@ circuit "web" {
 }
 ```
 
-Conn3x uses SSH and nothing else. By default, it installs nothing on the hosts. Each host needs an SSH server, `/bin/sh`, and `sudo` (or `doas`, with `become_method`) if you set `become`.
+Conn3x uses SSH and nothing else. By default, it installs nothing on the hosts. Each host needs an SSH server, `/bin/sh`, and `sudo` (or `doas` or `su`, with `become_method`) if you set `become`.
 
 ## Arguments
 
@@ -33,8 +33,8 @@ Conn3x uses SSH and nothing else. By default, it installs nothing on the hosts. 
 | `known_hosts_file` | string | `~/.ssh/known_hosts` | The known_hosts file to check host keys against. |
 | `host_key` | string | None | A pinned host public key, in authorized_keys format, such as `"ssh-ed25519 AAAA..."`. When set, Conn3x checks the host against this key instead of `known_hosts_file`. |
 | `become` | bool | `false` | Run every command as root through `sudo`. A [`command`](/modules/command) step's `user` runs its command as another user from there, through `runuser`. |
-| `become_method` | string | `"sudo"` | How `become` reaches root: `"sudo"` or `"doas"`. doas needs a `nopass` rule and takes no `become_password_file`. See [doas](#doas). Since v0.61.0. |
-| `become_password_file` | string | None | Path to a file holding the sudo password, for hosts where sudo asks for one, or the enable secret on Arista EOS and Cisco IOS XE. One line only: since v0.63.0 a file with a second line is refused. Read only when `become` is `true`. |
+| `become_method` | string | `"sudo"` | How `become` reaches root: `"sudo"`, `"doas"` or `"su"`. doas uses a `nopass` rule where there is one, and otherwise the login user's password from `become_password_file`; su always needs root's. See [doas](#doas) and [su](#su). Since v0.61.0; doas with a password, and su, since v0.73.0. |
+| `become_password_file` | string | None | Path to a file holding the become password: sudo's or doas's, which is the login user's, for hosts where they ask for one, root's for su, or the enable secret on Arista EOS and Cisco IOS XE. One line only: since v0.63.0 a file with a second line is refused. Read only when `become` is `true`. |
 | `password_file` | string | None | Path to a file holding the login password, for a host or device that takes no key. Read only if the host still asks for a password after the keys. Outside Windows it must be a regular file you own, readable by no one else, and not a symlink. See [Password logins](#password-logins). Since v0.61.0. |
 | `timeout` | string | `"3m"` | How long to keep retrying while a host doesn't answer, as a duration such as `"90s"` or `"5m"`. |
 | `confirm_after` | string | `"30s"` | Arista EOS steps only, since v0.9.0. How long to wait after committing a change before logging in again to confirm it, from `"5s"` to under `"4m"`. See [Network devices](/network-devices#why-it-waits-before-confirming). |
@@ -255,7 +255,7 @@ circuit "db" {
 
 ### doas
 
-Some hosts have no sudo. On an Alpine box set up the way its wiki suggests, or on a fleet that standardised on doas years ago, set `become_method = "doas"` and Conn3x runs each command with `doas -n` instead. New in v0.61.0.
+Some hosts have no sudo. On an Alpine box set up the way its wiki suggests, or on a fleet that standardised on doas years ago, set `become_method = "doas"`. New in v0.61.0.
 
 ```hcl
 circuit "edge" {
@@ -271,17 +271,47 @@ circuit "edge" {
 }
 ```
 
-doas reads a password only from a terminal, so it can't take one from Conn3x. You need a rule that lets the login run commands as root without a password, in `/etc/doas.conf` (or `/etc/doas.d/*.conf` on Alpine):
+The first time Conn3x uses a host, it runs `doas -n true`. If a rule lets the login run commands as root without a password, in `/etc/doas.conf` (or `/etc/doas.d/*.conf` on Alpine), every command runs with `doas -n`, and nothing is ever typed:
 
 ```
 permit nopass deploy as root
 ```
 
-Without one, the step stops with an error that names the rule to add. Setting `become_password_file` with doas is refused when the circuit is validated, before anything connects.
+A rule without `nopass` wants the login user's password, and since v0.73.0 Conn3x can give it one: put it in `become_password_file`, as for sudo. doas reads a password only from a terminal, so each command then gets one, as [su](#su) describes below. With a `nopass` rule the file is never read. With neither, the step stops with an error that names both fixes.
 
 doas also resets the environment, so commands get `HOME=/root`. `PATH` is the fixed one [above](#become), not the list built into doas. If a command needs anything else, set it in the step's `environment`.
 
-`su` isn't supported yet. `conn3x run` reads `ansible_become_method: doas` from an inventory and refuses `su`.
+### su
+
+Where root has a password and nobody set up sudo or doas, set `become_method = "su"` and put root's password in `become_password_file`. New in v0.73.0. A circuit with su and no `become_password_file` is refused when it's validated, before anything connects.
+
+```hcl
+circuit "lab" {
+  hosts = {
+    pi1 = "10.0.0.12"
+  }
+
+  ssh {
+    user                 = "pi"
+    become               = true
+    become_method        = "su"
+    become_password_file = "~/.config/conn3x/lab-root-password"
+  }
+}
+```
+
+su, and doas with a password, read the password from a terminal and nowhere else. So for each command Conn3x asks the SSH server for one, which `PermitTTY no` in `sshd_config` or `no-pty` in `authorized_keys` would refuse, and types the password at the prompt. What it types, and when, is narrow on purpose:
+
+- **Only the real prompt gets an answer.** The login shell prints a random marker just before it starts su or doas, and only what follows counts. That has to be su's `Password: `, or doas's `doas (user@host) password: `, whole and alone. A login banner, an rc file that prints `Password:`, or any other text where the prompt should be gets no answer, and the step stops with what the host printed.
+- **Once, and only before the command starts.** The root shell makes the terminal raw, turns echo off and prints a second marker. From then on nothing is answered, so a command whose output asks for a password just has that in its output. The terminal starts with echo off too, and everything the host prints before the command starts is dropped, so the password can't come back in a step's output or an error.
+- **One wrong password per host.** If su or doas rejects it, the step stops with an error saying so, and Conn3x doesn't try it on that host again in the run, even with steps in parallel. A host that never asks within 30 seconds stops the step too.
+- **No cached credentials.** su caches nothing. A doas `persist` rule records the authentication for the shell that ran doas, so that shell runs `doas -L` as soon as doas exits, which clears it: the same promise `-k` makes for sudo.
+
+The command's input goes through the terminal byte for byte, and its standard error comes back apart from its output, as over sudo. Two things differ. The [host agent](/reference/maturity) can't start through a terminal, so with su, or doas with a password, the steps run in the shell, and `CONN3X_AGENT=require` fails the apply. And a password with a control character in it, such as a tab, is refused rather than typed, because the terminal would act on it.
+
+As with sudo, the login account has to be one you trust: whoever controls it could swap in their own su or doas, and the password typed into it is theirs.
+
+`conn3x run` reads `ansible_become_method: doas` and `su` from an inventory, and `conn3x convert ansible` carries a play's `become_method: doas` or `su` to the circuit's `ssh` block. Other methods, such as `runas`, `pbrun` and `machinectl`, aren't supported.
 
 ## Password logins
 
