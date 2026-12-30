@@ -751,7 +751,15 @@ The lock's `run_list` converges as written, and a recipe listed twice runs once.
 
 - a `role[...]` in the run list, since a policy runs only `recipe[NAME]`;
 - a named run list the lock doesn't have;
-- a lock with no `cookbook_locks`, or with no run list.
+- a lock with no `cookbook_locks`, or with no `run_list`, or one that isn't a list of text.
+
+An empty run list, `"run_list": []`, isn't an error. The policy converges no recipe, so it's left out of the circuit, and a note says so. The run exits 0:
+
+```text
+Converted all 0 resources.
+1 note on a converted step to act on once, also marked TODO(convert):
+  policyfiles/empty.lock.json, policy pol: converges no recipe, so it's in no circuit
+```
 
 ### Precedence
 
