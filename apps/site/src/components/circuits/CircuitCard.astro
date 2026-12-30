@@ -28,13 +28,23 @@ const H = heading;
     {category && <span class="cat">{category}</span>}
     {grade ? <GradeTile grade={grade} size="sm" /> : <span class="v">{version}</span>}
   </span>
-  <H class="name card-title"><a href={`/circuits/${name}`}>{name}</a></H>
+  <H class="name card-title"><a href={`/circuits/${name}`}>{name}<span class="visually-hidden"> circuit</span></a></H>
   {note && <span class="note">{note}</span>}
   <span class="d">{description}</span>
   <code>{repo}{grade && <span class="vv"> {version}</span>}</code>
 </Card>
 
 <style>
+  /* " circuit" after the name, for link text alone: a bare "go" reads as
+     a generic "go" link to Lighthouse's link-text audit. */
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
   .top {
     display: flex;
     justify-content: space-between;

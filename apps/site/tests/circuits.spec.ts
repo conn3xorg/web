@@ -41,7 +41,8 @@ test("the count speaks once, after you stop typing, in the chips' terms", async 
 test("each card names its category instead of a dot pattern", async ({ page }) => {
   await page.goto("/circuits");
   const first = page.locator("#list > li").first();
-  const name = await first.locator(".name").innerText();
+  // From the link, not the text: the link ends in a hidden " circuit".
+  const name = (await first.locator(".name a").getAttribute("href"))!.split("/")[2];
   await expect(first.locator(".cat")).toHaveText(all.find((c) => c.name === name)!.category);
   await expect(page.locator("#list svg.mark")).toHaveCount(0);
 });
