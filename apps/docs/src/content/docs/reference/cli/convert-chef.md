@@ -1,19 +1,20 @@
 ---
 title: conn3x convert chef
-description: Convert a Chef cookbook, or a chef-repo's roles, environments, nodes and data bags, into circuits, in the order Chef converges them, without running Ruby.
+description: Convert a Chef cookbook, a chef-repo's roles, environments, nodes and data bags, or a Policyfile lock, into circuits, in the order Chef converges them, without running Ruby.
 ---
 
 `conn3x convert chef` reads a Chef recipe, and every recipe it includes, and writes the resources Chef would converge as steps of a circuit, in the order Chef converges them. A resource becomes a step when the converter can show the step leaves the host as Chef would. Every other resource stays in the output under a `TODO(convert)` line that says why, for you to finish by hand.
 
 No Ruby runs. The converter reads the static Ruby cookbooks are written in, so you don't need Chef, Cinc or Ruby on the machine, and nothing in the cookbook runs while it converts.
 
-This command is Conn3x only, and new in v0.58.0. Templates, chef-repos, data bags, loops, guards on any resource and `:before` are new in v0.59.0.
+This command is Conn3x only, and new in v0.58.0. Templates, chef-repos, data bags, loops, guards on any resource and `:before` are new in v0.59.0, and Policyfile locks in v0.72.0.
 
 ## Usage
 
 ```sh
 conn3x convert chef [-recipe NAME] [-cookbook-path DIRS] [-out FILE] COOKBOOK_DIR
 conn3x convert chef (-run-list LIST | -nodes DIR) [-environment NAME] [-cookbook-path DIRS] [-out FILE] CHEF_REPO
+conn3x convert chef -policy LOCK -policy-group NAME [-named-run-list NAME] [-cookbook-path DIRS] [-out FILE] CHEF_REPO
 ```
 
 Options can come before or after the directory.
@@ -22,6 +23,8 @@ Options can come before or after the directory.
 
 **A chef-repo.** With `-run-list` or `-nodes`, the directory is a chef-repo: `cookbooks/`, `roles/`, `environments/`, `nodes/` and `data_bags/`, with roles and environments in JSON or Ruby. `-run-list` converts one run list into one circuit. `-nodes` reads a directory of node JSON and writes a circuit for each distinct list of recipes the nodes converge. See [A chef-repo](#a-chef-repo).
 
+**A Policyfile.** With `-policy`, the directory is the chef-repo a `Policyfile.lock.json` takes its cookbooks from, and the lock's run list becomes one circuit. New in v0.72.0. See [A Policyfile](#a-policyfile).
+
 The circuit goes to standard output, or to the file `-out` names. A summary goes to standard error, so redirecting standard output captures only the circuit.
 
 ## Options
@@ -29,13 +32,16 @@ The circuit goes to standard output, or to the file `-out` names. A summary goes
 | Option | Description |
 | --- | --- |
 | `-recipe=NAME` | The recipe to convert, such as `nginx` or `nginx::conf`. The cookbook's `default` recipe when it's left out. Not with a chef-repo. |
-| `-cookbook-path=DIRS` | Directories to find the cookbooks `metadata.rb` depends on in, such as a `berks vendor` directory, separated as in `PATH`. Without it, the directory `COOKBOOK_DIR` is in, or a chef-repo's `cookbooks/`. |
+| `-cookbook-path=DIRS` | Directories to find the cookbooks `metadata.rb` depends on in, such as a `berks vendor` directory, separated as in `PATH`. Without it, the directory `COOKBOOK_DIR` is in, or a chef-repo's `cookbooks/`. With `-policy`, only the cookbooks the lock gives no path source are looked for here. |
 | `-run-list=LIST` | A run list, such as `role[web],recipe[ntp]`, to convert from `CHEF_REPO` into one circuit whose hosts are a variable. Since v0.59.0. |
 | `-nodes=DIR` | A directory of node JSON, as `knife node show -l -F json` prints it, to convert from `CHEF_REPO`: one circuit for each distinct list of recipes, each node a host. Since v0.59.0. |
 | `-environment=NAME` | The environment, over each node's `chef_environment`, as `chef-client -E` takes it. Since v0.59.0. |
+| `-policy=LOCK` | The `Policyfile.lock.json` to convert into one circuit, with its cookbooks from `CHEF_REPO`. A `Policyfile.rb` reads the lock beside it. New in v0.72.0. |
+| `-policy-group=NAME` | The policy group the hosts are in, as their `policy_group` gives it. Required with `-policy`. New in v0.72.0. |
+| `-named-run-list=NAME` | A named run list of the lock to convert in place of its `run_list`, as `chef-client -n` takes it. New in v0.72.0. |
 | `-out=FILE` | Write the circuit to `FILE` instead of standard output. The files `cookbook_file` copies go to `files/COOKBOOK/` beside it, the templates to `templates/COOKBOOK/`, a repository's key beside them, and with `-nodes` the attributes that differ by node to `attributes/`. |
 
-A chef-repo takes one of `-run-list` or `-nodes`, and no `-recipe`.
+A chef-repo takes one of `-run-list` or `-nodes`, and no `-recipe`. `-policy` needs `-policy-group`, and takes no `-recipe`, `-run-list`, `-nodes` or `-environment`: Chef refuses `-E` with a policy, and runs no other list. `-policy-group` and `-named-run-list` need `-policy`. Breaking any of these rules is an error.
 
 Without `-out` nothing is written beside the circuit, and a warning on standard error says how many files the circuit reads:
 
@@ -627,11 +633,11 @@ circuit "role_web" {
   hosts = var.role_web_hosts
 ```
 
-A missing role, recipe or environment is an error. A role cycle, a Policyfile, and a role or environment the converter can't read stay for review.
+A missing role, recipe or environment is an error. A role cycle, and a role or environment the converter can't read, stay for review.
 
 ### Host data with -nodes
 
-`-nodes` reads node JSON, as `knife node show -l -F json` prints it. Each node is a host at its `ipaddress`, or its `fqdn` without one, and nodes that converge the same list of recipes share a circuit. A node with neither goes to review, and you set its address in `var.node_addresses`. `nodes/web1.json`:
+`-nodes` reads node JSON, as `knife node show -l -F json` prints it. Each node is a host at its `ipaddress`, or its `fqdn` without one, and nodes that converge the same list of recipes share a circuit. A node with neither goes to review, and you set its address in `var.node_addresses`. A node on a Policyfile, with a `policy_name` or `policy_group`, goes to review too: see [A Policyfile](#a-policyfile). `nodes/web1.json`:
 
 ```json
 {
@@ -705,6 +711,173 @@ and `attributes/hosts/web1.yaml` holds only what differs:
 The directories under `attributes/` are written `0700` and the files `0600`. Host data is plain text, so read it before you commit it, as the note at the top of the circuit says.
 
 A read can come from host data only when it's the whole value of a property and is text on every node. A read that differs by node anywhere else, such as inside a template's `variables`, stays for review. If an `if` or `case` takes a different branch on one node from another, other than a [platform branch](#platform-branches), the circuit goes to review, and the reason says to give those nodes circuits of their own.
+
+## A Policyfile
+
+New in v0.72.0. A policy pins every cookbook in a `Policyfile.lock.json`, so the lock already says what a host converges. `-policy` reads that lock and turns its run list into one circuit, the way `-run-list` does for a chef-repo. Its hosts are a variable, `<name>_hosts`, after the `name` in the lock.
+
+```sh
+conn3x convert chef -policy policyfiles/web.lock.json -policy-group prod -out web.circuit.hcl chef-repo
+```
+
+`-policy-group` is required, because Chef won't run a policy without one, and the group decides which of the lock's attributes win.
+
+### The lock, not the Policyfile
+
+Only `Policyfile.lock.json` is read. `Policyfile.rb` is Ruby, and the lock is what `chef install` or `cinc install` resolved it to. Point `-policy` at a `Policyfile.rb` and the converter reads the `Policyfile.lock.json` beside it. With no lock there, the policy stays for review, and the reason says to run `chef install`, or `cinc install`, and convert again.
+
+A lock is someone else's data, so it's read with the same limits as node JSON: a regular file of at most 16 MiB, opened without blocking. A top-level key other than the ones `chef install` writes sends the policy to review, and the reason names the key.
+
+### Where the cookbooks come from
+
+Nothing is downloaded. Each cookbook in the lock's `cookbook_locks` is found in one of two places:
+
+- **A path source.** A cookbook the lock gives a `source` path is read from there. A relative path counts from the lock's directory. It has to be a directory inside `CHEF_REPO`: a source outside it is an error, and so is one that leads out of it through a link, which isn't followed.
+- **Anything else**, such as a cookbook from the Supermarket or a Chef Infra Server, is found by name in `-cookbook-path`, or in `CHEF_REPO/cookbooks` without it, in a directory named after the cookbook. Put a copy there first.
+
+Chef syncs only the cookbooks the lock holds. So a recipe, or a dependency in `metadata.rb`, from a cookbook `cookbook_locks` doesn't hold is an error, as it fails the run in Chef.
+
+When the cookbook the converter finds isn't the version the lock gives, the circuit still converts, with a note:
+
+```text
+  policyfiles/web.lock.json, policy web: locks the cookbook base at 1.3.0, and the converter reads the one here, 1.2.0; run chef update, or cinc update, to lock what's here
+```
+
+The steps come from the cookbook on disk, not from the version Chef would fetch, so either update the lock or check out the version it names.
+
+### The run list
+
+The lock's `run_list` converges as written, and a recipe listed twice runs once. `-named-run-list` runs one of the lock's `named_run_lists` in its place, as `chef-client -n` does. These fail the run in Chef, so they're errors here:
+
+- a `role[...]` in the run list, since a policy runs only `recipe[NAME]`;
+- a named run list the lock doesn't have;
+- a lock with no `cookbook_locks`, or with no `run_list`, or one that isn't a list of text.
+
+An empty run list, `"run_list": []`, isn't an error. The policy converges no recipe, so it's left out of the circuit, and a note says so. The run exits 0:
+
+```text
+Converted all 0 resources.
+1 note on a converted step to act on once, also marked TODO(convert):
+  policyfiles/empty.lock.json, policy pol: converges no recipe, so it's in no circuit
+```
+
+### Precedence
+
+The lock's `default_attributes` and `override_attributes` sit where a role's would. They beat a cookbook's `default` and `override`, and lose to `force_override`. Arrays at the default levels, or at the override levels, still come out as their union.
+
+Then the policy group's key is hoisted. If the lock's attributes have a key named after the group, and it's a hash, it's merged over the rest of its level, with arrays replaced rather than unioned. The key stays readable under its own name too, so `node['prod']['base']['admins']` still reads. A group key that isn't a hash merges nothing.
+
+### What Chef sets for a policy
+
+Three automatic attributes come from the lock and the group, over anything a cookbook sets, as chef-client sets them:
+
+| Attribute | Value |
+| --- | --- |
+| `node['policy_name']` | The lock's `name` |
+| `node['policy_group']` | `-policy-group` |
+| `node['chef_environment']` | `-policy-group` too: under a policy, the environment is the group |
+
+chef-client sets `node['policy_revision']` at the automatic level too, and the converter doesn't fill it in, so a resource that reads it stays for review. Outside `-policy`, chef-client doesn't set it, and a cookbook's own `policy_revision` attribute reads like any other.
+
+### Example
+
+A chef-repo with one cookbook, `base`, and a lock in `policyfiles/`. `cookbooks/base/attributes/default.rb`:
+
+```ruby
+default['base']['motd'] = 'Managed by Chef'
+default['base']['admins'] = ['alice']
+```
+
+`cookbooks/base/recipes/default.rb`:
+
+```ruby
+package 'chrony'
+
+file '/etc/motd' do
+  content "#{node['base']['motd']} (#{node['policy_name']}, #{node['policy_group']})\n"
+  mode '0644'
+end
+
+template '/etc/sudoers.d/admins' do
+  source 'admins.erb'
+  mode '0440'
+  variables(admins: node['base']['admins'])
+end
+```
+
+`policyfiles/web.lock.json`, as `chef install` writes it, trimmed to the keys that matter here:
+
+```json
+{
+  "revision_id": "3c1f0e5d8a9b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1",
+  "name": "web",
+  "run_list": ["recipe[base::default]"],
+  "named_run_lists": {},
+  "included_policy_locks": [],
+  "cookbook_locks": {
+    "base": {
+      "version": "1.2.0",
+      "identifier": "0123456789abcdef0123456789abcdef01234567",
+      "source": "../cookbooks/base",
+      "source_options": {"path": "../cookbooks/base"}
+    }
+  },
+  "default_attributes": {
+    "base": {"admins": ["bob"]},
+    "prod": {"base": {"admins": ["carol"]}}
+  },
+  "override_attributes": {
+    "base": {"motd": "Web server"}
+  },
+  "solution_dependencies": {"Policyfile": [["base", ">= 0.0.0"]], "dependencies": {"base (1.2.0)": []}}
+}
+```
+
+```sh
+conn3x convert chef -policy policyfiles/web.lock.json -policy-group prod -out web.circuit.hcl .
+```
+
+```text
+Converted all 3 resources.
+```
+
+Part of the circuit, without the `ssh` block and the `chrony` step:
+
+```hcl
+# The policy web, which Chef expands to base::default.
+circuit "web" {
+  hosts = var.web_hosts
+
+  # Chef: base/recipes/default.rb line 3, file[/etc/motd]
+  step "etc_motd_file" {
+    file {
+      path    = "/etc/motd"
+      content = "Web server (web, prod)\n"
+      mode    = "0644"
+    }
+  }
+
+  # Chef: base/recipes/default.rb line 8, template[/etc/sudoers.d/admins]
+  step "etc_sudoers_d_admins_template" {
+    template {
+      destination = "/etc/sudoers.d/admins"
+      source      = "${path.module}/templates/base/admins.tftpl"
+      vars = {
+        admins = ["alice", "carol"]
+      }
+      mode = "0440"
+    }
+  }
+```
+
+The lock's override beat the cookbook's default for the motd, and `policy_name` and `policy_group` were filled in. For `admins`, the `prod` key replaced the lock's `["bob"]` with `["carol"]` when it was hoisted, and the result was then unioned with the cookbook's `["alice"]`. With `-policy-group staging`, the lock has no `staging` key, and `admins` is `["alice", "bob"]`.
+
+### What stays for review
+
+- **`include_policy`.** A lock whose `included_policy_locks` isn't empty stays for review whole, since the converter doesn't follow the policies it includes.
+- **A `Policyfile.rb` with no lock beside it**, as above.
+- **`node['policy_revision']`**, as above.
+- **Nodes on a policy, under `-nodes`.** `-nodes` doesn't resolve a node to its lock yet. A node JSON with a `policy_name` or `policy_group` stays for review, and the reason says `uses a Policyfile; convert its Policyfile.lock.json with -policy`. Convert each policy and group with `-policy` instead.
 
 ## Data bags
 
@@ -782,7 +955,7 @@ In the circuit, a resource left for review is a `TODO(convert): Resource ...` co
 
 A converted circuit runs on the machine you apply it from, where your keys and files are. So a cookbook from the Supermarket, or from another team, deserves the review you'd give their code before you apply what the converter wrote.
 
-Converting one is safe in itself: the converter runs none of the cookbook's Ruby, and a link that leads out of a cookbook stops the run instead of being read.
+Converting one is safe in itself: the converter runs none of the cookbook's Ruby, and a link that leads out of a cookbook, or a lock's cookbook source that leads out of the chef-repo, stops the run instead of being read.
 
 Applying is where the review counts. Start with `templates/`. `templatefile` renders each `.tftpl` on your machine, and it runs any `${...}` or `%{...}` in it as code, `file()` included. The converter writes the template's own text with those escaped, and keeps a `$` right before a tag as text:
 
@@ -802,14 +975,14 @@ Then read the `command` steps. The converter carries an `execute` or `bash` comm
 
 ## How it's checked
 
-None of the converter's choices is a guess. Every change runs Cinc Client 19.4.46, the free build of Chef Infra Client, on Debian 13 and Rocky Linux 10 over the converter's test cookbooks, and diffs what Cinc did against checked-in recordings: the order resources converge in, the files and modes they leave, which guards run, how attributes merge, the bytes a template renders, what a chef-repo's roles, environments and nodes expand to, and what Cinc reads from each data bag item. The tests hold the converter to those recordings. The Ruby reader is checked against Ruby's own parser, and fuzzed against it.
+None of the converter's choices is a guess. Every change runs Cinc Client 19.4.46, the free build of Chef Infra Client, on Debian 13 and Rocky Linux 10 over the converter's test cookbooks, and diffs what Cinc did against checked-in recordings: the order resources converge in, the files and modes they leave, which guards run, how attributes merge, the bytes a template renders, what a chef-repo's roles, environments and nodes expand to, what Cinc reads from each data bag item, and, since v0.72.0, what a Policyfile lock converges for each policy group, served as a Chef Infra Server serves it. The tests hold the converter to those recordings. The Ruby reader is checked against Ruby's own parser, and fuzzed against it.
 
 ## Exit codes
 
 | Code | Meaning |
 | --- | --- |
 | 0 | Every resource converted. Notes on converted steps don't change it. |
-| 1 | An error, such as no directory, both `-run-list` and `-nodes`, `-recipe` with either, a missing cookbook, role, recipe or environment, a file read through a link out of its cookbook, or a file in `files/` or `templates/` with other content. |
+| 1 | An error, such as no directory, both `-run-list` and `-nodes`, `-recipe` with either, `-policy` without `-policy-group` or with `-environment`, a lock Chef would fail the run on, a lock cookbook source outside the chef-repo, a missing cookbook, role, recipe or environment, a file read through a link out of its cookbook, or a file in `files/` or `templates/` with other content. |
 | 3 | The output was written, and some resources are marked `TODO(convert)`. |
 
 Exit code 3 lets a CI job fail until nothing is left to finish.
@@ -823,5 +996,6 @@ Each of these goes to review today:
 - **`ignore_failure`**, and guards a probe can't stand in for, such as one in a platform branch or below an `:immediately` notification.
 - **`:before`** on a resource with guards, or to anything other than an `execute` or `bash`.
 - **A `package` `version`**, and actions such as `:restart` or `:reload` on a resource itself.
-- **Encrypted data bag items and chef-vault**, and Policyfiles.
+- **Encrypted data bag items and chef-vault.**
+- **`include_policy`**, a `Policyfile.rb` with no lock, `node['policy_revision']`, and nodes on a policy under `-nodes`. See [A Policyfile](#a-policyfile).
 - **A template from another cookbook**, and ERB beyond the tags [above](#templates).

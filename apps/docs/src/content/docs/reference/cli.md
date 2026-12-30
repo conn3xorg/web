@@ -46,8 +46,8 @@ These are the commands most people use. Each has its own page.
 | [`run`](/reference/cli/run) | Run one command or module on a group of hosts, without a circuit. Conn3x only. |
 | [`convert ansible`](/reference/cli/convert-ansible) | Turn an Ansible playbook into circuits. Conn3x only. |
 | [`convert salt`](/reference/cli/convert-salt) | Turn the Salt states one SLS runs into a circuit. Conn3x only. |
-| [`convert puppet`](/reference/cli/convert-puppet) | Turn a Puppet control repo's Hiera data into host data. Conn3x only. |
-| [`convert chef`](/reference/cli/convert-chef) | Turn a Chef cookbook, or a chef-repo's run lists and nodes, into circuits. Conn3x only. |
+| [`convert puppet`](/reference/cli/convert-puppet) | Turn a Puppet class into a circuit, or a control repo's Hiera data into host data. Conn3x only. |
+| [`convert chef`](/reference/cli/convert-chef) | Turn a Chef cookbook, a chef-repo's run lists and nodes, or a Policyfile lock, into circuits. Conn3x only. |
 | [`generate step`](/reference/cli/generate-step) | Print a step for something a host already has. Conn3x only. |
 | [`each plan`](/reference/cli/each) | Plan every root configuration under a directory in dependency order, or only those a change touched. Conn3x only. |
 | [`lint`](/reference/cli/lint) | Check a circuit's own code for what the circuit grader marks down. Conn3x only. |
@@ -112,5 +112,5 @@ OpenTofu documents the rest in [Environment variables](https://opentofu.org/docs
 | 0 | Success. |
 | 1 | An error, an unknown command, or an option that isn't valid. |
 | 2 | `plan -detailed-exitcode` and `drift`: success, with changes. `fmt`: an error. |
-| 3 | `fmt -check`: some files need formatting. `convert ansible`: some tasks need you. `convert salt`: some states need you. `convert puppet`: some Hiera keys need you. `convert chef`: some resources need you. |
+| 3 | `fmt -check`: some files need formatting. `convert ansible`: some tasks need you. `convert salt`: some states need you. `convert puppet`: some resources or Hiera keys need you. `convert chef`: some resources need you. |
 | 127 | A command that only groups subcommands, such as `conn3x state`, run without one. |

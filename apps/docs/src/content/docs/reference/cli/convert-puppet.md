@@ -1,21 +1,336 @@
 ---
 title: conn3x convert puppet
-description: Convert a Puppet control repo's Hiera data into host data that provider::conn3x::hostdata reads layer by layer, as Hiera does.
+description: Convert a Puppet class into a circuit, in the order Puppet applies it, or a control repo's Hiera data into host data that provider::conn3x::hostdata reads layer by layer, as Hiera does.
 ---
 
-`conn3x convert puppet -hiera` copies a control repo's Hiera 5 data into a [host data](/reference/circuits/hosts#layered-host-data) directory. What comes across is the layers, not one flattened answer per node, so the lookup still happens at plan time and each value comes from the level Puppet would take it from. A key the converter can't carry over exactly stays out of the output, with a `TODO(convert)` line that says why, for you to finish by hand.
+`conn3x convert puppet` reads a Puppet control repo without running Puppet. It does two jobs:
 
-It reads no Puppet code. Classes, resources and manifests don't convert yet; until they do, your own modules run as `script` steps.
+- **`-class`** builds the catalog of one class the way Puppet would, sorts it into the order Puppet applies it, and writes the resources it can prove as steps of a circuit. Today that's `package`, `service` and `file`. Every other resource stays in the circuit under a `TODO(convert)` line that says why, for you to finish by hand. New in v0.72.0.
+- **`-hiera`** copies the control repo's Hiera 5 data into a [host data](/reference/circuits/hosts#layered-host-data) directory. What comes across is the layers, not one flattened answer per node, so the lookup still happens at plan time and each value comes from the level Puppet would take it from. A key the converter can't carry over exactly stays out of the output, with a `TODO(convert)` line that says why.
 
-This command is Conn3x only, and new in v0.56.0.
+No Puppet code runs, and you don't need Puppet, OpenVox or Ruby on the machine.
+
+This command is Conn3x only, and new in v0.56.0, with `-hiera`. `-class` is new in v0.72.0.
 
 ## Usage
 
 ```sh
+conn3x convert puppet -class NAME [-out FILE] CONTROL_REPO
 conn3x convert puppet -hiera -out DIR CONTROL_REPO
 ```
 
-`CONTROL_REPO` is an environment directory, the one with `hiera.yaml`, `data/` and usually `environment.conf` in it. Options can come before or after it.
+`CONTROL_REPO` is an environment directory, the one with `environment.conf`, `manifests/`, `hiera.yaml` and `data/` in it. Options can come before or after it. Give one of `-class` or `-hiera`: both, or neither, is an error.
+
+With `-class`, the circuit goes to standard output, or to the file `-out` names. With `-out`, the files a `file` resource copies from a module go to a `files/` directory beside the circuit. With `-hiera`, the host data goes to the directory `-out` names, and nothing goes to standard output. The summary goes to standard error either way.
+
+## Options
+
+| Option | Description |
+| --- | --- |
+| `-class=NAME` | The class to convert into a circuit, such as `profile::web`. New in v0.72.0. |
+| `-hiera` | Convert the control repo's Hiera data only, into a host data directory. Needs `-out`. |
+| `-out=FILE` or `-out=DIR` | With `-class`, the file to write the circuit to instead of standard output. The files a `file` resource copies from a module's `files/` go to `files/MODULE/` beside it. With `-hiera`, the directory to write the host data to, which has to be new or empty, so nothing already in it gets replaced. |
+
+## Converting a class
+
+New in v0.72.0. `-class` reads the class from where Puppet's autoloader finds it: on the `modulepath` that `environment.conf` sets, or `modules/` when it sets none. `ntp` is in `ntp/manifests/init.pp`, and `ntp::config` in `ntp/manifests/config.pp`. A class that isn't in any module on the modulepath is an error, and the message names the files Puppet would look in.
+
+The circuit declares a `<class>_hosts` variable for you to set, `profile_web_hosts` for `profile::web`, and the `ssh_user` and `ssh_private_key_file` variables for its `ssh` block, which sets `become = true`. Each step sits under a `# Puppet: FILE line N, Type[title]` comment that points back at the resource.
+
+### An example class
+
+A control repo whose `environment.conf` sets `modulepath = site:modules:$basemodulepath`. `site/profile/manifests/web.pp`:
+
+```puppet
+class profile::web (
+  String $version = 'latest',
+  Boolean $manage_firewall = false,
+) {
+  include ntp
+
+  package { 'nginx':
+    ensure => $version,
+  }
+
+  service { 'nginx':
+    ensure  => running,
+    enable  => true,
+    require => Package['nginx'],
+  }
+
+  if $manage_firewall {
+    package { 'nftables': }
+  }
+
+  case $facts['os']['family'] {
+    'RedHat': { package { 'policycoreutils-python-utils': } }
+    default:  { }
+  }
+
+  file { '/etc/nginx/conf.d/site.conf':
+    content => "server { listen 80; }\n",
+    notify  => Service['nginx'],
+  }
+}
+```
+
+`modules/ntp/manifests/init.pp`:
+
+```puppet
+class ntp {
+  package { 'chrony': }
+  service { 'chronyd':
+    ensure  => running,
+    enable  => true,
+    require => Package['chrony'],
+  }
+}
+```
+
+```sh
+conn3x convert puppet -class profile::web -out web.circuit.hcl control-repo
+```
+
+```text
+Converted 4 resources. 2 things need you; each is marked TODO(convert):
+  site/profile/manifests/web.pp line 22, Package[policycoreutils-python-utils]: is in a case on line 21 whose subject reads $facts, which comes from the host, and convert puppet -class doesn't read facts yet
+  site/profile/manifests/web.pp line 11, Service[nginx]: is refreshed by a relationship at site/profile/manifests/web.pp line 28, and refresh events don't convert yet
+3 notes on converted steps to act on once, also marked TODO(convert):
+  site/profile/manifests/web.pp line 7, Package[nginx]: takes $profile::web::version from the class's default; Puppet looks it up in Hiera first, which convert puppet -class doesn't read yet
+  site/profile/manifests/web.pp line 26, File[/etc/nginx/conf.d/site.conf]: Set mode if this file isn't meant to be 0644. The resource sets none, so Puppet leaves the mode of one that's already there, and OpenVox created a new one 0644 under the umask 022 it ran with; this step sets 0644.
+  site/profile/manifests/web.pp line 26, File[/etc/nginx/conf.d/site.conf]: Puppet fails when the parent directory is missing, as OpenVox did; this step creates it, and any missing above it, with mode 0755.
+```
+
+It exits 3. `web.circuit.hcl`, without the variables at the top:
+
+```hcl
+circuit "profile_web" {
+  hosts = var.profile_web_hosts
+
+  ssh {
+    user             = var.ssh_user
+    private_key_file = var.ssh_private_key_file
+    become           = true
+  }
+
+  # Puppet carries on past a failed resource with every resource that doesn't depend on it; this circuit stops a host at its first failed step.
+
+  # Puppet: modules/ntp/manifests/init.pp line 2, Package[chrony]
+  step "package_chrony" {
+    package {
+      name = "chrony"
+    }
+  }
+
+  # Puppet: modules/ntp/manifests/init.pp line 3, Service[chronyd]
+  step "service_chronyd" {
+    service {
+      name    = "chronyd"
+      state   = "started"
+      enabled = true
+    }
+  }
+
+  # Puppet: site/profile/manifests/web.pp line 7, Package[nginx]
+  # TODO(convert): takes $profile::web::version from the class's default; Puppet looks it up in Hiera first, which convert puppet -class doesn't read yet
+  step "package_nginx" {
+    package {
+      name  = "nginx"
+      state = "latest"
+    }
+  }
+
+  # TODO(convert): Resource Package[policycoreutils-python-utils] (site/profile/manifests/web.pp line 22) is in a case on line 21 whose subject reads $facts, which comes from the host, and convert puppet -class doesn't read facts yet.
+
+  # Puppet: site/profile/manifests/web.pp line 26, File[/etc/nginx/conf.d/site.conf]
+  # TODO(convert): Set mode if this file isn't meant to be 0644. The resource sets none, so Puppet leaves the mode of one that's already there, and OpenVox created a new one 0644 under the umask 022 it ran with; this step sets 0644.
+  # TODO(convert): Puppet fails when the parent directory is missing, as OpenVox did; this step creates it, and any missing above it, with mode 0755.
+  step "file_etc_nginx_conf_d_site_conf" {
+    file {
+      path    = "/etc/nginx/conf.d/site.conf"
+      content = "server { listen 80; }\n"
+    }
+  }
+
+  # TODO(convert): Resource Service[nginx] (site/profile/manifests/web.pp line 11) is refreshed by a relationship at site/profile/manifests/web.pp line 28, and refresh events don't convert yet.
+}
+```
+
+`ntp` comes first because `include ntp` is the first thing the class declares. `nftables` isn't there at all: `$manage_firewall` is `false`, so the `if` was settled when the converter ran, as Puppet settles it when it compiles. The file converts, with two notes on where the step and Puppet differ: the resource sets no `mode`, and `/etc/nginx/conf.d` may not exist yet. `Service[nginx]` waits for the file that notifies it, so it lands last, as a review line, because Puppet would restart it when the file changes.
+
+### What converts
+
+| Puppet resource | Step | Stays for review |
+| --- | --- | --- |
+| `package` | [`package`](/modules/package), with `name`, and `ensure` of `present` or `installed`, `latest`, `absent`, or a version string such as `'1.2.3'`, which becomes `version` | `ensure` of `purged`, `held`, `disabled`, `true` or `false`; any other attribute or metaparameter, such as `provider` or `install_options` |
+| `service` | [`service`](/modules/service), on systemd hosts, with `name`, `ensure` of `running` or `true` (`state = "started"`), `stopped` or `false` (`state = "stopped"`), and `enable` of `true`, `false` or `mask` (`masked = true`) | `enable => manual`; `enable => mask` with `ensure => running`, since a masked unit can't run; neither `ensure` nor `enable`, since Puppet then only restarts it when something refreshes it; a service something refreshes with `~>`, `notify` or `subscribe`; any other attribute, such as `hasrestart` |
+| `file` | `ensure => file` or `present`, with `content` or a `source`, becomes [`file`](/modules/file); `ensure => directory` becomes [`directory`](/modules/directory), its mode with search bits added wherever it has read bits, as Puppet sets it, so `'0640'` becomes `0750`; `ensure => link` with a `target` becomes [`link`](/modules/link); `ensure => absent` becomes `file` with `state = "absent"`. A `source` of `puppet:///modules/MODULE/PATH` is read from `files/PATH` in the first module of that name on the modulepath, copied to `files/MODULE/PATH` beside the circuit with `-out`, and read back with `file()`. `owner`, `group` and a quoted numeric `mode` carry over, and `validate_cmd` becomes `validate`, each `%` as `%s` | Any other source, several sources, or a module that isn't on the modulepath; a source path with `..` or a backslash, or one that leads out of the module's `files/`; a source that isn't UTF-8 text, is over 1 MiB, or looks like it holds a secret, and `content` that looks like one; `content` and `source` together, or neither with `ensure => file` or `present`; `content` from `epp()` or `template()`; a symbolic or unquoted `mode`; a `validate_cmd` with no `%`, or with quotes or shell syntax; a link with no `target`, or with `owner`, `group` or `mode`; `force` with `absent`; any other attribute, such as `recurse`, `purge`, `replace`, `backup` or `links` |
+
+A `file` step that converts can still differ from Puppet, and then it carries a `TODO(convert)` note, as the [example](#an-example-class) shows. Each of these was recorded with OpenVox 9.5.0 on Debian 13 and Rocky Linux 10:
+
+- With no `mode`, Puppet keeps the mode of a file or directory that's already there. The step sets `0644`, or `0755` for a directory.
+- Puppet fails when the parent directory is missing. A `file` or `directory` step creates it. There's no note when the catalog manages the parent.
+- With `ensure => link`, Puppet replaces a regular file at the path. A `link` step stops there.
+- With `ensure => absent`, Puppet removes a link and leaves a directory alone. A `file` step stops at either.
+
+Without `-out`, a warning names how many files the circuit reads from `files/`, and tells you to convert with `-out` to write them there.
+
+`before`, `require`, `notify` and `subscribe` don't count as other attributes: they order the steps, as below. Any other resource type stays for review with its title and the reason. So does a resource of a custom type in a module's `lib/puppet/type`, which the converter doesn't read.
+
+### Building the catalog
+
+The converter builds the catalog as Puppet compiles it:
+
+- **Declaring classes.** `include`, `contain` and `require` declare a class once, where it's first declared. `class { 'x': ... }` declares it with parameters. Doing that after the class is already declared, or setting a parameter the class doesn't have, is a catalog Puppet refuses.
+- **Parameters.** A parameter takes the value it's given, else its default. A class parameter with neither leaves whatever reads it for review, since Puppet would take it from Hiera. A defined type's instance without one is a catalog Puppet refuses.
+- **Defined types.** An instance gets `$title` and `$name`. Defined types are evaluated after every class, so their resources come after the classes' in the catalog, as Puppet adds them.
+- **Conditionals.** `if`, `unless`, `case` and selectors on parameters and literals are settled when the converter runs. `==`, `!=`, `in`, case options and selector cases compare text without regard to case, as Puppet does. Numbers compare by value, and text never equals a number, so `'1' != 1`. Only `false` and `undef` are false; an empty string is true.
+- **Facts.** A conditional on a fact, such as `$facts['os']['family']`, or on `=~`, isn't settled. The resources inside it stay for review, and so do classes it includes.
+
+A class whose body has anything the reader doesn't take, at any depth, such as `each`, a collector or a virtual resource, goes to review whole, with a count of the resources the reader could see in it. So does a class that `inherits` another, and an instance of a defined type whose definition has such code. Nothing that class declares is followed. A relationship with something only it could have declared leaves the resource on the other end for review, instead of refusing the catalog.
+
+### Order
+
+Resources go into the circuit in the order Puppet applies them: of the resources whose dependencies are done, the one added to the catalog first. The dependencies are:
+
+- `before`, `require`, `notify` and `subscribe`, and the arrows `->`, `~>`, `<-` and `<~`. The reverse arrows are read the other way round.
+- The `require` function, which orders the class it names before the class that calls it.
+- A relationship with `Class['x']` or a defined type's instance, which reaches every resource inside it, and the classes it declares with `contain`, but not ones it only `include`s.
+- Autorequires: a file on its parent directories, owner and group; a user on its groups; an exec on its `cwd`, `user`, `group` and command; a package on its `source`.
+
+A reference finds its resource by title or by namevar, `name`, or `path` for a file.
+
+This is the order OpenVox 9.5.0 applied every class of the converter's test fixtures in. The fixtures cover unrelated resources in the order they're declared, `include` and `contain`, arrows each way, defined types, autorequires, a cycle and a failed resource.
+
+One thing differs, and the circuit says so on its first line. When a resource fails, Puppet carries on with every resource that doesn't depend on it. A circuit stops the host at its first failed step.
+
+### A catalog Puppet refuses
+
+Some catalogs Puppet won't apply at all. The converter writes no steps for those, only the reason, and exits 3:
+
+- a dependency cycle, named as Puppet names it;
+- the same resource declared twice;
+- a class it can't find, declared from inside the catalog;
+- a relationship with a resource that isn't there;
+- a variable set twice;
+- a defined type's instance declared without a parameter that has no default;
+- a `fail()` the converter reaches.
+
+#### `fail()`
+
+A `fail()` the converter reaches refuses the catalog, as Puppet does, and the reason quotes its message:
+
+```text
+  modules/ntp/manifests/init.pp line 2, Class[profile::web]: calls fail: "ntp is retired", so Puppet refuses the catalog
+```
+
+A `fail()` in a branch the converter can't settle also converts to nothing. The usual case is a guard on an operating system the module doesn't support:
+
+```puppet
+case $facts['os']['family'] {
+  'RedHat', 'Debian': { }
+  default: { fail("ntp: ${facts['os']['family']} isn't supported") }
+}
+```
+
+```text
+  modules/ntp/manifests/init.pp line 4, Class[profile::web]: calls fail in a case on line 2 whose subject reads $facts, which comes from the host, and convert puppet -class doesn't read facts yet, so on the hosts that take that branch Puppet refuses the whole catalog
+```
+
+That might look heavy-handed for one branch. But `fail()` doesn't skip a class: it stops the whole catalog, so on those hosts Puppet applies nothing at all. Guarding the steps with a `when` would apply everything else on exactly the hosts where Puppet applies nothing, so the converter refuses rather than guess.
+
+### Parameters and Hiera
+
+Puppet looks a class parameter up in Hiera before it falls back to the default. `-class` doesn't do that lookup yet, so a step that reads a parameter's default gets a note:
+
+```text
+takes $profile::web::version from the class's default; Puppet looks it up in Hiera first, which convert puppet -class doesn't read yet
+```
+
+If your Hiera data sets `profile::web::version`, change the step to the value Hiera gives, or read it from the host data [`-hiera`](#hiera-data) writes. A parameter with no default reads from Hiera only, so whatever uses it stays for review.
+
+### Resource defaults
+
+Resource defaults, such as `Package { ensure => latest }`, change resources the converter can't see change. So any resource whose type has resource defaults, set in a class the catalog evaluates or in the main manifest, stays for review, and the reason says where they're set.
+
+The main manifest is `environment.conf`'s `manifest`, or `manifests/` when it sets none: one file, or every `.pp` file in the directory and those below it. More than 1,000 files there is an error.
+
+Code at top scope in the main manifest can change any class's resources, so the converter trusts it only for what's on a short list. These pass, at top scope or inside a `node` block, or an `if`, `unless` or `case` made of them:
+
+- `include`, `contain` and `require`;
+- assignments, tests and cases on values that name no type but a data type, such as `Array[String]`, and render no template or `epp`;
+- resource defaults, such as `Package { ensure => latest }`, which send only their own type to review, and everything a defined type of that name declares. `Class { }` sends every resource;
+- calls to functions known to declare nothing: `lookup`, `hiera`, `hiera_array`, `hiera_hash`, `hiera_include`, `versioncmp`, `each`, `map`, `filter`, `reduce`, `with`, `include`, `contain`, `require`, `notice`, `warning`, `info`, `debug`, `err`, `split`, `join`, `upcase`, `downcase`, `strip`, `regsubst`, `sprintf`, `size`, `length`, `empty`, `keys`, `values`, `merge`, `flatten`, `unique`, `sort`, `pick`, `fqdn_rand` and `defined`, with `=>` only in their arguments.
+
+So the usual layouts convert:
+
+```puppet
+node default {
+  lookup('classes', Array[String], 'unique').include
+}
+```
+
+`$classes.each |$c| { include $c }` and `hiera_include('classes')` pass too. A resource default names where it's set:
+
+```text
+  modules/ntp/manifests/init.pp line 2, Package[chrony]: may be changed by the resource defaults for Package at manifests/site.pp line 2; convert puppet -class doesn't apply those yet
+```
+
+Anything else in the main manifest leaves every resource for review: a resource declaration, `class { }`, a relationship, a collector, an override, `fail()`, a heredoc, and any function not on the list, `create_resources`, `call` and every namespaced function among them. The reason names the statement:
+
+```text
+  modules/ntp/manifests/init.pp line 2, Package[chrony]: may be changed by what the converter can't follow: the main manifest's manifests/site.pp line 4 calls mymod::setup, a function the reader doesn't take, in a statement that can declare, override, collect or relate resources
+```
+
+A main manifest outside the control repo, or a link out of it, counts as one the converter can't read.
+
+### Secrets in a class
+
+A value read from a variable or a hash key named like a secret, such as `$db_password`, or text that looks like one, such as a URL with a password in it, is marked, and so is anything built from it. A resource that uses a marked value stays for review, and the value never reaches the circuit or the summary. When the secret is in a title, the title shows as `(a title that holds a secret)` in the circuit, the summary and every reason:
+
+```text
+  modules/app/manifests/init.pp line 2, Package[(a title that holds a secret)]: has a title that holds a secret, which isn't shown
+```
+
+A `fail()` message built from a secret isn't quoted.
+
+### Limits
+
+A control repo is someone else's code, so the converter stops at fixed sizes rather than run out of memory. Past any of these, the catalog converts to nothing, with the reason:
+
+| What | Limit |
+| --- | --- |
+| Resources and defined type instances | 20,000 |
+| Titles, all together | 16 MiB |
+| Relationships | 1,000,000 |
+| Text built, all together | 16 MiB |
+
+A value past 1 MiB of text, or an array or hash past 100,000 items, leaves what reads it for review. An `environment.conf` larger than 64 KiB is an error.
+
+### What a class leaves for review
+
+Each of these is a `TODO(convert)` line in the circuit and in the summary, with the file, line and reason:
+
+- Every resource type but `package`, `service` and `file`, including `exec`, `user` and `group`, and the `file` attributes and sources the [table](#what-converts) lists.
+- Refresh events: a service that `~>`, `notify` or `subscribe` reaches.
+- Resources inside a branch on a fact, or on `=~`.
+- Resources whose type has resource defaults.
+- Every resource, when the main manifest has a statement that isn't on the [list](#resource-defaults).
+- A class that `inherits`, or whose body the reader doesn't take, and an instance of a defined type whose definition the reader doesn't take.
+- A parameter with no default, which Puppet takes from Hiera.
+- Anything that holds a secret.
+
+A `modulepath` entry the converter can't use, such as a directory that isn't in the control repo, gets a note instead, in the circuit as well as the summary.
+
+Puppet's data type checks on parameters, such as `String $version`, aren't enforced. Where an autorequire runs against an explicit relationship the other way, OpenVox's behaviour isn't recorded, so the converter can report a cycle there that Puppet might not.
+
+## Hiera data
+
+`-hiera -out DIR` copies the control repo's Hiera 5 data into a host data directory:
+
+```sh
+conn3x convert puppet -hiera -out DIR CONTROL_REPO
+```
 
 The converter reads Hiera's layers in the order Hiera does:
 
@@ -23,15 +338,6 @@ The converter reads Hiera's layers in the order Hiera does:
 2. The `hiera.yaml` of each module on the environment's modulepath. That's the `modulepath` in `environment.conf`, or `modules:$basemodulepath` when it sets none. A module without its own `hiera.yaml` adds no layer, and where two modulepath directories hold a module of the same name, the first one wins, as in Puppet.
 
 Each level's `path`, or each of its `paths`, becomes one line of `hierarchy.yaml` in `DIR`, highest priority first. Every data file that level would read is written at its path in the control repo, so `data/nodes/web1.example.com.yaml` lands at `DIR/data/nodes/web1.example.com.yaml`. A `hiera.yaml` with no `hierarchy` gets Hiera's own default, one level reading `common.yaml` in the datadir. A `json_data` level's files stay JSON, at the same paths, and host data reads them as it reads YAML.
-
-The summary goes to standard error, and nothing goes to standard output.
-
-## Options
-
-| Option | Description |
-| --- | --- |
-| `-hiera` | Convert the control repo's Hiera data only. Required: it's the only part of Puppet the command converts today. |
-| `-out=DIR` | The directory to write the host data to. Required. It has to be new or empty, so nothing already in it gets replaced. |
 
 ## Placeholders
 
@@ -275,12 +581,14 @@ The timezone comes from the node file, not the module's stray one, and `admins` 
 
 A test fixture with three nodes, two modules and every merge kind is put to OpenVox 9.5.0's own `puppet lookup`, key by key, on Debian 13 and on Rocky Linux 10. The host data the converter writes from the same fixture has to give the same answer for every key, apart from the ones it leaves out and says so.
 
+For `-class`, every change runs `puppet apply --evaltrace` with OpenVox 9.5.0, on Debian 13 and on Rocky Linux 10, over each class of a second fixture, and diffs the order it applied the resources in against a checked-in recording. The converter's order has to match it for every class. The recording also holds which resources OpenVox skipped after a failed exec, which have to be the ones that depend on it, and the text of the cycle Puppet names. Since v0.72.0.
+
 ## Exit codes
 
 | Code | Meaning |
 | --- | --- |
-| 0 | Every Hiera key converted. Notes don't change it. |
-| 1 | An error, such as no `CONTROL_REPO`, no `-hiera`, no `-out`, an `-out` directory with files in it, a `CONTROL_REPO` that isn't a directory, a control repo with no `hiera.yaml` in it or in any module on its modulepath, or a `hiera.yaml` that isn't valid YAML. |
-| 3 | The host data was written, and some things are marked `TODO(convert)`. |
+| 0 | Every resource, or every Hiera key, converted. Notes don't change it. |
+| 1 | An error, such as no `CONTROL_REPO`, neither or both of `-class` and `-hiera`, a `-class` name that isn't a class name or isn't in any module on the modulepath, an `environment.conf` over 64 KiB, `-hiera` with no `-out`, an `-out` directory with files in it, a `CONTROL_REPO` that isn't a directory, a control repo with no `hiera.yaml` in it or in any module on its modulepath, or a `hiera.yaml` that isn't valid YAML. |
+| 3 | The circuit or the host data was written, and some things are marked `TODO(convert)`. A catalog Puppet refuses exits 3 too, with a circuit that has no steps. |
 
 Exit code 3 lets a CI job fail until nothing is left to finish.
