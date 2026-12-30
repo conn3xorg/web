@@ -56,7 +56,7 @@ A step block takes one label, the step's name, and contains:
 
 | Name | Required | Description |
 | --- | --- | --- |
-| Module block | Yes | Exactly one module block, such as `package`, `file` or `service`. The [module reference](/modules/file) lists every module and its arguments. |
+| Module block | Yes | Exactly one module block, such as `package`, `file` or `service`. The [module reference](/modules) lists every module and its arguments. |
 | `for_each` | No | Repeat the step for each item of a map, or of a list or set of strings, on every host. See [for_each](#for_each). |
 | `when` | No | A condition, true or false for each host, that picks the hosts the step runs on. See [when](#when). |
 | `run_once` | No | `true` to run the step on one host only, such as for a database migration. See [run_once](#run_once). |
@@ -954,7 +954,7 @@ With `protect = true` a destroy stops as above and the host keeps the file; with
 
 ### ignore_changes
 
-`ignore_changes` names the module's own arguments, such as `content`, `mode` or `shell`, as listed on each [module page](/modules/file). The `ssh` block can be ignored as a whole. With `ignore_changes = [content]` above, someone edits the file on the host and the plan leaves it alone:
+`ignore_changes` names the module's own arguments, such as `content`, `mode` or `shell`, as listed on each [module page](/modules). The `ssh` block can be ignored as a whole. With `ignore_changes = [content]` above, someone edits the file on the host and the plan leaves it alone:
 
 ```text
 $ ssh -p 2222 -i id_ed25519 -o UserKnownHostsFile=known_hosts root@127.0.0.1 'echo "Back at 14:00. -- Sam" > /etc/motd'

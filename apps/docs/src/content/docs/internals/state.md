@@ -58,7 +58,7 @@ Each instance stores the full set of the resource's attributes:
 | `id` | An identifier for what the step manages on the host. See [The id attribute](#the-id-attribute). |
 | `revision` | A random string that changes each time Conn3x changes something on the host for this instance. See [Revision and handlers](/internals/revision-and-handlers). |
 | The module's arguments | The values from your configuration, with defaults filled in. A `file` step stores `mode = "0644"` and `on_remove = "forget"` when you set neither. |
-| The module's computed attributes | Values Conn3x works out or reads from the host, such as a file's `sha256`, or a command's `stdout` and `satisfied`. Each [module page](/modules/file) lists them. |
+| The module's computed attributes | Values Conn3x works out or reads from the host, such as a file's `sha256`, or a command's `stdout` and `satisfied`. Each [module page](/modules) lists them. |
 | `ssh` | The `ssh` block this instance used. See below. |
 
 After an apply, they describe what the apply left on the host. After a refresh, they describe what the refresh found there.

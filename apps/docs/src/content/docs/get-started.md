@@ -113,5 +113,5 @@ Hosts
 
 - [Create the server in the same plan](/guides/provision-and-configure), so its address flows straight into the circuit.
 - Read the [concepts](/concepts) behind circuits, plans and drift.
-- Browse the [module reference](/modules/file).
+- Browse the [module reference](/modules).
 - Use an [official circuit](/circuits) for nginx, PostgreSQL, WireGuard and more.

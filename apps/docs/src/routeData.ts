@@ -85,7 +85,8 @@ export const onRequest = defineRouteMiddleware((context) => {
   context.locals.conn3xNav = {
     current: current.id,
     // A section made of one group is that group: no second crumb for it.
-    group: group && !(current.groups.length === 1 && current.groups[0] === group.label) ? { label: group.label, href: hrefOfGroup(group) } : undefined,
+    // Nor one that links to the page it's on, such as Modules on /modules.
+    group: group && !(current.groups.length === 1 && current.groups[0] === group.label) && hrefOfGroup(group) !== bare(context.url.pathname) ? { label: group.label, href: hrefOfGroup(group) } : undefined,
     sections: SECTIONS.map((s) => ({ id: s.id, label: s.label, href: hrefOf(full, s), current: s === current })),
   };
   const mine = entriesOf(full, current);
