@@ -58,7 +58,10 @@ const { class: extra } = Astro.props;
     outline: 2px solid var(--color-focus);
     outline-offset: 3px;
   }
-  .card :global(.card-title a:focus-visible) {
-    outline: none;
+  /* Only where :has() works: without it, the link keeps its own ring. */
+  @supports selector(:has(a)) {
+    .card :global(.card-title a:focus-visible) {
+      outline: none;
+    }
   }
 </style>

@@ -480,8 +480,11 @@ const maturity = [
     outline: 2px solid var(--color-focus);
     outline-offset: 3px;
   }
-  .posts strong a:focus-visible {
-    outline: none;
+  /* Only where :has() works: without it, the link keeps its own ring. */
+  @supports selector(:has(a)) {
+    .posts strong a:focus-visible {
+      outline: none;
+    }
   }
   .posts img {
     width: 100%;
