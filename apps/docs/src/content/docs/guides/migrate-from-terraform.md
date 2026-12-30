@@ -41,7 +41,7 @@ On GitHub Actions, [setup-conn3x](https://github.com/conn3xorg/setup-conn3x) rep
 ```yaml
 - uses: conn3xorg/setup-conn3x@v1
   with:
-    version: 0.71.1
+    version: 0.72.0
 - run: conn3x init -input=false
 - run: conn3x plan -input=false -out=tfplan
 ```
