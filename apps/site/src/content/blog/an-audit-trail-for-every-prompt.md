@@ -66,7 +66,7 @@ variable "langfuse_secret_key" {
 }
 
 module "postgres" {
-  source = "github.com/conn3xorg/circuit-postgres?ref=v0.2.0"
+  source = "github.com/conn3xorg/circuit-postgres?ref=v0.6.2"
 
   hosts                = { traces = "192.168.1.50" }
   ssh_private_key_file = "~/.ssh/id_ed25519"
@@ -79,7 +79,7 @@ module "postgres" {
 # Langfuse queues work in Valkey, so it must never evict keys. noeviction
 # is circuit-valkey's default.
 module "valkey" {
-  source = "github.com/conn3xorg/circuit-valkey?ref=v0.1.0"
+  source = "github.com/conn3xorg/circuit-valkey?ref=v0.2.0"
 
   hosts                = { traces = "192.168.1.50" }
   ssh_private_key_file = "~/.ssh/id_ed25519"
@@ -182,7 +182,7 @@ Rocky turned up one surprise worth passing on: its cloud image runs Cockpit on p
 - **No direct media uploads.** MinIO stays on loopback, so tracing works, but SDKs that upload images, audio or files straight to the store need it reachable from outside. That's not supported yet.
 - **No backups.** PostgreSQL, the ClickHouse and MinIO volumes, and `keys.env` all matter; see [circuit-restic](https://github.com/conn3xorg/circuit-restic).
 - **No licensed extras.** Langfuse's add-on features that need a licence key, and an LLM for evaluations, are yours to add through `environment`.
-- **Upgrades are untested.** Moving from one `langfuse_version` to the next hasn't been tried yet.
+- **One upgrade tried so far.** Going from Langfuse 4.72.0 to 4.107.0 replaced the web and worker images and nothing else, and traces from before read back after. Run 4.105.0 or older? Upgrade: [GHSA-5mpv-cwg9-33cp](https://github.com/langfuse/langfuse/security/advisories/GHSA-5mpv-cwg9-33cp) lets a project member run code on the worker.
 
 ## Try it, and that's the series
 
