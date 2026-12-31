@@ -46,7 +46,7 @@ These are the commands most people use. Each has its own page.
 | [`run`](/reference/cli/run) | Run one command or module on a group of hosts, without a circuit. Conn3x only. |
 | [`convert ansible`](/reference/cli/convert-ansible) | Turn an Ansible playbook into circuits. Conn3x only. |
 | [`convert salt`](/reference/cli/convert-salt) | Turn the Salt states one SLS runs into a circuit. Conn3x only. |
-| [`convert puppet`](/reference/cli/convert-puppet) | Turn a Puppet class into a circuit, or a control repo's Hiera data into host data. Conn3x only. |
+| [`convert puppet`](/reference/cli/convert-puppet) | Turn a Puppet control repo into circuits, one class into a circuit, or a control repo's Hiera data into host data. Conn3x only. |
 | [`convert chef`](/reference/cli/convert-chef) | Turn a Chef cookbook, a chef-repo's run lists and nodes, or a Policyfile lock, into circuits. Conn3x only. |
 | [`generate step`](/reference/cli/generate-step) | Print a step for something a host already has. Conn3x only. |
 | [`each plan`](/reference/cli/each) | Plan every root configuration under a directory in dependency order, or only those a change touched. Conn3x only. |

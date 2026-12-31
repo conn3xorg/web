@@ -277,7 +277,7 @@ step "ntp" {
 ```
 
 - Each top-level key comes from the first layer that sets it. So `ntp_servers` in `groups/eu.yaml` beats the one in `common.yaml`, and `hosts/web1.yaml` beats both.
-- A placeholder given a list, such as `group` above, makes one layer per item, in the order you give them.
+- A placeholder given a list, such as `group` above, makes one layer per item, in the order you give them. Since v0.73.0, an empty list, `[]`, makes none, the way Hiera's `mapped_paths` reads no file for a host with no items. An empty map is still an error.
 - `values` keeps the YAML types, numbers and lists included. `from` maps each key to the file it came from. Put it in an output when you need to see why a host got a value.
 - A layer whose file doesn't exist is skipped. A placeholder that `vars` doesn't set is an error, so a typo can't quietly skip a layer.
 - Write the hierarchy as a block list, or quote each path: in a `[ ]` list, YAML reads `{host}` as a mapping.
