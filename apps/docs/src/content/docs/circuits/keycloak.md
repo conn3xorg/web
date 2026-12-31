@@ -3,7 +3,7 @@ title: Keycloak
 description: "Keycloak for single sign-on, OIDC and SAML on your own hosts, on OpenJDK with dev-file or PostgreSQL storage."
 ---
 
-<!-- Generated from the README, variables and outputs of conn3xorg/circuit-keycloak at v0.3.2. -->
+<!-- Generated from the README, variables and outputs of conn3xorg/circuit-keycloak at v0.3.3. -->
 
 [![Conn3x grade](https://conn3x.org/circuits/keycloak/grade.svg)](https://conn3x.org/circuits/keycloak/grade)
 
@@ -25,7 +25,7 @@ variable "keycloak_admin_password" {
 }
 
 module "keycloak" {
-  source = "github.com/conn3xorg/circuit-keycloak?ref=v0.3.2"
+  source = "github.com/conn3xorg/circuit-keycloak?ref=v0.3.3"
 
   hosts                = { auth1 = "203.0.113.10" }
   ssh_private_key_file = "~/.ssh/id_ed25519"
@@ -60,7 +60,7 @@ module "postgres" {
 }
 
 module "keycloak" {
-  source     = "github.com/conn3xorg/circuit-keycloak?ref=v0.3.2"
+  source     = "github.com/conn3xorg/circuit-keycloak?ref=v0.3.3"
   depends_on = [module.postgres]
 
   hosts             = { auth1 = { address = "203.0.113.10", os = "ubuntu" } }
@@ -79,7 +79,7 @@ Switching from dev-file to PostgreSQL starts Keycloak on an empty database, with
 
 Keycloak is a Java service, and with no `heap_size` it takes 70% of the host's memory for its heap. On a 2 GB host it sat at about 500 MB resident with nothing to do. A 1 GB host runs it with `heap_size = "512m"`, but with about 30 MB of memory left available and no swap, so it's fine for a lab and not for real traffic. 2 GB or more is the comfortable start.
 
-To try it on a throwaway container first, see [examples/local](https://github.com/conn3xorg/circuit-keycloak/tree/v0.3.2/examples/local).
+To try it on a throwaway container first, see [examples/local](https://github.com/conn3xorg/circuit-keycloak/tree/v0.3.3/examples/local).
 
 ## What it does
 
@@ -106,7 +106,7 @@ Before the circuit runs, the `conn3x_host` data source reads each host's distrib
 - It doesn't create realms, clients or users beyond the bootstrap admin. Use the admin console, `kcadm.sh`, or the [Keycloak provider](https://registry.terraform.io/providers/keycloak/keycloak/latest) against the running server.
 - It doesn't cluster. Each host is a single Keycloak with its own cache.
 - It doesn't take backups. With PostgreSQL, back up the database; with dev-file, stop Keycloak and copy `/var/lib/keycloak`.
-- It doesn't check the release's GPG signature on the host. The default checksum was taken from the 26.8.1 tarball, which matched the release's `.sha1` file and carried a good signature from the Keycloak Bot key, `861AB50E8CC6611FB6BC01A6B8F12EA26FD6EEBA`.
+- It doesn't check the release's GPG signature on the host. The default checksum was taken from the 26.8.4 tarball, which matched the release's `.sha1` file and carried a good signature from the Keycloak Bot key, `861AB50E8CC6611FB6BC01A6B8F12EA26FD6EEBA`.
 - It doesn't remove old releases after an upgrade, or their tarballs.
 - Deleting the module leaves Keycloak installed and running, with its data.
 
@@ -115,7 +115,7 @@ Before the circuit runs, the `conn3x_host` data source reads each host's distrib
 Keycloak publishes a `.sha1` and a `.asc` signature beside each tarball, but no SHA-256, so take one yourself after checking the others:
 
 ```sh
-v=26.8.1
+v=26.8.4
 for s in "" .sha1 .asc; do
   curl -sSfLO https://github.com/keycloak/keycloak/releases/download/$v/keycloak-$v.tar.gz$s
 done
@@ -126,11 +126,11 @@ sha256sum keycloak-$v.tar.gz
 
 ```hcl
 module "keycloak" {
-  source = "github.com/conn3xorg/circuit-keycloak?ref=v0.3.2"
+  source = "github.com/conn3xorg/circuit-keycloak?ref=v0.3.3"
 
   # ...
-  keycloak_version = "26.8.1"
-  keycloak_sha256  = "4e2740b181faa2ea623a1c2ecf00855935311e546046e2f857615a47ed24cbe8"
+  keycloak_version = "26.8.4"
+  keycloak_sha256  = "2668ac3b86df262d3ee1356ab90610606d2648ef7f0cce7b718d62be52e9f9cd"
 }
 ```
 
@@ -146,8 +146,8 @@ The new release unpacks beside the old one, gets built, and `/opt/keycloak/curre
 | `ssh_private_key_file` | string | `null` | Path to a private key. When null, Conn3x uses the SSH agent. |
 | `ssh_known_hosts_file` | string | `null` | known_hosts file to check host keys against. When null, `~/.ssh/known_hosts`. Not used for a host object with `host_key`. |
 | `ssh_become` | bool | `false` | Run commands as root through sudo. Set it when `ssh_user` isn't root. |
-| `keycloak_version` | string | `"26.8.1"` | Keycloak release to install. Raising it upgrades Keycloak in place. |
-| `keycloak_sha256` | string | The 26.8.1 checksum | SHA-256 of `keycloak-VERSION.tar.gz`. Change it with `keycloak_version`. |
+| `keycloak_version` | string | `"26.8.4"` | Keycloak release to install. Raising it upgrades Keycloak in place. |
+| `keycloak_sha256` | string | The 26.8.4 checksum | SHA-256 of `keycloak-VERSION.tar.gz`. Change it with `keycloak_version`. |
 | `java_version` | number | `25` | OpenJDK release from the distribution's packages, `21` or `25`. Fedora 45 packages only 25. |
 | `admin_username` | string | `"admin"` | Name of the temporary admin Keycloak creates on its first start. |
 | `admin_password` | string, sensitive, ephemeral | Required | Password of the temporary admin, at least 8 characters, with no quotes, backslashes, dollar signs or whitespace. Used on the first start only. Ephemeral and sensitive, so it's kept out of state. |
@@ -178,21 +178,21 @@ Requires Conn3x v0.28.0 or later, systemd on each host, and outbound HTTPS to gi
 
 ## Tested on
 
-Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13, with Keycloak 26.8.1 on OpenJDK 25. CI applies [examples/local](https://github.com/conn3xorg/circuit-keycloak/tree/v0.3.2/examples/local) to each on amd64 and checks that the second plan has no changes. It then checks that `/health/ready` is `UP`, gets a token for the bootstrap admin from the master realm, checks that a wrong password is refused, creates a realm over the admin REST API and reads it back, restarts Keycloak, reads the realm again and plans again with no changes. The same checks passed on arm64 containers of all four by hand.
+Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13, with Keycloak 26.8.4 on OpenJDK 25. CI applies [examples/local](https://github.com/conn3xorg/circuit-keycloak/tree/v0.3.3/examples/local) to each on amd64 and checks that the second plan has no changes. It then checks that `/health/ready` is `UP`, gets a token for the bootstrap admin from the master realm, checks that a wrong password is refused, creates a realm over the admin REST API and reads it back, restarts Keycloak, reads the realm again and plans again with no changes. The same checks passed on arm64 containers of all four by hand.
 
-By hand, in containers: on Debian 13, an upgrade from 26.8.0 to 26.8.1 with `metrics_enabled` turned on in the same apply, which rebuilt Keycloak, kept the realm and served `/metrics`, and `heap_size = "512m"`, which reached the JVM; on Debian 13 with circuit-postgres on the same host and `postgres = {}`, a password holding `;` and `#`, which Keycloak used, with the password in neither the state nor the plan output; on Fedora 45, HTTPS from a certificate on the host with `hostname` set, where the issuer matched `hostname`, plain HTTP was off and the admin API answered over HTTPS; and on Rocky Linux 10, a changed `admin_password`, which applied cleanly without a restart.
+By hand, in containers: on Debian 13, an upgrade from 26.8.1 to 26.8.4, which kept the realm, came back with `/health/ready` `UP`, still gave the bootstrap admin a token and planned again with no changes. With 26.8.1, also by hand: on Debian 13, an upgrade from 26.8.0 to 26.8.1 with `metrics_enabled` turned on in the same apply, which rebuilt Keycloak, kept the realm and served `/metrics`, and `heap_size = "512m"`, which reached the JVM; on Debian 13 with circuit-postgres on the same host and `postgres = {}`, a password holding `;` and `#`, which Keycloak used, with the password in neither the state nor the plan output; on Fedora 45, HTTPS from a certificate on the host with `hostname` set, where the issuer matched `hostname`, plain HTTP was off and the admin API answered over HTTPS; and on Rocky Linux 10, a changed `admin_password`, which applied cleanly without a restart.
 
-On an Ubuntu 24.04 droplet with 1 vCPU and 1 GB of memory and `heap_size = "512m"`, and a Rocky Linux 10 droplet with SELinux enforcing, 2 vCPUs and 2 GB, the same checks passed. Keycloak was ready 53 seconds after its first start on the small droplet and 28 seconds on the larger one. On Rocky Linux it ran as `unconfined_service_t`, and the audit log had no denials. After a reboot both came back with the realm, and the plan had no changes.
+With 26.8.1, on an Ubuntu 24.04 droplet with 1 vCPU and 1 GB of memory and `heap_size = "512m"`, and a Rocky Linux 10 droplet with SELinux enforcing, 2 vCPUs and 2 GB, the same checks passed. Keycloak was ready 53 seconds after its first start on the small droplet and 28 seconds on the larger one. On Rocky Linux it ran as `unconfined_service_t`, and the audit log had no denials. After a reboot both came back with the realm, and the plan had no changes.
 
 ## License
 
-MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-keycloak/blob/v0.3.2/LICENSE). Keycloak itself is Apache-2.0.
+MPL-2.0. See [LICENSE](https://github.com/conn3xorg/circuit-keycloak/blob/v0.3.3/LICENSE). Keycloak itself is Apache-2.0.
 
 ## Source
 
-- Repository: [conn3xorg/circuit-keycloak](https://github.com/conn3xorg/circuit-keycloak). This page covers [v0.3.2](https://github.com/conn3xorg/circuit-keycloak/tree/v0.3.2); the repository's [tags](https://github.com/conn3xorg/circuit-keycloak/tags) list every release.
-- Examples: [examples/local](https://github.com/conn3xorg/circuit-keycloak/tree/v0.3.2/examples/local).
-- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-keycloak/blob/v0.3.2/main.circuit.hcl) call [`package`](/modules/package) (2 steps), [`user`](/modules/user) (1 step), [`directory`](/modules/directory) (3 steps), [`download`](/modules/download) (1 step), [`command`](/modules/command) (3 steps), [`link`](/modules/link) (2 steps), [`file`](/modules/file) (3 steps), [`service_action`](/modules/service_action) (1 step) and [`service`](/modules/service) (1 step).
-- Distributions in CI: at v0.3.2, [CI](https://github.com/conn3xorg/circuit-keycloak/blob/v0.3.2/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
-- Versions: 7 tagged versions since 29 October 2026; the latest 3 are v0.3.2 on 11 December 2026, v0.3.1 on 11 December 2026 and v0.3.0 on 23 November 2026.
+- Repository: [conn3xorg/circuit-keycloak](https://github.com/conn3xorg/circuit-keycloak). This page covers [v0.3.3](https://github.com/conn3xorg/circuit-keycloak/tree/v0.3.3); the repository's [tags](https://github.com/conn3xorg/circuit-keycloak/tags) list every release.
+- Examples: [examples/local](https://github.com/conn3xorg/circuit-keycloak/tree/v0.3.3/examples/local).
+- Modules: the steps in [`main.circuit.hcl`](https://github.com/conn3xorg/circuit-keycloak/blob/v0.3.3/main.circuit.hcl) call [`package`](/modules/package) (2 steps), [`user`](/modules/user) (1 step), [`directory`](/modules/directory) (3 steps), [`download`](/modules/download) (1 step), [`command`](/modules/command) (3 steps), [`link`](/modules/link) (2 steps), [`file`](/modules/file) (3 steps), [`service_action`](/modules/service_action) (1 step) and [`service`](/modules/service) (1 step).
+- Distributions in CI: at v0.3.3, [CI](https://github.com/conn3xorg/circuit-keycloak/blob/v0.3.3/.github/workflows/ci.yml) applies this circuit on Rocky Linux 10, Fedora 45, Ubuntu 24.04 and Debian 13.
+- Versions: 8 tagged versions since 29 October 2026; the latest 3 are v0.3.3 on 31 December 2026, v0.3.2 on 11 December 2026 and v0.3.1 on 11 December 2026.
 - Related circuits: [Caddy](/circuits/caddy), [certbot](/circuits/certbot), [PostgreSQL](/circuits/postgres), [Firewall](/circuits/firewall), [Users](/circuits/users), [Active Directory](/circuits/active-directory), [LLDAP](/circuits/lldap), [OpenLDAP](/circuits/openldap), [FreeIPA](/circuits/freeipa), [OpenBao](/circuits/openbao), [Infisical](/circuits/infisical), [authentik](/circuits/authentik), [Passbolt CE](/circuits/passbolt), [Teleport](/circuits/teleport).
