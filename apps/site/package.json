@@ -21,6 +21,6 @@
     "@lhci/cli": "0.18.0",
     "@playwright/test": "1.66.1",
     "typescript": "6.0.3",
-    "wrangler": "4.176.2"
+    "wrangler": "4.177.0"
   }
 }
