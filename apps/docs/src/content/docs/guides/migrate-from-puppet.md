@@ -424,7 +424,7 @@ variable "deploy_password_hash" {
 
 Give it the hash at plan and apply time, for example as `TF_VAR_deploy_password_hash`. The converter left it out of the circuit on purpose, so it never lands in a file you commit.
 
-Then the notes. The nginx package creates `/etc/nginx/conf.d` on both families. It creates `/var/www/html` on Debian, but not on Rocky Linux, where its pages live in `/usr/share/nginx/html`. So on `web1` the step creates `/var/www/html`, with mode `0755`, where Puppet's `file` resource would fail. If you'd rather it failed, as Puppet does, give the path a [`directory`](/modules/directory) step of its own or change the page's path. Read each note, and delete its `TODO(convert)` line once you've dealt with it, so the next person knows.
+Then the notes. The nginx package creates `/etc/nginx/conf.d` on both families. It creates `/var/www/html` on Debian, but not on Rocky Linux, where its pages live in `/usr/share/nginx/html`. So on `web1` the step creates `/var/www/html`, with mode `0755`, where Puppet's `file` resource would fail. To make that explicit, give the path a [`directory`](/modules/directory) step of its own, or change the page's path. Read each note, and delete its `TODO(convert)` line once you've dealt with it, so the next person knows.
 
 ## Apply, and check the second plan is empty
 
