@@ -117,7 +117,7 @@ The converter reads OpenBolt's own key names, as OpenBolt's source defines them:
 
 | Key | Where | What it gives the circuit |
 | --- | --- | --- |
-| `version` | Top level | Must be `2`. |
+| `version` | Top level | `2`, or left out. Any other value is an error. |
 | `targets`, `groups`, `config` | Top level, which is the `all` group, and each group | The targets, the groups inside, and their settings. |
 | `name`, `uri`, `alias` | A target | The certname, the address, and other names the inventory refers to it by. A target can also be only its name, as a string. |
 | `transport` | `config` | Must be `ssh`, the default. |
@@ -367,7 +367,7 @@ The converter builds the catalog as Puppet compiles it:
 - **Loops.** New in v0.73.0, `each` runs at convert time. See [each](#each).
 - **Inheritance.** New in v0.73.0, a class that `inherits` a params class sees its variables as its own. See [Resource defaults and inherits](#resource-defaults-and-inherits).
 
-A class whose body has anything the reader doesn't take, at any depth, such as `map`, a collector or a virtual resource, goes to review whole, with a count of the resources the reader could see in it. So does a class that inherits anything but a params class, and an instance of a defined type whose definition has such code. Nothing that class declares is followed. A relationship with something only it could have declared leaves the resource on the other end for review, instead of refusing the catalog.
+A class whose body has anything the reader doesn't take, at any depth, such as `map`, an operator such as `>`, a collector or a virtual resource, goes to review whole, with a count of the resources the reader could see in it. So does a class that inherits anything but a params class, and an instance of a defined type whose definition has such code. Nothing that class declares is followed. A relationship with something only it could have declared leaves the resource on the other end for review, instead of refusing the catalog.
 
 ### Facts
 
@@ -382,7 +382,7 @@ New in v0.73.0. An `if`, `unless` or `case` whose tests are `==`, `!=` or `in` o
 
 `$::facts` works too, and tests combine with `!`, `and` and `or`. Nested branches combine their `when`s. The circuit gets a `conn3x_host` data source that reads each host's facts, and the `when` reads them in Puppet's spelling, through the same expressions as the [Hiera placeholders](#placeholders), comparing text without regard to case. A host whose facts the spelling doesn't name fails the plan, rather than take a branch Puppet wouldn't.
 
-Anything else in such a branch, such as a class, a defined type, an assignment, or a relationship with a resource outside it, stays for review. So does any other test on facts, such as `=~` or `>`, or a fact not in the list, and two resources with the same title, name or path in different branches.
+Anything else in such a branch, such as a class, a defined type, an assignment, or a relationship with a resource outside it, stays for review. So does any other test on facts, such as `=~`, or a fact not in the list, and two resources with the same title, name or path in different branches. An operator the reader doesn't take, such as `>`, sends the whole class to review instead, as [Building the catalog](#building-the-catalog) says.
 
 The circuit has one order for every host, where Puppet orders only what each host declares. So the converter sorts the catalog again for each set of `when`s a host could take, up to 8, and any resource Puppet would apply before one the circuit puts ahead of it stays for review. A class with more than 8 distinct `when`s says so as its reason.
 
@@ -616,7 +616,7 @@ A control repo is someone else's code, so the converter stops at fixed sizes rat
 
 A value past 1 MiB of text, or an array or hash past 100,000 items, leaves what reads it for review. An `environment.conf` larger than 64 KiB is an error, and so is an `-inventory` file over 16 MiB, a `-facts` file over 64 MiB, and circuits that would be over 64 MiB, which aren't written.
 
-Inside a lambda, each comparison is charged the bytes it walks, so `$u in $admins` costs the bytes of `$admins` on every item. In testing, 10,000 users against a list of 20 names converted, and 5,000 against 100 went past the limit.
+Inside a lambda, each comparison is charged the bytes it walks, so `$u in $admins` costs the bytes of `$admins` on every item. Roughly, the items times the bytes of the list each one is compared with has to stay under the 4 MiB cap, with the rest of the lambda's work.
 
 ### What a class leaves for review
 
@@ -624,7 +624,7 @@ Each of these is a `TODO(convert)` line in the circuit and in the summary, with 
 
 - Every resource type the [table](#what-converts) doesn't list, and the attributes and sources it lists for review.
 - A refreshed resource that passes the refresh on, as [Refresh events](#refresh-events) says.
-- Resources in a branch on a fact the converter can't turn into a `when`, or on `=~`.
+- Resources in a branch on a fact the converter can't turn into a `when`, or on `=~`. A class that uses an operator the reader doesn't take, such as `>`, goes to review whole.
 - Resources the main manifest's defaults, or defaults the converter can't place, may change.
 - Every resource, when the main manifest has a statement that isn't on the [list](#the-main-manifest).
 - A class that inherits anything but a params class, or whose body the reader doesn't take, and an instance of a defined type whose definition the reader doesn't take.
@@ -664,7 +664,7 @@ Hiera picks a node's files with interpolations such as `%{trusted.certname}`. Ho
 | `%{facts.os.release.full}` | `{facts_os_release_full}` | `os_version`, on Ubuntu, Rocky Linux, AlmaLinux, RHEL and Fedora | Debian, and any OS not named |
 | `%{facts.os.release.major}` | `{facts_os_release_major}` | `os_version`: all of it on Ubuntu, so `24.04`, and the part before the first dot on Debian and the Red Hat family, so `13` or `10` | A host with no `os_version`, such as Debian testing, and any OS not named |
 | `%{facts.os.distro.codename}` | `{facts_os_distro_codename}` | `os_codename`, on Debian and Ubuntu | Rocky Linux, AlmaLinux, RHEL, Fedora, and any OS not named |
-| `%{facts.os.architecture}` | `{facts_os_architecture}` | `arch`: `amd64` for `x86_64` on Debian and Ubuntu, `x86_64` on the Red Hat family, `aarch64` on both | Any other architecture, such as `i686`, and Windows |
+| `%{facts.os.architecture}` | `{facts_os_architecture}` | `arch`: `amd64` for `x86_64` on Debian and Ubuntu, `x86_64` on the Red Hat family, `aarch64` on both. Only the Debian and Red Hat families are mapped | Any other architecture, such as `i686`, any other family, such as SUSE, Alpine or Arch, and Windows |
 | `%{facts.processors.count}` | `{facts_processors_count}` | `cpus`, as a string | |
 | `%{facts.networking.ip}` | `{facts_networking_ip}` | `ipv4` | A host with no default IPv4 route, where `ipv4` is empty and `hostdata` refuses the empty value |
 
@@ -748,7 +748,7 @@ This works in text, lists and hash keys alike. A value that interpolates what di
 
 With `-facts`, `-class` lookups and Hiera classification fill those for each host, and settle them when every host comes out the same. A fact a host doesn't have comes out empty, as in OpenVox.
 
-Puppet refuses an alias in longer text, a lookup that reaches itself, and an expression with `(` or `{` that isn't one call with a quoted argument, such as `%{literal('')}`, and so does the converter. Interpolation in `lookup_options` makes OpenVox refuse every lookup in the environment, so the converter reads none. `%{scope('x')}` stays for review, since it reads the variables of the class doing the lookup. Filling stops past 16 MB of text and values for the whole run, and every key still to be filled then stays for review.
+Puppet refuses an alias in longer text, a lookup that reaches itself, and an expression with `(` or `{` that isn't one call with a quoted argument, such as `%{literal('')}`, and so does the converter. Interpolation in `lookup_options` makes OpenVox refuse every lookup in the environment, so the converter reads none. `%{scope('x')}` stays for review, since it reads the variables of the class doing the lookup. Filling stops past 16 MiB of text and values for the whole run, and every key still to be filled then stays for review.
 
 ## Merges
 
@@ -954,8 +954,8 @@ Since v0.73.0, the converter is also held to these recordings of OpenVox 9.5.0 o
 - **Facts and branches.** OpenVox's `os` facts on Debian 13 and Rocky Linux 10, and what each class of a branches fixture wrote there, with and without `-facts`. The converted circuits are also applied on both test images, and have to write what OpenVox wrote.
 - **Resource defaults and inherits.** 45 classes, each held to the files, modes, owners, content and order OpenVox left.
 - **A whole control repo.** 29 certnames across eleven control repos, for which classes each node gets, in which order, and which catalogs Puppet refuses.
-- **each.** 54 classes and a defined type, for what each loop wrote, in what order, and what Puppet refused.
-- **Hiera classification.** 104 certnames over four control repos, for every merge, type, default and `lookup_options` case.
+- **each.** 49 classes applied, from a fixture of 54 classes and a defined type, for what each loop wrote, in what order, and what Puppet refused.
+- **Hiera classification.** 107 certnames over four control repos, for every merge, type, default and `lookup_options` case.
 - **Interpolation.** `puppet lookup` of 214 keys over five control repos, for two hosts.
 - **mapped_paths.** `puppet lookup` of each key for 44 hosts over 13 control repos.
 

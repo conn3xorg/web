@@ -360,7 +360,7 @@ The file's `owner`, `group` and `mode` came from `profile::web`'s `File { }` def
   }
 ```
 
-Leave out `-facts` and the conversion still works, with one difference: `db1`'s circuit keeps both services, each with its `when`, and reads its facts at plan time, as the web circuit does. Leave out `-inventory` too, and a node whose classes come from a level picked by certname gets no circuit:
+Leave out `-facts` and the conversion still works, with two differences in `db1`'s circuit. It keeps both services, each with its `when`. And its `/etc/motd` becomes a plan-time `provider::conn3x::hostdata` read, with its own note, as in the web circuit. Both read the host's facts at plan time. Leave out `-inventory` too, and a node whose classes come from a level picked by certname gets no circuit:
 
 ```text
 Converted 0 resources. 1 thing needs you; each is marked TODO(convert):
@@ -424,7 +424,7 @@ variable "deploy_password_hash" {
 
 Give it the hash at plan and apply time, for example as `TF_VAR_deploy_password_hash`. The converter left it out of the circuit on purpose, so it never lands in a file you commit.
 
-Then the notes. The two parent directories exist once nginx is installed, so there's nothing to change. Read each one, and delete its `TODO(convert)` line once you've dealt with it, so the next person knows.
+Then the notes. The nginx package creates `/etc/nginx/conf.d` on both families. It creates `/var/www/html` on Debian, but not on Rocky Linux, where its pages live in `/usr/share/nginx/html`. So on `web1` the step creates `/var/www/html`, with mode `0755`, where Puppet's `file` resource would fail. If you'd rather it failed, as Puppet does, give the path a [`directory`](/modules/directory) step of its own or change the page's path. Read each note, and delete its `TODO(convert)` line once you've dealt with it, so the next person knows.
 
 ## Apply, and check the second plan is empty
 
@@ -479,7 +479,7 @@ These hosts were new. Yours already look the way Puppet left them, so to take th
 | `if $facts['os']['family'] == 'RedHat'` | A step [`when`](/reference/circuits/steps#when) on the host's facts. |
 | `notify`, `subscribe`, `~>` | `notify` on the step, a [handler](/guides/handlers-and-flush), and a flush where Puppet refreshes. |
 | `epp()` and `template()` | A [`template`](/modules/template) step and a `.tftpl` file. |
-| `exec` with `unless`, `onlyif` or `creates` | A [`command`](/modules/command) step with `unless` or `creates`. |
+| `exec` with `unless` or `creates`, and `onlyif` alongside one of them | A [`command`](/modules/command) step with `unless` or `creates`. An `exec` with only `onlyif` stays for review. |
 | A failed resource | A failed step stops that host. Puppet carries on with whatever doesn't depend on it, and every circuit says so at the top. |
 
 ## What it leaves for you
