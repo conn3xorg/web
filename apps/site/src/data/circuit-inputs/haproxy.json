@@ -1,13 +1,13 @@
 {
   "name": "haproxy",
-  "version": "v0.2.2",
+  "version": "v0.3.0",
   "hostObjects": true,
   "inputs": [
     {
       "name": "frontends",
-      "type": "map(object({\n    bind            = string\n    mode            = optional(string, \"http\")\n    tls_pem         = optional(string)\n    default_backend = string\n  }))",
+      "type": "map(object({\n    bind            = string\n    mode            = optional(string, \"http\")\n    tls_pem         = optional(string)\n    http2           = optional(bool, true)\n    default_backend = string\n  }))",
       "default": {},
-      "description": "Frontends, by name. Each listens on bind, such as \"*:80\" or \"10.0.0.5:443\", in mode http or tcp, and sends traffic to default_backend. tls_pem, a PEM file or directory on the host, turns TLS on.",
+      "description": "Frontends, by name. Each listens on bind, such as \"*:80\" or \"10.0.0.5:443\", in mode http or tcp, and sends traffic to default_backend. tls_pem, a PEM file or directory on the host, turns TLS on. An http frontend takes HTTP/2 too, unless http2 is false.",
       "sensitive": false,
       "ephemeral": false,
       "required": false
