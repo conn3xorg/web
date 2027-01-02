@@ -24,8 +24,8 @@ importers:
   .:
     devDependencies:
       '@fontsource/schibsted-grotesk':
-        specifier: 5.3.1
-        version: 5.3.1
+        specifier: 6.0.2
+        version: 6.0.2
       '@playwright/test':
         specifier: 1.66.1
         version: 1.66.1
@@ -665,8 +665,8 @@ packages:
   '@expressive-code/plugin-text-markers@0.44.4':
     resolution: {integrity: sha512-cfjqsNh4oYikxFeylXKhZ0BxvrwIIztu+g5JFFObYMO3YTmHwv66DrHCh91wTgTGz0q4+Tj/iTIYkngqCpX0Cg==}
 
-  '@fontsource/schibsted-grotesk@5.3.1':
-    resolution: {integrity: sha512-YrQIiSMt6wiMdAnYQo/rQaYHH/M7iVbM/or4V52pIVX4Ee+0gEUCEQH0ypVcr6mbzeBa9cDVuXFu4N2vJwpfJw==}
+  '@fontsource/schibsted-grotesk@6.0.2':
+    resolution: {integrity: sha512-oRDuga9s/vdtl9YwC+dCd9pSeY+AfYSh52xQWlymjyxFsmP7q9PpcEpwT04J4TGgbacYoz353/jXHN9KuE1IQA==}
 
   '@formatjs/fast-memoize@3.1.8':
     resolution: {integrity: sha512-Y9YFFfeBDkAWmLWD3LVNHbHlyELsP2lYRNoY6+QhtPh1/ujCiX5QYBzAqe0cWdkCxKVezHLt0qjWz1veEUV7UA==}
@@ -4035,7 +4035,7 @@ snapshots:
     dependencies:
       '@expressive-code/core': 0.44.4
 
-  '@fontsource/schibsted-grotesk@5.3.1': {}
+  '@fontsource/schibsted-grotesk@6.0.2': {}
 
   '@formatjs/fast-memoize@3.1.8': {}
 
